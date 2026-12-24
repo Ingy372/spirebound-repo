@@ -13,7 +13,7 @@ NPCS = {
                          greet="Corwin. I fish the river and the marsh. Ask me about a {quest}, {report} when you have finished, or where to {hunt}."),
     # P9 delivery with a choice (Flour for the Gate): stands by the Bandit Road's gate, spawned at start-up by
     # scripts/spirebound/quest_objects.lua (no map change)
-    "quest_marrow": dict(name="Fence Marrow", desc="a fence who buys what nobody asks about", look=(129, 0, 114, 114, 95, 0),
+    "quest_marrow": dict(name="Fence Marrow", desc="a fence who buys what nobody asks about", look=(2069, 0, 0, 0, 0, 0),
                          greet="Keep your voice down. If you've something to {report}, say so. Things that fell off a cart pay well here."),
 }
 

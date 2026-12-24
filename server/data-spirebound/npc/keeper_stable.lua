@@ -9,7 +9,7 @@ npcConfig.health = 100
 npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 0
 npcConfig.walkRadius = 0
-local l = { 128, 78, 58, 115, 95, 0 } -- a Tibia outfit as a placeholder (own art wished for in ART_REQUESTS.md)
+local l = { 2080, 0, 0, 0, 0, 0 } -- a Tibia outfit as a placeholder (own art wished for in ART_REQUESTS.md)
 npcConfig.outfit = { lookType = l[1], lookHead = l[2], lookBody = l[3], lookLegs = l[4], lookFeet = l[5], lookAddons = l[6] }
 npcConfig.flags = { floorchange = false }
 

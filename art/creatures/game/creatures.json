@@ -3259,6 +3259,2463 @@
    "size": 61
   },
   {
+   "name": "npc_ketta",
+   "file": "npc_ketta.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2029,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     23,
+     36,
+     38
+    ],
+    [
+     26,
+     29,
+     35,
+     35
+    ],
+    [
+     18,
+     29,
+     44,
+     35
+    ],
+    [
+     20,
+     21,
+     38,
+     43
+    ]
+   ],
+   "addons": 0,
+   "size": 44
+  },
+  {
+   "name": "npc_hesta",
+   "file": "npc_hesta.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2030,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     24,
+     27,
+     39,
+     34
+    ],
+    [
+     27,
+     27,
+     34,
+     37
+    ],
+    [
+     23,
+     27,
+     40,
+     37
+    ],
+    [
+     27,
+     26,
+     31,
+     38
+    ]
+   ],
+   "addons": 0,
+   "size": 40
+  },
+  {
+   "name": "npc_tamsin",
+   "file": "npc_tamsin.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2031,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     28,
+     34,
+     33
+    ],
+    [
+     26,
+     29,
+     35,
+     35
+    ],
+    [
+     26,
+     29,
+     36,
+     35
+    ],
+    [
+     25,
+     29,
+     33,
+     35
+    ]
+   ],
+   "addons": 0,
+   "size": 36
+  },
+  {
+   "name": "npc_roan",
+   "file": "npc_roan.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2032,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     24,
+     23,
+     39,
+     38
+    ],
+    [
+     28,
+     27,
+     33,
+     37
+    ],
+    [
+     17,
+     30,
+     46,
+     34
+    ],
+    [
+     20,
+     20,
+     38,
+     44
+    ]
+   ],
+   "addons": 0,
+   "size": 46
+  },
+  {
+   "name": "npc_osric",
+   "file": "npc_osric.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2033,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     30,
+     34,
+     31
+    ],
+    [
+     28,
+     30,
+     33,
+     34
+    ],
+    [
+     28,
+     30,
+     34,
+     34
+    ],
+    [
+     27,
+     30,
+     31,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 34
+  },
+  {
+   "name": "npc_rhen",
+   "file": "npc_rhen.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2034,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     24,
+     29,
+     38,
+     32
+    ],
+    [
+     28,
+     27,
+     33,
+     37
+    ],
+    [
+     28,
+     30,
+     34,
+     34
+    ],
+    [
+     27,
+     30,
+     31,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 38
+  },
+  {
+   "name": "npc_halsey",
+   "file": "npc_halsey.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2035,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     24,
+     34,
+     37
+    ],
+    [
+     26,
+     29,
+     35,
+     35
+    ],
+    [
+     15,
+     29,
+     47,
+     35
+    ],
+    [
+     21,
+     18,
+     37,
+     46
+    ]
+   ],
+   "addons": 0,
+   "size": 47
+  },
+  {
+   "name": "npc_gimble",
+   "file": "npc_gimble.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2036,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     30,
+     35,
+     31
+    ],
+    [
+     23,
+     30,
+     38,
+     34
+    ],
+    [
+     28,
+     26,
+     35,
+     38
+    ],
+    [
+     27,
+     30,
+     31,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 38
+  },
+  {
+   "name": "npc_nell",
+   "file": "npc_nell.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2037,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     27,
+     38,
+     36
+    ],
+    [
+     27,
+     28,
+     34,
+     36
+    ],
+    [
+     28,
+     27,
+     36,
+     37
+    ],
+    [
+     27,
+     28,
+     33,
+     36
+    ]
+   ],
+   "addons": 0,
+   "size": 38
+  },
+  {
+   "name": "npc_maren",
+   "file": "npc_maren.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2038,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     23,
+     34,
+     38
+    ],
+    [
+     28,
+     30,
+     33,
+     34
+    ],
+    [
+     28,
+     30,
+     34,
+     34
+    ],
+    [
+     20,
+     30,
+     38,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 38
+  },
+  {
+   "name": "npc_teodric",
+   "file": "npc_teodric.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2039,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     30,
+     36,
+     31
+    ],
+    [
+     28,
+     29,
+     33,
+     35
+    ],
+    [
+     28,
+     30,
+     34,
+     34
+    ],
+    [
+     27,
+     30,
+     31,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 36
+  },
+  {
+   "name": "npc_lysa",
+   "file": "npc_lysa.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2040,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     29,
+     36,
+     34
+    ],
+    [
+     28,
+     30,
+     33,
+     34
+    ],
+    [
+     28,
+     30,
+     36,
+     34
+    ],
+    [
+     26,
+     30,
+     34,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 36
+  },
+  {
+   "name": "npc_corwin_minstrel",
+   "file": "npc_corwin_minstrel.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2041,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     23,
+     29,
+     39,
+     32
+    ],
+    [
+     26,
+     26,
+     35,
+     38
+    ],
+    [
+     28,
+     29,
+     34,
+     35
+    ],
+    [
+     25,
+     29,
+     33,
+     35
+    ]
+   ],
+   "addons": 0,
+   "size": 39
+  },
+  {
+   "name": "npc_wenna",
+   "file": "npc_wenna.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2042,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     17,
+     28,
+     46,
+     33
+    ],
+    [
+     24,
+     20,
+     37,
+     44
+    ],
+    [
+     24,
+     30,
+     39,
+     34
+    ],
+    [
+     25,
+     27,
+     33,
+     37
+    ]
+   ],
+   "addons": 0,
+   "size": 46
+  },
+  {
+   "name": "npc_ansel",
+   "file": "npc_ansel.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2043,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     30,
+     36,
+     31
+    ],
+    [
+     28,
+     29,
+     33,
+     35
+    ],
+    [
+     27,
+     30,
+     35,
+     34
+    ],
+    [
+     27,
+     30,
+     31,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 36
+  },
+  {
+   "name": "npc_quill",
+   "file": "npc_quill.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2044,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     29,
+     36,
+     32
+    ],
+    [
+     23,
+     29,
+     38,
+     35
+    ],
+    [
+     24,
+     26,
+     38,
+     38
+    ],
+    [
+     26,
+     27,
+     32,
+     37
+    ]
+   ],
+   "addons": 0,
+   "size": 38
+  },
+  {
+   "name": "npc_ferro",
+   "file": "npc_ferro.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2045,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     27,
+     29,
+     35,
+     32
+    ],
+    [
+     27,
+     29,
+     34,
+     35
+    ],
+    [
+     26,
+     29,
+     36,
+     35
+    ],
+    [
+     27,
+     29,
+     31,
+     35
+    ]
+   ],
+   "addons": 0,
+   "size": 36
+  },
+  {
+   "name": "npc_hobb",
+   "file": "npc_hobb.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2046,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     30,
+     34,
+     31
+    ],
+    [
+     28,
+     30,
+     33,
+     34
+    ],
+    [
+     28,
+     30,
+     34,
+     34
+    ],
+    [
+     25,
+     30,
+     33,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 34
+  },
+  {
+   "name": "npc_odo",
+   "file": "npc_odo.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2047,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     20,
+     36,
+     41
+    ],
+    [
+     29,
+     29,
+     32,
+     35
+    ],
+    [
+     18,
+     30,
+     44,
+     34
+    ],
+    [
+     17,
+     21,
+     41,
+     43
+    ]
+   ],
+   "addons": 0,
+   "size": 44
+  },
+  {
+   "name": "npc_orla",
+   "file": "npc_orla.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2048,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     23,
+     36,
+     38
+    ],
+    [
+     22,
+     29,
+     39,
+     35
+    ],
+    [
+     24,
+     25,
+     38,
+     39
+    ],
+    [
+     20,
+     27,
+     38,
+     37
+    ]
+   ],
+   "addons": 0,
+   "size": 39
+  },
+  {
+   "name": "npc_brisa",
+   "file": "npc_brisa.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2049,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     27,
+     23,
+     36,
+     38
+    ],
+    [
+     29,
+     30,
+     32,
+     34
+    ],
+    [
+     24,
+     32,
+     39,
+     32
+    ],
+    [
+     20,
+     27,
+     38,
+     37
+    ]
+   ],
+   "addons": 0,
+   "size": 39
+  },
+  {
+   "name": "npc_hollis",
+   "file": "npc_hollis.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2050,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     30,
+     34,
+     31
+    ],
+    [
+     28,
+     30,
+     33,
+     34
+    ],
+    [
+     28,
+     30,
+     34,
+     34
+    ],
+    [
+     27,
+     30,
+     31,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 34
+  },
+  {
+   "name": "npc_odila",
+   "file": "npc_odila.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2051,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     30,
+     36,
+     33
+    ],
+    [
+     24,
+     30,
+     37,
+     34
+    ],
+    [
+     28,
+     30,
+     36,
+     34
+    ],
+    [
+     27,
+     30,
+     33,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 37
+  },
+  {
+   "name": "npc_cadoc",
+   "file": "npc_cadoc.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2052,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     25,
+     25,
+     37,
+     36
+    ],
+    [
+     24,
+     28,
+     37,
+     36
+    ],
+    [
+     23,
+     28,
+     39,
+     36
+    ],
+    [
+     22,
+     26,
+     36,
+     38
+    ]
+   ],
+   "addons": 0,
+   "size": 39
+  },
+  {
+   "name": "npc_morwen",
+   "file": "npc_morwen.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2053,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     24,
+     23,
+     40,
+     41
+    ],
+    [
+     27,
+     27,
+     34,
+     37
+    ],
+    [
+     17,
+     27,
+     47,
+     37
+    ],
+    [
+     20,
+     20,
+     41,
+     44
+    ]
+   ],
+   "addons": 0,
+   "size": 47
+  },
+  {
+   "name": "npc_gethin",
+   "file": "npc_gethin.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2054,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     23,
+     32,
+     39,
+     30
+    ],
+    [
+     25,
+     26,
+     36,
+     38
+    ],
+    [
+     26,
+     28,
+     36,
+     36
+    ],
+    [
+     28,
+     29,
+     31,
+     35
+    ]
+   ],
+   "addons": 0,
+   "size": 39
+  },
+  {
+   "name": "npc_rhosyn",
+   "file": "npc_rhosyn.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2055,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     29,
+     38,
+     34
+    ],
+    [
+     23,
+     29,
+     38,
+     35
+    ],
+    [
+     24,
+     26,
+     40,
+     38
+    ],
+    [
+     26,
+     27,
+     34,
+     37
+    ]
+   ],
+   "addons": 0,
+   "size": 40
+  },
+  {
+   "name": "npc_anwen",
+   "file": "npc_anwen.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2056,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     30,
+     36,
+     33
+    ],
+    [
+     28,
+     30,
+     33,
+     34
+    ],
+    [
+     28,
+     30,
+     36,
+     34
+    ],
+    [
+     27,
+     30,
+     33,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 36
+  },
+  {
+   "name": "npc_tavish",
+   "file": "npc_tavish.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2057,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     29,
+     37,
+     32
+    ],
+    [
+     26,
+     29,
+     35,
+     35
+    ],
+    [
+     26,
+     29,
+     37,
+     35
+    ],
+    [
+     25,
+     29,
+     33,
+     35
+    ]
+   ],
+   "addons": 0,
+   "size": 37
+  },
+  {
+   "name": "npc_iwan",
+   "file": "npc_iwan.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2058,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     24,
+     30,
+     39,
+     31
+    ],
+    [
+     28,
+     27,
+     33,
+     37
+    ],
+    [
+     24,
+     30,
+     39,
+     34
+    ],
+    [
+     27,
+     27,
+     31,
+     37
+    ]
+   ],
+   "addons": 0,
+   "size": 39
+  },
+  {
+   "name": "hired_shieldbearer",
+   "file": "hired_shieldbearer.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2215,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     29,
+     37,
+     32
+    ],
+    [
+     26,
+     29,
+     35,
+     35
+    ],
+    [
+     26,
+     29,
+     37,
+     35
+    ],
+    [
+     20,
+     29,
+     38,
+     35
+    ]
+   ],
+   "addons": 0,
+   "size": 38
+  },
+  {
+   "name": "hired_mender",
+   "file": "hired_mender.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2216,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     24,
+     38,
+     39
+    ],
+    [
+     28,
+     29,
+     33,
+     35
+    ],
+    [
+     19,
+     30,
+     45,
+     34
+    ],
+    [
+     21,
+     22,
+     39,
+     42
+    ]
+   ],
+   "addons": 0,
+   "size": 45
+  },
+  {
+   "name": "hired_striker",
+   "file": "hired_striker.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2217,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     32,
+     36,
+     29
+    ],
+    [
+     25,
+     29,
+     36,
+     35
+    ],
+    [
+     23,
+     28,
+     39,
+     36
+    ],
+    [
+     28,
+     26,
+     30,
+     38
+    ]
+   ],
+   "addons": 0,
+   "size": 39
+  },
+  {
+   "name": "npc_tesk",
+   "file": "npc_tesk.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2059,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     29,
+     28,
+     33,
+     33
+    ],
+    [
+     28,
+     31,
+     33,
+     33
+    ],
+    [
+     21,
+     30,
+     41,
+     34
+    ],
+    [
+     25,
+     24,
+     33,
+     40
+    ]
+   ],
+   "addons": 0,
+   "size": 41
+  },
+  {
+   "name": "npc_lowen",
+   "file": "npc_lowen.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2060,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     24,
+     29,
+     38,
+     32
+    ],
+    [
+     23,
+     27,
+     38,
+     37
+    ],
+    [
+     27,
+     26,
+     35,
+     38
+    ],
+    [
+     27,
+     29,
+     31,
+     35
+    ]
+   ],
+   "addons": 0,
+   "size": 38
+  },
+  {
+   "name": "npc_nessa",
+   "file": "npc_nessa.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2061,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     30,
+     36,
+     33
+    ],
+    [
+     28,
+     30,
+     33,
+     34
+    ],
+    [
+     28,
+     30,
+     36,
+     34
+    ],
+    [
+     27,
+     30,
+     33,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 36
+  },
+  {
+   "name": "npc_garrow",
+   "file": "npc_garrow.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2062,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     31,
+     36,
+     30
+    ],
+    [
+     25,
+     29,
+     36,
+     35
+    ],
+    [
+     28,
+     28,
+     34,
+     36
+    ],
+    [
+     28,
+     31,
+     30,
+     33
+    ]
+   ],
+   "addons": 0,
+   "size": 36
+  },
+  {
+   "name": "npc_wyn",
+   "file": "npc_wyn.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2063,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     24,
+     30,
+     38,
+     31
+    ],
+    [
+     25,
+     27,
+     36,
+     37
+    ],
+    [
+     28,
+     28,
+     34,
+     36
+    ],
+    [
+     27,
+     30,
+     31,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 38
+  },
+  {
+   "name": "npc_bryce",
+   "file": "npc_bryce.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2064,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     27,
+     24,
+     36,
+     37
+    ],
+    [
+     29,
+     30,
+     32,
+     34
+    ],
+    [
+     14,
+     31,
+     49,
+     33
+    ],
+    [
+     21,
+     17,
+     37,
+     47
+    ]
+   ],
+   "addons": 0,
+   "size": 49
+  },
+  {
+   "name": "npc_petrin",
+   "file": "npc_petrin.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2065,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     25,
+     36,
+     36
+    ],
+    [
+     28,
+     29,
+     33,
+     35
+    ],
+    [
+     15,
+     30,
+     47,
+     34
+    ],
+    [
+     22,
+     18,
+     36,
+     46
+    ]
+   ],
+   "addons": 0,
+   "size": 47
+  },
+  {
+   "name": "npc_doral",
+   "file": "npc_doral.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2066,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     30,
+     37,
+     31
+    ],
+    [
+     28,
+     27,
+     33,
+     37
+    ],
+    [
+     24,
+     30,
+     39,
+     34
+    ],
+    [
+     19,
+     27,
+     39,
+     37
+    ]
+   ],
+   "addons": 0,
+   "size": 39
+  },
+  {
+   "name": "npc_ysolde",
+   "file": "npc_ysolde.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2067,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     27,
+     30,
+     37,
+     33
+    ],
+    [
+     25,
+     30,
+     36,
+     34
+    ],
+    [
+     26,
+     28,
+     38,
+     36
+    ],
+    [
+     27,
+     29,
+     33,
+     35
+    ]
+   ],
+   "addons": 0,
+   "size": 38
+  },
+  {
+   "name": "npc_reyne",
+   "file": "npc_reyne.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2068,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     32,
+     37,
+     29
+    ],
+    [
+     26,
+     29,
+     35,
+     35
+    ],
+    [
+     26,
+     32,
+     37,
+     32
+    ],
+    [
+     24,
+     29,
+     34,
+     35
+    ]
+   ],
+   "addons": 0,
+   "size": 37
+  },
+  {
+   "name": "npc_marrow",
+   "file": "npc_marrow.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2069,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     27,
+     29,
+     35,
+     32
+    ],
+    [
+     27,
+     29,
+     34,
+     35
+    ],
+    [
+     27,
+     29,
+     35,
+     35
+    ],
+    [
+     28,
+     29,
+     30,
+     35
+    ]
+   ],
+   "addons": 0,
+   "size": 35
+  },
+  {
+   "name": "npc_dara",
+   "file": "npc_dara.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2070,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     27,
+     34,
+     34
+    ],
+    [
+     28,
+     30,
+     33,
+     34
+    ],
+    [
+     26,
+     30,
+     36,
+     34
+    ],
+    [
+     24,
+     29,
+     34,
+     35
+    ]
+   ],
+   "addons": 0,
+   "size": 36
+  },
+  {
+   "name": "npc_mirelle",
+   "file": "npc_mirelle.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2071,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     27,
+     36,
+     36
+    ],
+    [
+     27,
+     28,
+     34,
+     36
+    ],
+    [
+     28,
+     27,
+     36,
+     37
+    ],
+    [
+     27,
+     28,
+     33,
+     36
+    ]
+   ],
+   "addons": 0,
+   "size": 37
+  },
+  {
+   "name": "npc_tansy",
+   "file": "npc_tansy.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2072,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     22,
+     28,
+     42,
+     35
+    ],
+    [
+     27,
+     25,
+     34,
+     39
+    ],
+    [
+     26,
+     30,
+     38,
+     34
+    ],
+    [
+     25,
+     29,
+     35,
+     35
+    ]
+   ],
+   "addons": 0,
+   "size": 42
+  },
+  {
+   "name": "npc_aldous",
+   "file": "npc_aldous.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2073,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     28,
+     36,
+     33
+    ],
+    [
+     28,
+     29,
+     33,
+     35
+    ],
+    [
+     21,
+     31,
+     41,
+     33
+    ],
+    [
+     25,
+     24,
+     33,
+     40
+    ]
+   ],
+   "addons": 0,
+   "size": 41
+  },
+  {
+   "name": "npc_bramwell",
+   "file": "npc_bramwell.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2074,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     22,
+     30,
+     41,
+     31
+    ],
+    [
+     28,
+     25,
+     33,
+     39
+    ],
+    [
+     27,
+     30,
+     36,
+     34
+    ],
+    [
+     27,
+     30,
+     31,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 41
+  },
+  {
+   "name": "npc_roswyn",
+   "file": "npc_roswyn.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2075,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     18,
+     30,
+     46,
+     34
+    ],
+    [
+     26,
+     21,
+     35,
+     43
+    ],
+    [
+     24,
+     29,
+     40,
+     35
+    ],
+    [
+     27,
+     27,
+     34,
+     37
+    ]
+   ],
+   "addons": 0,
+   "size": 46
+  },
+  {
+   "name": "npc_odran",
+   "file": "npc_odran.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2076,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     18,
+     30,
+     45,
+     31
+    ],
+    [
+     26,
+     21,
+     35,
+     43
+    ],
+    [
+     24,
+     29,
+     39,
+     35
+    ],
+    [
+     27,
+     27,
+     31,
+     37
+    ]
+   ],
+   "addons": 0,
+   "size": 45
+  },
+  {
+   "name": "npc_brannagh",
+   "file": "npc_brannagh.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2077,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     30,
+     36,
+     31
+    ],
+    [
+     25,
+     29,
+     36,
+     35
+    ],
+    [
+     24,
+     28,
+     38,
+     36
+    ],
+    [
+     27,
+     27,
+     31,
+     37
+    ]
+   ],
+   "addons": 0,
+   "size": 38
+  },
+  {
+   "name": "npc_corlo",
+   "file": "npc_corlo.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2078,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     27,
+     34,
+     35
+    ],
+    [
+     29,
+     31,
+     32,
+     33
+    ],
+    [
+     26,
+     30,
+     36,
+     34
+    ],
+    [
+     24,
+     29,
+     35,
+     35
+    ]
+   ],
+   "addons": 0,
+   "size": 36
+  },
+  {
+   "name": "npc_isla",
+   "file": "npc_isla.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2079,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     23,
+     30,
+     40,
+     31
+    ],
+    [
+     25,
+     26,
+     36,
+     38
+    ],
+    [
+     27,
+     28,
+     36,
+     36
+    ],
+    [
+     27,
+     30,
+     31,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 40
+  },
+  {
+   "name": "npc_odell",
+   "file": "npc_odell.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2080,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     25,
+     28,
+     37,
+     33
+    ],
+    [
+     24,
+     28,
+     37,
+     36
+    ],
+    [
+     25,
+     28,
+     37,
+     36
+    ],
+    [
+     24,
+     28,
+     34,
+     36
+    ]
+   ],
+   "addons": 0,
+   "size": 37
+  },
+  {
+   "name": "staff_cook_m",
+   "file": "staff_cook_m.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2081,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     30,
+     37,
+     31
+    ],
+    [
+     28,
+     20,
+     33,
+     44
+    ],
+    [
+     26,
+     30,
+     37,
+     34
+    ],
+    [
+     26,
+     29,
+     32,
+     35
+    ]
+   ],
+   "addons": 0,
+   "size": 44
+  },
+  {
+   "name": "staff_cook_f",
+   "file": "staff_cook_f.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2082,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     30,
+     36,
+     33
+    ],
+    [
+     28,
+     21,
+     33,
+     43
+    ],
+    [
+     28,
+     30,
+     36,
+     34
+    ],
+    [
+     26,
+     30,
+     34,
+     34
+    ]
+   ],
+   "addons": 0,
+   "size": 43
+  },
+  {
+   "name": "staff_doorkeeper_m",
+   "file": "staff_doorkeeper_m.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2083,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     28,
+     35,
+     33
+    ],
+    [
+     28,
+     30,
+     33,
+     34
+    ],
+    [
+     20,
+     30,
+     43,
+     34
+    ],
+    [
+     25,
+     23,
+     33,
+     41
+    ]
+   ],
+   "addons": 0,
+   "size": 43
+  },
+  {
+   "name": "staff_doorkeeper_f",
+   "file": "staff_doorkeeper_f.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2084,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     28,
+     27,
+     34,
+     34
+    ],
+    [
+     27,
+     28,
+     34,
+     36
+    ],
+    [
+     22,
+     27,
+     40,
+     37
+    ],
+    [
+     25,
+     25,
+     33,
+     39
+    ]
+   ],
+   "addons": 0,
+   "size": 40
+  },
+  {
+   "name": "staff_bard_m",
+   "file": "staff_bard_m.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2085,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     25,
+     36,
+     36
+    ],
+    [
+     27,
+     29,
+     34,
+     35
+    ],
+    [
+     17,
+     30,
+     45,
+     34
+    ],
+    [
+     22,
+     20,
+     36,
+     44
+    ]
+   ],
+   "addons": 0,
+   "size": 45
+  },
+  {
+   "name": "staff_bard_f",
+   "file": "staff_bard_f.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2086,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     26,
+     25,
+     38,
+     38
+    ],
+    [
+     27,
+     29,
+     34,
+     35
+    ],
+    [
+     17,
+     30,
+     47,
+     34
+    ],
+    [
+     22,
+     20,
+     38,
+     44
+    ]
+   ],
+   "addons": 0,
+   "size": 47
+  },
+  {
+   "name": "staff_gardener_m",
+   "file": "staff_gardener_m.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2087,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     25,
+     28,
+     37,
+     33
+    ],
+    [
+     24,
+     28,
+     37,
+     36
+    ],
+    [
+     25,
+     28,
+     37,
+     36
+    ],
+    [
+     24,
+     28,
+     34,
+     36
+    ]
+   ],
+   "addons": 0,
+   "size": 37
+  },
+  {
+   "name": "staff_gardener_f",
+   "file": "staff_gardener_f.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2088,
+   "shift": [
+    8,
+    8
+   ],
+   "boxes": [
+    [
+     25,
+     28,
+     37,
+     33
+    ],
+    [
+     24,
+     28,
+     37,
+     36
+    ],
+    [
+     25,
+     28,
+     37,
+     36
+    ],
+    [
+     24,
+     28,
+     34,
+     36
+    ]
+   ],
+   "addons": 0,
+   "size": 37
+  },
+  {
    "name": "corpse_sentinel",
    "file": "corpse_sentinel.bmp.lzma",
    "count": 3,

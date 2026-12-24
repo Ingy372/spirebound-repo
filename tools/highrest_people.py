@@ -103,7 +103,7 @@ def shops(mounts=True):
 # giver: hands out quests (SpireQuests.talk). gear: offers the weaponsmiths' work. craft: Floor 2's recipes.
 CAST = {
     "highrest_elder": dict(
-        name=ELDER, desc="the elder of Highrest's Moot", look=(148, 0, 57, 57, 76, 0), place=("xml", "Elder of Highrest"),
+        name=ELDER, desc="the elder of Highrest's Moot", look=(2051, 0, 0, 0, 0, 0), place=("xml", "Elder of Highrest"),
         where="the Moot House, at the north end of Highrest", giver=True,
         greet="Sit, |PLAYERNAME|, the Moot's benches don't bite. A herd goes as fast as its slowest ewe, and so does a story. Ask me about the {first climb}, the {highlands}, or a {quest}.",
         voices=["A herd goes as fast as its slowest ewe.", "Wind's from the mesas. The herds will come down early."],
@@ -111,7 +111,7 @@ CAST = {
         climb="I was nine when thirty-six strangers came up the herd road with rope on their backs. I walked them up to the waystation myself. Ask me for a {quest} and I'll tell it properly.",
         highlands="The herds go up to the mesas in spring and come down to the Downs before the first snow. Anything that stays up there past autumn ends as bones. Look at the mesas and you'll see how many forgot."),
     "highrest_banker": dict(
-        name=NPC_RENAMES["Banker of Highrest"], desc="the banker of Highrest", look=(132, 115, 76, 35, 116, 0),
+        name=NPC_RENAMES["Banker of Highrest"], desc="the banker of Highrest", look=(2050, 0, 0, 0, 0, 0),
         place=("xml", "Banker of Highrest"), kind="bank", where="the Forge, at its west end",
         greet="The bank of Highrest, |PLAYERNAME|. Coin doesn't wander off in the night; sheep do. Your {balance}, {deposit}, {withdraw}, or your account {vault}.",
         voices=["Coin doesn't wander off in the night. Sheep do.", "Counted twice, written once."],
@@ -119,7 +119,7 @@ CAST = {
         climb="Their captain's people paid for everything in good silver. My grandmother wore one of their coins on a string until the day she died.",
         highlands="Highrest pays in wool more than in gold. The bank is new; the tally sticks in the Moot House are older than the walls."),
     "highrest_quartermaster": dict(
-        name=QUARTERMASTER, desc="the quartermaster of Highrest", look=(134, 95, 38, 76, 115, 0), craft=True,
+        name=QUARTERMASTER, desc="the quartermaster of Highrest", look=(2057, 0, 0, 0, 0, 0), craft=True,
         place=("xml", "Quartermaster of Highrest"), where="the Quartermaster's store on Ledge Row",
         greet="Supplies, |PLAYERNAME|. Every ounce you carry is an ounce you climb, so buy what you need and not a flask more. Ask for a {trade}, or bring Highland hides and horns and I'll {craft} them into arrows, bolts and potions.",
         voices=["Every ounce you carry is an ounce you climb.", "Strong potions and arrows! Nothing you can't lift!"],
@@ -127,7 +127,7 @@ CAST = {
         climb="Their quartermaster, a man called Sallow, traded us rope for salt. Good rope. Bad salt. He never came back for the rest of his order.",
         highlands="Strong potions only, up here. The great ones take a level-80 stomach, and nobody on this floor has one yet. Don't waste your gold on them below."),
     "highrest_merchant": dict(
-        name=NPC_RENAMES["Merchant of Highrest"], desc="the trader of Highrest", look=(128, 78, 86, 107, 115, 0),
+        name=NPC_RENAMES["Merchant of Highrest"], desc="the trader of Highrest", look=(2054, 0, 0, 0, 0, 0),
         place=("xml", "Merchant of Highrest"), where="the trading house on Winch Lane", giver=True,
         greet="Hello hello, |PLAYERNAME|! Everything I sell came up the winch and everything you sell me goes down it. Rope, shovels, food, fishing gear: ask for a {trade}.",
         voices=["Fresh off the winch! Rope, lamps, bread!", "Prices include the climb!"],
@@ -135,7 +135,7 @@ CAST = {
         climb="My father sold them lamp oil. Eleven casks. He said they burned it like they had somewhere to be.",
         highlands="Salt and iron come up the winch, wool and hides go down. When the winch stops, Highrest eats cheese until it starts again."),
     "highrest_outfitter": dict(
-        name=OUTFITTER, desc="the outfitter of Highrest", look=(137, 79, 62, 113, 95, 0),
+        name=OUTFITTER, desc="the outfitter of Highrest", look=(2055, 0, 0, 0, 0, 0),
         place=("xml", "Outfitter of Highrest"), where="the outfitter and tailor's shop on Winch Lane",
         greet="Hides, horns, plumes and stings, |PLAYERNAME|: I buy everything this floor grows on its beasts, and the gear its cutthroats steal. Ask for a {trade}.",
         voices=["I buy hides, horns and plumes!", "A grazer horn takes a polish. A cat's pelt takes patience."],
@@ -143,7 +143,7 @@ CAST = {
         climb="They came up in Floor 1 wool and froze. My grandmother sold them hides; they left wearing half the Downs.",
         highlands="Grazer horn takes a polish, strider plume takes a dye, and a ridge cat's pelt takes nothing but patience. Blight wasp stings: wear gloves."),
     "highrest_priest": dict(
-        name=NPC_RENAMES["Priest of Highrest"], desc="the keeper of Highrest's temple", look=(141, 0, 86, 86, 0, 0),
+        name=NPC_RENAMES["Priest of Highrest"], desc="the keeper of Highrest's temple", look=(2056, 0, 0, 0, 0, 0),
         place=("xml", "Priest of Highrest"), kind="priest", where="Highrest Temple, in the lap of the Crown",
         greet="Be still a moment, |PLAYERNAME|. The Crown keeps the wind off. I can {heal} you, and pray the {blessings} over you.",
         voices=["The wind takes, the Crown shelters.", "A flower for the Fallen when the herds come home."],
@@ -151,7 +151,7 @@ CAST = {
         climb="Some of them lie in the Fallen's Rest, between Rimside and the crags. We tend the stones still. Nobody remembers which stone is whose.",
         highlands="The wind off the mesas carries for miles up here. The herders read it like a calendar: from the north, bring the herds down; from the south, sleep in."),
     "highrest_scout": dict(
-        name=SCOUT, desc="the scout of Highrest's north gate", look=(129, 58, 63, 58, 114, 0), giver=True,
+        name=SCOUT, desc="the scout of Highrest's north gate", look=(2060, 0, 0, 0, 0, 0), giver=True,
         place=("xml", "Scout of Highrest"), where="Highrest's north gate, where the Pass road leaves town",
         greet="North gate. {quest}, {report}, or keep walking, |PLAYERNAME|.",
         voices=["Pass road's open. Mind the bulls.", "Eyes north."],
@@ -159,7 +159,7 @@ CAST = {
         climb="They went north through the Pass, the ones who could. Nobody came back down it. Nobody ever does.",
         highlands="The Pass is the only way up. Something with one horn keeps it. You'll hear it before you see it."),
     "highrest_innkeeper": dict(
-        name="Innkeeper Morwen", desc="the innkeeper of the Tethered Ram", look=(136, 78, 96, 59, 115, 0), giver=True,
+        name="Innkeeper Morwen", desc="the innkeeper of the Tethered Ram", look=(2053, 0, 0, 0, 0, 0), giver=True,
         place=("point", "f2_npc_innkeeper"), where="the Tethered Ram, the inn at the top of the Switchback, behind the bar",
         greet="Come in out of the wind, |PLAYERNAME|! Mutton stew, barley bread and a seat by the fire. Ask for a {trade}, a {quest}, or have a look at the climbers' {board} by the door.",
         voices=["Stew's hot and the fire's lit!", "Chalk your name on the board, climber!"],
@@ -168,7 +168,7 @@ CAST = {
         highlands="Mutton stew, barley bread and the cheese from the folds: that's Highland cooking. Everything else is salt and hope.",
         talk=[(("board",), "The climbers' board, by the door. Every climber who reaches Highrest chalks a line on it, and the oldest line nobody touches. Read it.")]),
     "highrest_smith": dict(
-        name="Smith Garrow", desc="the smith of Highrest's forge", look=(143, 78, 76, 115, 95, 0), gear=True,
+        name="Smith Garrow", desc="the smith of Highrest's forge", look=(2062, 0, 0, 0, 0, 0), gear=True,
         place=("point", "f2_npc_smith"), where="the Forge, in the middle forge room",
         greet="Mind the sparks, |PLAYERNAME|. I work to the same book as the weaponsmiths below: bring shards and I'll {upgrade} your Spirebound weapon or armour, {reforge}, {retune}, {refine}, {salvage} or {replace}. Or ask for a {trade}.",
         voices=["Mind the sparks!", "Highland ore's half slag. Bring me something better."],
@@ -176,7 +176,7 @@ CAST = {
         climb="Their smith worked this forge for a month. There's still a dent in my anvil from his hammer. Bigger hammer than mine, and I've a big hammer.",
         highlands="Ore comes up the winch from the Downs' old diggings, and it's half slag. The good iron on this floor walks around on four legs wearing horns."),
     "highrest_armourer": dict(
-        name="Armourer Brisa", desc="the armourer of Highrest's forge", look=(139, 113, 38, 76, 96, 0), giver=True,
+        name="Armourer Brisa", desc="the armourer of Highrest's forge", look=(2049, 0, 0, 0, 0, 0), giver=True,
         place=("point", "f2_npc_armourer"), where="the Forge, in the east forge room",
         greet="Armour for the horns and the wind, |PLAYERNAME|. Ask for a {trade}, or for a {quest} if you've the nerve to prove yourself on your own ground.",
         voices=["Horns, not teeth! Dress for both ends!", "Leather, chain, brass!"],
@@ -184,7 +184,7 @@ CAST = {
         climb="Their shield-bearers left a stack of broken shields behind the forge. Horns went clean through. I keep them to show customers.",
         highlands="Up here it's horns, not teeth. Every beast on the Highlands wants to put something through you; the trick is being somewhere else when it does."),
     "highrest_runewright": dict(
-        name="Runewright Tesk", desc="the runewright of Highrest", look=(130, 95, 113, 114, 76, 0), giver=True,
+        name="Runewright Tesk", desc="the runewright of Highrest", look=(2059, 0, 0, 0, 0, 0), giver=True,
         place=("point", "f2_npc_runewright"), where="the Runewright's shop on Wool Lane, behind the counter",
         greet="Ah. Hm. Yes, |PLAYERNAME|. Blank runes, wands, rods, and the Verdant Waycrystal, if you want the Highlands to remember where home is. Ask for a {trade}. Or a {quest}, if you're going anywhere dangerous.",
         voices=["Verdant Waycrystals! Hold it still and it knows the way!", "Blank runes, freshly cut."],
@@ -192,7 +192,7 @@ CAST = {
         climb="They carried no crystals; there were none then. Imagine climbing this high with no way home. Then imagine choosing it.",
         highlands="Hold a Verdant Waycrystal still for three breaths and it takes you to Highrest, or to the gate of a ground you're strong enough for. It does nothing in a fight. Nothing at all. I've had complaints."),
     "highrest_stablehand": dict(
-        name="Stablehand Wyn", desc="the keeper of Highrest's stable", look=(137, 58, 68, 109, 115, 0),
+        name="Stablehand Wyn", desc="the keeper of Highrest's stable", look=(2063, 0, 0, 0, 0, 0),
         place=("point", "f2_npc_stablemaster"), where="the stable yard on Tally Lane",
         greet="Oh! A visitor. Hello, |PLAYERNAME|. The {stable}'s shut, I'm afraid. I keep it swept anyway.",
         voices=["Stalls swept, water fresh.", "One day this yard will be the busiest in town."],
@@ -201,7 +201,7 @@ CAST = {
         highlands="No Highland beast has ever carried a rider. Not yet. Some of the herders swear a grazer could be gentled to it, if anyone had the patience.",
         talk=[(("stable", "stables", "mount", "mounts", "ride", "riding", "horse"), "Shut, for now. No beast on the Highlands has been gentled to the saddle yet. When one is, this yard opens first, and I'll be here with the brushes.")]),
     "highrest_ropemaker": dict(
-        name="Ropemaker Iwan", desc="the ropemaker of the Ropewalk", look=(128, 58, 79, 109, 115, 0),
+        name="Ropemaker Iwan", desc="the ropemaker of the Ropewalk", look=(2058, 0, 0, 0, 0, 0),
         place=("point", "f2_npc_ropemaker"), where="the Ropewalk, the long shed on Rimside",
         greet="Forty paces of rope, |PLAYERNAME|, laid right here, twisted tight. Buy the rope before the boots. Ask for a {trade}.",
         voices=["Buy the rope before the boots!", "Forty paces, laid and twisted!"],
@@ -209,7 +209,7 @@ CAST = {
         climb="My grandfather laid rope for the First Climb: forty paces for every climber. One coil was never collected.",
         highlands="Every cliff on this floor has a rope on it somewhere. If it's frayed, it isn't mine."),
     "highrest_woolfactor": dict(
-        name="Woolfactor Petrin", desc="the wool factor of the Old Wool Hall", look=(132, 0, 79, 79, 115, 0), giver=True,
+        name="Woolfactor Petrin", desc="the wool factor of the Old Wool Hall", look=(2065, 0, 0, 0, 0, 0), giver=True,
         place=("point", "f2_npc_woolfactor"), where="the Old Wool Hall, the depot, by the weighing beam",
         greet="Oh. Hello, |PLAYERNAME|. Mind the lockers. Are you here about the wool? Nobody is ever here about the wool. Ask me for a {quest}, if you like.",
         voices=["Two hundred fleeces this season, and no buyer.", "The weighing beam doesn't lie."],
@@ -217,7 +217,7 @@ CAST = {
         climb="The weighing book has a page for them: thirty-six fleeces bought, paid in silver, never collected. I've never known what they wanted with fleeces.",
         highlands="Highrest was a wool town before it was a climbers' town. The fleeces still come in twice a year; the buyers don't."),
     "highrest_shepherdess": dict(
-        name="Shepherdess Nessa", desc="a shepherdess selling cheese in Shearing Square", look=(136, 79, 0, 79, 115, 0),
+        name="Shepherdess Nessa", desc="a shepherdess selling cheese in Shearing Square", look=(2061, 0, 0, 0, 0, 0),
         place=("near", town(41, 27), 4, True), where="the wool stall in Shearing Square",
         greet="Cheese from the folds, |PLAYERNAME|, and mutton fresh down from the Downs. Ask for a {trade}. And I'll buy your meat, if you've been hunting.",
         voices=["Fold cheese! Mutton!", "Fresh from the Downs!"],
@@ -225,7 +225,7 @@ CAST = {
         climb="Gran says one of them married a herder and stayed. Gran says a lot of things. But she says that one a lot.",
         highlands="The herders' camp east of town moves with the herds. If you can't see the smoke, they've gone up the mesas."),
     "highrest_winchmaster": dict(
-        name="Winchmaster Bryce", desc="the master of Highrest's goods winch", look=(134, 78, 58, 58, 76, 0), giver=True,
+        name="Winchmaster Bryce", desc="the master of Highrest's goods winch", look=(2064, 0, 0, 0, 0, 0), giver=True,
         place=("near", (2155, 1271, 7), 4, True), where="the goods winch at the cliff edge, south of town",
         greet="Stand back from the edge, |PLAYERNAME|. And before you ask: no. Climbers are not cargo. Want a {quest}? Then I've a use for you.",
         voices=["Climbers are not cargo!", "Rope's checked every morning. Every morning."],
@@ -233,7 +233,7 @@ CAST = {
         climb="Thirty-six of them, and not one asked to ride the winch. I liked them for that.",
         highlands="The winch drops a hundred and twenty paces. Wool, hides and ore go down; salt and iron come up. Nothing else, and nobody."),
     "highrest_herdsman": dict(
-        name="Herdsman Cadoc", desc="a herdsman of the Highlands", look=(143, 58, 79, 79, 115, 0), giver=True,
+        name="Herdsman Cadoc", desc="a herdsman of the Highlands", look=(2052, 0, 0, 0, 0, 0), giver=True,
         place=("near", "f2_herders_camp", 6, False), where="the herders' camp, east of Highrest on the Shelf",
         greet="Mm. {quest}, climber? Or just warming your hands, |PLAYERNAME|?",
         voices=["Easy now. Easy.", "Wind's turning."],

@@ -49,7 +49,7 @@ NPCS = {
         voices=["Sharp steel! Fair prices!"],
         shop=shop_rows("hearthgate_weaponsmith")),
     "hearthgate_junk_trader": dict(
-        name="Trader Osric", desc="the trader of the Hearth", look=(129, 95, 116, 121, 115, 0),
+        name="Trader Osric", desc="the trader of the Hearth", look=(2033, 0, 0, 0, 0, 0),
         greet="Back from the field, |PLAYERNAME|? I buy nearly everything monsters drop: gear, hides, gems, odds and ends. Ask for a {trade} and sell me your loot.",
         voices=["I buy loot! Bring me everything!", "Gear, hides, gems: I pay in gold!"],
         shop=[(n, i, None, v) for n, i, v in JUNK] + [(n, i, None, v) for n, i, v in dish_rows()]),   # FD4b: dishes, for little
@@ -57,11 +57,11 @@ NPCS = {
     # totally game breaking"): the bank and the town's own prices, at home. They stand inside the house, so only the
     # owner and invited guests can reach them. The housekeeper charges the Quartermaster's prices and pays Osric's.
     "manor_steward": dict(
-        name="Steward Aldous", desc="the steward of Spire Manor", look=(132, 114, 94, 94, 115, 0),
+        name="Steward Aldous", desc="the steward of Spire Manor", look=(2073, 0, 0, 0, 0, 0),
         greet="Welcome home, |PLAYERNAME|. The manor's accounts are in order: ask about your {balance}, or {deposit} and {withdraw} gold. Your account {vault} is here too.",
         kind="bank", voices=["Everything is in order."]),
     "manor_housekeeper": dict(
-        name="Housekeeper Mirelle", desc="the housekeeper of Spire Manor", look=(136, 95, 86, 67, 115, 0),
+        name="Housekeeper Mirelle", desc="the housekeeper of Spire Manor", look=(2071, 0, 0, 0, 0, 0),
         greet="Good day, |PLAYERNAME|. The pantry is stocked and I'll take the hunt's leavings off your hands: ask for a {trade}.",
         voices=["A place for everything."],
         shop=[("health potion", 266, 50, None), ("mana potion", 268, 56, None),
@@ -71,17 +71,17 @@ NPCS = {
     # HB5 (Jay, 2026-11-28): gold mansions have no special features "except maybe a bank in the big expensive ones":
     # the grand gold mansion's banker, inside the house (owner and guests only)
     "mansion_banker": dict(
-        name="Banker Roswyn", desc="the banker of Crownhill Mansion", look=(136, 78, 94, 94, 115, 0),
+        name="Banker Roswyn", desc="the banker of Crownhill Mansion", look=(2075, 0, 0, 0, 0, 0),
         greet="Welcome to Crownhill, |PLAYERNAME|. The house keeps its own bank: your {balance}, {deposit}, {withdraw} and your account {vault}.",
         kind="bank", voices=["The house accounts are kept."]),
     # HL11: Floor 2's manor (Hornwater Manor) and its grand gold mansion (Ramsfold), maps/floor2_houses.py: the same
     # services as Floor 1's, their own people and voices
     "manor_steward_f2": dict(
-        name="Steward Bramwell", desc="the steward of Hornwater Manor", look=(128, 78, 58, 58, 76, 0),
+        name="Steward Bramwell", desc="the steward of Hornwater Manor", look=(2074, 0, 0, 0, 0, 0),
         greet="You're home, |PLAYERNAME|, and the river's high. The accounts stand ready: your {balance}, {deposit} and {withdraw} gold, and your account {vault}.",
         kind="bank", voices=["The books balance. The river doesn't care, but the books do."]),
     "manor_housekeeper_f2": dict(
-        name="Housekeeper Tansy", desc="the housekeeper of Hornwater Manor", look=(136, 59, 86, 76, 115, 0),
+        name="Housekeeper Tansy", desc="the housekeeper of Hornwater Manor", look=(2072, 0, 0, 0, 0, 0),
         greet="Mind the flagstones, |PLAYERNAME|, they're fresh-scrubbed. The pantry's full and I'll take what the hunt left you: ask for a {trade}.",
         voices=["Herbs from the kitchen garden, potions from the cellar."],
         shop=[("health potion", 266, 50, None), ("mana potion", 268, 56, None),
@@ -89,7 +89,7 @@ NPCS = {
               ("arrow", 3447, 1, None), ("bolt", 3446, 2, None), ("bread", 3600, 4, None)]
         + [(n, i, None, v) for n, i, v in JUNK if i not in (266, 268, 236, 237, 3447, 3446, 3600)]),
     "mansion_banker_f2": dict(
-        name="Banker Odran", desc="the banker of Ramsfold Mansion", look=(132, 95, 38, 76, 115, 0),
+        name="Banker Odran", desc="the banker of Ramsfold Mansion", look=(2076, 0, 0, 0, 0, 0),
         greet="Ramsfold keeps its own strongbox, |PLAYERNAME|: your {balance}, {deposit}, {withdraw} and your account {vault}.",
         job="I keep Ramsfold's strongbox. The family's coin, the tenants' rents, and yours, if you bank here: herders pay in fleeces, I pay in gold.",
         kind="bank", voices=["Count twice, herd once."]),
@@ -103,11 +103,11 @@ NPCS = {
         greet="Mrrrow. (Marmalade blinks slowly at you: the highest honour a cat gives.)",
         voices=["Mrrp.", "Purrrr..."]),
     "hearthgate_banker_branch": dict(
-        name="Banker Ansel", desc="the banker of the north wall", look=(132, 115, 76, 35, 116, 0),
+        name="Banker Ansel", desc="the banker of the north wall", look=(2043, 0, 0, 0, 0, 0),
         greet="The north-wall branch of the bank, |PLAYERNAME|. Your {balance}, {deposit}, {withdraw} and your account {vault}, all here too.",
         kind="bank", voices=["Banking, near the shops."]),
     "hearthgate_fletcher": dict(
-        name="Fletcher Tamsin", desc="the fletcher", look=(137, 59, 63, 58, 114, 0),
+        name="Fletcher Tamsin", desc="the fletcher", look=(2031, 0, 0, 0, 0, 0),
         greet="Arrows, bolts and spears, |PLAYERNAME|. Bring materials and I'll {craft} better ones. Nobody conjures them in this tower, so I never run out of customers. Ask for a {trade}.",
         voices=["Fresh-cut arrows!", "Bolts, a hundred at a time!"],
         shop=shop_rows("hearthgate_fletcher") + [("quiver", 35562, 150, None)]),
@@ -126,22 +126,22 @@ NPCS = {
         # the Verdant one is the fare up to Highrest (R10b: tools/crystals.py FARE_TOWNS)
         shop=[("blank rune", 3147, 10, None)] + shop_rows("hearthgate_runewright") + crystals.fare_rows()),
     "hearthgate_tailor": dict(
-        name="Tailor Quill", desc="the tailor", look=(128, 95, 113, 114, 76, 0),
+        name="Tailor Quill", desc="the tailor", look=(2044, 0, 0, 0, 0, 0),
         greet="Good cloth for the climb, |PLAYERNAME|, and strong bags to carry your loot home. Bring furs and cloth and I'll {craft} you a hunter's outfit. Ask for a {trade}.",
         voices=["Bags! Backpacks! Sturdy and cheap!"],
         shop=[("bag", 2853, 4, None), ("backpack", 2854, 20, None), ("jacket", 3561, 12, 1), ("coat", 3562, 30, 3)]
         + shop_rows("hearthgate_tailor")),
     "hearthgate_postmaster": dict(
-        name="Postmaster Hobb", desc="the postmaster", look=(128, 76, 94, 94, 114, 0),
+        name="Postmaster Hobb", desc="the postmaster", look=(2046, 0, 0, 0, 0, 0),
         greet="Letters and parcels, |PLAYERNAME|. Write the name on a label, put it in the parcel and drop it in a mailbox. Ask for a {trade}.",
         voices=["Parcels go anywhere in the tower!"],
         shop=[("parcel", 3503, 15, None), ("label", 3507, 1, None), ("letter", 3505, 8, None)]),
     "hearthgate_broker": dict(
-        name="Broker Nell", desc="the market broker", look=(136, 95, 113, 114, 76, 0),
+        name="Broker Nell", desc="the market broker", look=(2037, 0, 0, 0, 0, 0),
         greet="The market, |PLAYERNAME|: open it from any depot locker. Post what you want to sell or buy, and other climbers will deal with you even when you're away.",
         voices=["Buy low, sell to a climber in a hurry."]),
     "hearthgate_innkeeper": dict(
-        name="Innkeeper Roan", desc="the innkeeper of Hearthgate", look=(128, 78, 96, 59, 115, 0),
+        name="Innkeeper Roan", desc="the innkeeper of Hearthgate", look=(2032, 0, 0, 0, 0, 0),
         greet="Welcome to the Lantern & Lark, |PLAYERNAME|. Food and drink, a word on {cooking}, or ask me where to {hunt}. Ask for a {trade}: I'll buy the meat and ham you bring back from the hunt, too.",
         voices=["Hot food! Cold ale!"],
         # words this NPC answers before the hunt advice: (words that trigger it, what it says)
@@ -149,11 +149,11 @@ NPCS = {
         # party playtest 2026-11-26 (hand-off P2-6): looted meat and ham filled a tank's capacity and nobody bought it
         shop=[("bread", 3600, 4, None), ("ham", 3582, 8, 3), ("meat", 3577, 5, 2), ("cheese", 3607, 6, None), ("fish", 3578, 6, None)]),
     "hearthgate_coachman": dict(
-        name="Coachman Ferro", desc="the coachman", look=(128, 58, 68, 109, 115, 0),
+        name="Coachman Ferro", desc="the coachman", look=(2045, 0, 0, 0, 0, 0),
         greet="Need a ride, |PLAYERNAME|? I drive to {Millcross} and back to {Hearthgate}.",
         kind="travel", voices=["Carriage leaving soon!"]),
     "millcross_coachman": dict(
-        name="Coachwoman Dara", desc="the Millcross coachwoman", look=(136, 58, 68, 109, 115, 0),
+        name="Coachwoman Dara", desc="the Millcross coachwoman", look=(2070, 0, 0, 0, 0, 0),
         greet="Back to the city, |PLAYERNAME|? I drive to {Hearthgate}.",
         kind="travel", voices=["Carriage to Hearthgate!"]),
     "millcross_innkeeper": dict(
@@ -162,7 +162,7 @@ NPCS = {
         voices=["Stew's hot!", "Climbers eat free if they bring the boars home. Well, nearly free."],
         shop=[("bread", 3600, 4, None), ("ham", 3582, 8, 3), ("meat", 3577, 5, 2), ("cheese", 3607, 6, None)]),
     "hearthgate_housewright": dict(
-        name="Housewright Orla", desc="the housewright", look=(128, 58, 68, 109, 115, 0),
+        name="Housewright Orla", desc="the housewright", look=(2048, 0, 0, 0, 0, 0),
         # housing design 10 (Jay, 2026-11-28: "there is a shop that sells house decor and its a big thing for players to
         # decorate their house their own way"): gold houses come bare, so Orla sells a wide range for gold. Ordinary Tibia
         # furniture keeps its Tibia names.
@@ -190,7 +190,7 @@ NPCS = {
               ("green bed kit", 831, 500, None), ("yellow bed kit", 832, 500, None), ("red bed kit", 833, 500, None), ("blue bed kit", 834, 500, None),
               ("harp kit", 2808, 5000, None), ("piano kit", 2807, 8000, None)]),
     "hearthgate_armorer": dict(
-        name="Armorer Hesta", desc="the armorer", look=(139, 113, 38, 76, 96, 0),
+        name="Armorer Hesta", desc="the armorer", look=(2030, 0, 0, 0, 0, 0),
         greet="Armor keeps climbers breathing, |PLAYERNAME|. Ask for a {trade}.",
         voices=["Leather, chain, brass! Get armored!"],
         shop=shop_rows("hearthgate_armorer")),
@@ -218,6 +218,13 @@ local function creatureSayCallback(npc, player, type, msg)
 	local pid = player:getId()
 	for i, r in ipairs(ROUTES) do
 		if MsgContains(msg, r[1]) and WorldPoints and WorldPoints[r[2]] then
+			-- (FB4, 2026-12-23) a coach never sells a ride to the town it stands in
+			local here, dest = npc:getPosition(), WorldPoints[r[2]]
+			if here.z == dest.z and math.max(math.abs(here.x - dest.x), math.abs(here.y - dest.y)) <= 40 then
+				npcHandler:say("We're there already. Say {route} to hear where I drive.", npc, player)
+				npcHandler:setTopic(pid, 0)
+				return true
+			end
 			npcHandler:say("To " .. r[1] .. " for " .. r[3] .. " gold? Climb in and say {yes}.", npc, player)
 			npcHandler:setTopic(pid, i)
 			return true

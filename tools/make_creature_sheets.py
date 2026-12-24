@@ -79,7 +79,21 @@ NEW_LOOKS = {"vanguard": 2001, "ranger": 2002, "arcanist": 2003, "mystic": 2004,
              # the Fell Pony, Floor 2's first mount, tacked (Jay, 2026-12-11, on the east frame: "yes on the pony. lets
              # give it a shot, animated it and import it and see how it looks in game"): art/studio/fell_pony_c, placed
              # like the animals. tools/gen_mounts.py points the Dun Fell Pony at this look.
-             "fell_pony_c": 2359}
+             "fell_pony_c": 2359,
+             # PL5, the NPCs of Floors 1 and 2 in our own looks (Jay: approve pl5-first-ten-npcs-round2): people, placed like people (the 8 px shift)
+             "npc_ketta": 2029, "npc_hesta": 2030, "npc_tamsin": 2031, "npc_roan": 2032, "npc_osric": 2033,
+             "npc_rhen": 2034, "npc_halsey": 2035, "npc_gimble": 2036, "npc_nell": 2037, "npc_maren": 2038,
+             "npc_teodric": 2039, "npc_lysa": 2040, "npc_corwin_minstrel": 2041, "npc_wenna": 2042, "npc_ansel": 2043,
+             "npc_quill": 2044, "npc_ferro": 2045, "npc_hobb": 2046, "npc_odo": 2047, "npc_orla": 2048,
+             "npc_brisa": 2049, "npc_hollis": 2050, "npc_odila": 2051, "npc_cadoc": 2052, "npc_morwen": 2053,
+             "npc_gethin": 2054, "npc_rhosyn": 2055, "npc_anwen": 2056, "npc_tavish": 2057, "npc_iwan": 2058,
+             "hired_shieldbearer": 2215, "hired_mender": 2216, "hired_striker": 2217, "npc_tesk": 2059, "npc_lowen": 2060,
+             "npc_nessa": 2061, "npc_garrow": 2062, "npc_wyn": 2063, "npc_bryce": 2064, "npc_petrin": 2065,
+             "npc_doral": 2066, "npc_ysolde": 2067, "npc_reyne": 2068, "npc_marrow": 2069, "npc_dara": 2070,
+             "npc_mirelle": 2071, "npc_tansy": 2072, "npc_aldous": 2073, "npc_bramwell": 2074, "npc_roswyn": 2075,
+             "npc_odran": 2076, "npc_brannagh": 2077, "npc_corlo": 2078, "npc_isla": 2079, "npc_odell": 2080,
+             "staff_cook_m": 2081, "staff_cook_f": 2082, "staff_doorkeeper_m": 2083, "staff_doorkeeper_f": 2084, "staff_bard_m": 2085,
+             "staff_bard_f": 2086, "staff_gardener_m": 2087, "staff_gardener_f": 2088}
 
 
 # approved corpses (art/CORPSE_RULES.md) -> the spare Tibia corpse chain they reskin in the client: four items

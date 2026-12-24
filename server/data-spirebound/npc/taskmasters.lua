@@ -7,6 +7,12 @@ local LOOKS = {
 	{ lookType = 137, lookHead = 95, lookBody = 76, lookLegs = 114, lookFeet = 115, lookAddons = 1 },
 }
 
+-- looks of our own (PL5), by floor; the floors not listed keep LOOKS
+local OWN = {
+	[2] = { lookType = 2066, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0 },
+	[1] = { lookType = 2034, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0 },
+}
+
 -- each taskmaster's own answer to "job" (Floor 2 first walk, 2026-12-08: Doral had none)
 local JOBS = {
 	[1] = "I keep the Hearth's task board: who hunts what, and who gets paid for it.",
@@ -27,7 +33,7 @@ for floor, npcName in pairs(SpireTasks.MASTERS) do
 	npcConfig.maxHealth = npcConfig.health
 	npcConfig.walkInterval = 0
 	npcConfig.walkRadius = 0
-	npcConfig.outfit = LOOKS[(floor - 1) % #LOOKS + 1]
+	npcConfig.outfit = OWN[floor] or LOOKS[(floor - 1) % #LOOKS + 1]
 	npcConfig.flags = { floorchange = false }
 
 	local keywordHandler = KeywordHandler:new()

@@ -8,7 +8,7 @@ npcConfig.health = 100
 npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 2000
 npcConfig.walkRadius = 1  -- NPCs only listen within 3 tiles: 1 behind a counter + 1 step keeps a player at the counter in earshot
-npcConfig.outfit = { lookType = 139, lookHead = 113, lookBody = 38, lookLegs = 76, lookFeet = 96, lookAddons = 0 }
+npcConfig.outfit = { lookType = 2030, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0 }
 npcConfig.flags = { floorchange = false }
 npcConfig.voices = {
 	interval = 45000, -- G12b: about once every 3 minutes, like the townsfolk (was every 30-50 s: the Hearth never went quiet)

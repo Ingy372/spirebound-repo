@@ -8,7 +8,7 @@ npcConfig.health = 100
 npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 0
 npcConfig.walkRadius = 0
-npcConfig.outfit = { lookType = 139, lookHead = 96, lookBody = 95, lookLegs = 114, lookFeet = 95, lookAddons = 0 }
+npcConfig.outfit = { lookType = 2029, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0 }
 npcConfig.flags = { floorchange = false }
 
 local keywordHandler = KeywordHandler:new()
