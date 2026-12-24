@@ -1178,6 +1178,25 @@
    ],
    "seconds": 2.8,
    "length": 1700
+  },
+  {
+   "name": "409b_skybrand",
+   "order": 409.5,
+   "class": "A",
+   "title": "Skybrand",
+   "says": "Skybrand (Arcanist, level 70): the fire warning on every tile, then the rock fall",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "skybrand",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 4.2,
+   "length": 3000
   }
  ],
  "scene": {
