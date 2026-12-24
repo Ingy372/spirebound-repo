@@ -3,20 +3,24 @@
  "steps": [
   "Papers and keepsakes that move: change the 'item' number in the listed rows; add each new item to data/item_spares.json through SPARE_LIKE-style entries (new -> old) so it keeps the old item's entry; add old -> new to old_copies.lua for keepsakes already handed out.",
   "Fish: the six Floor 1 rows in lib/spirebound/fishing.lua and garden.lua POND_FISH take the new numbers; each new item copies its old fish's entry (data/item_spares.json) and needs the old fish's line in the engine's foods list so it feeds the same; add a rename so it reads by its fish name; fish already in bags stay ordinary Tibia fish (no mark tells a Hearth Minnow from a bought fish). Floor 2's named fish share the same six Tibia fish and have no pictures yet: they keep Tibia's until drawn.",
-  "Check anything that buys, cooks or asks for fish by number (shops, recipes, quests) and add the new numbers beside the old."
+  "Check anything that buys, cooks or asks for fish by number (shops, recipes, quests) and add the new numbers beside the old.",
+  "Before moving the papers: read the engine scripts that name 641, 637 and 638. Fish: an in-game test for each (eats the same, sells and cooks the same), the lead's word 2026-12-24."
  ],
  "held": [
   {
    "icon": "item_sunken_purse",
-   "why": "The sunken purse is not an item: the catch hands over a platinum coin and the message calls it a purse. The picture needs a real purse item (open it for the coin) before it can be installed: a design choice."
+   "why": "The sunken purse is not an item: the catch hands over a platinum coin and the message calls it a purse. The picture needs a real purse item (open it for the coin) before it can be installed: a design choice.",
+   "decided": "The lead, 2026-12-24: stays held as a drawn spare."
   },
   {
    "icon": "item_horn_brew",
-   "why": "Horn brew is a recipe name: Quartermaster Tavish hands over 20 ordinary strong health potions. An own item would stop them stacking with strong potions and would rename a Tibia item (Q85 keeps Tibia names). Recommended: no own item."
+   "why": "Horn brew is a recipe name: Quartermaster Tavish hands over 20 ordinary strong health potions. An own item would stop them stacking with strong potions and would rename a Tibia item (Q85 keeps Tibia names). Recommended: no own item.",
+   "decided": "The lead, 2026-12-24: no own item; taken off Jay's sheet."
   },
   {
    "icon": "item_crown_draught",
-   "why": "Same as horn brew, for strong mana potions."
+   "why": "Same as horn brew, for strong mana potions.",
+   "decided": "The lead, 2026-12-24: no own item; taken off Jay's sheet."
   }
  ],
  "rows": [

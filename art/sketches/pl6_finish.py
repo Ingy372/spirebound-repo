@@ -2566,9 +2566,11 @@ def _(s):
     s.poly([(12, 16.6), (13, 7), (16, 9.6), (18, 7.6), (20, 11), (21.6, 18.6)], WETMUD, lo=1, hi=5)   # the raised sail
     s.px(path([(14, 9), (14, 15)]) + path([(17, 10), (18, 16)]), WETMUD, 0).o(ol=False)     # its rays
     s.px([(15, 11), (19, 12), (16, 14)], GLASSBLUE, 6).o(ol=False)                          # its blue flecks
-    for x in (4.6, 8.6):                                                                    # the bulging eyes
-        s.ell(x, 14.0, 2.4, 2.6, STRAW, lo=4, hi=7)
-        s.px([(round(x), 14), (round(x), 13)], FELT, 0).o(ol=False)
+    for x in (4, 10):                                                                       # the bulging eyes, a gap between
+        s.ell(x, 13.6, 2.2, 2.4, WETMUD, lo=3, hi=6)
+        s.px([(x - 1, 12), (x, 12), (x + 1, 12), (x - 1, 13)], ASHWHITE, 6).o(ol=False)        # the pale rim, lit from the left
+        s.px([(x + 1, 13), (x - 1, 14), (x, 14), (x + 1, 14)], WETMUD, 3).o(ol=False)
+        s.px([(x, 13)], FELT, 0).o(ol=False)                                               # the pupil
     s.px(path([(2, 21), (7, 22)]), WETMUD, 0).o(ol=False)                                   # the wide mouth
     s.poly([(8, 23), (12, 23.6), (9, 28.6), (4, 29.6), (5, 27.6)], WETMUD, lo=2, hi=6)      # the near arm
     s.px([(3, 30), (5, 30), (7, 29)], WETMUD, 7)                                            # its fingers
@@ -2661,8 +2663,9 @@ def _(s):
 
 B17 = ["first climb record page", "first climb unsent letter", "first climb watch log", "seal of the archive",
        "teodric's watch whistle", "agna's flour scoop", "pay chest lock", "rearguard's inkwell", "monument rubbing", "sunken purse"]
-B18 = ["hearth minnow", "river perch", "silver carp", "mudskipper", "golden trout", "moonscale eel", "horn brew",
-       "crown draught", "mastery respec scroll"]
+# The horn brew and crown draught are drawn but shown to nobody: they are recipe names for ordinary strong potions
+# (the lead, 2026-12-24: no own item), so their pictures would never show.
+B18 = ["hearth minnow", "river perch", "silver carp", "mudskipper", "golden trout", "moonscale eel", "mastery respec scroll"]
 BORROWS.update({"first climb record page": 2815, "first climb unsent letter": 2818, "first climb watch log": 2821,
                 "seal of the archive": 2834, "teodric's watch whistle": 12602, "agna's flour scoop": 3468, "pay chest lock": 29992,
                 "rearguard's inkwell": 3509, "monument rubbing": 2815, "sunken purse": 3035, "hearth minnow": 3578,
@@ -2670,7 +2673,7 @@ BORROWS.update({"first climb record page": 2815, "first climb unsent letter": 28
                 "horn brew": 236, "crown draught": 237, "mastery respec scroll": 28650})
 BATCHES["batch17"] = ("Batch 17: the First Climb's papers, the Seal of the Archive, reward keepsakes and the sunken purse", B17,
                       [x for n in B17 for x in (BORROWS[n], n)])
-BATCHES["batch18"] = ("Batch 18: Floor 1's six fish, Floor 2's two brews and the Mastery Respec Scroll", B18,
+BATCHES["batch18"] = ("Batch 18: Floor 1's six fish and the Mastery Respec Scroll", B18,
                       [x for n in B18 for x in (BORROWS[n], n)])
 
 
