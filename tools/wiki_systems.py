@@ -251,7 +251,7 @@ class Pages:
         w = self.w
         if iid in w.items and w.items[iid].get("name") and w.items[iid]["name"].lower() in w.item_pages:
             return w.item_icon(iid) + w.link_item(iid)
-        return e(fallback or w.items.get(iid, {}).get("name") or f"item {iid}")
+        return w.item_icon(iid) + e(fallback or w.items.get(iid, {}).get("name") or f"item {iid}")   # (its picture even with no page)
 
     def ground(self, gid):
         return self.w.link_place(gid) if gid in self.w.place_by_id else e(gid.replace("_", " ").title())

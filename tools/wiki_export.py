@@ -45,6 +45,23 @@ def own_icon_hashes() -> set:
     return {hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT / "art" / "output").glob("*/icon.png")}
 
 
+def house_set_files() -> set:
+    """The house set pictures the wiki cut from our own sheets (gen_wiki.house_set_picture): ours when they match pixel
+    for pixel what the sheets give now."""
+    import io
+    sys.path.insert(0, str(ROOT / "tools"))
+    import gen_wiki
+    out = set()
+    folder = ROOT / "website" / "public" / "wiki" / "img"
+    for p in gen_wiki.house_set_pieces():
+        f = folder / f"h{p['item']}.png"
+        if f.exists():
+            from PIL import Image
+            if list(Image.open(f).convert("RGBA").getdata()) == list(gen_wiki.house_set_picture(p["sprite"]).getdata()):
+                out.add(f.name)
+    return out
+
+
 def names_from_pages(src: Path) -> dict:
     """picture file -> the name of the thing it shows, read from the page whose portrait it is."""
     out = {}
@@ -97,12 +114,16 @@ def export(out: Path = OUT) -> dict:
     report = {"ours": [], "tibia": [], "pages": 0}
     # ---- pictures: ours stay, Tibia's become name tiles
     own = own_icon_hashes()
+    house = house_set_files()
     names = names_from_pages(SRC)
     swap = {}
     for p in sorted((out / "wiki" / "img").glob("*.png")):
         rel = "wiki/img/" + p.name
         if p.name.startswith("i") and hashlib.sha256(p.read_bytes()).hexdigest() in own:
             report["ours"].append((rel, "our own item icon (art/output)"))
+            continue
+        if p.name.startswith("h") and p.name in house:
+            report["ours"].append((rel, "our own house set piece (art/houseset)"))
             continue
         name = names.get(p.name) or ("a creature" if p.name.startswith("c") else "an item")
         svg = p.with_suffix(".svg")

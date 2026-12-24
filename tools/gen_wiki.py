@@ -373,9 +373,18 @@ import floor1_rewards as _rewards  # noqa: E402
 KEEPS = _rewards.QUESTS
 
 
+def keepsake_items() -> dict:
+    """keepsake id -> its item, from the game's reward table (scripts/spirebound/reward_data.lua): PL6 moved several onto
+    items of their own with our pictures (2026-12-24), so the game's numbers win over tools/floor1_rewards.py."""
+    t = read(DATA / "scripts" / "spirebound" / "reward_data.lua")
+    return {k: int(v) for k, v in re.findall(r'\{ id = "(\w+)", name = "[^"]*", item = (\d+)', t)}
+
+
 def keep_text(keep):
     if keep["kind"] == "keepsake":
-        return "the keepsake " + e(_rewards.KEEPSAKES[keep["id"]]["name"]) + " (for your house)"
+        iid = keepsake_items().get(keep["id"])
+        icon = f'<img class="icon" src="wiki/img/i{iid}.png" alt="" loading="lazy">' if iid in ICONS else ""
+        return "the keepsake " + icon + e(_rewards.KEEPSAKES[keep["id"]]["name"]) + " (for your house)"
     if keep["kind"] == "title":
         return f'the title "{e(keep["title"])}"'
     if keep["kind"] == "aura":
@@ -1223,6 +1232,13 @@ class Wiki:
                      + " come furnished with the Spire's own "
                      "house set. Each has a fieldstone hearth, and smoke curls up from its chimney on the roof above, so you "
                      "can pick out the furnished houses from the street.</p>") if _chimney_ready() else ""
+        pieces = house_set_pieces()
+        if furnished and pieces:
+            furnished += ("<h2>The Spire's house set</h2><p>The furnished houses are dressed with pieces of their own, made "
+                          "for the Spire and found nowhere else. Look at one in the game to read it.</p>"
+                          + self.table(["", "Piece", "What it is"], [
+                              [f'<img class="icon" src="wiki/img/h{p["item"]}.png" alt="" loading="lazy">' if p["item"] in HOUSE_PICS else "",
+                               f"<b>{e(p['name'][:1].upper() + p['name'][1:])}</b>", e(p["text"])] for p in pieces]))
         self.add("houses.html", "Houses", "<p>Houses you can own on the open floors. Rent is in gold. "
                  "Houses do things: see the house ladder in the game's guide. Not every house has a garden: the estates, the "
                  "grand gold mansions and Spire Manor do (<code>!garden</code>).</p>" + furnished
@@ -1890,10 +1906,59 @@ def frame(w: Wiki, fname: str, title: str, body: str, kind: str) -> str:
     return page.replace("</body>", '<script src="wiki/search.js"></script></body>', 1)
 
 
+def house_set_pieces() -> list:
+    """The Spire's house set pieces a player can name (HB12 and the ten of 2026-12-24): item, name, plural, text, and the
+    sprite on our own sheets (art/houseset/game/houseset.json; names from data/item_renames_houseset.json). Floor tiles
+    and rug pieces are left out: they are parts of a floor, not pieces."""
+    base = ROOT / "art" / "houseset" / "game"
+    try:
+        man = json.loads((base / "houseset.json").read_text(encoding="utf-8"))
+        names = json.loads((ROOT / "data" / "item_renames_houseset.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    if not man.get("approved"):
+        return []
+    out = []
+    for p in man.get("pieces", []):
+        nm = names.get(str(p.get("item")))
+        if not p["name"].startswith("house_") or p.get("approved") is False or not isinstance(nm, dict):
+            continue
+        out.append({"item": p["item"], "sprite": p["sprite"], "name": nm["name"], "text": nm.get("description", "")})
+    return out
+
+
+def house_set_picture(sprite: int):
+    """A house set piece's first frame, cut from our own sheet (64 px cells, six to a row, 36 to a sheet: make_house_set.py)
+    and trimmed to what is drawn. Our own art, so the exported site keeps it (wiki_export.py asks here)."""
+    from PIL import Image
+    sheet = Image.open(ROOT / "art" / "houseset" / "game" / f"house_set_{sprite // 36}.png").convert("RGBA")
+    k = sprite % 36
+    cell = sheet.crop(((k % 6) * 64, (k // 6) * 64, (k % 6) * 64 + 64, (k // 6) * 64 + 64))
+    box = cell.getbbox()
+    return cell.crop(box) if box else cell
+
+
+def house_set_pictures(out: Path) -> set:
+    done = set()
+    try:
+        for p in house_set_pieces():
+            out.mkdir(parents=True, exist_ok=True)
+            house_set_picture(p["sprite"]).save(out / f"h{p['item']}.png")
+            done.add(p["item"])
+    except Exception as ex:  # noqa: BLE001  no Pillow: the house set is listed without pictures
+        print(f"wiki: no house set pictures ({ex.__class__.__name__})")
+    return done
+
+
+HOUSE_PICS = set()
+
+
 def build(out: Path, released=None) -> Wiki:
-    global ICONS, CREATURES
+    global ICONS, CREATURES, HOUSE_PICS
     w = Wiki(released)
-    ICONS = render_icons(sorted(set(w.item_use) | w.ladder_items()), out / "img")
+    fish = {int(x) for x in re.findall(r"\[(\d+)\] = \d+", re.search(r"SpireFishing\.OWN = \{([^}]*)\}", read(LIB / "fishing.lua")).group(1))}
+    ICONS = render_icons(sorted(set(w.item_use) | w.ladder_items() | fish | set(keepsake_items().values())), out / "img")
+    HOUSE_PICS = house_set_pictures(out / "img")
     CREATURES = render_creatures([m.get("outfit") for m in w.monsters.values() if not w.art.get((m.get("outfit") or {}).get("lookType"))]
                                  + [n["outfit"] for n in w.npcs.values() if not w.art.get(n["outfit"].get("lookType"))], out / "img")
     w.build_monsters()
