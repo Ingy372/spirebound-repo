@@ -41,6 +41,33 @@ TARGETS = {
 # season once the Crowned Aurochs falls, and its outfitter no longer out-pays Floor 1 for plate armour and the steel helmet.
 OPEN_FLOORS = (1, 2, 3)
 SUPPLY_MAX_SHARE = 0.6        # supplies may eat at most 60% of the coins (else hunting there is a loss)
+# Jay, 2026-12-24 ("approve pt3-nf2-nr6-numbers-2026-12-24"; docs/reviews/2026-12-24-pt3-nf2-nr6-numbers.md):
+# - a careful solo Arcanist or Mystic, carrying potions, dies at most SOLO_CASTER_DEATHS_H times an hour on a hunting
+#   ground at its lowest posted level. CASTER_DEATHS holds the night runs' measurements that count (a tester with the
+#   class fixes, potions bought, at the ground's lowest posted level, at least a quarter of an hour on the ground); the
+#   check fails a ground over the limit. Runs with known tester faults (the 6 December runs) are not entered.
+# - Burrow Hills is Floor 1's fast ground on purpose: about 1.5 times the levelling ladder's experience for an
+#   efficient test character (82,500 an hour at level 13 against the model's 53,400, 2026-11-28), about the plan at a
+#   real player's pace. FAST_GROUNDS keeps the note; the ladder check in tools/gen_economy.py still holds its model.
+SOLO_CASTER_DEATHS_H = 1.0
+CASTER_DEATHS = [
+    # (ground id, class, level at the ground, hours on it, deaths, date, night run) -- NF2's level 11 stretch goes here
+]
+FAST_GROUNDS = {"burrow_hills": "Floor 1's fast ground (Jay accepted 2026-12-24): about 1.5x the ladder for an efficient hunter"}
+
+
+def caster_death_problems(rows=None, camps=None):
+    """The careful solo caster's limit: each measurement at a ground's lowest posted level, over the limit, fails."""
+    rows = CASTER_DEATHS if rows is None else rows
+    out = []
+    for ground, voc, level, hours, deaths, date, run in rows:
+        lo = (camps or {}).get(ground)
+        if lo is not None and level > lo + 1:
+            continue                                 # measured above the ground's lowest posted level: not this limit
+        if hours >= 0.25 and deaths / hours > SOLO_CASTER_DEATHS_H:
+            out.append(f"{ground}: a solo {voc} at level {level} died {deaths / hours:.1f} times an hour ({date}, {run}); "
+                       f"the limit is {SOLO_CASTER_DEATHS_H:g} (Jay, 2026-12-24)")
+    return out
 TASK_GOLD_SHARE = 0.3         # a hunting task pays at most 30% of what the hunting time it takes earns on its floor
 TASK_POINTS = {"camp": 1, "elite": 2, "apex": 3}
 # Jay, 2026-12-23 ("Yes they should pay xp as well"; earlier: testers take tasks because "they give more xp per hour"):
@@ -1257,6 +1284,10 @@ def main(argv):
         problems.append(f"cooking: a Masterwork Floor 1 meal adds {top:.1%} damage, over {gen_depth.MEAL_CEILING_SHARE:.0%} of the gear's {gear_gain:.0%}")
     FOLD_LUA.write_bytes(fold_lua(fold_table()).encode("utf-8"))     # (LF line ends, as the other generated Lua)
     problems += fold_problems()
+    problems += caster_death_problems()
+    # the check proves itself: a planted measurement over the limit must fail and one under it must pass
+    if not caster_death_problems([("planted", "Mystic", 11, 1.0, 3, "-", "-")]) or caster_death_problems([("planted", "Mystic", 11, 1.0, 1, "-", "-")]):
+        problems.append("the careful solo caster's death limit check does not work")
     write(rows, problems, tasks)
     print(f"wrote BALANCE.md, data/balance_floors.csv and tasks_floors.lua ({len(rows)} floors, {len(tasks)} tasks)")
     if WARNINGS:

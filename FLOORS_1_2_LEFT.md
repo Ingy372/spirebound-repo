@@ -11,7 +11,7 @@ Not counted here, as the roadmap's "Not counted in this gate" list says:
 
 J5b's Floor 2 part is done and the rest waits for Floors 3 and up. 6.3 (Portuguese and Spanish) is not in the Floors 1 and 2 list.
 
-## Needs Jay (9)
+## Needs Jay (8)
 
 | Task | What is left |
 |---|---|
@@ -20,8 +20,7 @@ J5b's Floor 2 part is done and the rest waits for Floors 3 and up. 6.3 (Portugue
 | WB2 | Jay picks the Vanguard's face; it then follows the head through all eight walk frames in the client. |
 | FB21 | Boss mechanics on Floors 1 and 2: Jay approves the design; then each boss's mechanics pass an in-game test and a party fights the Axe-Lord with them in the client. |
 | SP1 | The list of stock spell effects to replace goes on the approvals page; nothing changes before Jay answers. |
-| PT3 | Solo pace and Burrow Hills inside `tools/balance.py`'s targets, or Jay accepts the numbers. |
-| NR6 | The yard's rat cellar, the cheese gate and money at levels 2 to 8: each changed and rechecked by the night run, or Jay accepts it. |
+| PT3 | Solo pace inside `tools/balance.py`'s targets: the Ranger's pace and a full level 1 to 35 timing from clean night runs (Burrow Hills accepted as the fast ground, Jay 2026-12-24). |
 | MR2 (with FB1) | The Underkeep: Jay's call on thinning the column hall; then rendered on every level, walk test passes, a real character walks it. |
 | AI2k2 | Alerts on Jay's phone and the Arbiter's off switch from it, on the live host. |
 
@@ -32,7 +31,7 @@ J5b's Floor 2 part is done and the rest waits for Floors 3 and up. 6.3 (Portugue
 | PL2 | Every boss of Floors 1 and 2 killed at its posted level, with a table of kill time, deaths and level beside its plan figure. |
 | PL1 | Every class from the Arrival Yard to level 55 inside the economy plan (night report beside `balance.py` and the economy tables). |
 | NR16 | Level 20 and level 28 band runs with under 4 deaths an hour and every class within 50% of the plan, or the plan changed with the reason. |
-| NF2 | Burrow Hills and Wolf Copse measured for solo Arcanists and Mystics with potions, inside `balance.py`'s limits, or the grounds changed. |
+| NF2 | The night testers' level-11 caster stretch with potions in Burrow Hills and Wolf Copse, inside `balance.py`'s limit of one death an hour (Jay, 2026-12-24), or the grounds changed. |
 | SP2 | Each class's testers cast the new spells (tester rule, coverage line, `night.py selftest`). |
 | 10.4 | Launch-size Floor 1: the N2 rerun meets the target and the new areas are walked in the client. |
 | HL7 | Floor 2's bosses, elites and materials: each fight played on the test copy at Floor 2 levels, and `balance.py --check` passes. |
