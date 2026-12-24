@@ -467,6 +467,12 @@ def raid_party_class(PT, HD):
         def members(self):
             return [self.m[k] for k in self.order if k in self.m]
 
+        def stock_up(self, why, always=False, boss=True):
+            # (lead, 2026-12-24) group-prep hands every member its gear and a boss trip's potions, so the party only
+            # checks them: a member goes to town only when it is short (the night party sends everyone, and the
+            # eight-player Axe-Lord run spent 17 minutes there). Blessings are not bought this way.
+            super().stock_up(why, always=False, boss=boss)
+
         def gather(self, point, label):
             w = HD.wp()
             p = tuple(w[point]) if isinstance(point, str) else tuple(point)
@@ -549,7 +555,7 @@ def group_prep(boss: str, n: int, level: int, tier: int):
     """Before the run, in the database and the temple (as realkit is): the real player of the level, and for Floor 2
     at Highrest's temple with Highrest as home, wearing Floor 2's class quest weapon and armour at that tier (the
     night testers' kit-up gets them on Floor 1 only). The Pilots must be logged out; nothing here goes near a boss."""
-    out = [realkit(level, n)]
+    out = [ensure_ways_open(), realkit(level, n)]
     fit = wearable_tier(GROUP_BOSSES[boss]["floor"], level, tier)
     if fit != tier:
         out.append(f"gear tier {tier} needs a higher level than {level}: tier {fit} given instead")
@@ -625,6 +631,48 @@ def open_ways(floor_rec: dict | None = None) -> str:
     return done if floor_rec is not None else "the field bosses of Floors 1 and 2 count as down in the raid database"
 
 
+def raid_ways_rows() -> dict:
+    return dict(ln.split("\t") for ln in raid_sql("SELECT key_name, HEX(value) FROM kv_store WHERE key_name LIKE "
+                                                 "'spirebound-floors.floor-%'").splitlines() if "\t" in ln)
+
+
+def ways_open() -> bool:
+    """True when the raid database already has the field bosses of Floors 1 and 2 down (open_ways would change nothing)."""
+    rows = raid_ways_rows()
+    want = open_ways(dict(rows))
+    return all(rows.get(k, "") == v for k, v in want.items())
+
+
+def ensure_ways_open() -> str:
+    """(lead, 2026-12-24) the Pass seal: two boulders at the labyrinth's foot that go only once Floor 1's labyrinth is
+    recorded open. A rebuilt raid server had lost the record, and four of eight testers stood at the boulders while the
+    other four climbed. open_ways writes the store, which the server keeps in memory, so the raid server is stopped for
+    it and started again (the Pilots must be logged out, as for the rest of group-prep)."""
+    if ways_open():
+        return "the Passes of Floors 1 and 2 are open in the raid database"
+    sh = ROOT / ".local" / "raid_server.sh"
+    sh.write_bytes((ROOT / "tools" / "raid_server.sh").read_bytes().replace(b"\r", b""))
+    tree = ROOT / ".local" / "raid" / "headtree"
+    env = ["env"] + ([f"SPIRE_WIN_REPO={wsl_path(tree)}"] if tree.exists() else []) + \
+          [f"SPIRE_RAID_LOGDIR={wsl_path(ROOT / '.local' / 'raid')}"]
+
+    def server(cmd):
+        r = subprocess.run(["wsl", "-u", "root", "-e"] + env + ["bash", wsl_path(sh), cmd], capture_output=True,
+                           text=True, env=dict(os.environ, MSYS_NO_PATHCONV="1"), timeout=900)
+        return (r.stdout.strip().splitlines() or [""])[-1]
+    server("stop")
+    open_ways()
+    up = server("start")
+    if not ways_open():
+        raise SystemExit("raid_play: the Passes are still closed in the raid database after open-ways")
+    return f"the Passes were closed in the raid database (a rebuild loses them): opened, raid server restarted ({up})"
+
+
+def wsl_path(p: Path) -> str:
+    s = str(p.resolve()).replace("\\", "/")
+    return "/mnt/" + s[0].lower() + s[2:]
+
+
 def group_fight(boss: str, n: int, level: int, planted: bool = False):
     """The whole of one boss measurement by the night testers' rules: all meet in the temple, shop, get blessed and
     form the party there (checked from every client), leave together, wait at the door for everyone and a full tank,
@@ -676,6 +724,10 @@ def group_fight(boss: str, n: int, level: int, planted: bool = False):
                 pt.note("refused", why=f"not ready {why}: the run stops here")
                 raise HD.StopRun()
         w = HD.wp()
+        if not ways_open():
+            # (lead, 2026-12-24) a party that cannot reach the hall is not ready: the run stops before it leaves
+            pt.note("refused", why="not ready: the Pass is sealed in the raid database (run group-prep, which opens it)")
+            raise HD.StopRun()
         if boss == "axe":                       # the Stair Key opened in group-prep: temple, the Pass, the climb
             pt.note("stair_key", storage=pt.key_count())
             ready_up("before the labyrinth")
@@ -853,7 +905,7 @@ def group_selftest() -> bool:
             bad(f"open_ways is not idempotent for {k}")
     # the client side of Jay's rules is there (the testers' session wrote it; these lines are what this relies on)
     pilot = (ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
-    for need in ("local at = c:getName():find('Vanguard') and 90 or 70", "taunt (tank of a boss fight)",
+    for need in ("local at = c:getName():find('Vanguard') and 90 or 70", "if said == 'exeta res' or said == 'rally cry' then rallyHeard[name] = now() end",
                  "local rallied = (rallyHeard[step.leader] or 0) >= stepT", "plan.fair and (plan.fps or 10)"):
         if need not in pilot:
             bad(f"the client no longer has: {need}")
