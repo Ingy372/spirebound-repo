@@ -216,9 +216,42 @@ that they open their backpacks (765d7c36).
 He is meant to be a raid boss (Q78), and four cannot kill him: the best trusted fight left him at 21%. That fits the
 design. **Recommendation: keep his numbers.** The fight to judge is the nine-player one, still to be played.
 
+## Evening (18:30 to 23:10): the boss rooms fixed, and the fights played again
+
+**Boss rooms.** The Crowned Aurochs' fight area now covers his whole hall down to the stair landing, and he is put
+back on his spawn point if he leaves it (993cd5dc). The Horn Brute's covers his basin from the tower's wall down to
+the canyon's mouth, and he is held in it the same way (77ed2efa, 37474d30). In-game tests walk every open tile from
+where players arrive. No boss numbers changed.
+
+**Setup faults found and fixed (tools/raid_play.py).**
+- Level-45 testers were given Floor 2 tier-3 gear, which needs level 46: the game did not count it as held, so all
+  four fought bare-handed. Setup now gives the highest tier the level can wear (7eb14374).
+- The party waited at the Horn Brute's spawn while he stood where an abandoned fight left him: it now walks his basin
+  to find him (426c5c7d).
+- A party that is not ready now stops the run (624fdc86); "shared experience off" is only a warning since the night
+  testers' b2d9757a (the game switches sharing off by itself for idle members).
+- A planted-run switch: `group <boss> <n> <level> --planted` (16d64c34).
+
+**Tester faults found (fixed by the night-run session):** the tank spent all its mana on Rally Cry and never cast a
+damage spell (c6bd659d); party members left the boss to the tank unless he stood within 1 tile of it (0a8ef49f).
+
+| Fight | Result | Time | Deaths | Party damage a second | Trusted |
+|---|---|---|---|---|---|
+| Horn Brute, 4 at 45, fights 1-3 | 1 killed (14 min) | - | 0 / 2 / 0 | 42 / 34 / - | no: bare-handed (and fight 2 short of supplies, fight 3 never found him) |
+| Horn Brute, 4 at 45, armed, fight 4 | killed | 215 s | 0 | 164 | yes |
+| Horn Brute, 4 at 45, armed, fight 5 | 2% left, then lost | 227 s | 0 | 151 | yes until a charge carried him out of his area (fixed) |
+| Horn Brute, 8 at 55 (on the way to the Aurochs) | killed | 3.4 min | 0 | - | yes |
+| Crowned Aurochs, 8 at 55 | 85% left | 9.5 min | 1 (tank) | 29 | no: the seven others never joined (0a8ef49f) |
+| Axe-Lord, 8 at 30, answering the new warnings, run 1 | 30% left | 654 s | 7 | 115, 36 | no: a healer had no Stair Key and was sent out |
+| Axe-Lord, 8 at 30, answering the new warnings, run 2 | 8% left | 685 s | 8 (mostly phase 3) | 197, 69, 33 | yes |
+
+**Readings.** The Horn Brute is easy for four armed level-45 players (about 3.5 to 4 minutes, only the tank under
+pressure). The Axe-Lord on his new mechanics is too hard for eight at level 30 when they answer the warnings: phase 2
+(Come Closer, then Whirl) costs two thirds of the party's damage, the enrage climbs, and phase 3 kills them. The lead
+stopped the planted run until the mechanics are retuned.
+
 ## Still to play
 
-- A trusted Axe-Lord fight with eight: the seven-player one was ready by the rules, but one member froze downstairs.
-- The Crowned Aurochs with eight, once his fight area covers the hall.
-- Three trusted Horn Brute fights with four at level 45.
+- After the Axe-Lord is retuned: eight at level 30 answering the warnings, the same eight ignoring them (planted),
+  then the Crowned Aurochs with eight at level 55.
 - For Jay: Q188 (the party cap is 8; how big is a raid?).
