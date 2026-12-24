@@ -118,25 +118,59 @@ def everyone(steps_for, label, limit=1800):
     return out
 
 
+def _flood(start, targets, lim=400):
+    """Walking distance on one level from start to every tile reached (targets may be unwalkable: reached, not crossed)."""
+    from collections import deque
+    pl, start = planner(), tuple(start)
+    dist_, q = {start: 0}, deque([start])
+    while q:
+        p = q.popleft()
+        if p != start and p in targets and not pl.ok(p):
+            continue
+        for dx, dy in AP.D8:
+            n = (p[0] + dx, p[1] + dy, p[2])
+            if n in dist_ or abs(n[0] - start[0]) > lim or abs(n[1] - start[1]) > lim:
+                continue
+            if pl.ok(n) or n in targets:
+                dist_[n] = dist_[p] + 1
+                q.append(n)
+    return dist_
+
+
 def _connector(here, goal):
     """(hl19 proof, 2026-12-23: a tester on the Bone Mesa, one level above the Downs, walked straight at the Downs and
     stood STUCK all proof) a way between two levels next to each other: the ramp or stairs (waypoints ramp_*, stairs_*,
-    stair_*, ladder_*: the tile on the lower level, as autopilot.plan_steps reads them) that both ends can walk to,
-    the shortest way round first. (point, kind) or None."""
+    stair_*, ladder_*: the tile on the lower level, as autopilot.plan_steps reads them) that both ends walk to, the
+    shortest way round. Every one is looked at (one flood from each end: Highrest's house stairs used to fill the
+    first six tried), and a ramp may face either way (the gorge wall ramp's hill top is south of it, the Bone Mesa's
+    north). (point, kind, where it lands) or None."""
     low = max(here[2], goal[2])
     down = goal[2] > here[2]
     cands = [v for k, v in wp().items() if k.split("_")[0] in ("ramp", "stairs", "stair", "ladder")
-             and not k.endswith(("_src", "_s")) and v[2] == low]
-    cands.sort(key=lambda p: abs(p[0] - here[0]) + abs(p[1] - here[1]) + abs(p[0] - goal[0]) + abs(p[1] - goal[1]))
-    for st in cands[:6]:
-        if down:
-            top, arrive = (st[0], st[1], st[2] - 1), (st[0], st[1] + 1, st[2])
-        else:
-            top, arrive = st, (st[0], st[1] - 1, st[2] - 1)
-        if planner().path(tuple(here), top, allow_end=True, lim=400) is not None \
-                and planner().path(arrive, tuple(goal), allow_end=True, lim=400) is not None:
-            return st, ("down" if down else "up")
-    return None
+             and not k.endswith("_src") and v[2] == low]
+    ends, pl = [], planner()
+    for st in cands:
+        for o in (1, -1):
+            # where it lands, or the tile past it when that is a ramp piece too (the Bone Mesa's foot is two deep); a
+            # landing in the rock (the wrong way round) has no walkable tile there
+            if down:
+                land = [(st[0], st[1] + o * k, st[2]) for k in (1, 2)]
+                top = (st[0], st[1], st[2] - 1)
+            else:
+                land = [(st[0], st[1] - o * k, st[2] - 1) for k in (1, 2)]
+                top = st
+            arrive = next((q for q in land if pl.ok(q)), None)
+            if arrive:
+                ends.append((st, top, arrive))
+    near = _flood(here, {e[1] for e in ends})
+    far = _flood(goal, {tuple(goal)})
+    best = None
+    for st, top, arrive in ends:
+        if top in near and arrive in far:
+            d = near[top] + far[arrive]
+            if best is None or d < best[0]:
+                best = (d, st, arrive)
+    return (best[1], "down" if down else "up", best[2]) if best else None
 
 
 def walk_steps(here, goal, fight=True):
@@ -144,10 +178,8 @@ def walk_steps(here, goal, fight=True):
     if here[2] != goal[2]:
         c = abs(here[2] - goal[2]) == 1 and _connector(here, goal)
         if c:
-            st, kind = c
-            steps = segment_steps(kind, st, here)
-            after = (st[0], st[1] + 1, st[2]) if kind == "down" else (st[0], st[1] - 1, st[2] - 1)
-            return steps + walk_steps(after, goal, fight)
+            st, kind, after = c
+            return segment_steps(kind, st, here) + walk_steps(after, goal, fight)
         return [{"do": "walk", "to": list(goal), "fight": fight, "timeout": 60}]
     path = planner().path(tuple(here), tuple(goal), lim=400, allow_end=True)
     if path is None:
