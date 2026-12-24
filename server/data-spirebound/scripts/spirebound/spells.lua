@@ -166,6 +166,7 @@ KINDS.heal_target = function(row, player, var)
 	local before = target:getHealth()
 	target:addHealth(math.random(mn, mx))
 	fx(target:getPosition(), row.effect)
+	fx(target:getPosition(), looks(row, player).impact2) -- a signature heal's rank look, on the healed character
 	if row.ranks == true then -- SP2: counts toward its rank only for health a monster took (yours or a party member's)
 		SpireSpells.healDone(player, row, target, target:getHealth() - before)
 	end
@@ -1140,6 +1141,12 @@ local function castArea(player, row, combat, var)
 			end
 		end)
 	end
+	-- a signature area spell's rank look (rank 2 and up): once on the caster's tile, or on every tile it strikes
+	if vis.impact2 and row.rankAt == "caster" then
+		later(delay, pid, function()
+			fx(origin, vis.impact2)
+		end)
+	end
 	for i, stage in ipairs(stages) do
 		later(delay + (i - 1) * step, pid, function(caster)
 			for _, t in ipairs(stage) do
@@ -1150,6 +1157,12 @@ local function castArea(player, row, combat, var)
 				SpireSpells.areaNow = true -- ST1: area spells count as "area" for the style passives (Cinderheart, Deadeye)
 				hitTile(caster, row, combat, pos, 1, vis, from)
 				SpireSpells.areaNow = false
+				if vis.impact2 and row.rankAt == "tiles" then
+					local tile = Tile(pos)
+					if tile and tile:getGround() and not tile:hasProperty(CONST_PROP_BLOCKPROJECTILE) and from:isSightClear(pos) then
+						fx(pos, vis.impact2)
+					end
+				end
 			end
 		end)
 	end

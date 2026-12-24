@@ -194,7 +194,13 @@ end)
 SpireTest.add("spells: looks evolve with level, riders add up, the next unlock is announced", function()
 	local ember, volt = rowNamed("Ember Strike"), rowNamed("Volt Strike") -- (SP2: a signature spell's look follows its rank, test_spell_ranks.lua)
 	SpireTest.eq(SpireSpells.visuals(ember, 150, 1).impact2, nil, "Ember Strike is plain at rank 1, whatever the level")
-	SpireTest.eq(SpireSpells.visuals(ember, 10, 2).impact2, CONST_ME_EXPLOSIONHIT, "second look at rank 2")
+	SpireTest.eq(SpireSpells.visuals(ember, 10, 2).impact2, SpireFx.EMBER_BURST, "second look at rank 2: the hand-drawn burst")
+	SpireTest.eq(SpireSpells.visuals(ember, 10, 3).impact2, SpireFx.EMBER_BURST3, "at rank 3 the larger burst plays instead of it")
+	for _, r in ipairs(SpireSpells.list) do
+		if r.ranks == true and r.kind == "attack_area" and (r.name == "Whirlwind" or r.name == "Earthsplitter" or r.name == "Fireburst Wave" or r.name == "Arc Beam") then
+			SpireTest.eq(r.rankAt == "caster" or r.rankAt == "tiles", true, r.name .. ": its rank look has a place to play")
+		end
+	end
 	SpireTest.eq(SpireSpells.visuals(ember, 10, 3).effect, SpireFx.EMBER_PILLAR, "third look at rank 3")
 	SpireTest.eq(#(volt.evolve or {}) > 0 and SpireSpells.visuals(volt, 10).impact2 == nil and SpireSpells.visuals(volt, 60).impact2 ~= nil, true, "Volt Strike still grows with level")
 	SpireTest.eq(SpireSpells.visuals(volt, 120).impact2, nil, "at 120 the violet bolt is the whole hit: no cyan after it")
