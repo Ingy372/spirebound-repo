@@ -372,7 +372,8 @@ def finish(out, testers, tags, climb, RP, count_run=True, save_climb=True):
     summary = {t.tag: dict(level=t.st.get("level"), played=t.played, milestones=t.milestones, grounds=t.ground_stats,
                            spells=t.st.get("spells"), kit=t.st.get("kit"), fpsMin=t.st.get("fpsMin"), lowFps=t.st.get("lowFps"),
                            died=t.total("died"), kills=t.total("kills"), potions=t.total("potions"),
-                           manaPots=t.total("manaPots"), failures=t.failures) for t in testers}
+                           manaPots=t.total("manaPots"), failures=t.failures,
+                           trips=getattr(t, "trips", [])) for t in testers}
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     meta = json.loads((out / "run.json").read_text(encoding="utf-8"))
     write_ledger(out, tags, meta["start"], begin=meta.get("start_records"))

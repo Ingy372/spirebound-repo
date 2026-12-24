@@ -167,6 +167,7 @@ KEEP_IDS = {3031, 3035, 3043, 266, 236, 239, 268, 237, 238, 283, 284, 285, 3447,
 # "carrying too much", so it walked back to town after each lap)
 SUPPLY = {"Vanguard": (25, 8, 4, 0), "Ranger": (20, 15, 4, 300), "Arcanist": (4, 70, 4, 0), "Mystic": (4, 70, 4, 0)}
 CASTERS = ("Arcanist", "Mystic")
+CASTER_HP_FLOOR = 10          # health potions a caster buys before any mana (two emergencies; trial 1's Mystic deaths)
 # (Jay, 2026-12-22: "hold as many potions as they can carry or as much as their money can buy. this is how a lot of
 # players will do to build up quick xp, long hunting trips. make sure to bank extra gold and have them use it if its ever
 # needed") a tester fills its bag with potions up to what it can carry (its free capacity less the room it keeps for
@@ -834,9 +835,18 @@ class Tester:
         if room < least_oz:
             room = min(least_oz, st.get("cap", 0) - plan.get("ham", 0) * oz(3582, 20.0) - plan.get("arrow", 0) * oz(3447, 0.7))
         drank = getattr(self, "drank", (0, 0))
-        bh, bm = fill(room, budget, health_share(base[0], base[1], drank[0], drank[1]), count(st, HP_POTIONS),
+        # (lead, from trial 1, 2026-12-24: both Mystic deaths came on 0 or 1 health potions) a caster buys a floor of
+        # health potions first, enough for two emergencies, then mana, then the rest of the split
+        floor_h = 0
+        if self.cls in CASTERS:
+            floor_h = max(0, min(CASTER_HP_FLOOR - count(st, HP_POTIONS), budget // each["health potion"],
+                                 int(max(0, room) // oz(266, 2.7))))
+            budget -= floor_h * each["health potion"]
+            room -= floor_h * oz(266, 2.7)
+        bh, bm = fill(room, budget, health_share(base[0], base[1], drank[0], drank[1]), count(st, HP_POTIONS) + floor_h,
                       count(st, MANA_POTIONS), oz(266, 2.7), oz(268, 2.7), each["health potion"], each["mana potion"],
                       least_h=base[0], least_m=base[1])
+        bh += floor_h
         cap = getattr(self, "potion_cap", None)          # (raid session, 2026-12-23) a boss trip carries a player's load
         if cap:
             bh = max(0, min(bh, cap[0] - count(st, HP_POTIONS)))
@@ -1143,7 +1153,18 @@ class Tester:
         last = getattr(self, "trip_left", None)
         if last:                                         # what the last trip drank, added up over the run
             d = getattr(self, "drank", (0, 0))
-            self.drank = (d[0] + max(0, last[0] - count(st, HP_POTIONS)), d[1] + max(0, last[1] - count(st, MANA_POTIONS)))
+            dh, dm = max(0, last[0] - count(st, HP_POTIONS)), max(0, last[1] - count(st, MANA_POTIONS))
+            self.drank = (d[0] + dh, d[1] + dm)
+            # (lead, from trial 1, 2026-12-24) per trip: what was drunk since the last one and its gold value, beside
+            # what the hunting earned, by ground; the report adds them up (do Floor 1's level-20 grounds lose money,
+            # or do the testers over-drink?)
+            value = dh * PRICE["health potion"] + dm * PRICE["mana potion"]
+            earned = (getattr(self.wd, "earned", {}) or {}).get(self.tag)
+            self.trips = getattr(self, "trips", [])
+            self.trips.append(dict(ground=getattr(self, "trip_ground", None), level=st.get("level"), health=dh, mana=dm,
+                                   value=value, earned=earned))
+            self.note(f"TRIP drank {dh} health and {dm} mana potions ({value} gold) since the last trip; the hunting "
+                      f"earned about {earned} gold ({getattr(self, 'trip_ground', None)})")
         self.walk(places()["temple hearthgate"], label="to town")
         self.play([{"do": "drop", "ids": [3577]}], "drop meat")
         self.change_gold()
@@ -1618,6 +1639,7 @@ class Tester:
         if on_floor2(st) and self.played - getattr(self, "f2_life_at", -1e12) > FLOOR2_LIFE_EVERY:
             return self.floor2_life()
         g, self.next_ground = getattr(self, "next_ground", None) or self.pick_ground(), None
+        self.trip_ground = g and g.get("id")
         self.hunt_lap(g)
 
     # ------------------------------------------------------------------ HL13: Floor 2

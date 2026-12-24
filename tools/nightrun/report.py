@@ -239,6 +239,37 @@ def build(run: Path):
     return meta, summary, troubles, laps, tot, ranked, listed
 
 
+def potion_rows(summary) -> list:
+    """(lead, from trial 1, 2026-12-24) per class and ground: the potions drunk on its trips (by kind, and their gold
+    value at the shop's price) beside what the hunting earned in loot, so the morning can tell whether a ground loses
+    money or a tester over-drinks. From each tester's trips in summary.json."""
+    rows = []
+    for tag, s in summary.items():
+        by = {}
+        for t in (s.get("trips") or []):
+            g = by.setdefault(t.get("ground") or "?", dict(n=0, h=0, m=0, value=0, earned=0, lv=set()))
+            g["n"] += 1
+            g["h"] += t.get("health") or 0
+            g["m"] += t.get("mana") or 0
+            g["value"] += t.get("value") or 0
+            g["earned"] += t.get("earned") or 0
+            if t.get("level"):
+                g["lv"].add(t["level"])
+        for gid, g in sorted(by.items(), key=lambda kv: -kv[1]["value"]):
+            lv = f"{min(g['lv'])}-{max(g['lv'])}" if g["lv"] else "?"
+            net = g["earned"] - g["value"]
+            rows.append(f"| {CLASS_NAME.get(tag, tag)} | {gid} | {lv} | {g['n']} | {g['h']} | {g['m']} | {g['value']} | "
+                        f"{g['earned']} | {'+' if net >= 0 else ''}{net} |")
+    if not rows:
+        return []
+    return ["", "## Potions drunk against loot earned, per ground", "",
+            "Each row adds up the trips that ended after hunting that ground: potions drunk since the trip before (shop "
+            "price: health 50, mana 56) and the loot the hunting brought in. Spending on a full bag is not counted here, "
+            "only what was drunk.", "",
+            "| Class | Ground | Levels | Trips | Health drunk | Mana drunk | Drunk (gold) | Loot earned (gold) | Net |",
+            "|---|---|---|---|---|---|---|---|---|"] + rows
+
+
 def write(run: Path) -> Path:
     import coverage as CV
     meta, summary, troubles, laps, tot, ranked, listed = build(run)
@@ -309,6 +340,7 @@ def write(run: Path) -> Path:
                      + (", ".join(f"{n} {c}" for c, n in cast[:4] if c) or "nothing")
                      + (f"; owned but never cast: {', '.join(never)}" if never else ""))
             L.append(f"  - lowest frames per second {s.get('fpsMin')}, samples under two thirds of the cap: {s.get('lowFps') or 0}")
+    L += potion_rows(summary)
     # troubles
     L += ["", "## Trouble list (worst first)", ""]
     if ranked:
