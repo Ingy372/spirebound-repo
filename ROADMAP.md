@@ -130,7 +130,7 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
 | ~~Hearthgate: the houses' shapes (Q69), then Jay says it looks like a town~~: done 2026-12-23, ten town houses got a wing (49fd05e0), Jay: "approve hearthgate-ten-town-houses-get-a-wing-n3" | N3 | — | | done |
 | ~~Floor 1's eight party caves were one plan~~: each has a plan of its own (537777a9), found by the finishing sweep (43875cd8, rooms dressed, fences closed, two empty upstairs fixed). Done. | — | — | | done |
 | The Underkeep: Jay's call on thinning the column hall. Wing 2, which opens with Floor 2, was walked on a test copy on 2026-12-23 (FB1, `docs/reviews/underkeep-bosses-2026-12-23.md`). | MR2, FB1 | S | 👁 | Jay, free |
-| The first custom house set (hearth, rug and the rest) | HB12 | L | 👁 | Fable art |
+| The first custom house set (hearth, rug and the rest) | HB12 | L | ✅ done 2026-12-24 | Fable art |
 
 ### C. Monsters (built, tested, in our own looks)
 | What is left | Task | Size | Jay | Who |
@@ -232,7 +232,7 @@ Who can do it: **Jay** = Jay himself; **client** = the game client on Jay's PC (
 - **6.3** (a quest offer heard in a real client): only if a friend plays in Portuguese or Spanish. *client.* *(2026-12-22: the herd lines and the beta sweep are done, job 7 below.)*
 
 ### (c) Can wait until after the beta
-- **Art** (OA1, OA2, OA3, WB2, HL9, HL18, WA9, AI2i2, N6, QA25, HB12, HB14, AI6's looks, SH5, the Batch RW icons): placeholders work for friends, and the art has its own bar with Jay. *Fable art.*
+- **Art** (OA1, OA2, OA3, WB2, HL9, HL18, WA9, AI2i2, N6, QA25, HB14, AI6's looks, SH5, the Batch RW icons): placeholders work for friends, and the art has its own bar with Jay. *Fable art.*
 - **The night testers' own tasks** (NR1, NR2, NR4, NR5, NR6's recheck, NR8, HL19, TB2): they are our tools, not the friends' game.
 - **Public-launch work** (7.1b public website, 10.5 two-step login, CR1 to CR4, CR7, AI5, AI2, AI2j2, 7.3, 7.4, 7.5, 10.1 to 10.3, M2): friends come in over Tailscale, so none of this is in their way.
 - **Scale and pace** (10.4 launch-size Floor 1, PT3): a weekend of friends is far below the 150 at once these are built for.
@@ -476,7 +476,7 @@ The order for everything still open on Floors 1 and 2. The tasks themselves stay
 | 2 | Class outfits to hand-drawn standard | OA1, OA2, WB2, then OA3 | waits for the art session |
 | 2 | Floor 2's own monsters | HL9 (HL15 done 2026-12-22; its client proof HL19) | waits for the art session; HL19 waits for the night server |
 | 2 | Floor 2's economy and its boss | J5b, FW4 | J5b's Floor 2 part done (the rest waits for Floors 3 and up); FW4 done 2026-12-22 (ten Pilots killed the Aurochs in 4.0 minutes against the model's 3.1) |
-| 2 | Homes | HB12 | QA24, HB14 and HB6b done 2026-12-23, QA26 2026-12-22; HB12 waits for art |
+| 2 | Homes | HB12 | QA24, HB14 and HB6b done 2026-12-23, QA26 2026-12-22; HB12 done 2026-12-24 |
 | 3 | Art that players chase | WA9, AI2i2, N6, QA25 | after the outfits |
 | 3 | The testers as a party, on a schedule | NR4, NR5, NR8 | NR4's party played seven times 2026-12-22 (the Gate Hound every time, the Axe-Lord not yet); NR8 has only the party proof left; NR5 not installed |
 | 3 | The other languages | 6.3 / 6.3b | Floors 1 and 2 done; this week's herd lines and a client check left |
@@ -521,7 +521,6 @@ Jay: "there should also be an array of weapons that players get", familiarity "r
 
 ## Step 4e — The housing ladder (Jay, 2026-11-28: "get working on building everything housing related")
 Design: `docs/superpowers/specs/2026-11-28-housing-design.md` (assumptions Q116), rulebook DESIGN.md 7.3-7.6, plan `docs/superpowers/plans/2026-11-28-housing-build.md`. Floor 1 only on the map; code reads per-floor data.
-- [ ] **HB12 The first custom house set** (Jay, 2026-11-28: "the estates and manors should have custom items. they should have life to them"; housing design 8): hearth with a moving fire, Spire rug in three colourways, Keeper's statue, two inlaid floors, ring chandelier, house plate, songbird stand, house cat; brief first (`art/ITEM_RULES.md` I0), one custom floor tile tested in the real client first, review sheet on grey in `ART_FOR_JAY/`. Done when: Jay approves the sheet and the pieces stand in the estates and the manor, seen in the client.
 - **HB13 dropped (Jay, 2026-11-28: "the only ones you have to pre-furnish are the estates and manor ... its a big thing for players to decorate their house their own way"):** gold houses and gold mansions stay bare (rooms, beds, a few fixed pieces); Housewright Orla's stock was widened instead (HB16).
 
 ## Step 4f — AI as part of Spirebound (Jay, 2026-11-29: "We're fully and openly embracing AI as part of Spirebound's identity")
