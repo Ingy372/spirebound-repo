@@ -234,7 +234,7 @@ def _screen_items(t, ids, r=(7, 5)):
     for dx in range(-r[0], r[0] + 1):
         for dy in range(-r[1], r[1] + 1):
             p = (x0 + dx, y0 + dy, z)
-            if any(i in ids for i in (m.items.get(p) or [])):
+            if any(i in ids for i, _a in (m.items.get(p) or [])):   # (the map keeps (id, attributes) pairs)
                 out.append((max(abs(dx), abs(dy)), p))
     return [p for _, p in sorted(out)]
 
