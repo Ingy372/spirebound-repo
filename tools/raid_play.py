@@ -528,11 +528,28 @@ def raid_party_class(PT, HD):
     return RaidParty
 
 
+def wearable_tier(floor: int, level: int, tier: int) -> int:
+    """The highest tier up to `tier` that a player of `level` can wear on `floor` (SpireGearData.TIER_LEVEL, read from the
+    game's own table). 2026-12-23: tier 3 Floor 2 gear needs level 46, and the level-45 Horn Brute runs handed it out:
+    the game would not count it as held ("You are fighting with no weapon in your hand!"), so the party fought bare."""
+    text = (ROOT / "server" / "data-spirebound" / "lib" / "spirebound" / "gear_data.lua").read_text(encoding="utf-8")
+    block = re.search(r"SpireGearData\.TIER_LEVEL = \{(.*?)\n\}", text, re.S)
+    row = re.search(r"\[%d\] = \{([^}]*)\}" % floor, block.group(1)) if block else None
+    need = {int(t): int(lv) for t, lv in re.findall(r"\[(\d+)\] = (\d+)", row.group(1))} if row else {}
+    while tier > 1 and max([lv for t, lv in need.items() if t <= tier] or [0]) > level:
+        tier -= 1
+    return tier
+
+
 def group_prep(boss: str, n: int, level: int, tier: int):
     """Before the run, in the database and the temple (as realkit is): the real player of the level, and for Floor 2
     at Highrest's temple with Highrest as home, wearing Floor 2's class quest weapon and armour at that tier (the
     night testers' kit-up gets them on Floor 1 only). The Pilots must be logged out; nothing here goes near a boss."""
     out = [realkit(level, n)]
+    fit = wearable_tier(GROUP_BOSSES[boss]["floor"], level, tier)
+    if fit != tier:
+        out.append(f"gear tier {tier} needs a higher level than {level}: tier {fit} given instead")
+        tier = fit
     names = ",".join(f"'{nm}'" for _t, nm, _a, _c in group_roster(n))
     if GROUP_BOSSES[boss]["floor"] == 1:
         # (2026-12-23) home and place back on Floor 1: after a Horn Brute run the first four were still in Highrest and
@@ -707,6 +724,10 @@ def group_selftest() -> bool:
         nonlocal ok
         ok = False
         print("raid_play group selftest:", msg)
+    # gear the testers' level can wear (2026-12-23: level-45 Horn Brute runs fought bare-handed with tier 3)
+    for fl, lv, want, got in ((2, 45, 3, 2), (2, 55, 3, 3), (1, 30, 3, 3), (2, 50, 5, 3)):
+        if wearable_tier(fl, lv, want) != got:
+            bad(f"tier {want} on Floor {fl} at level {lv} should give tier {got}, gives {wearable_tier(fl, lv, want)}")
     per_acc = {}
     for tag, name, acc, cls in GROUP:
         per_acc[acc] = per_acc.get(acc, 0) + 1
