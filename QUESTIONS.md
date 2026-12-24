@@ -13,6 +13,20 @@ You asked for the Vanguard's banner (Standard of Defiance, level 56) to be a tea
 - **Recommendation:** keep 12% and keep the monster call.
 - Jay's answer:
 
+### Q194. Floor 2's class quest armour was weaker than shop armour: raised to fit its level (2026-12-23, assumed until you answer)
+Each class earns one armour piece on Floor 2 from Scout Lowen's quest "The Hornbreaker's Due, part 2" (five Stonehide Bulls, around level 52). These four pieces were never shown in the Upgrade window or on the wiki. The reason: our own check says no piece may be weaker than an earlier piece of the same kind, and all four were. Each was built as an ordinary Floor 1 piece plus 2 armour, so a level 52 quest reward was worse than what Highrest's armourer sells at level 32 (knight armor, 12 armour; knight legs, 8) and worse than Floor 2's ordinary finds (crown armor 13, blue robe 9, lightning robe 11).
+
+| Piece (class) | Armour before | Armour now | What it now matches |
+|---|---|---|---|
+| Hornbreaker Plate (Vanguard, body) | 12 | 13 | crown armor (found, level 46) |
+| Strider Leggings (Ranger, legs) | 4 | 9 | one above elven legs (8, Floor 1's best for Rangers) |
+| Mesa-Weave Coat (Arcanist, body) | 7 | 11 | lightning robe (found, level 50) |
+| Grazer-Hide Coat (Mystic, body) | 7 | 11 | lightning robe (found, level 50) |
+
+This follows Floor 1, where the quest armour equals the best piece found at its level. The golden armor (14, a rare elite drop at level 56) stays the best plate body on the floor. The new numbers are in the game from commit 1a5f9c09 and count as assumed until you answer.
+- **Recommendation:** keep the new values. A quest reward that is worse than shop gear from twenty levels earlier reads as a mistake, and nobody would wear it.
+- Jay's answer:
+
 ## Answered
 
 ### Q192. Eight small loopholes from today's exploit review that are choices, not bugs (2026-12-23, roadmap CR8)
