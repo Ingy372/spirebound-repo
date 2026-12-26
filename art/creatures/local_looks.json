@@ -1,25 +1,29 @@
 {
- "about": "The look numbers of the creatures whose pictures are drawn on Tibia's figures and stay in .local/creatures on Jay's PC (Q165, Q199). Numbers only, no pictures. tools/build_server.py gives them to every server copy; the client gets the pictures from the local pack through tools/install_effects.py.",
+ "about": "The look numbers of the creatures whose pictures are drawn on Tibia's figures and stay in .local/creatures on Jay's PC (Q165, Q199). Numbers only, no pictures. tools/build_server.py gives them to every server copy; the client gets the pictures from the local pack through tools/install_effects.py. stand_in is the look a client without the local pack is given under that number, so the creature is never invisible there.",
  "looks": [
   {
    "name": "vault_warden",
    "new_look": 2371,
-   "monster": "Vault Warden"
+   "monster": "Vault Warden",
+   "stand_in": 131
   },
   {
    "name": "keep_warden",
    "new_look": 2372,
-   "monster": "Keep Warden"
+   "monster": "Keep Warden",
+   "stand_in": 131
   },
   {
    "name": "duskfang",
    "new_look": 2373,
-   "monster": "Duskfang"
+   "monster": "Duskfang",
+   "stand_in": 2330
   },
   {
    "name": "grey_foreman",
    "new_look": 2374,
-   "monster": "The Grey Foreman"
+   "monster": "The Grey Foreman",
+   "stand_in": 2335
   }
  ]
 }
