@@ -55,7 +55,8 @@ RAID = [("tank", "Pilot Vanguard", "autopilot"), ("rng", "Pilot Ranger", "autopi
 MELEE = {"bulw"}   # the raid's Vanguards besides the tank
 SPOTS = {"brute": (2156, 1072, 7), "aurochs": (2150, 1030, 4),
          "hound": (1232, 1068, 7), "axe": (1231, 1032, 4)}   # PL2: gathered out of sight of the Gate Hound and the Axe-Lord
-BOSS = {"brute": "Horn Brute", "aurochs": "Crowned Aurochs", "hound": "Gate Hound", "axe": "Axe-Lord of the Stair"}
+BOSS = {"brute": "Horn Brute", "aurochs": "Crowned Aurochs", "hound": "Gate Hound", "axe": "Axe-Lord of the Stair",
+        "matron": "Drain Matron"}
 # where the tank looks for a boss it cannot see (PL2: the party gathers out of the Floor 1 bosses' sight, so their own
 # spawn points, server/data-spirebound/lib/spirebound/world_points.lua)
 HOME = {"hound": (1232, 1079, 7), "axe": (1231, 1024, 4),
@@ -416,7 +417,13 @@ GROUP_BOSSES = {
     "axe": dict(floor=1, boss="Axe-Lord of the Stair", door=None, home="axe_lord_spawn"),
     "brute": dict(floor=2, boss="Horn Brute", door=(2155, 1083, 7), home="f2_field_spawn", rounds=8),
     "aurochs": dict(floor=2, boss="Crowned Aurochs", door=None, home="f2_boss_spawn", rounds=12),
+    # (lead, 2026-12-25) the Underkeep's Wing 2: reached from Hearthgate, but it opens with Floor 2, so its party wears
+    # Floor 2's gear ("gear"). Her spot is the map's (maps/layout_floor1.py wings), which has no named point
+    "matron": dict(floor=1, gear=2, boss="Drain Matron", door=None, home=(1298, 1283, 8), rounds=8),
 }
+UK_PORTAL = (1242, 1271, 8)          # the way into Wing 2 (uk_door2), stepped onto from the west
+# the party's stops in Wing 2, a room at a time, all together; the last is her own room, 9 tiles or more from her
+UK_STOPS = [(1251, 1257, 8), (1259, 1260, 8), (1267, 1264, 8), (1275, 1274, 8), (1287, 1275, 8)]
 F2_LABYRINTH = ("f2_lab1_up", "f2_lab2_up", "f2_lab3_up")   # the teleports up, z 7, 6 and 5 (maps/floor2_spire.py)
 F2_TEMPLE, F2_TOWN = "f2_temple", 3                          # Highrest's temple; its town id (maps/layout_floor.py: n + 1)
 AXE_HALL = [(1231, 1024, 4), (1222, 1021, 4), (1226, 1030, 4), (1239, 1024, 4), (1228, 1016, 4)]   # the hall, walked to find him
@@ -550,6 +557,39 @@ def raid_party_class(PT, HD):
             self.note("found", boss=boss, seen=s, at=PT.here(self.lead.st) if self.lead.st else None)
             return tuple(PT.here(self.lead.st)) if s and self.lead.st else None
 
+        def into_wing2(self):
+            """(lead, 2026-12-25) the way to the Drain Matron on foot: the old grate in Hearthgate drops whoever steps on
+            it into the Underkeep; through Wing 1 to the portal, one member at a time onto it. False, with a note of
+            who is missing, when anyone did not get there: the fight needs them all."""
+            w = HD.wp()
+
+            def missing(there):
+                who = {t.tag: PT.here(t.st) for t in self.members() if not t.st or not there(t.st)}
+                if who:
+                    self.note("left_behind", step="the Underkeep", who=who)
+                return who
+            below = lambda st: st.get("z") == w["underkeep_entry"][2]                  # noqa: E731
+            inside = lambda st: below(st) and st["x"] > UK_PORTAL[0] + 3               # noqa: E731
+
+            def down(t):
+                for _ in range(3):
+                    if below(t.st):
+                        return
+                    steps = PT.PP.walk_steps(PT.here(t.st), tuple(w["secret_s1"]))
+                    steps[-1].update(arrive_z=w["underkeep_entry"][2], arrive_within=80)
+                    t.play(steps, "party: down the old grate")
+            self.together(down, "the old grate")
+            if missing(below):
+                return False
+            self.gather((UK_PORTAL[0] - 3, UK_PORTAL[1], UK_PORTAL[2]), "the portal to Wing 2")
+            for t in self.members():
+                for _ in range(3):
+                    if inside(t.st):
+                        break
+                    t.play(PT.PP.walk_steps(PT.here(t.st), (UK_PORTAL[0] - 1,) + UK_PORTAL[1:])
+                           + [{"do": "stepshot", "dir": "east", "gap": 2}], "party: into Wing 2")
+            return not missing(inside)
+
         def labyrinth(self):
             if self.floor != 2:
                 return super().labyrinth()
@@ -580,7 +620,8 @@ def group_prep(boss: str, n: int, level: int, tier: int):
     at Highrest's temple with Highrest as home, wearing Floor 2's class quest weapon and armour at that tier (the
     night testers' kit-up gets them on Floor 1 only). The Pilots must be logged out; nothing here goes near a boss."""
     out = [ensure_ways_open(), realkit(level, n)]
-    fit = wearable_tier(GROUP_BOSSES[boss]["floor"], level, tier)
+    gear = GROUP_BOSSES[boss].get("gear", GROUP_BOSSES[boss]["floor"])
+    fit = wearable_tier(gear, level, tier)
     if fit != tier:
         out.append(f"gear tier {tier} needs a higher level than {level}: tier {fit} given instead")
         tier = fit
@@ -607,6 +648,7 @@ def group_prep(boss: str, n: int, level: int, tier: int):
         sys.path.insert(0, str(ROOT / "maps"))
         x, y, z = AP.world_points()[F2_TEMPLE]
         raid_sql(f"UPDATE players SET town_id={F2_TOWN}, posx={x}, posy={y}, posz={z} WHERE name IN ({names})")
+    if gear == 2:
         moves = {}
         for tag, name, _acc in [(t, nm, a) for t, nm, a in RAID if nm in names]:
             # (2026-12-23) and the boss trip's potions a real player brings (BOSS_SUPPLY_F2): the testers' Floor 2
@@ -749,7 +791,7 @@ def group_fight(boss: str, n: int, level: int, planted: bool = False):
     since = None
     pt = raid_party_class(PT, HD)(testers, out, spec["floor"])
     try:
-        if spec["floor"] == 1:
+        if spec.get("gear", spec["floor"]) == 1:
             NT.kit_up(testers, out, [t.tag for t in testers])     # the night party's own start (Floor 1 only)
         else:
             def login(t):
@@ -793,6 +835,17 @@ def group_fight(boss: str, n: int, level: int, planted: bool = False):
                 pt.fight(spec["boss"], found or w[spec["home"]])
             else:
                 pt.note("no_hall", z={t.tag: t.st.get("z") for t in pt.members()})
+        elif boss == "matron":
+            ready_up("before the Underkeep")
+            pt.gather((1184, 1301, 7), "the old grate")
+            if pt.into_wing2():
+                since = time.strftime("%H:%M:%S")
+                for i, stop in enumerate(UK_STOPS):
+                    if pt.seen(spec["boss"]):
+                        break
+                    pt.gather(stop, f"Wing 2, stop {i + 1}")
+                pt.note("found", boss=spec["boss"], seen=pt.seen(spec["boss"]), at=PT.here(pt.lead.st))
+                pt.fight(spec["boss"], spec["home"])
         elif boss == "hound":
             ready_up("before the Gate Hound")
             pt.gather(GROUP_BOSSES["hound"]["door"], "the Pass")
@@ -862,11 +915,17 @@ def group_selftest() -> bool:
         bad("the testers are not pointed at the raid test server")
     w = HD.wp()
     for b in GROUP_BOSSES.values():
-        if b["home"] not in w:
+        if not isinstance(b["home"], tuple) and b["home"] not in w:
             bad(f"no named point {b['home']}")
         door = b["door"] if isinstance(b["door"], tuple) else w.get(b["door"]) if b["door"] else None
         if door and HD.party_room(tuple(door)):
             bad(f"{b['boss']}'s door {door} is inside a boss's room")
+    spawns = (ROOT / "server/data-spirebound/world/spirebound-monster.xml").read_text(encoding="utf-8")
+    mx, my, mz = GROUP_BOSSES["matron"]["home"]
+    if not re.search(rf'centerx="{mx}" centery="{my}" centerz="{mz}"[^>]*>\s*<monster name="Drain Matron"', spawns):
+        bad(f"the Drain Matron does not stand at {(mx, my, mz)} in the spawn file")
+    if tuple(w["uk_door2"]) != UK_PORTAL:
+        bad(f"Wing 2's portal moved: {w['uk_door2']}")
     for p in F2_LABYRINTH + (F2_TEMPLE, "f2_gate_pass_1"):
         if p not in w:
             bad(f"no named point {p}")
@@ -876,7 +935,10 @@ def group_selftest() -> bool:
     # (the gate tile itself is shut on the map file the planner reads and opens in the game, as Floor 1's does: the
     # walk onto it is the client's own, party.py walk_steps' fallback). The first leg may enter no boss's room.
     g = tuple(w["f2_gate_pass_1"])
-    legs = [(tuple(w[F2_TEMPLE]), GROUP_BOSSES["brute"]["door"], True),
+    legs = [(tuple(HD.places()["temple hearthgate"]), tuple(w["secret_s1"]), True),      # the Drain Matron's way in
+            (tuple(w["underkeep_entry"]), (UK_PORTAL[0] - 1,) + UK_PORTAL[1:], True)]
+    legs += list(zip([tuple(w["uk_door2_dest"])] + UK_STOPS, UK_STOPS + [GROUP_BOSSES["matron"]["home"]], [False] * 6))
+    legs += [(tuple(w[F2_TEMPLE]), GROUP_BOSSES["brute"]["door"], True),
             (GROUP_BOSSES["brute"]["door"], (g[0], g[1] + 4, g[2]), False),
             ((g[0], g[1] - 4, g[2]), tuple(w["f2_lab1_up"]), False),
             (tuple(w["f2_lab2_down"]), tuple(w["f2_lab2_up"]), False),
