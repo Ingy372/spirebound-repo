@@ -12,6 +12,12 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 Tonight the self-playing testers fought him as he is posted: one party of eight at level 55. They won in 3.2 minutes and nobody died. The Axe-Lord on Floor 1 takes a party of eight 5.5 minutes and killed one of them, so Floor 2's boss is easier than Floor 1's.
 - **Recommendation:** raise his health from 110,000 to 180,000, which should make the fight a little over 5 minutes; his hits stay as they are. The testers fight him again before it goes into the game. Nothing is changed yet.
 
+### Q199. Monsters drawn over Tibia's figures: may they go into the game? (2026-12-26, roadmap PL4, HL9)
+The way of drawing you liked for the Vault Warden stands each monster on one of Tibia's own figures. That fixed the lean and the odd camera, but it means part of the picture is still Tibia's: about 98% of the Vault Warden's pixels fall inside the Tibia figure's outline. It covers the Vault Warden, Keep Warden, Duskfang, the Grey Foreman, the Drowned Warden, the Hornguard and the four new samples (Deep Sentinel, Iron Shade, Ironpurse, Patrolman Teodric). In Q165 you allowed the mounts made this way for playtests on your PC only.
+- **Recommendation:** the same rule as the mounts: in the game on your PC for playtests, never saved to GitHub and never in a client given to the public. Before launch each one is redrawn fully as our own, keeping the pose and design you approved. Until then other PCs, Absol's too, keep the look each monster has today.
+- **Other way:** stop using Tibia figures now and redraw them as our own before any of them go in. Safer for launch, slower, and it uses more of your usage now.
+- **Until you answer:** none of them is installed and none of their pictures is saved to GitHub.
+
 ## Answered
 
 ### Q197. May the Opus art session draw first pictures too, or do those wait for a Fable session? (2026-12-25, roadmap PL4, HL9, HL10)
