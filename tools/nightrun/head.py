@@ -294,6 +294,25 @@ def dry_rule(marks: dict, carried) -> dict:
     return {k: min(v, max(1, have[k] // 2)) for k, v in marks.items() if have[k] > 0}
 
 
+REST_AT = 0.7         # a tester with no potion rests before a hunt under this share of its health
+REST_MOST = 240       # and never longer than this many seconds at a time
+BROKE_UNDER = 3       # without a potion it hunts grounds that top out at least this many levels under its own
+
+
+def broke_grounds(gs, lvl, health_potions, mana_potions):
+    """Pure: the easier grounds a player without a single potion goes to, hardest first; [] when it has a potion or none
+    is easier. (Four-hour test, 26 December: an Arcanist of level 15 with no potion and no gold for one went from lost
+    fight to lost fight in grounds of its own level, 13 deaths, and so never earned the gold for the next potion.)"""
+    if health_potions + mana_potions > 0:
+        return []
+    return sorted((g for g in gs if g["hi"] <= lvl - BROKE_UNDER), key=lambda g: -g["hi"])
+
+
+def needs_rest(health, most, health_potions) -> bool:
+    """Pure: hurt, and no health potion to mend it: it rests first, as a player would."""
+    return health_potions == 0 and bool(most) and health < REST_AT * most
+
+
 def caster_floor(have: int, budget: int, price: int) -> int:
     """Pure: health potions a caster buys before any mana: up to CASTER_HP_FLOOR, but never more than a third of its
     money (26 December: 180 gold all went on 4 health potions, and it hunted with no mana)."""
@@ -871,6 +890,23 @@ class Tester:
                   cap_from="client" if st.get("capTotal") else "vocations", free=round(free, 1), bag=round(bag, 1),
                   worn=round(max(0, cap_total - free - bag), 1), health=count(st, HP_POTIONS), mana=count(st, MANA_POTIONS),
                   phase=self.phase())))
+
+    def rest_up(self):
+        """Hurt and without a health potion: it holds its spot and heals with spells as its mana comes back (the hunt step
+        standing still does both, and strikes whatever comes next to it) until it is mended or REST_MOST is up."""
+        t = self.played
+        st = self.st
+        if not needs_rest(st.get("health", 0), st.get("maxHealth", 0), count(st, HP_POTIONS)):
+            return
+        before, dead = st["health"], self.total("died")
+        while needs_rest(st.get("health", 0), st.get("maxHealth", 0), count(st, HP_POTIONS)) \
+                and self.played - t < REST_MOST and self.total("died") == dead:
+            was = self.played
+            st = self.play([{"do": "hunt", "seconds": 30, "radius": 2, "stand": True, "home": list(here(st))}], "rest")
+            if self.played <= was:                   # the clock must move, or this would never end
+                break
+        self.note(f"rested {self.played - t:.0f} s with no health potion: health {before} to {st.get('health')} "
+                  f"of {st.get('maxHealth')}")
 
     def leave_below(self):
         """The client's rule for leaving a hunt dry (dry_rule), from what the tester really carried out of town."""
@@ -1565,6 +1601,10 @@ class Tester:
                 return min(held, key=lambda g: self.ground_stats.get(g["id"], {}).get("secs", 0))
         guide = grounds(floor_of(self.st))           # HL13: the guide of the floor it stands on
         solo = [g for g in guide if g["cls"] in (None, self.cls) and g["type"] in ("training", "class", "mixed")]
+        easy = [g for g in broke_grounds(solo, lvl, count(self.st, HP_POTIONS), count(self.st, MANA_POTIONS))
+                if self.avoid.get(g["id"], 0) <= self.played]
+        if easy:
+            return free_grounds(easy, self.tag)[0]
         fits = [g for g in solo if g["lo"] <= lvl <= g["hi"] + 2]
         if not fits:
             if floor_of(self.st) == 1:
@@ -1860,6 +1900,7 @@ class Tester:
                 and max(abs(rhen[0] - st["x"]), abs(rhen[1] - st["y"])) <= 60:
             self.task_try = self.played
             self.task_errand(g)
+        self.rest_up()
         self.trip_ground = g and g.get("id")
         HUNTING[self.tag] = self.trip_ground
         try:
@@ -2424,6 +2465,12 @@ def dry_selftest() -> bool:
         bad.append("a full bag no longer turns home at its mark")
     if caster_floor(0, 180, 50) != 1 or caster_floor(0, 5000, 50) != CASTER_HP_FLOOR:
         bad.append("a poor caster spends all its money on health potions")
+    gs = [dict(id="a", hi=10), dict(id="b", hi=16), dict(id="c", hi=12)]
+    if [g["id"] for g in broke_grounds(gs, 15, 0, 0)] != ["c", "a"] or broke_grounds(gs, 15, 0, 1) \
+            or broke_grounds(gs, 5, 0, 0):
+        bad.append("a tester without a potion hunts grounds of its own level")
+    if not needs_rest(50, 200, 0) or needs_rest(50, 200, 2) or needs_rest(190, 200, 0) or needs_rest(0, 0, 0):
+        bad.append("a hurt tester without a potion goes hunting without resting")
     if stairs_down((1244, 1287, 6)) != tuple(wp()["stairs_hearth_up_east"]):
         bad.append(f"no way down from The Hearth's upper floor: {stairs_down((1244, 1287, 6))}")
     for b in bad:
