@@ -1,0 +1,14 @@
+{
+  "id": "sh5-mount-moonpelt-wolf-3",
+  "title": "Shop mount: the Moonpelt Wolf drawn again from a wolf's stance (east)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Your words: 'check the back legs on the wolf, it looks off to me.' Drawn again, not patched: a long low body with the head carried forward level with the back, four feet on one level, forelegs with a wrist, hind legs with a high hock, small pricked ears, and the moonlit coat laid in a few large clumps that follow the body. Entirely our own work (Tibia's wolves were looked at for stance only). Is this the wolf?",
+  "recommend": "Closer; I would like your eye on the stance before any more detail. Weakest points: the legs are still a little heavy, the brush of the tail reads as a soft lump, and the coat's clumps show as streaks more than fur at game size.",
+  "old": [],
+  "new": [
+    "art/shop/out/moonpelt_wolf/sheet.png"
+  ],
+  "pictures": []
+}

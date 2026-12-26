@@ -27,6 +27,38 @@ PIECES = [
 ]
 
 
+# A 96 x 96 finisher is NOT cut down to 64 (the lead, 2026-12-26). The game's effects are 64 x 64 with their own tile as
+# the bottom-right quarter, so the picture is laid over four tiles as four ordinary effects that never overlap:
+#   a  on the monster's tile          holds canvas x 0..63,  y 0..63
+#   b  on the tile east of it         holds only the strip x 64..95, y 0..63   (the right half of its own frame)
+#   c  on the tile south of it        holds only the strip x 0..63,  y 64..95  (the lower half of its own frame)
+#   d  on the tile south-east of it   holds only the corner x 64..95, y 64..95
+# The monster stands in the middle tile of the 96 x 96 canvas, which is the bottom-right quarter of piece a.
+PIECES_AT = {"a": ((0, 0), (0, 0, 64, 64)), "b": ((1, 0), (64, 0, 96, 64)), "c": ((0, 1), (0, 64, 64, 96)), "d": ((1, 1), (64, 64, 96, 96))}
+
+
+def split(name, d):
+    out = []
+    for k, ((tx, ty), box) in PIECES_AT.items():
+        pd = STAGE / f"{name}_{k}"
+        pd.mkdir(parents=True)
+        for f in sorted(d.glob("frame_*.png")):
+            im = Image.open(f).convert("RGBA")
+            piece = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+            piece.alpha_composite(im.crop(box), (box[0] - tx * 32, box[1] - ty * 32))
+            piece.save(pd / f.name)
+        out.append({"folder": pd.name, "tile": [tx, ty], "holds": list(box)})
+    back = None                                                   # proof: the four laid back on their tiles give the 96 x 96 picture again
+    for f in sorted(d.glob("frame_*.png")):
+        whole = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+        for k, ((tx, ty), box) in PIECES_AT.items():
+            whole.alpha_composite(Image.open(STAGE / f"{name}_{k}" / f.name), (tx * 32, ty * 32))
+        if list(whole.getdata()) != list(Image.open(f).convert("RGBA").getdata()):
+            raise SystemExit(f"{name} {f.name}: the four pieces do not give the picture back")
+        back = True
+    return out
+
+
 def main():
     if STAGE.exists():
         shutil.rmtree(STAGE)
@@ -43,6 +75,8 @@ def main():
                 im = big
             im.save(d / f"frame_{i:02d}.png")
         man.append({"name": name, "kind": kind, "frames": len(frames), "size": list(Image.open(d / "frame_00.png").size), "ms": ms, "where": note})
+        if kind == "effect":
+            man[-1]["pieces"] = split(name, d)
     (STAGE / "manifest.json").write_text(json.dumps({"about": "Shop pieces laid out for filming in the game; nothing here is installed", "pieces": man}, indent=1))
     for m in man:
         print(m["name"], m["kind"], m["frames"], "frames", m["size"])

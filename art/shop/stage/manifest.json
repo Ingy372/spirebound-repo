@@ -10,7 +10,61 @@
     96
    ],
    "ms": 110,
-   "where": "on the tile of a monster as it dies"
+   "where": "on the tile of a monster as it dies",
+   "pieces": [
+    {
+     "folder": "fin_petals_a",
+     "tile": [
+      0,
+      0
+     ],
+     "holds": [
+      0,
+      0,
+      64,
+      64
+     ]
+    },
+    {
+     "folder": "fin_petals_b",
+     "tile": [
+      1,
+      0
+     ],
+     "holds": [
+      64,
+      0,
+      96,
+      64
+     ]
+    },
+    {
+     "folder": "fin_petals_c",
+     "tile": [
+      0,
+      1
+     ],
+     "holds": [
+      0,
+      64,
+      64,
+      96
+     ]
+    },
+    {
+     "folder": "fin_petals_d",
+     "tile": [
+      1,
+      1
+     ],
+     "holds": [
+      64,
+      64,
+      96,
+      96
+     ]
+    }
+   ]
   },
   {
    "name": "fin_glass",
@@ -21,7 +75,61 @@
     96
    ],
    "ms": 110,
-   "where": "on the tile of a monster as it dies"
+   "where": "on the tile of a monster as it dies",
+   "pieces": [
+    {
+     "folder": "fin_glass_a",
+     "tile": [
+      0,
+      0
+     ],
+     "holds": [
+      0,
+      0,
+      64,
+      64
+     ]
+    },
+    {
+     "folder": "fin_glass_b",
+     "tile": [
+      1,
+      0
+     ],
+     "holds": [
+      64,
+      0,
+      96,
+      64
+     ]
+    },
+    {
+     "folder": "fin_glass_c",
+     "tile": [
+      0,
+      1
+     ],
+     "holds": [
+      0,
+      64,
+      64,
+      96
+     ]
+    },
+    {
+     "folder": "fin_glass_d",
+     "tile": [
+      1,
+      1
+     ],
+     "holds": [
+      64,
+      64,
+      96,
+      96
+     ]
+    }
+   ]
   },
   {
    "name": "fin_bolt",
@@ -32,7 +140,61 @@
     96
    ],
    "ms": 110,
-   "where": "on the tile of a monster as it dies"
+   "where": "on the tile of a monster as it dies",
+   "pieces": [
+    {
+     "folder": "fin_bolt_a",
+     "tile": [
+      0,
+      0
+     ],
+     "holds": [
+      0,
+      0,
+      64,
+      64
+     ]
+    },
+    {
+     "folder": "fin_bolt_b",
+     "tile": [
+      1,
+      0
+     ],
+     "holds": [
+      64,
+      0,
+      96,
+      64
+     ]
+    },
+    {
+     "folder": "fin_bolt_c",
+     "tile": [
+      0,
+      1
+     ],
+     "holds": [
+      0,
+      64,
+      64,
+      96
+     ]
+    },
+    {
+     "folder": "fin_bolt_d",
+     "tile": [
+      1,
+      1
+     ],
+     "holds": [
+      64,
+      64,
+      96,
+      96
+     ]
+    }
+   ]
   },
   {
    "name": "aura_snow",
