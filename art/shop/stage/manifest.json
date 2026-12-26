@@ -23,7 +23,8 @@
       0,
       64,
       64
-     ]
+     ],
+     "staging_id": 700
     },
     {
      "folder": "fin_petals_b",
@@ -36,7 +37,8 @@
       0,
       96,
       64
-     ]
+     ],
+     "staging_id": 701
     },
     {
      "folder": "fin_petals_c",
@@ -49,7 +51,8 @@
       64,
       64,
       96
-     ]
+     ],
+     "staging_id": 702
     },
     {
      "folder": "fin_petals_d",
@@ -62,7 +65,8 @@
       64,
       96,
       96
-     ]
+     ],
+     "staging_id": 703
     }
    ]
   },
@@ -88,7 +92,8 @@
       0,
       64,
       64
-     ]
+     ],
+     "staging_id": 704
     },
     {
      "folder": "fin_glass_b",
@@ -101,7 +106,8 @@
       0,
       96,
       64
-     ]
+     ],
+     "staging_id": 705
     },
     {
      "folder": "fin_glass_c",
@@ -114,7 +120,8 @@
       64,
       64,
       96
-     ]
+     ],
+     "staging_id": 706
     },
     {
      "folder": "fin_glass_d",
@@ -127,7 +134,8 @@
       64,
       96,
       96
-     ]
+     ],
+     "staging_id": 707
     }
    ]
   },
@@ -153,7 +161,8 @@
       0,
       64,
       64
-     ]
+     ],
+     "staging_id": 708
     },
     {
      "folder": "fin_bolt_b",
@@ -166,7 +175,8 @@
       0,
       96,
       64
-     ]
+     ],
+     "staging_id": 709
     },
     {
      "folder": "fin_bolt_c",
@@ -179,7 +189,8 @@
       64,
       64,
       96
-     ]
+     ],
+     "staging_id": 710
     },
     {
      "folder": "fin_bolt_d",
@@ -192,7 +203,8 @@
       64,
       96,
       96
-     ]
+     ],
+     "staging_id": 711
     }
    ]
   },

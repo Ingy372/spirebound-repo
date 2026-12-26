@@ -37,6 +37,13 @@ PIECES = [
 PIECES_AT = {"a": ((0, 0), (0, 0, 64, 64)), "b": ((1, 0), (64, 0, 96, 64)), "c": ((0, 1), (0, 64, 64, 96)), "d": ((1, 1), (64, 64, 96, 96))}
 
 
+# Staging numbers agreed with the spell session (2026-12-26): 700 to 711 are ours, nothing of theirs goes there. Like
+# its Winter's Breath (one storm sent as nine tile effects in the same instant), the four pieces share one frame count
+# and one frame time and are sent together, one per tile. Real numbers are taken from the top of HAND_ONLY in
+# art/effects/paints.py only when Jay approves a finisher (the spell session holds that file: ask it).
+NUMBERS = {f"{n}_{k}": 700 + i * 4 + j for i, n in enumerate(("fin_petals", "fin_glass", "fin_bolt")) for j, k in enumerate("abcd")}
+
+
 def split(name, d):
     out = []
     for k, ((tx, ty), box) in PIECES_AT.items():
@@ -47,7 +54,7 @@ def split(name, d):
             piece = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
             piece.alpha_composite(im.crop(box), (box[0] - tx * 32, box[1] - ty * 32))
             piece.save(pd / f.name)
-        out.append({"folder": pd.name, "tile": [tx, ty], "holds": list(box)})
+        out.append({"folder": pd.name, "tile": [tx, ty], "holds": list(box), "staging_id": NUMBERS[pd.name]})
     back = None                                                   # proof: the four laid back on their tiles give the 96 x 96 picture again
     for f in sorted(d.glob("frame_*.png")):
         whole = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
