@@ -3,7 +3,7 @@
   "title": "The Vanguard facing east: the sword held out in front",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "You were right: facing east the sword pointed down along his leg. Redrawn by Fable: the man and the woman now hold it out in front at the waist, pointing east and clear of the legs, standing and on every walk step. Nothing else in the frames changed. Approve?",
   "recommend": "Approve. Weakest: the blade lies across the front of the tabard, so the gold trim behind it is partly hidden. Seen on sheets and loops, not in the game yet.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/oa2/sword/walk_1x.gif",
     ".local/review/oa2/sword/walk_3x.gif"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "i need the other views of the vanguard, south north and west.",
+    "date": "2026-12-25"
+  }
 }

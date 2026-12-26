@@ -3,12 +3,16 @@
   "title": "Duskfang, east: redrawn on the war wolf's build",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "Not a patch of the last one: Duskfang is now built on the war wolf itself, part by part, the way your approved mounts were built. The body, the narrow legs with joints, the flat paws, the head and the tail that hangs clear behind the rump are the wolf's. Ours are the dusk-blue coat, the dark saddle with raised hackles, the moon mark on the shoulder and the pale jaw and throat. Game size is first. Approve this east frame, or say what is off.",
   "recommend": "Approve. Weakest points: the outline is the war wolf's own, so a Tibia veteran will know the build; the hackles are small at game size; the moon mark is only a few pixels. East only, standing, not in the game.",
   "old": [],
   "new": [
     ".local/review/pl4/duskfang/wolf/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve pl4-duskfang-east-on-war-wolf",
+    "date": "2026-12-25"
+  }
 }

@@ -1,0 +1,17 @@
+{
+  "id": "oa2-vanguard-four-views",
+  "title": "The Vanguard, all four views: man and woman, with the new sword facing east",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "open",
+  "ask": "You asked for the other views. North, south and west are the ones in the game today, unchanged; only east is new, with the sword held out in front. The loops show the walk in all four. Approve the new east view and the woman's walk?",
+  "recommend": "Approve. Weakest: facing west only the tip of the blade shows, above the shoulder, because the shield is on the near side. Sheets and loops only, not seen in the game yet.",
+  "old": [],
+  "new": [
+    ".local/review/oa2/sword/four_views.png"
+  ],
+  "pictures": [
+    ".local/review/oa2/sword/four_walk_2x.gif",
+    ".local/review/oa2/sword/four_walk_4x.gif"
+  ]
+}

@@ -3,7 +3,7 @@
   "title": "Every Mystic spell filmed in the game (47 GIFs)",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "You said you did not see a list of the Mystic's spells: here it is. Every Mystic spell as it looks today, filmed in a real client at twice game size, lowest level first, each labelled with its level and name. The spells marked level 1 are style abilities and Lost Arts. The Mystic is a high-level character and casts each spell once, on a Field Shardling where it needs a target. Nothing here is new except that Thorn Strike's flying thorn, which you approved today, goes into the game next; its film still shows the old one. Say which spells you want changed, by name.",
   "recommend": "I would change these first. Worldroot, the level 300 spell, looks exactly like Verdant Surge at level 10 (a new look is drawn and waits for your answer on the four-spell sample). Mend Other, Mass Mend, Linked Mend and Second Dawn all show the same flower. Glacier Core and Winter's Breath show the same ice. Bramble Maw, Thornfield and Overgrowth show the same thorns, only wider. Four films show no spell: Wayfinder needs a player's name and answers in words, Skystep needs a ledge to climb, and the two Conjure Rune spells need a blank rune, which I could not get the test character to use.",
   "old": [],
@@ -56,5 +56,9 @@
     ".local/review/spells_ingame/Mystic/Level 230 - Wildheart.gif",
     ".local/review/spells_ingame/Mystic/Level 250 - Winter's Breath.gif",
     ".local/review/spells_ingame/Mystic/Level 300 - Worldroot.gif"
-  ]
+  ],
+  "answer": {
+    "words": "bloomburst is starting to overuse the vines for the spells animation. this spell sounds like flowers should appear and then burst. can we work with that? rejuvenate shared the same flower spell animation as a few others now. thornfield looks almost the same as a few others ive seen now. lifeward and lifeseed share the same animation. icefall is almost a copy of another spell ive seen im pretty sure. verdant renewal is naother reused animation im pretty sure. same for overgrowth.. wildheart same flower animation. winters breath should look much better visually as one of the last unlocks. same for world root. a session of fable needs to do all artwork. spells included",
+    "date": "2026-12-25"
+  }
 }

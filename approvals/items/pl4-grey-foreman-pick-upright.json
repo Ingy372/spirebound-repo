@@ -3,12 +3,16 @@
   "title": "The Grey Foreman: the pick held upright, A or B",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "You asked for the pick straight up and down, like the spear on the warden he is built on. That spear leans with his body, so there are two ways to read it. A holds the pick at the spear's angle, in the spear's hand. B holds it straight up on the screen. A or B?",
   "recommend": "A, because it matches how his spear was carried and how he stands. Weakest: in A the handle still leans, so say B if you meant plumb straight; in B his arm reaches out stiffly to the handle. East and south only, standing, not seen in the game yet.",
   "old": [],
   "new": [
     ".local/review/pl4/foreman_pick/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "am i seeing a pickaxe and a spear in this image...? it looks like a dark pole is being held or floating. also i cant tell which direction he is facing. if his head and eyes are looking west, then it matches where the pick should be. if hes looking east, then the pick is behind him.",
+    "date": "2026-12-25"
+  }
 }

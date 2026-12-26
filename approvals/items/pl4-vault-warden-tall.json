@@ -3,12 +3,16 @@
   "title": "The Vault Warden, four views, redrawn by Fable",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "The Vault Warden drawn again: he stands tall in all four views, with the same camera tilt Tibia uses. He no longer crouches facing east or folds forward facing west. Facing east the key is ahead of him and the vault door is on his far arm; facing west the door is in front; facing south the key and door are both in front. Game size is first. Your answer sets the stance for the Keep Warden, the Drowned Warden and the Hornguard. Approve, or say what is off.",
   "recommend": "Approve. Weakest: facing east the key's head still sits close to the door's rim behind it; facing west the visor is only a sliver; the figure is built from shaded shapes, so it is cleaner but plainer than a hand-drawn Tibia knight. Standing only, not in the game.",
   "old": [],
   "new": [
     ".local/review/pl4/onecam/vault_tall/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "im not sure what happened to all the wardens. but the camera angle looks super funky on them all.",
+    "date": "2026-12-25"
+  }
 }
