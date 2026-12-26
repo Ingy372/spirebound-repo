@@ -159,12 +159,6 @@ h3{color:var(--gold);margin:1.2em 0 .3em}
 p,li{max-width:75ch}
 ul li::marker{color:var(--ember)}
 b{color:#fff4d6}
-.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.ware{display:flex;gap:10px;background:#0000004d;border:1px solid #5c462588;border-radius:4px;padding:10px}
-.ware>div{min-width:0}.ware b{display:block;color:var(--gold2);line-height:1.3}.ware small{display:block;color:var(--mute);line-height:1.45}
-.ware .price{display:block;color:var(--ember);font-weight:700;font-size:.9rem}
-.ware img,.soon-pic{flex:0 0 64px;width:64px;height:64px;image-rendering:pixelated;object-fit:contain}
-.soon-pic{display:flex;align-items:center;justify-content:center;text-align:center;font-size:.7rem;line-height:1.2;color:var(--mute);border:1px dashed var(--edge);border-radius:4px}
 .card{background:#0000004d;border:1px solid #5c462588;border-left:3px solid var(--ember);border-radius:4px;padding:10px 14px;margin:12px 0}
 table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.93rem;border:1px solid #000}
 th,td{padding:6px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #0007}
@@ -864,37 +858,186 @@ def privacy() -> str:
     return legal_html("privacy")
 
 
-def shop(d: dict | None = None) -> str:
-    """SH7: every item the Spire Shop's own list holds (data/shop_catalogue.json, tools/shop_catalogue.py)."""
-    d = d or json.loads((ROOT / "data" / "shop_catalogue.json").read_text(encoding="utf-8"))
-    coins = "".join(f'<div class="card"><b>{e(p["name"])}</b><br>{p["coins"]:,} coins<br>${p["dollars"]}</div>' for p in d["packs"])
-    jump = " | ".join(f'<a href="#{e(c["id"])}">{e(c["name"])}</a>' for c in d["categories"] if c["items"])
-    out = [f"""<p>The Spire Shop sells looks, homes and comfort: no faster levels and no paid odds. Its only
-gear, the Climber's starter set for levels 1 to 15, cannot be improved, and the first quest weapon beats it at tier 2. 100 coins are worth $1.</p><p>{jump}</p><h2>Coins</h2><div class="stat">{coins}</div>"""]
+SHOP_SRC = ROOT / "website" / "shop"         # the shop page's own style, drawings and behaviour, put inside the page
+SHOP_LUA = "lib/spirebound/shop.lua"
+# A trail falls through the air, footprints lie on the ground, and only one of the two is worn at a time (Jay,
+# 2026-12-26). The shop's list calls all of them trails, so the prints are named here.
+FOOTPRINTS = {"trail_frost", "trail_ink"}
+KIND_WORDS = {"namelook": "name look", "furniture": "furniture house piece", "decoration": "decoration house piece",
+              "gear": "weapon armour", "respec": "mastery", "effect": "effect", "set": "room set bundle"}
+
+
+def shop_things(d: dict) -> list[dict]:
+    """Every item as the page shows it: the shop's own words, tidied, and only what the list says. A saving is worked
+    out from the pieces' own prices, never typed in."""
+    lua = (ROOT / "server" / "data-spirebound" / SHOP_LUA).read_text(encoding="utf-8")
+    kinds = lambda name: set(re.findall(r"(\w+) = true", re.search(name + r" = \{(.*?)\}", lua, re.S).group(1)))
+    gifts, looks = kinds("SpireShop.GIFT_KINDS"), kinds("SpireShop.LOOK_KINDS")
+    released = set(json.loads((ROOT / "data" / "wiki_secrets.json").read_text(encoding="utf8")).get("released_floors", [1]))
+    cap = lambda t: t[:1].upper() + t[1:]
+    bare = lambda t: re.sub(r"^(a|an|the) ", "", t)
+    price = {i["name"]: i["price"] for c in d["categories"] for i in c["items"] if i.get("price")}
+    out = []
     for c in d["categories"]:
-        if not c["items"]:
-            continue
-        lines = {i["line"] for i in c["items"]}
-        shared = lines.pop() if len(lines) == 1 else None          # one honest line for the whole shelf, not on every tile
-        out.append(f'<h2 id="{e(c["id"])}">{e(c["name"])}</h2>' + (f"<p>{e(shared)}</p>" if shared else "") + '<div class="shelf">')
         for i in c["items"]:
-            name = i["name"][0].upper() + i["name"][1:]
-            pic = f'img/shop/{i["id"]}.png'
-            art = f'<img src="{pic}" alt="">' if (IMG / "shop" / f'{i["id"]}.png').exists() else '<span class="soon-pic">Picture coming</span>'
-            price = f'{i["price"]:,} coins' if i.get("price") else f'Given at {i["at"]:,} coins bought'
-            said = [i["look"] + "."] if i.get("look") else []
-            if i.get("addon1"):
-                said.append(f'Addons: {i["addon1"]}; {i["addon2"]}.')
+            name, line = cap(bare(i["name"])), re.sub(r"\s*\(Q\d+\)", "", i["line"])
+            grade = next((g for g in ("garden", "town", "grand") if f"{g} estate" in name), "manor" if "manor" in i["id"] else "")
+            t = {"id": i["id"], "g": c["id"], "kind": i["kind"], "name": name, "line": line, "price": i.get("price"), "at": i.get("at")}
+            if i.get("floor", 1) not in released:      # a floor nobody has opened is not named (Jay, 2026-12-23)
+                t["name"] = f"{cap(grade)} on Floor {i['floor']}" if grade == "manor" else f"{cap(grade)} estate on Floor {i['floor']}"
+                t["line"] = f"A house for your account; no stats, no bonuses. Sealed until Floor {i['floor']} opens, its name included."
+                t["sealed"] = True
+            for a, b in (("look", "look"), ("addon1", "a1"), ("addon2", "a2"), ("set", "set"), ("limit", "limit")):
+                if i.get(a):
+                    t[b] = i[a]
+            t["tier"] = i.get("tier")
+            if grade:
+                t["grade"] = grade
             if i.get("pieces"):
-                said.append("Holds " + ", ".join((f'{p["count"]} x ' if p["count"] > 1 else "") + re.sub(r"^(a|an) ", "", p["name"])
-                                                 for p in i["pieces"]) + ".")
-            if not shared:
-                said.append(i["line"])
-            words = " ".join(x[0].upper() + x[1:] for x in said)
-            out.append(f'<div class="ware" id="{e(i["id"])}">{art}<div><b>{e(name)}</b><span class="price">{e(price)}</span>'
-                       f'<small>{e(words)}</small></div></div>')
-        out.append("</div>")
-    return "\n".join(out)
+                t["pieces"] = [{"count": p["count"], "name": cap(bare(p["name"])), "price": price[p["name"]]} for p in i["pieces"]]
+                t["full"] = sum(p["count"] * p["price"] for p in t["pieces"])
+            if i["id"].endswith("_bundle"):            # the season's set: the other things on the same shelf
+                rest = [x for x in c["items"] if x["id"] != i["id"]]
+                t["pieces"] = [{"count": 1, "name": cap(bare(x["name"])), "price": x["price"]} for x in rest]
+                t["full"], t["of"] = sum(x["price"] for x in rest), [x["id"] for x in rest]
+            if t.get("full", 0) <= (t["price"] or 0):
+                t.pop("full", None)
+            kind = i["kind"] if i["kind"] != "seasonal" else next((k for k in ("outfit", "mount", "trail") if name.endswith(k)), "")
+            slot = {"outfit": "outfit", "wings": "wings", "aura": "aura", "trail": "trail", "mount": "mount", "tack": "mount",
+                    "effect": "level" if i["id"].startswith("levelup_") else None}.get(kind)
+            if slot:
+                t["slot"] = slot
+            if kind == "trail":
+                t["way"] = "ground" if i["id"] in FOOTPRINTS else "air"
+            t["gift"], t["back"] = i["kind"] in gifts, i["kind"] in looks
+            for ext in ("gif", "png"):                 # a real picture takes the drawing's place; a .gif may move
+                if (IMG / "shop" / f'{i["id"]}.{ext}').exists():
+                    t["still" if "pic" in t else "pic"] = f'img/shop_{i["id"]}.{ext}'
+            t["find"] = " ".join(filter(None, [t["name"], "" if c["id"] == "wings" else c["name"], KIND_WORDS.get(i["kind"], i["kind"]), i.get("look"),
+                                               "" if not t.get("way") else "footprints" if t["way"] == "ground" else "trail"])).lower()
+            out.append({k: v for k, v in t.items() if v not in (None, False)})
+    return out
+
+
+def shop(d: dict | None = None) -> str:
+    """SH7: every item the Spire Shop's own list holds (data/shop_catalogue.json, tools/shop_catalogue.py). The shelves
+    are written here, so they read without scripts; website/shop/ makes them move."""
+    d = d or json.loads((ROOT / "data" / "shop_catalogue.json").read_text(encoding="utf-8"))
+    things = shop_things(d)
+    by = {t["id"]: t for t in things}
+    rate = d["packs"][0]["coins"] // d["packs"][0]["dollars"]
+    hours = lua_number(SHOP_LUA, "RETURN_SECONDS")          # written there as 72 * 3600
+    groups = [c for c in d["categories"] if c["items"]]
+    usd = lambda n: f"${n / rate:,.2f}".replace(".00", "")
+    coin = lambda n: f'<span class="coins"><i class="coin"></i>{n:,}</span>'
+    art = lambda t: (f'<img class="art" src="{t["pic"]}" alt="" loading="lazy">' if "pic" in t else
+                     f'<canvas class="art" data-art="{e(t["id"])}" width="64" height="64" aria-hidden="true"></canvas>')
+    shut = not d["enabled"]
+    cap = lambda t: t[:1].upper() + t[1:]
+
+    def card(t: dict, shared: str) -> str:
+        tag = ('<span class="tag seasonal">This season only</span>' if t["g"] == "season" else
+               f'<span class="tag save">Saves {t["full"] - t["price"]:,} coins</span>' if t.get("full") else
+               '<span class="tag">Radiant</span>' if t.get("tier") == "radiant" else "")
+        price = f'{coin(t["price"])}<small>{usd(t["price"])}</small>' if t.get("price") else f'<span class="coins">Given at {t["at"]:,} coins bought</span>'
+        said = t.get("look") or ("Holds " + ", ".join((f'{p["count"]} x ' if p["count"] > 1 else "") + p["name"][:1].lower() + p["name"][1:]
+                                                        for p in t["pieces"]) if t.get("pieces") else "" if t.get("way") or t["line"] == shared else t["line"])
+        said = said[:1].upper() + said[1:].rstrip(".") + "." if said else ""
+        way = {"air": "<b>Trail: falls through the air.</b>", "ground": "<b>Footprints: lie on the ground.</b>"}.get(t.get("way"))
+        way = f'<p class="way {t["way"]}">{way} Wear one trail or one set of footprints, never both.</p>' if way else ""
+        return (f'<article class="ware lean k-{e(t["kind"])} g-{e(t["g"])}" id="{e(t["id"])}"><div class="alcove{" sealed" if t.get("sealed") else ""}">{art(t)}{tag}</div>'
+                f'<div class="words"><h4><a class="open" href="#{e(t["id"])}">{e(t["name"])}</a></h4><p class="price">{price}</p>'
+                + (f'<p class="desc">{e(said)}</p>' if said else "") + f'{way}</div></article>')
+
+    shelves, rail = [], ['<button type="button" data-g="all" style="--n:0" aria-pressed="true">Everything</button>']
+    for n, c in enumerate(groups, 1):
+        mine = [t for t in things if t["g"] == c["id"]]
+        lines = {t["line"] for t in mine if not t.get("sealed")}
+        shared = lines.pop() if len(lines) == 1 else ""      # one honest line for the whole shelf, not on every card
+        shelves.append(f'<header class="shelf-head" data-g="{e(c["id"])}"><h3>{e(c["name"])}</h3>{f"<p>{e(shared)}</p>" if shared else ""}'
+                       '<button type="button" class="link more" hidden></button></header>' + "".join(card(t, shared) for t in mine))
+        rail.append(f'<button type="button" data-g="{e(c["id"])}" style="--n:{n}" aria-pressed="false">{e(c["name"])}</button>')
+
+    season = ""
+    bundle = next((t for t in things if t.get("of") and t.get("full")), None)
+    if bundle:
+        four = "".join(f'<button type="button" data-look="{e(x)}">{art(by[x])}<span>{e(cap(by[x]["name"].replace("First Ascent ", "")))}</span>{coin(by[x]["price"])}</button>'
+                       for x in bundle["of"])
+        season = f"""<section class="season" aria-labelledby="season-h"><div class="wrap"><div class="say"><h2 id="season-h">First Ascent</h2>
+<p>Climbing leathers, a mountain goat, a streamer of wind and a flag for your house. The set is sold in this one season and never again.</p>
+<p class="big"><s>{bundle["full"]:,}</s> {coin(bundle["price"])} for all {len(bundle["of"])}. You save {bundle["full"] - bundle["price"]:,} coins.</p>
+<div class="cta needs-js"><button type="button" class="btn" data-look="{bundle["id"]}">See the whole set</button><button type="button" class="btn ghost" data-wish="{bundle["id"]}">Add to wish list</button></div></div>
+<div class="four">{four}</div></div></section>"""
+
+    packs = []
+    for p in d["packs"]:
+        extra = round((p["coins"] / (p["dollars"] * rate) - 1) * 100)
+        packs.append(f'<div class="pack"><div class="heap" aria-hidden="true">{"<i></i>" * min(34, 3 + p["dollars"] // 3)}</div><h3>{e(p["name"])}</h3>{coin(p["coins"])}'
+                     f'<span class="usd">${p["dollars"]}</span><span class="more-coins">{f"{extra}% more coins" if extra > 0 else ""}</span>'
+                     f'<button type="button" class="link needs-js" data-afford="{p["coins"]}">What it covers</button></div>')
+    gear = by.get("starter_set")
+    exception = f'<p class="full"><b>The one piece of gear:</b> {e(gear["name"])}. {e(gear["line"])}</p>' if gear else ""
+    data = {"enabled": d["enabled"], "rate": rate, "back": hours, "packs": d["packs"], "groups": {c["id"]: c["name"] for c in groups}, "items": things,
+            "bundle": {k: bundle[k] for k in ("id", "price", "of")} if bundle else None}
+    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    caps = "".join(f'<button type="button" class="chip" data-cap="{n}" aria-pressed="false">Up to {n:,}</button>' for n in (300, 600, 1500))
+    return f"""<section class="hero" aria-labelledby="hero-h"><div class="sky"><canvas id="scene" aria-hidden="true"></canvas></div>
+<div class="wrap"><h1 id="hero-h">Be seen on the climb.</h1>
+<p class="lead">Armour that glows like banked coals. Wings of ember and glass. A stag with fire in its antlers. The Spire Shop sells looks and comforts only, never power.</p>
+<div class="cta"><a class="btn needs-js" href="#fitting">Dress a climber</a><a class="btn ghost" href="#shelves">Browse all {len(things)}</a></div></div>
+<div class="now-worn needs-js"><span><b id="worn-by"></b></span><span id="worn-cost"></span><button type="button" class="link" id="take-look">Try this look</button><span id="dots" role="group" aria-label="Choose a look"></span></div></section>
+<div class="oath"><ul class="wrap"><li><b>Looks and comforts, never power</b>No faster levels, no better loot, no boxes with a surprise inside.</li>
+<li><b>Yours to give</b>Most looks can be bought for a friend, with a note.</li><li><b>{hours} hours to change your mind</b>An unopened look goes back for its coins.</li></ul></div>
+<section class="part needs-js" id="fitting" aria-labelledby="fit-h"><div class="wrap"><div class="intro"><h2 id="fit-h">The fitting room</h2><p class="mute">Put a whole look together and see what it comes to. The climber is a stand-in drawn by this page; the finished game art is on its way.</p></div>
+<div class="fitting"><div class="mirror"><div class="hold"><canvas id="stage" role="img" aria-label="A climber wearing the pieces you picked. The list beside it names them."></canvas></div>
+<div class="knobs"><span id="addons" style="display:contents"><button type="button" class="chip" id="a1" aria-pressed="true">First addon</button><button type="button" class="chip" id="a2" aria-pressed="true">Second addon</button></span><button type="button" class="chip" id="build" aria-pressed="false">Long hair</button><button type="button" class="chip" id="surprise">Surprise me</button></div></div>
+<div class="closet"><div class="tabs" id="slots" role="tablist" aria-label="What to try on"></div><div id="racks" role="tabpanel"></div>
+<ul id="wearing" aria-label="Wearing now"></ul>
+<div class="till"><span id="total" aria-live="polite"></span><button type="button" class="link" id="strip">Take it all off</button><button type="button" class="btn" id="keep-look">Add look to wish list</button></div></div></div></div></section>
+{season}
+<section class="part" id="shelves" aria-labelledby="shelf-h"><div class="wrap"><div class="intro"><h2 id="shelf-h">The shelves</h2><p class="mute">Everything the shop will sell. Where the finished art is not ready yet, this page draws a stand-in.</p></div>
+<div class="shop"><nav class="needs-js" aria-label="Shelves"><div id="rail">{"".join(rail)}</div></nav><div>
+<div class="desk needs-js" role="search"><input id="q" type="search" placeholder="Search: wings, wolf, lantern" aria-label="Search the shop"><select id="sort" aria-label="Sort by"><option value="shelf">Shelf by shelf</option><option value="low">Cheapest first</option><option value="high">Dearest first</option><option value="name">By name</option></select>
+<span id="caps" role="group" aria-label="Price in coins">{caps}<button type="button" class="chip" id="cap-own" hidden></button></span><button type="button" class="chip" id="gift" aria-pressed="false">Can be a gift</button><button type="button" class="chip" id="mine" aria-pressed="false">My wish list</button></div>
+<div class="result needs-js"><span id="count" role="status"></span><button type="button" class="link" id="reset" hidden>Show everything</button></div>
+<div id="grid">{"".join(shelves)}</div><div id="none" hidden><p id="none-why"></p><button type="button" class="btn ghost" id="none-reset">Show everything</button></div></div></div></div></section>
+<section class="part" id="coins" aria-labelledby="coin-h"><div class="wrap"><div class="intro"><h2 id="coin-h">From wish to wardrobe</h2><p class="mute">{rate} Spire Coins are worth $1. They sit on your account, for every character on it.</p></div>
+<ol class="steps"><li><b>Pick what you like</b>Tap a heart. Your wish list adds it up and stays in this browser.</li><li><b>Get coins</b>Your wish list tells you the cheapest packs that cover it.</li><li><b>Buy it in the game</b>Looks arrive in your Store Inbox, unopened.</li><li><b>Open it and wear it</b>The look is on your account for good, across seasons.</li></ol>
+<div class="packs">{"".join(packs)}</div>
+<p class="shut-note">{'<button type="button" class="btn shut" data-buy>Buying is not open yet</button><span class="mute">Coins and items go on sale at the public launch. The climb itself is free.</span>' if shut else '<span class="mute">Open the Spire Shop inside the game to buy.</span>'}<a class="btn ghost" href="join.html">Make your climber</a></p></div></section>
+<section class="part" aria-labelledby="fair-h"><div class="wrap"><div class="intro"><h2 id="fair-h">What we will not sell</h2></div><div class="fair">
+<div><h3>Strength</h3><p>No experience boosts, no loot bonuses, no potions, no upgrade materials, no teleports. A player who never pays never meets a wall.</p></div>
+<div><h3>Chance</h3><p>No mystery boxes and nothing with a random result. You see the thing and its price before you spend a coin.</p></div>{exception}</div></div></section>
+<dialog id="look" aria-labelledby="look-name"><div class="look-in"><div id="look-pic" class="look-pic"></div><div class="look-words">
+<div class="look-top"><span id="look-group"></span><button type="button" id="look-prev" aria-label="Previous item">&#8592;</button><button type="button" id="look-next" aria-label="Next item">&#8594;</button><button type="button" data-close aria-label="Close">&#215;</button></div>
+<h2 id="look-name"></h2><div id="look-price"></div><p id="look-line"></p><p id="look-way" hidden><b id="look-way-b"></b>You can own both kinds, but wear only one at a time: a trail or footprints, never both.</p><dl id="look-facts"></dl>
+<div class="acts"><button type="button" class="btn" id="look-wish" data-wish=""></button><button type="button" class="btn ghost" id="look-try" data-try="">Try it on</button><button type="button" class="btn shut" id="look-buy" data-buy></button></div>
+<div class="goes"><span class="mute">From the same shelf</span><div id="look-more"></div></div></div></div></dialog>
+<dialog id="wish" aria-labelledby="wish-h"><div class="wish-in"><header><h2 id="wish-h">Wish list</h2><button type="button" class="x" id="wish-close" data-close aria-label="Close">&#215;</button></header>
+<p id="wish-empty">Nothing here yet. Tap the heart on anything you like and it is kept in this browser.</p><ul id="wish-list"></ul>
+<div id="wish-foot"><div id="wish-sum"></div><button type="button" class="btn shut" data-buy>{"Buying is not open yet" if shut else "Buy it in the game"}</button><div><button type="button" class="link" id="wish-copy">Copy as text</button> <button type="button" class="link" id="wish-clear">Empty the list</button></div></div></div></dialog>
+<div id="say" role="status" aria-live="polite"></div>
+<script type="application/json" id="shop-data">{blob}</script>"""
+
+
+def shop_page(title: str, body: str) -> str:
+    """The shop has its own full-width frame. Its style and scripts are inside the page: nothing is fetched."""
+    src = {n: (SHOP_SRC / n).read_text(encoding="utf8") for n in ("shop.css", "art.js", "shop.js")}
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0822">
+<title>{e(title)} - {SITE}</title><link rel="icon" href="data:,"><style>
+{src["shop.css"]}</style></head>
+<body><a class="skip" href="#shelves">Skip to the shelves</a>
+<header class="bar"><div class="wrap"><a class="logo" href="index.html">SPIREBOUND</a><nav aria-label="Site"><a href="index.html">Home</a><a href="floors.html">The tower</a><a class="needs-js" href="#fitting">Fitting room</a><a href="#shelves">Shelves</a><a href="#coins">Coins</a></nav>
+<button type="button" class="tool needs-js" id="motion" aria-pressed="false"><span aria-hidden="true">&#10023;</span><span class="t">Motion on</span></button>
+<button type="button" class="tool needs-js" id="wish-open"><span class="h" aria-hidden="true">&#9829;</span><span>Wish list</span><span id="wish-n">0</span></button></div></header>
+<main>{body}</main>
+<footer><div class="wrap"><p><a href="index.html">Home</a><a href="join.html">Join the tower</a><a href="rules.html">Rules</a><a href="terms.html">Terms of service</a><a href="privacy.html">Privacy</a></p>
+<p>{SITE} is a fan-made Open Tibia project. Never pay-to-win. Every picture on this page is our own.</p></div></footer>
+<script>
+{src["art.js"]}
+{src["shop.js"]}</script></body></html>
+"""
 
 
 def shop_open() -> bool:
@@ -935,7 +1078,13 @@ def build(out: Path, with_shop: bool = False) -> list[str]:
     if src.is_dir() and img.resolve() != src.resolve():
         img.mkdir(exist_ok=True)
         for f in src.iterdir():
-            (img / f.name).write_bytes(f.read_bytes())
+            if f.is_file():
+                (img / f.name).write_bytes(f.read_bytes())
+    # the shop's own pictures go out with its page only, as img/shop_<id>: the live site serves no folder inside img
+    if "shop.html" in PAGES and (IMG / "shop").is_dir():
+        img.mkdir(exist_ok=True)
+        for f in (IMG / "shop").iterdir():
+            (img / f"shop_{f.name}").write_bytes(f.read_bytes())
     wiki, wsrc = out / "wiki", ROOT / "website" / "public" / "wiki"   # the wiki (tools/gen_wiki.py) comes along
     if wsrc.is_dir() and wiki.resolve() != wsrc.resolve():
         import shutil
@@ -944,7 +1093,7 @@ def build(out: Path, with_shop: bool = False) -> list[str]:
         old.unlink()
     names = []
     for name, (title, fn) in PAGES.items():
-        (out / name).write_text(page(name, title, fn()), encoding="utf8")
+        (out / name).write_text((shop_page if name == "shop.html" else lambda t, b: page(name, t, b))(title, fn()), encoding="utf8")
         names.append(name)
     for c in (SNAP or {}).get("characters", []):
         name = slug(c["name"])
@@ -960,6 +1109,8 @@ def check(out: Path, names: list[str]) -> list[str]:
         for href in re.findall(r'href="([^"#]+)"', text):
             if SIGNUP_URL and html.unescape(href) in (SIGNUP_URL, newchar_url(), security_url(), signin_url()):
                 continue
+            if href.startswith("data:"):               # the shop page's empty tab icon
+                continue
             if href.startswith("http"):
                 problems.append(f"{name}: external link {href}")
             elif not (out / href).exists():
@@ -967,7 +1118,12 @@ def check(out: Path, names: list[str]) -> list[str]:
         for src in re.findall(r'src="([^"]+)"', text):
             if not (out / src).exists():
                 problems.append(f"{name}: missing picture {src}")
-        if "<script" in text.lower():
+        if name == "shop.html":                     # the one page with scripts: its own, inside it, reaching nowhere
+            if "<script src" in text.lower() or re.search(r"https?://|\b(fetch|XMLHttpRequest|WebSocket|sendBeacon|import)\s*\(", text):
+                problems.append(f"{name}: reaches outside the page")
+            if "<form" in text.lower():
+                problems.append(f"{name}: has a form")
+        elif "<script" in text.lower():
             problems.append(f"{name}: has a script")
         import check_sleepers                       # SP2: no page pairs a spell with the older ground it wakes
         for g in check_sleepers.giveaways(check_sleepers.plain(text, ".html")):

@@ -409,7 +409,9 @@ local LABELS = {
 	tack = "Looks only: dresses a mount you tamed yourself.",
 	wings = "Looks only; drawn faint in boss rooms and contested grounds.",
 	aura = "Looks only; drawn faint in boss rooms and contested grounds.",
-	trail = "Looks only; drawn faint in boss rooms and contested grounds.",
+	-- (Jay, 2026-12-26: a trail and footprints are two things, "only one will be able to be equip at a time. make sure this
+	-- is something players see and know when making purchases")
+	trail = "Looks only: a trail falls through the air, footprints lie on the ground. You wear one trail or one set of footprints at a time, never both; drawn faint in boss rooms and contested grounds.",
 	effect = "Looks only: a finisher bursts on your killing blow, a level-up effect when you level (Q157); never over a ground warning.",
 	namelook = "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
 	fishing = "Looks only: your rod or bobber looks different; fish bite the same.",

@@ -1,0 +1,19 @@
+{
+  "id": "sh7-shop-page-2",
+  "title": "The shop page, rebuilt to feel alive",
+  "kind": "design",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Does this make you want to buy? A moving night tower with a climber who changes looks, a fitting room where a shopper builds a whole look and sees the price add up, cards that move, search, a wish list, and sets with their real saving. Open it to feel it: .local/shop_site/shop.html (ask me and I open it for you). Every item has a stand-in drawing until the real art is done; the real picture replaces it by itself. Buying says it is not open yet, and the public website does not show the page.",
+  "recommend": "Yes. Weakest point: the climber is a stand-in, looks blocky up close and walks stiffly; he should be replaced by the real shop art as you approve it.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/shop_page/desktop_1_hero.png",
+    ".local/review/shop_page/desktop_2_fitting.png",
+    ".local/review/shop_page/desktop_4_filtered.png",
+    ".local/review/shop_page/desktop_5_quicklook.png",
+    ".local/review/shop_page/desktop_6_room_sets.png",
+    ".local/review/shop_page/phone_1_hero.png"
+  ]
+}

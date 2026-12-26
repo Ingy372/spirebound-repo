@@ -269,7 +269,7 @@
      "id": "trail_sparks",
      "name": "Trail of sparks",
      "kind": "trail",
-     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "line": "Looks only: a trail falls through the air, footprints lie on the ground. You wear one trail or one set of footprints at a time, never both; drawn faint in boss rooms and contested grounds.",
      "price": 400,
      "launch": true
     },
@@ -277,7 +277,7 @@
      "id": "trail_petals",
      "name": "Trail of petals",
      "kind": "trail",
-     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "line": "Looks only: a trail falls through the air, footprints lie on the ground. You wear one trail or one set of footprints at a time, never both; drawn faint in boss rooms and contested grounds.",
      "price": 400,
      "launch": true
     },
@@ -285,7 +285,7 @@
      "id": "trail_frost",
      "name": "Trail of frost prints",
      "kind": "trail",
-     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "line": "Looks only: a trail falls through the air, footprints lie on the ground. You wear one trail or one set of footprints at a time, never both; drawn faint in boss rooms and contested grounds.",
      "price": 400,
      "launch": true
     },
@@ -293,7 +293,7 @@
      "id": "trail_ink",
      "name": "Trail of ink",
      "kind": "trail",
-     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "line": "Looks only: a trail falls through the air, footprints lie on the ground. You wear one trail or one set of footprints at a time, never both; drawn faint in boss rooms and contested grounds.",
      "price": 400
     }
    ]
