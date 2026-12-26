@@ -1,0 +1,14 @@
+{
+  "id": "sh5-wings-ember",
+  "title": "Shop wings: Ember wings (one drawing, facing east)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Are these the Ember wings? Wings of flame-coloured feathers, yellow at the edges and red in the shadows, with a few sparks drifting off, shown worn by the Vanguard. Drawn from nothing; entirely ours.",
+  "recommend": "Yes, as a direction. On a yes I draw the other three directions and a slow beat of the wings, and fit them to every outfit. The strongest of the three at game size. Weakest point: the feathers are hard-edged like the raven's, so they read as orange feathers more than as living fire; the flicker would come with the animation.",
+  "old": [],
+  "new": [
+    "art/shop/out/wings_ember/sheet.png"
+  ],
+  "pictures": []
+}
