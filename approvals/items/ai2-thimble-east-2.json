@@ -1,0 +1,14 @@
+{
+  "id": "ai2-thimble-east-2",
+  "title": "Thimble, the Hedge Queen: the thimble on her head, real spines, a face",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The thimble now sits on top of her head like a crown. The spines are separate quills lying back in overlapping rows with pale tips, and she has a face: snout, wet nose, eye with a glint, ear. A fresh helper named a hedgehog facing right wearing a grey cap, 'the clearest object in the set'. Good? Weak points: at game size the thimble reads as a cap or bucket more than a thimble; the spines are busy when enlarged.",
+  "recommend": "Approve if she reads as a hedgehog queen",
+  "old": [],
+  "new": [
+    ".local/review/season2/thimble/sheet.png"
+  ],
+  "pictures": []
+}

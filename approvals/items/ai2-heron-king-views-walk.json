@@ -1,0 +1,15 @@
+{
+  "id": "ai2-heron-king-views-walk",
+  "title": "The Heron King: the other three views and the walk",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "East standing is the picture you approved, untouched. East walk: the legs stride with a bird's backward knee, the body dips a pixel mid-stride and the head thrusts forward each step. West is east mirrored. South (beak down toward you, both eyes, white chest) and north (grey back, crossed wing tips, black plume down the neck) are new. Good to go in? Weak points: from the front and back he is a stiff post, the neck a straight column with no S-bend; the walk north and south is only the legs lifting and a slight sway; his crown and feet touch the top and bottom of the frame, as in the approved picture.",
+  "recommend": "Approve, or send back the front and back views",
+  "old": [],
+  "new": [
+    ".local/review/season2/heron_king/walk/walk_2x.gif",
+    ".local/review/season2/heron_king/walk/sheet.png"
+  ],
+  "pictures": []
+}

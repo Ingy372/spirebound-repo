@@ -1,0 +1,14 @@
+{
+  "id": "ai2-watchman-east-3",
+  "title": "The Unrelieved Watchman, redrawn to belong in the game",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Your design kept: the wide hat brim over a black face with two eyes, the ragged cloak with no feet, a halberd with one plain axe blade, and a lantern with a cold glow hanging from his hand. What changed is how he is drawn: he leans a little, as every figure in the game does (the first one stood bolt upright, seen flat from the side), and each part is shaded round in small steps with a coloured outline, not one black line. A fresh helper shown him at game size named the hat, the dark face, the halberd and 'probably a lantern', and did not pick him as the odd one out beside two Tibia creatures. Does he belong now? Weak points: the lantern is small; the cloak's folds are faint at game size.",
+  "recommend": "Approve if he reads as part of the game",
+  "old": [],
+  "new": [
+    ".local/review/season2/watchman/sheet.png"
+  ],
+  "pictures": []
+}

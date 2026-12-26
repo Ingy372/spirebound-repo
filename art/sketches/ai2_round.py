@@ -73,6 +73,7 @@ class Fig:
         self.dark = np.zeros((64, 64, 3), np.uint8)       # the outline colour each pixel would give
         self.part = np.zeros((64, 64), int)
         self.n = 0
+        self.seam = 0.62
 
     def put(self, mask, ramp, round_=1.0, base=0.5, tex=None, lo=0.0, hi=1.0, shadow=True):
         """one form: lit from the upper left over the ramp's small steps; `round_` is how strongly it bulges"""
@@ -98,6 +99,16 @@ class Fig:
         self.dark[mask] = (np.array(ramp[0]) * 0.42).astype(np.uint8)
         self.part[mask] = self.n
         return mask
+
+    def flat(self, pts, col, dark=None):
+        """one flat shape in one colour (a black face, a lit pane): clean at game size"""
+        m = poly(self.turn(pts))
+        self.n += 1
+        self.a[m, :3] = col
+        self.a[m, 3] = 255
+        self.dark[m] = dark if dark is not None else (np.array(col) * 0.42).astype(np.uint8)
+        self.part[m] = self.n
+        return m
 
     def src(self):
         """for every picture pixel, where it sits in the upright drawing (so texture leans with the figure)"""
@@ -127,8 +138,18 @@ class Fig:
                 if p and part[y - 1, x] and part[y - 1, x] != p and part[y - 1, x] > p:
                     pass
                 if p and ((part[y, x - 1] and part[y, x - 1] < p) or (part[y - 1, x] and part[y - 1, x] < p)):
-                    out[y, x, :3] = (a[y, x, :3] * 0.62).astype(np.uint8)      # the newer part's lit edge side: a seam
+                    out[y, x, :3] = (a[y, x, :3] * self.seam).astype(np.uint8)      # the newer part's lit edge side: a seam
         a[:] = out
+        for _ in range(3):                                            # no see-through holes where leaning shapes meet
+            op = a[..., 3] > 0
+            pd = np.pad(op, 1)
+            n4 = pd[:-2, 1:-1].astype(int) + pd[2:, 1:-1] + pd[1:-1, :-2] + pd[1:-1, 2:]
+            for y, x in zip(*np.nonzero(~op & (n4 >= 3))):
+                for yy, xx in ((y, x - 1), (y - 1, x), (y, x + 1), (y + 1, x)):
+                    if 0 <= yy < 64 and 0 <= xx < 64 and op[yy, xx]:
+                        a[y, x] = a[yy, xx]
+                        self.dark[y, x] = self.dark[yy, xx]
+                        break
         op = a[..., 3] > 0
         for y in range(64):
             for x in range(64):
@@ -146,41 +167,264 @@ class Fig:
 
 
 def watchman():
-    """A ghost guard still on his last watch, his lantern long out. The design, pose and colours of the first
-    drawing, part for part; only the rendering is new."""
-    f = Fig(lean=36, about=(44.0, 42.0), size=0.88, move=(-1.0, -2.0))
-    folds = lambda x, y: 0.07 * np.sin(x * 1.25 + y * 0.12) + 0.05 * np.sin(x * 0.5 - 1.0)   # the cloak's hanging folds
-    cloak = lambda x, y: folds(x, y) - np.clip((y - 50) / 14.0, 0, 1) * 0.28         # it thins to nothing at the hem
-    f.put([(57, 8), (59, 8), (59, 62), (57, 62)], SPEC, round_=1.6, base=0.4)       # the halberd's shaft, behind him
-    f.put([(37, 39), (45, 34), (52, 35), (55, 41), (55, 52), (53, 59), (50, 55), (47, 62), (44, 56), (41, 61), (38, 54), (36, 47)],
-          SPEC, round_=1.3, base=0.34, tex=cloak, hi=0.7)                   # the cloak, its hem in rags
-    f.put([(46.5 + 6.5 * np.cos(t), 37.0 + 3.2 * np.sin(t)) for t in np.linspace(0, 6.283, 24)], SPEC, round_=1.0, base=0.5, hi=0.78)   # the shoulders, seen from above
-    f.put([(40, 27), (46, 25), (51, 27), (52, 32), (48, 36), (42, 36), (39, 32)], DARK, round_=0.5, base=0.25, hi=0.6)   # the empty face
-    f.put([(41, 23), (46, 18), (51, 21), (52, 26), (45, 24)], SPEC, round_=1.6, base=0.62)        # the kettle helm's dome
-    f.put([(36, 28), (45, 23), (55, 25), (55, 28), (45, 27), (38, 31)], SPEC, round_=1.1, base=0.7)   # its brim
-    f.px([(x, 26 + (45 - x) // 5) for x in range(38, 45)] + [(x, 26) for x in range(46, 54)], SPEC[5])   # the brim's lit lip
-    f.put([(37, 40), (41, 39), (41, 49), (37, 50)], SPEC, round_=1.5, base=0.38, tex=folds)       # the arm that hangs
-    f.put([(37, 49), (41, 49), (41, 52), (37, 52)], SPEC, round_=1.2, base=0.7)                   # its hand
-    f.put([(33, 52), (43, 52), (43, 62), (33, 62)], IRON, round_=1.2, base=0.5)                   # the dead lantern
-    f.px([(x, y) for x in range(35, 42) for y in range(54, 61)], DARK[0])                         # its dark panes
-    f.px([(38, y) for y in range(54, 61)] + [(x, 57) for x in range(35, 42)], IRON[3])            # the pane bars
-    f.px([(37, 52), (38, 51), (39, 52)], DARK[3])                                                 # its ring
-    f.put([(56.5, 9), (58, 1), (59.5, 9)], SPEC, round_=0.8, base=0.8)                            # the halberd's spike
-    f.put([(59, 8), (63, 11), (63, 20), (59, 23)], SPEC, round_=0.4, base=0.35,
-          tex=lambda x, y: (x - 59) * 0.16)                                                                      # its blade, bright at the edge
-    f.put([(57, 11), (51, 15), (57, 19)], SPEC, round_=0.9, base=0.5)                            # its hook
-    f.put([(50, 38), (54, 37), (58, 41), (57, 44), (52, 43)], SPEC, round_=1.5, base=0.4, tex=folds)   # the arm that holds it
-    f.put([(55, 41), (61, 41), (61, 45), (55, 45)], SPEC, round_=1.3, base=0.78)                  # the fist round the shaft
-    f.px([(56, 43), (58, 43), (60, 43)], SPEC[2])                                                 # its knuckles
+    """A ghost guard still on his last watch. Jay likes the design "a lot": a clear hat brim over a black face with
+    two eyes, a ragged cloak with no feet, a lantern, a halberd. Clean shapes first, then the round shading; he leans
+    a little, as the game's figures do, and stays inside the frame."""
+    f = Fig(lean=17, about=(46.0, 40.0), size=0.9, move=(-4.0, -1.0))
+    folds = lambda x, y: 0.06 * np.sin(x * 1.1) + 0.04 * np.sin(x * 0.5 - 1.0)       # the cloak's hanging folds
+    cloak = lambda x, y: folds(x, y) - np.clip((y - 50) / 14.0, 0, 1) * 0.25         # thinner toward the hem
+    f.put([(56.5, 8), (59.5, 8), (59.5, 63), (56.5, 63)], SPEC, round_=1.6, base=0.42)            # the halberd's shaft
+    f.put([(36, 40), (44, 35), (52, 35), (56, 41), (56, 52), (55, 61), (52, 53), (49.5, 63), (47, 53), (43.5, 62), (41, 53), (38, 59), (35, 47)],
+          SPEC, round_=1.3, base=0.36, tex=cloak, hi=0.72)                           # the cloak, its hem in rags
+    f.put([(46.5 + 7 * np.cos(t), 37.5 + 3.4 * np.sin(t)) for t in np.linspace(0, 6.283, 24)], SPEC,
+          round_=1.0, base=0.52, hi=0.8)                                             # the shoulders, seen from above
+    f.flat([(40, 27), (52, 27), (53, 33), (49, 37), (43, 37), (39, 33)], DARK[0])    # the black face
+    f.put([(41, 24), (46, 17), (51, 20), (53, 26), (45, 25)], SPEC, round_=1.6, base=0.6)         # the kettle helm's dome
+    f.put([(34, 29), (45, 23), (57, 25), (57, 29), (45, 28), (36, 32)], SPEC, round_=0.9, base=0.74)   # its wide brim
+    f.put([(36, 40), (41, 39), (41, 49), (36, 50)], SPEC, round_=1.5, base=0.4, tex=folds)        # the arm that hangs
+    f.put([(36, 49), (41, 49), (41, 52), (36, 52)], SPEC, round_=1.2, base=0.72)                  # its hand
+    f.put([(56.6, 9), (58, 1), (59.4, 9)], SPEC, round_=0.8, base=0.85)                           # the halberd's spike
+    f.put([(59.5, 9), (63, 8), (66.5, 12), (67, 17), (63.5, 21.5), (59.5, 20)], SPEC, round_=0.5, base=0.5,
+          tex=lambda x, y: (x - 61) * 0.09)                                                        # one plain axe blade
+    f.put([(50, 38), (54, 37), (58, 41), (57, 44), (52, 43)], SPEC, round_=1.5, base=0.42, tex=folds)   # the arm that holds it
+    f.put([(55, 41), (61, 41), (61, 45), (55, 45)], SPEC, round_=1.3, base=0.8)                   # the fist round the shaft
     a = f.finish()
-    for ex in (46.5, 50.5):                                                           # two cold eyes, laid last so nothing dims them
-        x, y = f.turn([(ex, 30.8)])[0]
-        a[int(y), int(x)] = (*SPEC[5], 255)
-        a[int(y) + 1, int(x)] = (*SPEC[3], 255)
+    # the lantern hangs plumb from the hand, drawn pixel by pixel so it can be named at game size: a cap, an iron
+    # frame, two panes of cold light and a little glow round it
+    hx, hy = (int(round(v)) for v in f.turn([(38.5, 52.5)])[0])
+    K, D, M, L, W = (10, 12, 18), IRON[1], IRON[3], SPEC[4], SPEC[5]
+    rows = ["..KKKK..",
+            ".KMMMMK.",
+            "KMMMMMMK",
+            "KDDDDDDK",
+            "KWWLKLLK",
+            "KWLLKLLK",
+            "KWLLKLLK",
+            "KLLLKLLK",
+            "KDDDDDDK",
+            ".KKKKKK."]
+    hy = min(hy, 63 - len(rows))
+    for r, row in enumerate(rows):
+        for c, ch in enumerate(row):
+            if ch != ".":
+                a[hy + r, hx - 4 + c] = (*{"K": K, "D": D, "M": M, "L": L, "W": W}[ch], 255)
+    for ex in (45.6, 50.2):                                                           # two cold eyes, laid last
+        x, y = f.turn([(ex, 31.2)])[0]
+        a[int(y):int(y) + 2, int(x):int(x) + 2] = (*SPEC[5], 255)
     return a
 
 
-FIGS = {"watchman": ("The Unrelieved Watchman", watchman)}
+ICE = [(18, 34, 70), (34, 66, 116), (58, 104, 160), (96, 150, 200), (146, 196, 230), (196, 228, 246), (236, 248, 255)]
+
+
+def glass_fox():
+    """A fox grown out of shard crystal with a light inside it (Jay: "doesnt match the rest of the game. i love the
+    idea though"). The first one (our own hand drawing, ai2_redraws.py) was flat facets inside one black line with a
+    square lamp in its side. Its outline is kept, pixel for pixel; inside it the fox is shaded as the game shades:
+    round, lit from the upper left over many small steps, the back seen from above and brighter than the flank, the
+    belly and the far legs in shadow, broad cut faces only a tone apart, a warm light that glows out through the
+    chest and fades with distance, and an outline of deep blue glass, lighter on the lit side."""
+    src = OUT / "glass_fox" / "E_0_first.png"
+    if not src.exists():
+        src = OUT / "glass_fox" / "E_0.png"
+    w = np.array(Image.open(src).convert("RGBA"))
+    op = w[..., 3] > 0
+    lum = np.where(op, 0.299 * w[..., 0] + 0.587 * w[..., 1] + 0.114 * w[..., 2], 0.0)
+    warm0 = op & (w[..., 0].astype(int) > w[..., 2].astype(int) + 40)               # the old lamp and eye
+    line = op & (lum < 45) & ~warm0
+    body = op & ~line
+    s4 = blur(body, 5)
+    gy, gx = np.gradient(s4)
+    v = 0.6 + 2.0 * (0.5 * gx + 0.86 * gy)                                           # round, lit from the upper left
+    ys, xs = np.nonzero(body)
+    top = np.full(64, 64)
+    for x in range(64):
+        col = np.nonzero(body[:, x])[0]
+        if len(col):
+            top[x] = col.min()
+    depth = Y - top[None, :]
+    v += np.clip(0.2 - depth * 0.03, -0.1, 0.2)                                   # the back from above; the belly darker
+    old = np.where(warm0, 0.0, (lum - lum[body & ~warm0].mean()) / 255.0)
+    v += 0.6 * old                                                                  # the first drawing's own planes, faintly
+    v += np.where(((X * 0.8 + Y * 0.5) % 8.0) < 4.0, 0.035, -0.035)                  # broad cut faces, a tone apart
+    v += (np.abs(((X * 0.8 + Y * 0.5) % 8.0) - 4.0) < 0.5) * 0.12                    # a bright edge where two faces meet
+    lamp = np.argwhere(warm0 & (X < 52))                                             # the light sits where the old lamp was
+    cy, cx = lamp.mean(0)
+    cy, cx = cy + 2.0, cx + 2.0                                                      # deep in the chest, not on the back
+    d = np.hypot(X - cx, (Y - cy) * 1.2)
+    glow = np.clip(1.0 - d / 7.5, 0, 1) ** 1.3
+    ramp = np.array(fine(ICE, 14), float)
+    col = ramp[np.rint(np.clip(v, 0, 1) * 13).astype(int)]
+    warm = np.array((255, 206, 120), float)
+    col = col * (1 - 0.8 * glow[..., None]) + warm * (0.8 * glow[..., None])
+    col = np.where((d < 1.7)[..., None], np.array((255, 250, 226), float), col)
+    a = np.zeros_like(w)
+    a[body, :3] = np.clip(col[body], 0, 255).astype(np.uint8)
+    a[body, 3] = 255
+    pd = np.pad(body, 1)
+    lit = line & (pd[2:, 1:-1] | pd[1:-1, 2:])                                       # outline above or left of the body: the lit side
+    a[line] = (*ICE[0], 255)
+    a[lit] = (*ICE[1], 255)
+    for y, x in zip(*np.nonzero(warm0 & (X >= 52))):                                   # its eye, lit from inside
+        a[y, x] = (255, 232, 150, 255)
+    return a
+
+
+SPINE = [(30, 20, 14), (58, 40, 26), (96, 68, 42), (140, 104, 66), (196, 164, 116), (240, 222, 184)]
+FACE = [(84, 56, 38), (132, 94, 64), (180, 138, 98), (222, 186, 144), (246, 224, 190)]
+STEEL = [(44, 50, 62), (84, 92, 108), (130, 140, 156), (178, 188, 200), (222, 228, 236), (252, 254, 255)]
+FUR = [(22, 22, 28), (44, 44, 52), (72, 72, 82), (104, 104, 114), (140, 140, 148), (178, 178, 184)]
+PALE = [(110, 110, 118), (164, 164, 170), (208, 208, 212), (238, 238, 240), (254, 254, 254)]
+BLACK = [(8, 8, 12), (22, 22, 28), (40, 40, 48), (60, 60, 70)]
+HIDE = [(48, 28, 16), (84, 52, 28), (124, 82, 46), (164, 116, 70), (200, 156, 104)]
+WOOL = [(70, 18, 20), (118, 30, 30), (164, 50, 44), (204, 88, 70)]
+BRASS = [(78, 50, 14), (132, 90, 26), (190, 140, 44), (236, 196, 90)]
+STONE = [(40, 38, 38), (68, 64, 60), (100, 94, 86), (132, 124, 112), (164, 156, 142), (196, 188, 172), (224, 218, 204)]
+MOSS = [(30, 50, 22), (52, 84, 34), (84, 122, 48), (124, 160, 70)]
+ell = lambda cx, cy, rx, ry, n=28: [(cx + rx * np.cos(t), cy + ry * np.sin(t)) for t in np.linspace(0, 6.283, n)]
+grain = lambda k, amp=0.06: (lambda x, y: amp * np.sin(x * k + y * 0.7) * np.cos(y * k * 0.8 - x * 0.3))
+
+
+def thimble():
+    """Thimble, the Hedge Queen (Jay: "make thimbles hat on its head. also more detail. it looks drawn kinda"): a
+    great hedgehog, the thimble worn on top of her head as a crown, real spines laid in rows that overlap like
+    thatch, each with a pale tip, and a proper face: snout, wet nose, eye with a glint, ear, whiskers."""
+    f = Fig()
+    f.put(ell(34, 48, 16, 10), SPINE, round_=1.3, base=0.16, tex=grain(1.9))          # the body under the spines
+    for fx in (26, 42):                                                              # feet
+        f.put(ell(fx, 58, 3.5, 2.2), FACE, round_=1.0, base=0.45)
+    rows = [(37, 15.5, 10.5), (40, 12.0, 7.5), (44, 7.5, 4.0)]
+    for r, (cy, rx, ry) in enumerate(rows):                                          # spines: rows from the rim to the crown
+        n = max(3, int(rx * 0.62))
+        for k in range(n + 1):
+            t = np.pi * (1.02 - 0.80 * k / n)                                        # from the rump round to behind the head
+            bx, by = 33 + rx * np.cos(t) * 1.12, cy + 6 - ry * np.sin(t)
+            dx, dy = -0.72 + 0.25 * np.cos(t), -0.70                                 # they lie back, up and to the left
+            L = 8.0 - r * 0.8
+            f.put([(bx - 1.6, by + 1.0), (bx + 1.6, by + 0.5), (bx + dx * L, by + dy * L)], SPINE,
+                  round_=0.9, base=0.42 + 0.1 * r + 0.08 * (k % 2), shadow=True)
+            tx, ty = int(round(bx + dx * L)), int(round(by + dy * L))
+            if 0 <= tx < 64 and 0 <= ty < 64:
+                f.px([(tx, ty)], SPINE[5])                                           # the pale tip
+    f.put(ell(50, 49, 6.5, 5.5), FACE, round_=1.4, base=0.5)                         # the head
+    f.put([(54, 46.5), (62, 51), (62, 53), (54, 54)], FACE, round_=1.2, base=0.6)    # the snout
+    f.put(ell(46.5, 44.5, 2.2, 2.4), FACE, round_=1.0, base=0.36)                    # an ear
+    f.flat([(61, 50.5), (63.4, 50.5), (63.4, 53), (61, 53)], BLACK[0])               # a wet nose
+    f.flat([(52, 47), (54, 47), (54, 49), (52, 49)], BLACK[0])                       # the eye
+    f.put([(46.5, 38), (53.5, 38), (54.5, 44.5), (45.5, 44.5)], STEEL, round_=1.5, base=0.55)   # the thimble, on top of her head
+    f.put(ell(50, 38, 3.5, 1.3), STEEL, round_=0.8, base=0.8)                        # its domed top
+    f.put([(44.8, 43.6), (55.2, 43.6), (55.2, 45.4), (44.8, 45.4)], STEEL, round_=1.0, base=0.7)   # its rolled rim
+    a = f.finish()
+    for x, y in ((48, 40), (50, 40), (52, 40), (47, 42), (49, 42), (51, 42), (53, 42)):
+        a[y, x, :3] = STEEL[1]                                                       # the thimble's dimples
+    a[47, 52, :3] = (255, 255, 255)                                                  # the glint in her eye
+    a[52, 62, :3] = (70, 70, 80)
+    for x, y in ((58, 54), (56, 55), (59, 55)):                                      # whiskers
+        if a[y, x, 3] == 0 or True:
+            a[y, x] = (*FACE[4], 255)
+    return a
+
+
+def mattock():
+    """Mattock, the Old Digger (Jay: "needs to be detailed more. having a hard time telling which way its head is
+    facing and what the pack is"): an old badger. His head is to the right and cannot be missed: a white face with
+    two black stripes running back through the eyes, a black nose at the tip. On his back a small digger's pack:
+    a leather satchel with a buckle, a rolled red blanket strapped on top, a lit lantern swinging behind it."""
+    f = Fig()
+    f.put([(18, 50), (11, 47), (10, 50), (17, 54)], FUR, round_=1.0, base=0.45)      # a short tail
+    for fx in (23, 29, 41, 47):                                                      # four short legs
+        far = fx in (29, 47)
+        f.put([(fx - 2.5, 53), (fx + 2.5, 53), (fx + 3, 60), (fx - 2, 60)], FUR, round_=1.4, base=0.12 if far else 0.3)
+    f.put(ell(33, 48, 17, 8.5), FUR, round_=1.4, base=0.52, tex=grain(2.3, 0.07))    # the body, grey and grizzled
+    f.put([(19, 52.5), (47, 52.5), (45, 56), (22, 56)], FUR, round_=1.0, base=0.14)     # the dark belly
+    f.put([(25, 35), (39, 35), (40, 44.5), (24, 44.5)], HIDE, round_=1.3, base=0.5, tex=grain(1.3, 0.04))   # the satchel
+    f.put([(24, 35), (40, 35), (40, 39), (24, 39)], HIDE, round_=1.0, base=0.66)     # its flap
+    f.put([(22.5, 30), (41.5, 30), (41.5, 35.4), (22.5, 35.4)], WOOL, round_=1.9, base=0.5)     # the rolled blanket on top
+    f.put(ell(41.5, 32.7, 1.6, 2.7), WOOL, round_=0.4, base=0.75)                    # the roll's end
+    for sx in (27, 36):                                                              # two straps over the roll
+        f.flat([(sx, 29.6), (sx + 1.6, 29.6), (sx + 1.6, 44.5), (sx, 44.5)], HIDE[0])
+    f.flat([(31, 38), (34, 38), (34, 41), (31, 41)], BRASS[3], dark=BRASS[0])        # the buckle
+    f.put([(18.5, 37), (23.5, 37), (23.5, 44), (18.5, 44)], BRASS, round_=0.9, base=0.5)        # the lantern behind the pack
+    f.flat([(19.6, 38.6), (22.4, 38.6), (22.4, 42.6), (19.6, 42.6)], (255, 226, 130), dark=BRASS[0])
+    f.flat([(20.4, 34.5), (21.6, 34.5), (21.6, 37), (20.4, 37)], BRASS[1])           # its hook
+    f.put(ell(49, 47, 7, 6.5), PALE, round_=1.3, base=0.62)                          # the head: white
+    f.put([(52, 43.5), (62, 49), (62, 52), (52, 53)], PALE, round_=1.2, base=0.7)    # the long snout
+    f.flat([(42.5, 43), (47, 42), (57, 46.6), (60, 49.2), (56, 48.8), (47, 45.8), (43, 46.5)], BLACK[0])   # the stripe through the eye
+    f.put(ell(44.5, 41.5, 2.3, 2.2), BLACK, round_=1.0, base=0.5)                    # the ear, white rimmed
+    f.flat([(61, 48.5), (63.6, 48.5), (63.6, 51.5), (61, 51.5)], BLACK[0])           # the nose
+    a = f.finish()
+    a[45, 51, :3] = (255, 255, 255)                                                  # the eye's glint inside the stripe
+    a[40, 44, :3] = PALE[3]
+    a[40, 45, :3] = PALE[3]
+    for fx in (23, 29, 41, 47):                                                      # pale digging claws
+        for c in (0, 2):
+            a[60, fx - 1 + c] = (*PALE[3], 255)
+    for x, y in ((40, 41.0), (33, 36), (26, 41)):                                    # stitches on the satchel
+        a[int(y), x, :3] = HIDE[4]
+    a[40, 21, :3] = (255, 252, 226)                                                  # the flame
+    return a
+
+
+def cairn():
+    """The Walking Cairn (Jay: "looks ok but looks like its from a different game"): a cairn that got up and
+    walked. Separate weathered stones stacked with weight, each its own lump with its own tilt, dark gaps between
+    them, chips out of their edges and moss on the tops; two ember eyes. It leans as the game's figures do."""
+    f = Fig(lean=15, about=(44.0, 40.0), size=0.94, move=(-1.0, 0.0))
+    f.seam = 0.22
+    st = lambda k: grain(1.6 + 0.37 * k, 0.07)
+    stones = [  # (polygon, base light) from the ground up, the far side first
+        ([(48, 54), (57, 53), (59, 60), (56, 63), (48, 62)], 0.38),                  # the far foot
+        ([(32, 55), (42, 53), (45, 59), (43, 63), (33, 63), (30, 59)], 0.5),         # the near foot
+        ([(47, 46), (56, 45), (58, 52), (55, 55), (47, 54)], 0.4),                   # the far leg
+        ([(33, 46), (43, 45), (46, 51), (44, 55), (34, 55), (31, 50)], 0.52),        # the near leg
+        ([(31, 39), (44, 37), (58, 39), (60, 44), (57, 47), (44, 48), (33, 47), (29, 43)], 0.5),   # the hip slab
+        ([(56, 27), (62, 28), (64, 34), (62, 39), (57, 38)], 0.36),                  # the far arm
+        ([(59, 38), (64, 39), (65, 46), (61, 48), (58, 44)], 0.4),                   # the far fist
+        ([(33, 20), (45, 17), (56, 20), (59, 28), (57, 37), (45, 39), (34, 38), (30, 29)], 0.55),  # the chest boulder
+        ([(26, 20), (34, 19), (36, 26), (33, 31), (26, 30), (23, 25)], 0.6),         # the near shoulder
+        ([(23, 30), (31, 30), (33, 38), (30, 43), (23, 42), (20, 36)], 0.54),        # the near forearm
+        ([(21, 42), (30, 42), (32, 49), (28, 53), (21, 51), (19, 46)], 0.6),         # the near fist
+        ([(39, 8), (48, 7), (53, 11), (52, 17), (46, 19), (39, 18), (36, 13)], 0.6), # the head stone
+        ([(42, 2), (47, 1.5), (49.5, 5), (47, 7.5), (42, 7.5), (40, 5)], 0.66),      # the little top stone
+    ]
+    for k, (pts, base) in enumerate(stones):
+        f.put(pts, STONE, round_=1.5, base=base, tex=st(k), hi=0.92)
+    a = f.finish()
+    rng = np.random.RandomState(7)
+    part = f.part
+    gap = np.zeros((64, 64), bool)                                                   # a dark gap wherever two stones meet
+    gap[:, :-1] |= (part[:, :-1] != part[:, 1:]) & (part[:, :-1] > 0) & (part[:, 1:] > 0)
+    gap[:-1, :] |= (part[:-1, :] != part[1:, :]) & (part[:-1, :] > 0) & (part[1:, :] > 0)
+    a[gap, :3] = (26, 24, 26)
+    for k in range(1, len(stones) + 1):                                              # moss on the tops, chips on the edges
+        ys, xs = np.nonzero(part == k)
+        if not len(ys):
+            continue
+        for x in np.unique(xs):
+            col = ys[xs == x]
+            if k in (5, 8, 9, 12, 13) and (x // 3 + k) % 3 != 0:
+                for dy in range(1, 1 + rng.randint(1, 3)):
+                    y = col.min() + dy
+                    if part[y, x] == k:
+                        a[y, x, :3] = MOSS[min(3, 3 - dy + rng.randint(0, 2))]
+        for _ in range(3):                                                           # a chip or a crack
+            i = rng.randint(len(ys))
+            y, x = ys[i], xs[i]
+            a[y, x, :3] = STONE[1]
+            if x + 1 < 64 and part[y, x + 1] == k:
+                a[y, x + 1, :3] = STONE[5]
+    bx, by = (int(round(v)) for v in f.turn([(45.5, 10.5)])[0])
+    a[by, bx - 1:bx + 9, :3] = (26, 24, 26)                                          # a dark brow crack: the face looks east
+    a[by + 1:by + 4, bx:bx + 8, :3] = STONE[1]                                       # the shadowed hollow under it
+    for ex in (bx + 1, bx + 5):                                                      # two ember eyes
+        a[by + 1:by + 3, ex:ex + 2] = (255, 190, 60, 255)
+        a[by + 1, ex] = (255, 246, 200, 255)
+    return a
+
+
+FIGS = {"watchman": ("The Unrelieved Watchman", watchman), "glass_fox": ("The Glass Fox", glass_fox),
+        "thimble": ("Thimble, the Hedge Queen", thimble), "mattock": ("Mattock, the Old Digger", mattock),
+        "walking_cairn": ("The Walking Cairn", cairn)}
 
 
 def belong(name, looks=(48, 73), names=("A", "B", "C")):

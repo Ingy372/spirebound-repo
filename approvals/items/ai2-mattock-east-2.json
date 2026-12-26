@@ -1,0 +1,14 @@
+{
+  "id": "ai2-mattock-east-2",
+  "title": "Mattock, the Old Digger: head clear, pack you can read",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "His head is on the right and cannot be missed: a white face with a black stripe back through the eye and a black nose at the tip. The pack is a leather satchel with a buckle, a rolled red blanket strapped on top and a lit lantern hanging behind it. A fresh helper named a badger facing right with a strapped pack on its back. Better? Weak points: the helper did not name the blanket or the lantern, only 'a red-and-gold box'; the pack sits high and looks a little like it floats; his legs are short dark blocks.",
+  "recommend": "Approve if you can tell head and pack at once",
+  "old": [],
+  "new": [
+    ".local/review/season2/mattock/sheet.png"
+  ],
+  "pictures": []
+}
