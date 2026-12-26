@@ -557,6 +557,14 @@ def raid_party_class(PT, HD):
             self.note("found", boss=boss, seen=s, at=PT.here(self.lead.st) if self.lead.st else None)
             return tuple(PT.here(self.lead.st)) if s and self.lead.st else None
 
+        def at_door(self, door, boss):
+            """(lead, 2026-12-26: the party waited its minute in the Drain Matron's sight and killed her before the
+            fight was counted) for her the wait is at the stop before the last, and all walk in together after it."""
+            res = super().at_door(door, boss)
+            if boss == GROUP_BOSSES["matron"]["boss"]:
+                self.gather(UK_STOPS[-1], "her den")
+            return res
+
         def into_wing2(self):
             """(lead, 2026-12-25) the way to the Drain Matron on foot: the old grate in Hearthgate drops whoever steps on
             it into the Underkeep; through Wing 1 to the portal, one member at a time onto it. False, with a note of
@@ -840,9 +848,7 @@ def group_fight(boss: str, n: int, level: int, planted: bool = False):
             pt.gather((1184, 1301, 7), "the old grate")
             if pt.into_wing2():
                 since = time.strftime("%H:%M:%S")
-                for i, stop in enumerate(UK_STOPS):
-                    if pt.seen(spec["boss"]):
-                        break
+                for i, stop in enumerate(UK_STOPS[:-1]):      # the last stop is in her sight: at_door walks it
                     pt.gather(stop, f"Wing 2, stop {i + 1}")
                 pt.note("found", boss=spec["boss"], seen=pt.seen(spec["boss"]), at=PT.here(pt.lead.st))
                 pt.fight(spec["boss"], spec["home"])
@@ -924,6 +930,9 @@ def group_selftest() -> bool:
     mx, my, mz = GROUP_BOSSES["matron"]["home"]
     if not re.search(rf'centerx="{mx}" centery="{my}" centerz="{mz}"[^>]*>\s*<monster name="Drain Matron"', spawns):
         bad(f"the Drain Matron does not stand at {(mx, my, mz)} in the spawn file")
+    wait = UK_STOPS[-2]
+    if max(abs(wait[0] - mx), abs(wait[1] - my)) < 15:
+        bad(f"the party waits for the Drain Matron at {wait}, within her sight of {(mx, my, mz)}")
     if tuple(w["uk_door2"]) != UK_PORTAL:
         bad(f"Wing 2's portal moved: {w['uk_door2']}")
     for p in F2_LABYRINTH + (F2_TEMPLE, "f2_gate_pass_1"):
