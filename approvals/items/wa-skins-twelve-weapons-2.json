@@ -1,0 +1,14 @@
+{
+  "id": "wa-skins-twelve-weapons-2",
+  "title": "Weapon skins, second pass: the pattern only on the striking part",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Why it was hard to tell what the weapon was: the pattern ran over blade, guard and handle alike, so the weapon broke up. Now the pattern is only on the part that strikes (blade, axe head, mace head, spear tip, bow limbs, rod and wand head). Handle, grip, guard, string and bindings are quiet dark tones of the same scheme and keep the weapon's own light and dark, so each part reads as a part. Same twelve rows and five columns as before, the sword included. Easier to read now? Weak points: the quiet handles are plain, close to one colour; on the bows the whole limb carries the pattern, so they are still the busiest; Verdigris handles are brown, with the green only on the head.",
+  "recommend": "Approve the set, or name the weapons to redo",
+  "old": [],
+  "new": [
+    ".local/review/asc_skins/all.png"
+  ],
+  "pictures": []
+}

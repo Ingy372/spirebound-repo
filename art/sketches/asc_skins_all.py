@@ -8,8 +8,12 @@ own width, measured pixel by pixel, so a chevron climbs a bow limb round its cur
   3  Cinderseam   charcoal iron and molten orange: a glowing crack
   4  Stormvein    deep indigo and blue-white: a forked bolt, and a lit butt
 
-The sword's own four are asc_skins.py's, untouched. Fixed here from the sword's weak points: Verdigris' bands are
-broader so they hold at backpack size, and the haft keeps today's light and dark in every skin so its shape stays.
+Second pass (Jay, 2026-12-26: "do one more pass and try to refine detail a bit more. with some of the color schemes
+its hard to track what the weapon is."). The pattern ran over blade, guard and handle alike, so the weapon broke
+up. Now the pattern is only on the striking part (blade, axe head, mace head, spear tip, bow limbs, rod and wand
+head); the handle, grip, guard, string and bindings are quiet dark tones of the scheme, with today's own light and
+dark kept on them, so the weapon's parts read as parts. The sword is done the same way: its four blade patterns
+are asc_skins.py's, its hilt is quiet.
 
   python art/sketches/asc_skins_all.py     # writes .local/review/asc_skins/{all.png, <weapon>_<skin>.png}
 
@@ -71,6 +75,8 @@ def measure(src, head):
             part = "head" if max(p[:3]) - min(p[:3]) < 40 and S.lum(p) > 80 else "haft"
         else:
             part = "head" if an >= head else "haft"
+        if w <= 1.1:
+            part = "haft"                                   # a string or a binding: one pixel wide, never patterned
         info[q] = dict(part=part, a=al[q] - lo, an=an, c=cr[q] - mid, w=w, l=S.lum(p))
     for part in ("head", "haft"):
         v = sorted(i["l"] for i in info.values() if i["part"] == part)
@@ -83,6 +89,14 @@ def measure(src, head):
     return line, info
 
 
+def quiet(cols):
+    """the scheme's quiet dark tones for handle, grip, guard, string and binding"""
+    ln, a = cols["line"], cols["A"]
+    lo = tuple((ln[i] * 2 + a[0][i]) // 3 + 8 for i in range(3))
+    hi = tuple(int(a[2][i] * 0.62 + 40) for i in range(3))
+    return S.ramp(lo, hi)
+
+
 def tone(t, lo=0, hi=4):
     return round(lo + t * (hi - lo))
 
@@ -91,14 +105,14 @@ def crownfire(i):
     a, c, t = i["a"], abs(i["c"]), i["t"]
     if i["part"] == "head":
         return ("B", tone(t, 2, 4)) if (a - c) % 4.2 < 1.7 else ("A", tone(t, 1, 4))
-    return ("A", tone(t, 1, 3)) if int(a / 1.6) % 3 == 0 else ("B", tone(t, 0, 4))      # gold haft, crimson bands
+    return "Q", tone(t)
 
 
 def verdigris(i):
     a, c, t = i["a"], i["c"], i["t"]
     if i["part"] == "head":
         return ("B" if math.sin(a * 0.78 + 1.3 * math.sin(c * 0.9 + a * 0.2)) > 0.1 else "A"), tone(t, 1, 4)
-    return ("B" if t < 0.32 else "A"), tone(t, 0, 4)                                    # bronze, green in the hollows
+    return "Q", tone(t)
 
 
 def cinderseam(i):
@@ -110,15 +124,15 @@ def cinderseam(i):
             d = min(d, abs(abs(c) - ((a % 5.0) - 3.4) * 1.5 - abs(z)) + 0.15)
         if d < 0.55:
             return "B", 4
-        if d < 1.0:
+        if d < 1.0 and w > 2.0:
             return "B", 1
-        return "A", tone(t, 0, 4)
-    return ("B", 2) if int(a / 1.5) % 3 == 0 and abs(c) < 0.9 else ("A", tone(t, 0, 4))  # black iron, coal seams
+        return "A", tone(t, 1, 4)
+    return "Q", tone(t)
 
 
 def stormvein(i):
     a, c, t, w = i["a"], i["c"], i["t"], i["w"]
-    if i["an"] < 0.09:
+    if i["an"] < 0.07 and i["part"] != "head":
         return "B", tone(t, 2, 4)                                                      # the butt lit like a storm lamp
     if i["part"] == "head":
         z = 0.6 * min(w, 3.2) * tri(a / 4.6)
@@ -128,10 +142,10 @@ def stormvein(i):
             d = min(d, abs(c + z * 0.4 - (u - 1.0) * 1.2 * (1 if z < 0 else -1)) + 0.25)
         if d < 0.6:
             return "B", 4
-        if d < 1.25:
+        if d < 1.25 and w > 2.2:
             return "B", 2
-        return "A", tone(t, 0, 3)
-    return ("B", 3) if int(a / 1.5) % 3 == 0 and abs(c) < 0.9 else ("A", tone(t, 0, 4))
+        return "A", tone(t, 1, 4)
+    return "Q", tone(t)
 
 
 FN = dict(Crownfire=crownfire, Verdigris=verdigris, Cinderseam=cinderseam, Stormvein=stormvein)
@@ -139,18 +153,28 @@ FN = dict(Crownfire=crownfire, Verdigris=verdigris, Cinderseam=cinderseam, Storm
 
 def skins(name, head):
     src = Image.open(ROOT / "art" / "output" / f"item_{name}" / "icon.png").convert("RGBA")
-    if name == "hearthguard_sword":
-        fns = {n: (fn, cols) for n, _, fn, cols in S.SKINS}
-        return [src] + [S.skin(src, *fns[n]) for n in ORDER]
-    line, info = measure(src, head)
+    sword = name == "hearthguard_sword"
+    if sword:
+        kind, lig = S.parts(src)
+        line = {q for q, k in kind.items() if k == "line"}
+        info = {q: dict(part="head" if k == "blade" else "haft", t=lig[q]) for q, k in kind.items() if k != "line"}
+        sfn = {n: fn for n, _, fn, _ in S.SKINS}
+    else:
+        line, info = measure(src, head)
     out = [src]
     for n in ORDER:
-        cols = COLS[n]
+        cols = dict(COLS[n])
+        cols["Q"] = quiet(cols)
         im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
         for q in line:
             im.putpixel(q, cols["line"] + (255,))
         for q, i in info.items():
-            which, tn = FN[n](i)
+            if i["part"] != "head":
+                which, tn = "Q", tone(i["t"])
+            elif sword:
+                which, tn = sfn[n](q[0], q[1], "blade", i["t"])
+            else:
+                which, tn = FN[n](i)
             im.putpixel(q, cols[which][max(0, min(4, tn))] + (255,))
         assert [p[3] > 0 for p in im.getdata()] == [p[3] > 0 for p in src.getdata()], "outline changed"
         out.append(im)

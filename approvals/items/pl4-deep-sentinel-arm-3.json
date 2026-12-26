@@ -1,0 +1,14 @@
+{
+  "id": "pl4-deep-sentinel-arm-3",
+  "title": "The Deep Sentinel's arm facing west and north, as one limb",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "West: the forearm came out of his hip with no upper arm. North: it hung as a stump under a shoulder that did not reach it. Now in both the arm starts in the shoulder under the spikes, bends once at the elbow and ends in the fist on the pillar, in the long proportions of the south view you like, in his own dark stone with a dark line round it so it reads as an arm lying over the body. Mended? Weak points: facing north the arm covers one of the small left spikes; facing west a pale flat patch of chest shows beside the arm.",
+  "recommend": "Approve if the arm reads as an arm",
+  "old": [],
+  "new": [
+    ".local/review/pl4/deep_grasp/views.png"
+  ],
+  "pictures": []
+}

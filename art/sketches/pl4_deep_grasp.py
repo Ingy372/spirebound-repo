@@ -40,8 +40,13 @@ HOLD = {
 # best."): the arm is drawn whole, as it hangs in the south view: shoulder, upper arm, elbow, forearm, fist, each
 # (point, half-width). Facing west the old raised arm, which bent back down to the fist, is cut away (CUT).
 ARM = {
-    "W": [((29.5, 15.5), 5.2), ((35.0, 26.5), 4.2), ((26.0, 36.5), 3.6)],
-    "N": [((10.5, 20.5), 5.0), ((7.5, 31.0), 4.0), ((12.5, 39.5), 3.6)],
+    # shoulder, elbow, wrist as ONE limb (Jay, 2026-12-26, second time: "arm is still broken looking west and
+    # north"): west the forearm came out of the hip with no upper arm; north it hung as a stump below a shoulder
+    # that did not reach it. Now the arm starts in the shoulder mass under the spikes, bends once at the elbow and
+    # ends in the fist, in the south view's proportions (a long arm, about a third of it above the elbow), in the
+    # body's own dark stone with a dark line round it so it reads as a limb lying over the body.
+    "W": [((27.0, 13.5), 5.6), ((31.5, 26.0), 4.4), ((26.0, 36.5), 3.7)],
+    "N": [((13.5, 12.5), 5.6), ((8.0, 26.0), 4.4), ((12.5, 39.5), 3.7)],
 }
 CUT = {"W": [(31, 0), (50, 0), (50, 30), (45, 28), (39, 22), (34, 15.5), (31, 12)]}
 OLD = {v: D.VIEWS[v]["pillar"] for v in D.VIEWS}
@@ -74,13 +79,15 @@ def sentinel(view):
         (ex, ey), er = pts[1]
 
         def stone(x, y):
-            lit = 0.42 - (x - ex) * 0.05 - (y - ey) * 0.008         # lit from the upper left
-            lit += (0.24, -0.06, -0.2, 0.08)[((x * 3 + y * 2) // 5 + (y // 3)) % 4]   # the rock's slanting planes
+            lit = 0.34 - (x - ex) * 0.045 - (y - ey) * 0.006        # lit from the upper left
+            lit += (0.2, -0.05, -0.16, 0.07)[((x * 3 + y * 2) // 5 + (y // 3)) % 4]   # the rock's slanting planes
             if np.hypot(x + .5 - pts[0][0][0], y + .5 - pts[0][0][1]) < 2.6:
                 lit += 0.2                                          # the shoulder's cap
             if abs(np.hypot(x + .5 - ex, y + .5 - ey) - er * 0.9) < 0.6 and y + .5 > ey - 1:
                 return D.SLATE[0]                                   # the crease under the elbow
-            return tone(D.SLATE, lit, 1, 6)
+            return tone(D.SLATE, lit, 1, 5)
+        ring = (dist > 1.0) & (dist <= 1.0 + 1.0 / 4.2) & (a[..., 3] > 0)
+        a[ring, :3] = D.SLATE[0]                                    # a dark line round the limb where it lies on the body
         stamp(a, dist <= 1.0, stone)
     (fx, fy), (dx, dy), (r0, r1) = H["fist"], H["dir"], H["run"]
     s = (X - fx) * dx + (Y - fy) * dy
