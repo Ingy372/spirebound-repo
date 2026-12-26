@@ -191,10 +191,15 @@ end
 -- class thresholds (design 6.1: "by health thresholds that depend on the class")
 -- (Jay, 2026-12-22: "i always ran my bot healing spells below 70-80% and then potions below 50 ... its easy for monsters
 -- to combo and kill the hunter if they are that low") heal spells below 75% and health potions below 50% for every class
-local HEAL_AT = { Vanguard = 0.75, Ranger = 0.75, Arcanist = 0.75, Mystic = 0.75 }
+-- (Jay, 2026-12-26, which replaces those marks: "vanguards and rangers can spell heal at 90% helath. they can potion heal
+-- health at 65% / casters can spell heal at 99% health (they should have mana shield up always) and heal mana with potion
+-- at 70% mana.") A caster's health potion stays the last resort it was, at 50%
+local HEAL_AT = { Vanguard = 0.90, Ranger = 0.90, Arcanist = 0.99, Mystic = 0.99 }
 -- casters drink health potions only as a last resort: they heal health with their spells and live on mana potions
 -- (Jay, 2026-12-09: "using almost solely magic potions. their healings bots should be set to use magic spells to heal")
-local POTION_AT = { Vanguard = 50, Ranger = 50, Arcanist = 50, Mystic = 50 }
+local POTION_AT = { Vanguard = 65, Ranger = 65, Arcanist = 50, Mystic = 50 }
+local MANA_AT = { Arcanist = 0.70, Mystic = 0.70 }   -- casters: a mana potion below this share of their mana
+function H.manaAt(voc) return MANA_AT[VOCN[voc] or ''] end
 local HOLD = { Vanguard = 4, Ranger = 2, Arcanist = 2, Mystic = 2 }   -- monsters next to it before it backs off when hurt
 function H.healAt(voc) return HEAL_AT[VOCN[voc] or ''] or 0.6 end
 function H.potionAt(voc) return POTION_AT[VOCN[voc] or ''] or 45 end

@@ -862,8 +862,10 @@ class Tester:
         if self.cls in CASTERS:
             # (r13b-floor's Old Quarry hunts, 2026-12-23: the walk out from the far end cost up to 10 mana potions, and a
             # caster turning at 7 of 70 ran dry and died on the way; turning at 20 brought six of six out alive)
-            return {"mana": max(2, round(mp * 0.29))}
-        out = {"health": max(2, hp // 10)}
+            return {"mana": max(10, round(mp * 0.29))}
+        # (Jay, 2026-12-26: town only "if supplies get dangerously low. potions drop below 10 potions left or something
+        # along those lines. the bot can stop the hunt instead of dying, travel home and sell, resupply")
+        out = {"health": 10}
         # (r13b-floor's Bullrun Canyon party hunts, 2026-12-24: a level 56 Vanguard's 40 strong mana potions lasted six
         # or seven minutes, then the party died three hunts of three; turning at 15 brought them back but two reached
         # the gate on 0, turning at 20 of 40 is safe) a Vanguard that carries a real mana stock goes home by mana too
@@ -875,6 +877,23 @@ class Tester:
         st = self.st
         hp, mp = count(st, HP_POTIONS), count(st, MANA_POTIONS)
         want = self.want()
+        # (Jay, 2026-12-26: "they should be doing tasks. they can leave the hunting ground upon task completion. the only
+        # other time they should be in town is if supplies get dangerously low") the finished task sends it home; a full
+        # bag, weight or a weapon tier waits for that while a task is open
+        task = getattr(self, "task", None)
+        if task and self.task_done():
+            return "the hunting task is done"
+        marks, low = self.leave_below(), None
+        if self.cls in CASTERS:
+            if "mana" in marks and mp < marks["mana"]:
+                low = "low on mana potions"
+        elif "health" in marks and hp < marks["health"]:
+            low = "low on health potions"
+        if low:
+            self.ran_low = self.ran_low or self.played
+            return low
+        if task and not (want[3] and count(st, ARROWS) < 40):
+            return None
         if st.get("cap", 999) < GO_HOME_OZ:
             return "carrying too much"
         # only stacks it would sell count: potions, food, arrows, coins and tools stay whatever happens (triage
@@ -887,12 +906,9 @@ class Tester:
                 and self.played - self.__dict__.get("full_trip", -1e9) > 300:
             self.full_trip = self.played
             return "backpack full"
-        if hp < (1 if self.cls in CASTERS else max(3, want[0] // 5)):   # (casters heal with spells: only none left counts)
+        if (mp if self.cls in CASTERS else hp) == 0:   # it carried none out: a trip when it can pay for some (town_due)
             self.ran_low = self.ran_low or self.played
-            return "low on health potions"
-        if want[1] >= 20 and mp < want[1] // 5:
-            self.ran_low = self.ran_low or self.played
-            return "low on mana potions"
+            return "low on mana potions" if self.cls in CASTERS else "low on health potions"
         if want[3] and count(st, ARROWS) < 40:
             return "low on arrows"
         # (Jay, 2026-12-22: "full inventories and selling") no trip for loot alone: the bag and its weight decide; a goal
@@ -970,7 +986,9 @@ class Tester:
         # (2026-12-22) "recent" holds back only a trip for supplies the last one could not afford: the Ranger, out of
         # potions 11 minutes after a trip that had bought them, was kept hunting dry and died
         short = getattr(self, "last_trip_short", True)
-        if why and (not recent or (("carrying" in why or "full" in why) and why != self.last_town_why)
+        if why and "task is done" in why and self.played - getattr(self, "last_town", -1e9) < 300:
+            return None                              # it was just in town and could not hand it in: not round and round
+        if why and (not recent or "task is done" in why or (("carrying" in why or "full" in why) and why != self.last_town_why)
                     or ("low on" in why and not short)):
             self.last_town_why = why
             return why
@@ -1249,6 +1267,11 @@ class Tester:
             if not log or m not in log[-40:]:
                 log.append(m)
         return log
+
+    def task_done(self):
+        """The game's own word that the held hunting task is complete."""
+        t = getattr(self, "task", None)
+        return bool(t) and any(f"Task complete: {t['count']} {t['monster']}s" in m for m in self.heard_since_task())
 
     def heard_since_task(self):
         return self.heard_log()[getattr(self, "task_mark", 0):]
@@ -1531,6 +1554,10 @@ class Tester:
             ok = [max(easier, key=lambda g: (g["hi"], g["lo"]))] if easier else \
                 [min(near, key=lambda g: self.avoid.get(g["id"], 0))]
         fits = free_grounds(ok, self.tag)
+        held = getattr(self, "task", None)           # (Jay, 2026-12-26) it stays with its task's ground until it is done
+        for g in fits:
+            if held and held.get("ground") == g["id"]:
+                return g
         line = (self.upgrade_line + " " + getattr(self, "quest_text", "")).lower()   # (HL13: Floor 2's quest log)
         for g in fits:                                       # a quest that names a ground goes first
             if g["title"].lower() in line:
@@ -1798,6 +1825,12 @@ class Tester:
         g, self.next_ground = getattr(self, "next_ground", None) or self.pick_ground(), None
         if g and g["id"] in {x for t, x in list(HUNTING.items()) if t != self.tag}:
             g = self.pick_ground()                       # (chosen before a town trip, taken by another tester since)
+        # (Jay, 2026-12-26: "they should be doing tasks") no task held and the taskmaster close by: it takes one first
+        rhen = npc_named(TASKMASTER.get(floor_of(st)) or "")
+        if g and rhen and not getattr(self, "task", None) and self.played - getattr(self, "task_try", -1e9) > 600 \
+                and max(abs(rhen[0] - st["x"]), abs(rhen[1] - st["y"])) <= 60:
+            self.task_try = self.played
+            self.task_errand(g)
         self.trip_ground = g and g.get("id")
         HUNTING[self.tag] = self.trip_ground
         try:

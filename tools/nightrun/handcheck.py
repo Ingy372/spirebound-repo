@@ -60,11 +60,13 @@ def selftest() -> bool:
     wiring += [w for w in ('"pilot marks: " .. table.concat(parts, " ") .. " in "', "if isPilotAccount(c) then",
                            "SpireBoss.pilotNotify = function(kind, tiles, ms)") if w not in dev]   # (boss mechanics 2026-12-23: every warning goes through SpireBoss.telegraph)
     # (the lead, 2026-12-22) right-sized shopping and leaving a hunt when the potions are gone
-    wiring += [w for w in ("local lb = step.leaveBelow", "hunt: leaving, potions nearly gone", "idx = #plan.steps") if w not in pilot]
+    wiring += [w for w in ("local lb = step.leaveBelow", "hunt: leaving, potions nearly gone", "idx = #plan.steps",
+                           # (Jay, 2026-12-26) mana shield always, casters drink mana at 70%, fight while leaving
+                           "not shielded and (not inPz or", "< NightHands.manaAt(player:getVocation())", "if holding and ((lb.health") if w not in pilot]
     head_src = (ROOT / "tools/nightrun/head.py").read_text(encoding="utf-8")
     wiring += [w for w in ('s["leaveBelow"] = self.leave_below()', "self.trip_left = (count(end, HP_POTIONS)",
                            'or ("low on" in why and not short)', "bh, bm = fill(room, budget, health_share(",
-                           "self.drop_junk()", "need = tier_level_needed(", 'per = ((s["gold"] + s.get("loot", 0) + s.get("task_gold", 0)) if money',
+                           "self.drop_junk()", "if task and self.task_done():", 'held.get("ground") == g["id"]', "need = tier_level_needed(", 'per = ((s["gold"] + s.get("loot", 0) + s.get("task_gold", 0)) if money',
                            "lost a fight in ", "self.task_errand(self.next_ground)", "self.unlock_errands()",
                            's["speed"] = self.phase() == "grind"', "wanted & {n for n, _ in ground_monsters(camp)}")
               if w not in head_src]

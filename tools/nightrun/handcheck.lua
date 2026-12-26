@@ -57,11 +57,14 @@ check(H.arrowRefusal("You cannot put more objects in this container.", 0.4), "a 
 check(not H.arrowRefusal("You cannot dress this object there.", 5), "a late refusal read as the arrow move's")
 check(not H.arrowRefusal("You cannot dress this object there.", nil), "a refusal with no arrow move read")
 
--- 7. (Jay, 2026-12-22) heal spells below 75% and health potions below 50% for every class
+-- 7. (Jay, 2026-12-26) fighters: heal spells below 90%, health potions below 65%; casters: heal spells below 99%, mana
+-- potions below 70% (their health potion stays the last resort, below 50%)
+local WANT = { Vanguard = { 0.90, 65 }, Ranger = { 0.90, 65 }, Arcanist = { 0.99, 50, 0.70 }, Mystic = { 0.99, 50, 0.70 } }
 for _, v in ipairs({ 'Vanguard', 'Ranger', 'Arcanist', 'Mystic' }) do
     local id
     for k, name in pairs(H.VOCN) do if name == v then id = k end end
-    check(id and H.healAt(id) == 0.75 and H.potionAt(id) == 50, v .. ": heals by spell below 75% and drinks below 50%")
+    local w = WANT[v]
+    check(id and H.healAt(id) == w[1] and H.potionAt(id) == w[2] and H.manaAt(id) == w[3], v .. ": Jay's heal, potion and mana marks")
 end
 
 -- 8. (Jay, 2026-12-22) the rotation: a spell's role by class and level, and damage lines given to the last spell

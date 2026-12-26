@@ -1322,7 +1322,15 @@ function handlers.hunt(player)
         -- breaks off and walks back toward the gate; once nothing is next to it the hunt ends as below
         if lb and adj > 0 and step.home then
             local h, m = potionsLeft()
-            if (lb.health and h < lb.health) or (lb.mana and m < lb.mana) then
+            -- (climb of 26 December: walking home through a pack without a blow back was 42 deaths; Jay, 2026-12-26: "the
+            -- bot can stop the hunt instead of dying") what stands next to it is fought off while it is above half health
+            -- and not crowded; it walks off only when that goes badly, and leaves as soon as nothing is next to it
+            local holding = hp >= 0.5 and adj <= NightHands.hold(player:getVocation())
+            if holding and ((lb.health and h < lb.health) or (lb.mana and m < lb.mana)) then
+                stepData.idleSince = nil
+                fight(player, 1)
+                return
+            elseif (lb.health and h < lb.health) or (lb.mana and m < lb.mana) then
                 if now() - (stepData.retreatAt or 0) > 1.5 then
                     stepData.retreatAt = now()
                     if g_game.isAttacking() then g_game.cancelAttack() end
@@ -2273,7 +2281,10 @@ local function useKit(player)
     if not shielded and PlayerStates and PlayerStates.NewManaShield then
         shielded = bit.band(player:getStates(), PlayerStates.NewManaShield) > 0
     end
-    if #(kit.shield or {}) > 0 and not shielded and (g_game.isAttacking() or #monsters(player) > 0) then
+    -- (Jay, 2026-12-26: "ALL the time. there is no reason for them to never have mana shield up") up on every step
+    -- outside a protection zone, monsters in sight or not
+    local inPz = PlayerStates and PlayerStates.Pz and bit.band(player:getStates(), PlayerStates.Pz) > 0
+    if #(kit.shield or {}) > 0 and not shielded and (not inPz or g_game.isAttacking() or #monsters(player) > 0) then
         local e = kit.shield[1]
         if mana >= e.mana and t >= (ready[e.words] or 0) then return cast(e, 'mana shield') end
     end
@@ -2339,7 +2350,11 @@ local function useKit(player)
     local wantMana = (speedOk and maxMana >= 200 and mana / maxMana < 0.3 and g_game.isAttacking())
         -- (Jay, 2026-12-22: heal spells "below 70-80%") the mana for the heal comes first: a fighter below its heal mark
         -- without the mana for its heal drinks a mana potion
-        or (hp < (plan.fair and NightHands.healAt(player:getVocation()) or 0.5) and mana < cheapestHeal and maxMana >= cheapestHeal)
+        -- (2026-12-26) from 75%, not from the 90% it now heals at: a scratch is not worth a potion
+        or (hp < (plan.fair and math.min(0.75, NightHands.healAt(player:getVocation())) or 0.5) and mana < cheapestHeal and maxMana >= cheapestHeal)
+        -- (Jay, 2026-12-26: casters "heal mana with potion at 70% mana") whatever the trip is for
+        or (plan.fair and NightHands.manaAt(player:getVocation()) and maxMana >= 150
+            and mana / maxMana < NightHands.manaAt(player:getVocation()) and (g_game.isAttacking() or #monsters(player) > 0))
         -- (Jay, 2026-12-09) behind a mana shield, damage takes mana: keep it over half with mana potions
         or (shieldOn and mana / maxMana < 0.5 and (g_game.isAttacking() or #monsters(player) > 0))
         -- a caster without a shield keeps the mana for its healing spells up the same way

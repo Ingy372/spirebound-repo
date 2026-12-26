@@ -378,3 +378,23 @@ Left out, each with its reason:
 | The arena and the siege | ten-minute events for many players at once | `test_arena`, `test_events` |
 | Houses, mail, the market, the coaches | bought or used once by a player, not part of a hunting hour | `test_houses`, `test_fb4_npcs` |
 | The Stair Camp quartermaster, the kennel keeper | the testers buy in Hearthgate; the kennel stays closed until there is a beast to keep | `test_fb4_npcs` and their own tests |
+
+## 19. Jay's playing rules (2026-12-26)
+
+His words: "vanguards and rangers can spell heal at 90% helath. they can potion heal health at 65% / casters can spell
+heal at 99% health (they should have mana shield up always) and heal mana with potion at 70% mana. / they should be doing
+tasks. they can leave the hunting ground upon task completion. the only other time they should be in town is if supplies
+get dangerously low. potions drop below 10 potions left or something along those lines. the bot can stop the hunt instead
+of dying, travel home and sell, resupply, and then head back out." On how many monsters to take at once: "you decide what
+makes sense here."
+
+- These replace the 75% and 50% marks of section 15. A caster's health potion stays the last resort, below 50% (lead's call).
+- Mana shield: cast whenever it is not on, monsters in sight or not, everywhere but a protection zone.
+- A tester takes the task of its ground, stays with that ground until the game says "Task complete", then goes to town:
+  hands in, sells, banks, restocks, takes the next. With a task open, a full bag, weight or a ready weapon tier waits.
+- Supplies: home at under 10 health potions (fighters) or 10 mana potions (casters; more when they carry more, as the walk
+  out costs up to 10). One that could only afford a few leaves at half of what it carried (`dry_rule`), so it still hunts.
+  A Ranger also goes home under 40 arrows.
+- Leaving: it fights off what stands next to it while above half health and not crowded, then walks out; it no longer
+  walks through a pack without striking back.
+- Pull size (lead's call): Vanguard 4, Ranger, Arcanist and Mystic 2 next to it; past that and hurt, it breaks off.
