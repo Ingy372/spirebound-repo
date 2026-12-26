@@ -175,6 +175,7 @@ CASTER_HP_FLOOR = 10          # health potions a caster buys before any mana (tw
 # them. SUPPLY is the least it buys when it can afford it, and the split it starts from. Weights: the game's own items
 # file (weights.py).
 LOOT_ROOM_SHARE, LOOT_ROOM_MIN = 0.2, 60     # a fifth of its capacity (at least 60 oz) stays free for loot
+GO_HOME_OZ = 40                              # under this much free capacity it goes home: "carrying too much"
 
 
 # (Jay, 2026-12-22: "bot should priorities full inventories and selling until x amount of gold is reached, then purchase
@@ -288,6 +289,17 @@ def health_share(base_h: int, base_m: int, drank_h: int, drank_m: int) -> float:
 
 
 QUEST_REACH = 8        # quests more than this many levels under the tester's own are not gone back for
+# (lead, 2026-12-25) tester -> the ground it hunts now. On 24 December two lone testers hunted the same ground at once: they
+# blocked each other in one-wide passages (5 STUCK lines) and took each other's kills, so neither's pace meant anything
+HUNTING = {}
+
+
+def free_grounds(gs, tag):
+    """Those no other tester is hunting; all of them when every one is taken."""
+    taken = {g for t, g in list(HUNTING.items()) if t != tag}
+    return [g for g in gs if g["id"] not in taken] or gs
+
+
 ONLY_GROUNDS = ()      # night.py run --grounds a,b: every lap on these grounds (NF2's caster death measuring)
 
 
@@ -300,6 +312,13 @@ def trip_earned(loot_value, coins_now, coins_after_last) -> int:
     """Pure: what a trip's hunting earned: its loot's selling value plus the coins picked up since the last trip
     (none counted when there was no last trip to measure from)."""
     return max(0, int(loot_value or 0)) + (max(0, coins_now - coins_after_last) if coins_after_last is not None else 0)
+
+
+def least_room(left_oz: float, least_oz: float) -> float:
+    """(lead, 2026-12-25) the room for the least potions when the loot share would not leave it: the caster run of 24
+    December bought 70 mana potions, left town with 36 oz free and was "carrying too much" (under GO_HOME_OZ) after one
+    hunt. So LOOT_ROOM_MIN stays free above the going-home mark, but never less than a third of the least potions."""
+    return max(0, min(least_oz, left_oz, max(least_oz / 3, left_oz - GO_HOME_OZ - LOOT_ROOM_MIN)))
 
 
 def fill(room_oz: float, gold: int, share_h: float, have_h: int, have_m: int, oz_h: float, oz_m: float,
@@ -824,7 +843,7 @@ class Tester:
         st = self.st
         hp, mp = count(st, HP_POTIONS), count(st, MANA_POTIONS)
         want = self.want()
-        if st.get("cap", 999) < 40:
+        if st.get("cap", 999) < GO_HOME_OZ:
             return "carrying too much"
         # only stacks it would sell count: potions, food, arrows, coins and tools stay whatever happens (triage
         # 2026-12-07: the Vanguard's bag of keepers sent it to town every 3 minutes all night)
@@ -885,7 +904,8 @@ class Tester:
         # at all: the room kept for loot never comes before the least potions it needs
         least_oz = max(0, base[0] - count(st, HP_POTIONS)) * oz(266, 2.7) + max(0, base[1] - count(st, MANA_POTIONS)) * oz(268, 2.7)
         if room < least_oz:
-            room = min(least_oz, st.get("cap", 0) - plan.get("ham", 0) * oz(3582, 20.0) - plan.get("arrow", 0) * oz(3447, 0.7))
+            left = st.get("cap", 0) - plan.get("ham", 0) * oz(3582, 20.0) - plan.get("arrow", 0) * oz(3447, 0.7)
+            room = least_room(left, least_oz)
         drank = getattr(self, "drank", (0, 0))
         # (lead, from trial 1, 2026-12-24: both Mystic deaths came on 0 or 1 health potions) a caster buys a floor of
         # health potions first, enough for two emergencies, then mana, then the rest of the split
@@ -1219,7 +1239,7 @@ class Tester:
             # (lead, 2026-12-24, from the combat session's money page: coins were left out) loot earned = what the bag's
             # loot sells for on arrival, plus the coins carried now less those carried when the last trip ended
             earned = trip_earned(st.get("lootValue", 0), coin_value(st), getattr(self, "coins_after_trip", None))
-            self.wd.earned[self.tag] = earned
+            self.wd.earned[self.tag], self.wd.drunk[self.tag] = earned, value
             self.trips = getattr(self, "trips", [])
             self.trips.append(dict(ground=getattr(self, "trip_ground", None), level=st.get("level"), health=dh, mana=dm,
                                    value=value, earned=earned))
@@ -1457,6 +1477,7 @@ class Tester:
         if ONLY_GROUNDS:                             # (NF2 measuring, 2026-12-24) a run held to named grounds: the one
             held = [g for g in grounds(floor_of(self.st)) if g["id"] in ONLY_GROUNDS]   # with the least time on it next
             if held:
+                held = free_grounds(held, self.tag)
                 return min(held, key=lambda g: self.ground_stats.get(g["id"], {}).get("secs", 0))
         guide = grounds(floor_of(self.st))           # HL13: the guide of the floor it stands on
         solo = [g for g in guide if g["cls"] in (None, self.cls) and g["type"] in ("training", "class", "mixed")]
@@ -1477,7 +1498,7 @@ class Tester:
             near = fits + [g for g in solo if lvl - STEP_DOWN <= g["hi"] < lvl]
             ok = [max(easier, key=lambda g: (g["hi"], g["lo"]))] if easier else \
                 [min(near, key=lambda g: self.avoid.get(g["id"], 0))]
-        fits = ok
+        fits = free_grounds(ok, self.tag)
         line = (self.upgrade_line + " " + getattr(self, "quest_text", "")).lower()   # (HL13: Floor 2's quest log)
         for g in fits:                                       # a quest that names a ground goes first
             if g["title"].lower() in line:
@@ -1734,8 +1755,14 @@ class Tester:
         if on_floor2(st) and self.played - getattr(self, "f2_life_at", -1e12) > FLOOR2_LIFE_EVERY:
             return self.floor2_life()
         g, self.next_ground = getattr(self, "next_ground", None) or self.pick_ground(), None
+        if g and g["id"] in {x for t, x in list(HUNTING.items()) if t != self.tag}:
+            g = self.pick_ground()                       # (chosen before a town trip, taken by another tester since)
         self.trip_ground = g and g.get("id")
-        self.hunt_lap(g)
+        HUNTING[self.tag] = self.trip_ground
+        try:
+            self.hunt_lap(g)
+        finally:
+            HUNTING.pop(self.tag, None)
 
     # ------------------------------------------------------------------ HL13: Floor 2
     def arrive_f2(self):
@@ -2275,10 +2302,28 @@ def ladder_selftest(text=None) -> bool:
     return ok
 
 
+def sharing_selftest() -> bool:
+    """(2026-12-25) two lone testers never pick one ground while another fits, and the least potions leave room for loot."""
+    bad, a, b = [], dict(id="a"), dict(id="b")
+    HUNTING.clear()
+    HUNTING["arcanist"] = "a"
+    if free_grounds([a, b], "mystic") != [b] or free_grounds([a, b], "arcanist") != [a, b] or free_grounds([a], "mystic") != [a]:
+        bad.append("two testers would share a hunting ground")
+    HUNTING.clear()
+    if least_room(230, 200) != 130 or least_room(90, 180) != 60 or least_room(20, 200) != 20 or least_room(500, 200) != 200:
+        bad.append("the least potions no longer leave room for loot")
+    pilot = (ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
+    if "if plan.fair and worth then NightHands.considered(e) end" not in pilot:
+        bad.append("spells the rotation sets aside are counted as never cast again")
+    if bad:
+        print("nightrun sharing selftest: " + "; ".join(bad))
+    return not bad
+
+
 def keepup_selftest() -> bool:
     """NR11: the real game passes, and a planted new yard gate and a planted new NPC question both fail."""
     ok = (yard_selftest() and question_selftest() and dodge_selftest() and floor2_selftest() and caster_selftest()
-          and ladder_selftest() and reach_selftest())
+          and ladder_selftest() and reach_selftest() and sharing_selftest())
     print("nightrun Long Reach selftest: planting a giver who stands in Highrest (must be caught)...")
     real_q = (ROOT / "server/data-spirebound/lib/spirebound/quests.lua").read_text(encoding="utf-8")
     if reach_selftest(real_q.replace('true, 4, 35, 2, "Bounty Warden Cass"', 'true, 4, 35, 2, "Scout Lowen"', 1)):

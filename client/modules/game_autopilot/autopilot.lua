@@ -2490,7 +2490,16 @@ local function useKit(player)
             local aligned = not e.dir or tp.x == me.x or tp.y == me.y -- a beam or wave only hits along its line
             local ok = t >= (ready[e.words] or 0) and mana >= e.mana and d <= math.max(1, e.range) and aligned
                 and (e.mana == 0 or mana - e.mana >= reserve)
-            if plan.fair then NightHands.considered(e) end
+            local worth = true                       -- for the report's "never cast" line, below
+            if plan.fair and e.mana > 0 then
+                -- (lead, 2026-12-25) weighed only when the rotation would want it: Volt Strike and Thorn Strike have a
+                -- better spell doing their job, so every night listed them as "never cast" and hid real faults
+                local role, _, _, shape = NightHands.role(e.words, player:getVocation(), player:getLevel())
+                if role == 'other' or role == '-' then worth = false
+                elseif role == 'area' or (role == nil and e.area) then worth = crowdFor(player, shape, target) >= 3
+                elseif role == 'big' or role == nil then worth = bossy() or longFight() end
+            end
+            if plan.fair and worth then NightHands.considered(e) end
             if ok then
                 local score = e.mana == 0 and 18 or e.mana
                 if short and list == kit.attack then -- waves, bursts and strikes: worth it on a crowd

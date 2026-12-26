@@ -52,6 +52,7 @@ class Watchdog:
         (out / "shots").mkdir(parents=True, exist_ok=True)
         self.lock = threading.Lock()
         self.hunt = {}          # tag -> {last_xp_t, last_potion_t, deaths: [t...]}
+        self.drunk = {}
         self.earned = {}        # tag -> gold earned since the last town trip
         self.err_seen = 0
         if server_log and server_log.exists():
@@ -153,10 +154,13 @@ class Watchdog:
         self.check_server(tester)
 
     def town_trip(self, tester, start_gold, funds, st):
-        earned = self.earned.pop(tester.tag, None)
+        earned, drunk = self.earned.pop(tester.tag, None), self.drunk.pop(tester.tag, None)
         spent = max(0, funds - (st and sum({3031: 1, 3035: 100, 3043: 10000}.get(i, 0) * n for i, n in st.get("bagIds", [])) or 0))
-        if earned is not None and earned > 0 and spent > earned * 1.0 and spent > 200:
-            self.trouble(tester, "supplies_cost", f"supplies cost about {spent} gold, the hunting since the last trip earned about {earned}", st)
+        # (lead, 2026-12-25) what the hunting drank, not what the shop took: a tester fills its bag whenever it can pay, so
+        # a trip that drank 728 gold and earned 2,824 was listed as losing money
+        cost = spent if drunk is None else drunk
+        if earned is not None and earned > 0 and cost > earned * 1.0 and cost > 200:
+            self.trouble(tester, "supplies_cost", f"supplies cost about {cost} gold, the hunting since the last trip earned about {earned}", st)
 
     def hunt_done(self, tester, ground, totals, secs, xp):
         self.earned[tester.tag] = self.earned.get(tester.tag, 0) + max(0, int(tester.st.get("lootValue", 0)))
@@ -225,6 +229,12 @@ def selftest() -> bool:
     wd.hunt["vanguard"]["last_potion_t"] = time.time() - 1300
     batch("Boar Meadow hunt", experience=2000, bagIds=[[266, 5]])      # too_easy (it carries potions)
     wd.earned["vanguard"] = 300
+    wd.earned["vanguard"], wd.drunk["vanguard"] = 2824, 728            # (2026-12-25) a full bag bought, little drunk: fine
+    wd.town_trip(t, 0, 3420, dict(base, bagIds=[]))
+    if "supplies_cost" in (tmp / "troubles.jsonl").read_text(encoding="utf-8"):
+        print("watchdog selftest: a full bag bought was taken for a hunt that lost money")
+        return False
+    wd.earned["vanguard"], wd.drunk["vanguard"] = 300, 2000
     wd.town_trip(t, 0, 2000, dict(base, bagIds=[]))                    # supplies_cost
     batch("hunt", spells={"frost strike": {"name": "Frost Strike", "kind": "attack_target", "considered": 400, "used": 0}})  # spell_unused
     wd.trouble(t, "client", "vanguard: the client closed (exit 1)")    # client (the head writes it on a crash)
