@@ -63,17 +63,21 @@ def grid():
     return np.mgrid[0:64, 0:64][1] + .5, np.mgrid[0:64, 0:64][0] + .5
 
 
-def purse(view):
+def purse(view, step=0):
+    """step 0 is the approved standing view; steps 1 to 8 are the walk: the box and the axe ride on his body, moved
+    by how far the body has moved in that step, so neither slides on him."""
     V = VIEWS[view]
-    w = P.base(129, view, 0)
+    w = P.base(129, view, step)
+    ox, oy = P.body_off(129, view, step, w)
+    P.POS["purse", view, step] = (ox, oy)
     a = w.copy()
     kind, lum = P.read(w)
     P.paint(a, kind, lum, {"cloth": (P.MAROON, 0, 4), "hair": (P.HAIRD, 0, 3), "leath": (P.LEATH, 0, 3), "metal": (P.IRON, 0, 3)},
-            ("purse_axe", view), 0)
+            ("purse_axe", view), step)
     X, Y = grid()
-    head_px = (a[..., 3] > 0) & np.isin(kind, ("hair", "skin")) & (Y < 46)     # his head stays in front of the box
+    head_px = (a[..., 3] > 0) & np.isin(kind, ("hair", "skin")) & (Y < 46 + oy)     # his head stays in front of the box
     # the strongbox: 9 across the spine, 8 along it, the spine running from upper left to lower right in every view
-    cx, cy = V["box"]
+    cx, cy = V["box"][0] + ox, V["box"][1] + oy
     t = ((X - cx) * S2 - (Y - cy) * S2)                                        # across the spine
     u = ((X - cx) * S2 + (Y - cy) * S2)                                        # along it
     box = (abs(t) <= 4.6) & (abs(u) <= 4.1)
@@ -94,6 +98,7 @@ def purse(view):
             a[line, :3] = P.WOOD[3]
     # the axe
     (bx, by), (hx, hy) = V["butt"], V["head"]
+    bx, by, hx, hy = bx + ox, by + oy, hx + ox, hy + oy
     L = ((hx - bx) ** 2 + (hy - by) ** 2) ** 0.5
     dx, dy = (hx - bx) / L, (hy - by) / L
     s = (X - bx) * dx + (Y - by) * dy                                          # along the haft from the butt
@@ -130,5 +135,20 @@ def main():
     print(OUT / "views.png")
 
 
+def walk():
+    out = ROOT / ".local" / "review" / "pl4" / "purse_axe_walk"
+    fr = P.publish("Ironpurse with the battle axe", purse, out)
+    old = np.array(Image.open(OUT / "frames" / "E_0.png").convert("RGBA"))
+    print("east standing vs the approved picture: %d of 4096 pixels differ" % int((old != fr["E", 0]).any(2).sum()))
+    z = Image.new("RGB", (9 * 192, 4 * 160), (128, 128, 128))
+    for r_, v in enumerate("NESW"):
+        for i in range(9):
+            c = Image.new("RGBA", (64, 64), (128, 128, 128, 255))
+            c.alpha_composite(Image.fromarray(fr[v, i]))
+            z.paste(c.crop((16, 20, 64, 60)).resize((192, 160), Image.NEAREST).convert("RGB"), (i * 192, r_ * 160))
+    z.save(out / "zoom.png")
+    print(out)
+
+
 if __name__ == "__main__":
-    main()
+    walk() if sys.argv[1:] == ["walk"] else main()
