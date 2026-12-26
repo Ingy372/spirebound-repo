@@ -1,0 +1,14 @@
+{
+  "id": "ai2-mattock-east",
+  "title": "Mattock, the Old Digger (once-a-season monster), facing east (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "An old badger with a striped face, a grey muzzle, iron claws and a lit miner's lamp strapped at his side. Drawn by hand. A helper who had not seen the first try could not decide between a badger and a turtle, so he was given fur tufts, a shaggy belly and a tail; this try has not been named again. Is this Mattock? Weakest points: the body is still a low grey lump; the claws are small pale points, not clearly iron; the lamp reads as a lit box.",
+  "recommend": "Approve the idea, or send the body back",
+  "old": [],
+  "new": [
+    ".local/review/season2/mattock/sheet.png"
+  ],
+  "pictures": []
+}

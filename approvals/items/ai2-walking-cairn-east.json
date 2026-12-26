@@ -1,0 +1,14 @@
+{
+  "id": "ai2-walking-cairn-east",
+  "title": "The Walking Cairn (once-a-season monster), facing east (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A pile of quarry stones standing as a figure, two lit cracks for eyes and a cracked foreman's lantern glowing in its chest. Drawn by hand. A helper who had not seen it called it a rock golem with a gold square on its chest. Is this the Cairn? Weakest points: it reads as a golem more than as a loose pile of stones; the crack on the lantern looks like a lightning mark; it faces the viewer more than east.",
+  "recommend": "Approve the idea",
+  "old": [],
+  "new": [
+    ".local/review/season2/walking_cairn/sheet.png"
+  ],
+  "pictures": []
+}

@@ -41,8 +41,8 @@ def fox():
     for y, x in zip(*np.nonzero(body)):
         t = (lum[y, x] - p0) / max(1.0, p1 - p0)
         facet = ((x * 3 + y * 5) // 7) % 2                           # cut faces: neighbouring facets a tone apart
-        a[y, x, :3] = ICE[int(np.clip(round(t * 3) + 1 + facet, 0, 5))]
-    a[op & (lum < 28), :3] = ICE[0]                                  # the dark lines are deep blue glass, not black
+        a[y, x, :3] = ICE[int(np.clip(round(t * 2) + 1 + facet, 1, 4))]
+    a[op & (lum < 28), :3] = ICE[1]                                  # its dark parts are deep blue glass
     for (x, y), c in (((50, 45), 2), ((49, 46), 1), ((51, 46), 1), ((48, 47), 0), ((52, 44), 0), ((46, 47), 0)):
         a[y, x, :3] = GLOW[c]                                        # the light at its heart
     a[38, 58, :3] = GLOW[2]                                          # its eye
@@ -50,14 +50,13 @@ def fox():
     before = a.copy()
     spike(a, [(55, 37), (55, 34), (55, 32)], 2.0, 1.0, SH)           # shard ears
     spike(a, [(57, 36), (58, 33), (59, 31)], 1.8, 1.0, SH)
-    for pts, w0 in (([(49, 43), (47, 40), (46, 38)], 2.0), ([(45, 45), (42, 42), (41, 40)], 2.0)):
-        spike(a, pts, w0, 1.0, SH)                                   # two shards on its back
-    for pts, w0 in (([(39, 50), (34, 48), (29, 45)], 3.2), ([(38, 52), (33, 52), (28, 51)], 2.6)):
-        spike(a, pts, w0, 1.0, SH)                                   # the tail: two long crystal blades
-    mine = (a != before).any(2) & (a[..., 3] > 0)
-    pd = np.pad(mine, 1)
+    spike(a, [(46, 45), (43, 42), (42, 40)], 2.0, 1.0, SH)           # one shard on its back
+    for pts, w0 in (([(39, 51), (34, 49), (29, 46)], 3.4), ([(39, 52), (33, 52), (27, 51)], 3.4), ([(39, 53), (34, 55), (30, 57)], 2.6)):
+        spike(a, pts, w0, 1.0, SH)                                   # the tail: a brush of three crystal blades, close together
+    now = a[..., 3] > 0
+    pd = np.pad(now, 1)
     near = pd[:-2, 1:-1] | pd[2:, 1:-1] | pd[1:-1, :-2] | pd[1:-1, 2:]
-    a[near & (a[..., 3] == 0)] = (*ICE[0], 255)
+    a[near & ~now] = (*LINE, 255)                                    # one dark line round the whole fox keeps it readable
     return a, w
 
 

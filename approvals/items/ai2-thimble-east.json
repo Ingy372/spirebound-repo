@@ -1,0 +1,14 @@
+{
+  "id": "ai2-thimble-east",
+  "title": "Thimble, the Hedge Queen (once-a-season monster), facing east (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A hedgehog the size of a pony with a silver thimble for a crown. Drawn by hand. A helper who had not seen it named the hedgehog at once but could not say what the white thing on its head was (a cap or a bag). Is this Thimble? Weakest points: the thimble does not read as a thimble at game size; the feet are four plain blocks.",
+  "recommend": "Approve the hedgehog; say if the thimble should be bigger or become a small crown",
+  "old": [],
+  "new": [
+    ".local/review/season2/thimble/sheet.png"
+  ],
+  "pictures": []
+}

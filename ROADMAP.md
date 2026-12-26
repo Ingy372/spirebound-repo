@@ -167,7 +167,7 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
 |---|---|---|---|---|
 | The hand finish on the eight class looks, and the Vanguard's face | OA1, WB2 | L | 👁 | Fable art |
 | A real walk on the eight looks: five have it in the game (the toned-down swing since 2026-12-07); the Arcanist man and the Mystic man have it since 2026-12-25 with their addons matched (Jay approved both); the Vanguard woman waits for the sword facing east | OA2 | L | 👁 | Fable art |
-| Mounts: the Grulla, the Red Dun and the Crowned Calf are not drawn; the Hart's west and north are being finished; the steer and the grazer each need three views and a walk. Drawn mounts are on Jay's PC only (Q165), and a fresh character still has to tame and ride one in the client. | HL10 | L | 👁 | bell-steer session, Fable art |
+| Mounts (2026-12-26): one east sample each of the Grulla, the Red Dun and the Crowned Calf is on Jay's page; the full sets (four views and walk) of the Hart, the steer and the Grazer are on his page too, he had answered only their east pictures. Drawn mounts are on Jay's PC only (Q165), and a fresh character still has to tame and ride one in the client. | HL10 | L | 👁 | bell-steer session, Fable art |
 | ~~The Dun Fell Pony's neck and head~~: done, Jay: "approve fell-pony-throat-rework" (2026-12-23); the wild herd wears the same look and was haltered in the client | HL10, FB3 | — | | done |
 | The four robed riders redrawn as seated, then Jay's yes on all eight riders | HL18, HL17 | M | 👁 | Fable art |
 | The addons: all 16 pieces are approved and in the game; the Ember Gauntlets went in today (edf3da52) and no run has been made since (FB4 d) | FB4 | S | | night-testers |
@@ -298,7 +298,7 @@ Nothing new is needed. Every gap found today is already a task.
 | Stock Tibia spell icons and effects (90 spells) | 90 icons, 73 effects | 17 spells use our 18 effects (the hand redraws approved for installing on 2026-12-23; final approval after Jay sees them in the game as GIFs) | | | 90 icons, 73 effects | SP1, then PL7 |
 | Class looks (4 classes, both sexes) | 8 | 8 base looks | 1 (the Arcanist's arm swing) | | the hand finish on 8, the Mystic's swing, 8 variants | OA1, OA2, OA3, WB2 |
 | Addons (2 per class, both sexes) | 16 | 14 | | 2 (the Arcanist's sash, sent back: "needs more detail") | | OA3 |
-| Mounts | 7 | 0 (the Dun Fell Pony is in the game but was never approved, Jay 2026-12-23: "the fell pony was never approved. i dont like the neck/head area still.") | 3 (the Hart, the steer, the Grazer: east frames approved, the rest local only, Q165) | 2 (Grulla, Red Dun) | 1 (the Crowned Calf) | HL9, HL10 |
+| Mounts | 7 | 0 (the Dun Fell Pony is in the game but was never approved, Jay 2026-12-23: "the fell pony was never approved. i dont like the neck/head area still.") | 3 (the Hart, the steer, the Grazer: east frames approved, the rest local only, Q165) | 2 (Grulla, Red Dun: east samples on the page 2026-12-26) | 1 (the Crowned Calf: east sample on the page 2026-12-26) | HL9, HL10 |
 | Riders | 8 | 0 | 4 (Vanguard and Ranger, passed by the lead) | | 4 robed | HL17, HL18 |
 | Hired companions | 3 | 0 (Jay approved the design only) | | | 3 | AI6 |
 | Bosses, Floors 1 and 2 | 14 | 14 (the Vault Warden, look 2371, and the Drowned Warden, look 2375, since 2026-12-26: in the repository, pictures in the local pack) | | | | HL9, PL4 |

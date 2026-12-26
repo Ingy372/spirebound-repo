@@ -1,0 +1,14 @@
+{
+  "id": "ai2-watchman-east",
+  "title": "The Unrelieved Watchman (once-a-season monster), facing east (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A ghost guard in a kettle helm with an empty dark face and two cold eyes, a ragged cloak with no feet under it, a halberd in his fist and a dead lantern hanging from the other hand. Drawn by hand. A helper who had not seen it named a robed figure with a pointed hat, a tall spear and a dark bag. Is this the Watchman? Weakest points: the helm reads as a pointed hat; the halberd's blade is small enough to pass for a spear; the dead lantern reads as a bag.",
+  "recommend": "Approve the idea; say if the halberd should be bigger",
+  "old": [],
+  "new": [
+    ".local/review/season2/watchman/sheet.png"
+  ],
+  "pictures": []
+}

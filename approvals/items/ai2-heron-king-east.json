@@ -1,0 +1,14 @@
+{
+  "id": "ai2-heron-king-east",
+  "title": "The Heron King (once-a-season monster), facing east (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A tall grey heron with a white neck, a black plume, a long dagger beak and a crown of reeds on a gold band. Drawn by hand, no Tibia figure under it. A helper who had not seen it named it at once (a crowned heron, facing right). Is this the Heron King? Weakest points: the legs are two thin straight lines; the wing is one flat grey shape with little feather detail; no water round its feet.",
+  "recommend": "Approve the idea",
+  "old": [],
+  "new": [
+    ".local/review/season2/heron_king/sheet.png"
+  ],
+  "pictures": []
+}
