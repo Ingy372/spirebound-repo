@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-mystic-thornfield-2",
+  "title": "Mystic sample: Thornfield, second try",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. You said: 'better but still weak. make it look sharper (literally more pointy) and tighten up your recommendation.' The tusks are gone. Long straight needle thorns stab out of a knot of green vine in a fan on every tile, each with a hard white point that glints and a red root, in two arrangements. Second colours: the green knot and the red roots. Nothing is drawn on the Mystic's own tile and no thorn crosses the Mystic. Is this sharp enough?",
+  "recommend": "Weakest point: with every tile going off at once the white glints are busy for a moment, and a monster standing in it is hidden for about half a second.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Thornfield (Mystic 54) - today and new.webp",
+    ".local/review/s2_samples/2 Thornfield (Mystic 54) - new, slow.webp",
+    ".local/review/s2_samples/3 Thornfield (Mystic 54) - stills.png"
+  ]
+}

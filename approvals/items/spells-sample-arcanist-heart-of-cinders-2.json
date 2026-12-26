@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-arcanist-heart-of-cinders-2",
+  "title": "Arcanist sample: Heart of Cinders, second try",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. You said: 'let it build to the point it explodes and give it a bit more of a pop for the explosion.' It now only builds: a small ember swells into a great coal over the two seconds, beating sooner and hotter each time, shaking at the end with light breaking out of it. Then a white flash, a ball of fire, a ring thrown out with pieces of the coal on trails of fire, flame and smoke. One thing found while filming: in the first sample the explosion you saw was the game's ordinary fire, because my burst never showed; that is fixed here. The fire missile that used to fly in at the end is off. Enough build and enough pop?",
+  "recommend": "Weakest point: the explosion is about one and a third tiles wide, the most one picture on one tile can hold; the game's own small fire still flickers under it at the moment of the hit.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Heart of Cinders (Arcanist) - today and new.webp",
+    ".local/review/s2_samples/2 Heart of Cinders (Arcanist) - new, slow.webp",
+    ".local/review/s2_samples/3 Heart of Cinders (Arcanist) - stills.png"
+  ]
+}

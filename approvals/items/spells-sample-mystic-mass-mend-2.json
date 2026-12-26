@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-mystic-mass-mend-2",
+  "title": "Mystic sample: Mass Mend, second try",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. You said: 'it should at least do something health related. a big green health mark pops up or something along those lines.' The gold stitches are gone. A bold green health cross with a pale core pops up at the chest of each person healed, lifts a little and breaks into green sparks, in about half a second. The old swirl of green rings on the caster is off so the cross stands alone. Does this say healing?",
+  "recommend": "Weakest point: for two or three frames it sits over the chest and the spell's spoken words, and it is green on green grass, held apart only by its dark outline and pale core.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Mass Mend (Mystic 36) - today and new.webp",
+    ".local/review/s2_samples/2 Mass Mend (Mystic 36) - new, slow.webp",
+    ".local/review/s2_samples/3 Mass Mend (Mystic 36) - stills.png"
+  ]
+}

@@ -24,7 +24,9 @@ do
 		-- Arcanist (second drawings, 2026-12-26). Heart of Cinders: an ember swells into a beating coal for the two seconds
 		-- of the charge until light breaks out of it, then a flash, a ball of fire and a ring thrown out. No fire missile
 		-- flies in at the end: the coal itself goes off.
-		["Heart of Cinders"] = { warn = N.cinder_heart, effect = N.cinder_burst, shoot = NONE },
+		-- The burst is sent a moment after the hit (as a second look): sent in the same instant as the hit, the client showed
+		-- only the game's own fire and never the burst (filmed twice, 2026-12-26).
+		["Heart of Cinders"] = { warn = N.cinder_heart, effect = NONE, impact2 = N.cinder_burst, rankDelay = 100, shoot = NONE },
 		-- Eye of the Tempest: the client's own storm cloud (effect 188, by number, nothing copied) nine times over the
 		-- area, from the middle outward, and our lightning in that cloud's white, cyan and blue. No violet anywhere.
 		["Eye of the Tempest"] = { cast = NONE, warn = NONE, effect = N.tempest_bolt, show = { { fx = CONST_ME_STORM, tiles = { { 1, 1 } } }, { fx = CONST_ME_STORM, ms = 120, tiles = { { -1, 1 }, { 3, 1 }, { 1, -1 }, { 1, 3 } } }, { fx = CONST_ME_STORM, ms = 240, tiles = { { -1, -1 }, { 3, -1 }, { -1, 3 }, { 3, 3 } } } } },
@@ -43,7 +45,7 @@ do
 		-- Vinewall: bright green shoots and leaves burst out of the top and front of the game's own vine wall and are gone in a second
 		["Vinewall"] = { effect = N.vine_shoots },
 		-- Mass Mend (a buff, small; second drawing): a bold green health cross pops up at the chest, lifts and breaks into sparks
-		["Mass Mend"] = { effect = N.mend_cross },
+		["Mass Mend"] = { cast = NONE, effect = N.mend_cross },
 		-- Verdant Surge (a buff, small): a fiddlehead uncurls into one fern frond beside the feet
 		["Verdant Surge"] = { cast = NONE, effect = N.fern_curl },
 	}

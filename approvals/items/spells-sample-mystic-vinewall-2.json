@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-mystic-vinewall-2",
+  "title": "Mystic sample: Vinewall, second try",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. The first drawing was never shown to you: it was hidden behind the game's own vine wall. The wall still lands at once and stays the game's own. Over it, bright green shoots and leaves burst out of the top and front of the tangle, a few leaves are thrown clear, and it is gone in about a second with the wall left clean. Is this the right direction?",
+  "recommend": "Weakest point: it is a flourish on the wall and not a new wall, and it is small: bright green flecks over dark brown for one second.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Vinewall (Mystic 34) - today and new.webp",
+    ".local/review/s2_samples/2 Vinewall (Mystic 34) - new, slow.webp",
+    ".local/review/s2_samples/3 Vinewall (Mystic 34) - stills.png"
+  ]
+}

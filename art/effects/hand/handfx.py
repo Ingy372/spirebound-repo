@@ -331,7 +331,7 @@ FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("winter_flake", 80), ("winte
          # Floor 1 samples still waiting: the rod's hit and Rending Blow (the approved ones are in paints.py HAND_ONLY)
          ("spore_burst", 80), ("rending_tear", 70),
          # the next samples (2026-12-26): four Ranger, two Arcanist, four Mystic
-         ("recoil_blast", 70), ("snare_noose", 90), ("scatter_stick_a", 80), ("scatter_stick_b", 80), ("mark_ribbon", 100), ("cinder_heart", 140), ("cinder_burst", 80),
+         ("recoil_blast", 70), ("snare_noose", 90), ("scatter_stick_a", 80), ("scatter_stick_b", 80), ("mark_ribbon", 100), ("cinder_heart", 150), ("cinder_burst", 80),
          ("tempest_bolt", 70), ("sap_draw", 80), ("spring_lap", 90), ("briar_a", 100), ("briar_b", 100), ("briar_c", 100), ("bark_plates", 100),
          # the Mystic's second batch
          ("needle_thorns_a", 90), ("needle_thorns_b", 90), ("vine_shoots", 90), ("mend_cross", 90), ("fern_curl", 100),
