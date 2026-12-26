@@ -3,7 +3,7 @@
   "title": "Every Ranger spell filmed in the game (46 GIFs)",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Every Ranger spell as it looks in the game now, filmed in a real client at twice game size: 46 looping GIFs, each labelled with the spell's level and name, lowest level first. The character is level 250 and casts each spell once on a Field Shardling. 1 are marked SAME LOOK ON CASTER AND TARGET: after the swaps to our own effects they play one look on the caster and on the struck tiles (Arrow Squall). Say which spells you want changed, by name.",
   "recommend": "Look first at the ones marked SAME LOOK: for those I would give the caster a look of its own once the new drawings arrive.",
   "old": [],
@@ -55,5 +55,9 @@
     ".local/review/spells_ingame/Ranger/Level 230 - Dawnstrider.gif",
     ".local/review/spells_ingame/Ranger/Level 250 - Volley of Dawn.gif",
     ".local/review/spells_ingame/Ranger/Level 300 - Constellation.gif"
-  ]
+  ],
+  "answer": {
+    "words": "same issue with ranger. a majority of its spells are a gray splatter showing something hit, but so far like 6-7 spells are share the same grey splat. all of the light spells and spells with green effects looks cool.",
+    "date": "2026-12-25"
+  }
 }

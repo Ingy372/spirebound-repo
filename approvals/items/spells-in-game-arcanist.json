@@ -3,7 +3,7 @@
   "title": "Every Arcanist spell filmed in the game (43 GIFs)",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Every Arcanist spell as it looks in the game now, filmed in a real client at twice game size: 43 looping GIFs, each labelled with the spell's level and name, lowest level first. The character is level 250 and casts each spell once on a Field Shardling. 5 are marked SAME LOOK ON CASTER AND TARGET: after the swaps to our own effects they play one look on the caster and on the struck tiles (Fireburst Wave, Blink, Stormcall, Arc Cataclysm, Stormheart). Not filmed: Ashen Path (Sorry, not possible.); Conjure Fire Rune (You need a blank rune. The Runewright sells them.); Conjure Barrier Rune (You need a blank rune. The Runewright sells them.); Conjure Strike Rune (You need a blank rune. The Runewright sells them.). Say which spells you want changed, by name.",
   "recommend": "Look first at the ones marked SAME LOOK: for those I would give the caster a look of its own once the new drawings arrive.",
   "old": [],
@@ -52,5 +52,9 @@
     ".local/review/spells_ingame/Arcanist/Level 230 - Stormheart - SAME LOOK ON CASTER AND TARGET.gif",
     ".local/review/spells_ingame/Arcanist/Level 250 - Mirror Image.gif",
     ".local/review/spells_ingame/Arcanist/Level 300 - Worldfire.gif"
-  ]
+  ],
+  "answer": {
+    "words": "eye of the tempest is weird. it starts with fire indicators and then lighting hits. heart of cinders fire animation looks off. like its from another game. sundering bolt has no spell animation. for casters this shouldnt happen. searing brand is broken, spell is going off. skybrands rocks falling looks like something from a different game to a degree. it can use work. it looks better on meteor rain, but i would still like the rocks worked on. the last spell any class unlocks should be the coolest looking visually. i think worldfire should be replaced with elemental chaos, and have fire, ice, and lighting going off in one spell. i dont see a list of the mystics spells",
+    "date": "2026-12-25"
+  }
 }
