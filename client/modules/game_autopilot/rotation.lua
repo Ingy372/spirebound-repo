@@ -11,6 +11,7 @@ NightRotation = { bands = { 5, 10, 15, 20, 25, 30, 40, 50 }, spells = {
     ["dawnpiercer"] = { dpm = { 0.53, 0.59, 0.66, 0.73, 0.80, 0.86, 1.00, 1.13 }, cap = 4, area = true, shape = "beam7", roles = { Ranger = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
     ["double nock"] = { dpm = { 2.04, 2.40, 2.76, 3.12, 3.48, 3.84, 4.56, 5.28 }, cap = 1, area = false, shape = "target", roles = { Ranger = { "-", "big", "everyday", "everyday", "everyday", "everyday", "everyday", "everyday" } } },
     ["earthsplitter"] = { dpm = { 0.46, 0.54, 0.62, 0.70, 0.78, 0.86, 1.01, 1.17 }, cap = 3, area = true, shape = "beam", roles = { Vanguard = { "-", "-", "-", "-", "-", "-", "area", "area" } } },
+    ["elemental chaos"] = { dpm = { 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.18, 0.20 }, cap = 49, area = true, shape = "target3", roles = { Arcanist = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
     ["ember barrage"] = { dpm = { 0.43, 0.59, 0.76, 0.93, 1.09, 1.26, 1.59, 1.93 }, cap = 1, area = false, shape = "target", roles = { Arcanist = { "-", "-", "-", "big", "big", "big", "big", "big" } } },
     ["ember strike"] = { dpm = { 0.58, 0.77, 0.95, 1.13, 1.32, 1.50, 1.87, 2.23 }, cap = 1, area = false, shape = "target", roles = { Arcanist = { "everyday", "everyday", "everyday", "everyday", "everyday", "everyday", "everyday", "everyday" } } },
     ["falling star"] = { dpm = { 0.58, 0.66, 0.73, 0.81, 0.89, 0.96, 1.11, 1.26 }, cap = 9, area = true, shape = "target1", roles = { Ranger = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
@@ -51,5 +52,4 @@ NightRotation = { bands = { 5, 10, 15, 20, 25, 30, 40, 50 }, spells = {
     ["tremor stomp"] = { dpm = { 0.30, 0.35, 0.40, 0.46, 0.51, 0.56, 0.67, 0.78 }, cap = 8, area = true, shape = "ring1", roles = { Vanguard = { "-", "-", "-", "-", "-", "-", "-", "area" } } },
     ["vault strike"] = { dpm = { 0.72, 0.81, 0.90, 0.99, 1.08, 1.17, 1.35, 1.53 }, cap = 1, area = false, shape = "target", roles = { Vanguard = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
     ["volt strike"] = { dpm = { 0.58, 0.77, 0.95, 1.13, 1.32, 1.50, 1.87, 2.23 }, cap = 1, area = false, shape = "target", roles = { Arcanist = { "-", "other", "other", "other", "other", "other", "other", "other" } } },
-    ["worldfire"] = { dpm = { 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.18, 0.20 }, cap = 49, area = true, shape = "target3", roles = { Arcanist = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
 } }
