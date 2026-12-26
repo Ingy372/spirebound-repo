@@ -3,12 +3,16 @@
   "title": "The Hornguard, one picture facing east: simpler",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Stripped down so he reads in one glance: a big horned soldier with a shield. One bronze helm with two clear horns, one plain ox-red shield held at his side so his body and legs show, one plain mace over his shoulder, bronze and ox-red only. The cloak, the shield's emblem and the mace's flanges are gone. Approve this, or say what is off; the other views come only after your yes.",
   "recommend": "Approve. Weakest points: the near arm is still thick and bare bronze, more limb than armour; the mace's haft crosses his shoulder.",
   "old": [],
   "new": [
     ".local/review/hl9/east_simple/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "this is still weird and messy. i dont know what im looking at. i see the head, the body, a foot, and a shield. a disconnected arm thats maybe holding a mace? its messy.",
+    "date": "2026-12-26"
+  }
 }

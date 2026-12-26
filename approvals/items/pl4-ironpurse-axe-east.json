@@ -3,12 +3,16 @@
   "title": "Ironpurse, one picture facing east: strapped strongbox and an axe",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "The ball and chain is gone. The strongbox is a little smaller and strapped tight to his back with two leather straps and a buckle, and he carries one axe in his fist to look tough. Nothing else about him changed. Approve this, or say what is off; the other views come only after your yes.",
   "recommend": "Approve. Weakest points: the axe head is large for a short axe; the straps are thin at game size.",
   "old": [],
   "new": [
     ".local/review/pl4/samples/purse/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve pl4-ironpurse-axe-east",
+    "date": "2026-12-26"
+  }
 }

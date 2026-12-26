@@ -3,7 +3,7 @@
   "title": "The Mystic's four spell looks, second round by Fable: Bloomburst and Worldroot redrawn to your notes, Winter's Breath redrawn as one storm",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "Drawn by Claude Fable 5.2. For each spell: today beside new at real speed, the new one alone in slow motion, then six stills. Bloomburst: small green flowers spring up at the healed person's feet, green shoots come up on the eight tiles round them, red flowers open there and burst, and the damage lands on the burst (the numbers appear with it). The three arrangements differ in size, turn and timing so neighbouring tiles do not match. Worldroot, now a small buff: thin dark roots curl round the feet of each person healed, a gold glint runs up them, and they sink away; one tile, below the knee, under a second. Winter's Breath: one storm drawn as a single picture, a front of wind and snow runs out from the caster, the ground rimes behind it, and blades of ice of different heights stand up out of the ground, then shatter. Rejuvenate: the same moths, now kept below the character's name. Are these right? None of this is in the game.",
   "recommend": "Weakest points, plainly. Bloomburst: the green flowers at the feet are very small and brief (kept light because it is the heal), and the red marks on the grass are blood from the monsters hitting the character, not the spell. Worldroot: filmed on one character alone, so you see it on one person, not a party; the roots are simple. Winter's Breath: the pale rime patches on the ground read as flat ovals, and the blades break up quickly. Rejuvenate: the moths still pass over the orange spoken word under the name for a moment.",
   "old": [],
@@ -21,5 +21,9 @@
     ".local/review/spells_fable_mystic2/1 Rejuvenate (Mystic 43) - today and new.webp",
     ".local/review/spells_fable_mystic2/2 Rejuvenate (Mystic 43) - new, slow.webp",
     ".local/review/spells_fable_mystic2/3 Rejuvenate (Mystic 43) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve spells-fable-mystic-round-two",
+    "date": "2026-12-26"
+  }
 }
