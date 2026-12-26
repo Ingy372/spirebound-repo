@@ -161,3 +161,10 @@ back on a horse facing east and well forward on one facing west, and its walk fr
 - Never shown to Jay, in game or on a sheet, until `python art/workbench/stage.py show --mount ours:<mount> --rider
   ours:<outfit>` shows the rider seated in all four directions; then the same in the client.
 - Done so far: the male Vanguard (2001). The other seven looks still stand.
+- **Reins belong to the mount, and end at one hand point (lead, 2026-12-26, after the Vanguard's reins, drawn to the
+  pony's bridle, flew over the Crowned Calf's head).** A riding pose carries no reins of its own. Both of the rider's
+  hands close, one above the other, on ONE fixed point in the rider's frame: `HAND = (36, 34)` facing east
+  (`art/sketches/hl18_rider_upright.py`), between the two gauntlets. Every mount's tack carries its own reins, two
+  straps from its bridle or halter to that point as it falls when the rider is seated on that mount, drawn over the
+  mount and under the rider. A new riding pose of any class puts its hands on the same point; a new mount draws its
+  reins to it. Other directions get their own hand point when those views are drawn.

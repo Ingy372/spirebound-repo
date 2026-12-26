@@ -86,7 +86,6 @@ def rider():
     put([(18, 30), (32, 31), (33, 34), (20, 35)], HIDE)                              # the saddle's edge under him
     strap((27, 34), (27, 39), HIDE[0])                                               # the girth
     strap((28, 34), (28, 39), HIDE[1])
-    strap((36, 23), (51, 19), REIN[1])                                               # the far rein, hand to bridle
     put([(24, 18), (30, 19), (34, 21), (34, 24), (29, 23), (24, 22)], NAVY)          # the far arm reaching forward
     put([(33, 20.5), (37, 21), (37, 25), (33, 24.5)], STEEL, 3, 2, 1)                # its gauntlet, closed
     put([(19, 18), (26, 19), (31, 27), (30, 31), (22, 33), (20, 28)], NAVY)          # the torso
@@ -102,13 +101,33 @@ def rider():
     a[43 + 8, 36] = (*STEEL[3], 255)
     put([(21, 27), (27, 26.5), (31, 27.5), (31, 30.5), (26, 30.5), (21, 31)], NAVY)  # the near arm, below the chest
     put([(30, 26.5), (34.5, 27), (34.5, 31), (30, 31)], STEEL, 3, 2, 1)              # its gauntlet, closed
-    strap((35, 29), (50, 21), REIN[1])                                               # the near rein
     hm = head[..., 3] > 0
     a[hm] = head[hm]                                                                 # the head and pauldrons over all
     op = a[..., 3] > 0
     pd = np.pad(op, 1)
     near = pd[:-2, 1:-1] | pd[2:, 1:-1] | pd[1:-1, :-2] | pd[1:-1, 2:]
     a[near & ~op] = (*LINE, 255)
+    return a
+
+
+HAND = (36, 34)        # THE HAND POINT, in the rider's own frame: between his two closed gauntlets (art/OUTFIT_RULES.md)
+PONY_BRIDLE = (51, 27)
+
+
+def with_reins(rider_frame, bridle, hand=HAND):
+    """Reins belong to the MOUNT's tack: two straps from its bridle to the one fixed hand point, drawn over the
+    mount and under the rider, whose hands close on that point. Here they are laid under the rider's pixels so a
+    sample shows both; in the game they are part of the mount's riding frames."""
+    a = np.zeros_like(rider_frame)
+    for dy, col in ((0, REIN[1]), (1, REIN[0])):
+        n = int(max(abs(bridle[0] - hand[0]), abs(bridle[1] - hand[1])))
+        for k in range(n + 1):
+            x = hand[0] + (bridle[0] - hand[0]) * k / n
+            y = hand[1] + (bridle[1] - hand[1]) * k / n + dy
+            if 0 <= int(round(x)) < 64 and 0 <= int(round(y)) < 64:
+                a[int(round(y)), int(round(x))] = (*col, 255)
+    m = rider_frame[..., 3] > 0
+    a[m] = rider_frame[m]
     return a
 
 
@@ -120,7 +139,8 @@ def main():
         om, old = C.load_look("ours:fell_pony_c"), S.load_rider("ours:vanguard")
     OUT.mkdir(parents=True, exist_ok=True)
     f = rider()
-    Image.fromarray(f).save(OUT / "E_0.png")
+    Image.fromarray(f).save(OUT / "E_0.png")                     # the rider alone: no reins in his frame
+    f = with_reins(f, PONY_BRIDLE)
     new = S.Rider("the Vanguard, riding pose drawn again", {v: [f] for v in "NESW"}, old.shift)
     for label, m, r in (("Tibia", tm, tr), ("ours, old", om, old), ("ours, new", om, new)):
         print(label, S.seat_numbers(m, r, "E", m.shift))

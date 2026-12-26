@@ -46,55 +46,64 @@ def dark_line(f):
     return a
 
 
+Y, X = np.mgrid[0:64, 0:64]
+BLUE5 = [(22, 44, 92), (44, 84, 140), (80, 128, 184), (132, 178, 220), (196, 226, 244)]
+
+
 def glass_fox():
-    """Third drawing (lead, 2026-12-26: "flat blue polygons with straight outlines and still comes from another
-    game"). Now made as the Heron King was: round forms shaded over many small tone steps with a fur-sized pixel
-    texture, in the crouched stance and at the size of Tibia's wolf (back hunched, head carried low and forward,
-    near legs lower than the far ones). The glass is said with little: a few sharp white glints, and a see-through
-    pale edge on the brush and the ears. The neck is a dark step so the head stands clear of it."""
-    f = R.Fig()
-    f.seam = 0.5
-    fur = lambda k, amp=0.1: (lambda x, y: amp * np.sin(x * k + y * 1.3) * np.cos(y * k * 0.9 - x * 0.45)
-                              + 0.05 * (((x.astype(int) * 7 + y.astype(int) * 13) % 5) == 0))
-    # the brush, low behind
-    f.put([(24, 47), (17, 45), (10, 47), (5, 52), (4, 57), (9, 58), (16, 55), (24, 53)], ICE, round_=1.3, base=0.5, tex=fur(1.7))
-    # far legs, in shadow
-    f.put([(33, 52), (37, 52), (38, 57), (41, 60), (36, 60), (34, 57)], ICE, round_=0.8, base=0.2)
-    f.put([(47, 51), (51, 51), (52, 57), (55, 59), (50, 60), (48, 56)], ICE, round_=0.8, base=0.2)
-    # the body: hunched, the back seen from above
-    f.put([(22, 44), (27, 39), (36, 37), (43, 39), (47, 43), (47, 50), (43, 54), (33, 55), (25, 53), (21, 49)],
-          ICE, round_=1.5, base=0.46, tex=fur(1.9))
-    f.put([(22, 45), (27, 42), (31, 45), (33, 51), (30, 55), (25, 54), (21, 50)], ICE, round_=1.2, base=0.4, tex=fur(2.3))   # the haunch
-    # near legs
-    f.put([(25, 53), (30, 53), (30, 58), (33, 61), (33, 63), (26, 63), (25, 59)], ICE, round_=1.1, base=0.42, tex=fur(2.1, 0.06))
-    f.put([(42, 52), (47, 52), (47, 59), (50, 61), (50, 63), (43, 63)], ICE, round_=1.1, base=0.46, tex=fur(2.1, 0.06))
-    # the neck: a dark step
-    f.put([(45, 43), (52, 44.5), (53, 48), (49, 50), (45, 49)], ICE, round_=0.8, base=0.12)
-    # the head, carried low and forward: skull, muzzle, two ears
-    f.put([(51, 41), (57, 40), (61, 44), (61, 49), (56, 52), (51, 49)], ICE, round_=1.4, base=0.6, tex=fur(2.4, 0.06))
-    f.put([(58, 45), (63, 48), (63, 51), (58, 52)], ICE, round_=1.0, base=0.72)
-    f.put([(51, 42), (51, 35), (55, 40)], ICE, round_=0.8, base=0.6)
-    f.put([(55, 41), (57, 35), (59, 42)], ICE, round_=0.8, base=0.46)
-    a = dark_line(f)
-    op = (f.part > 0)
-    pd = np.pad(op, 1)
-    edge = op & ~(pd[:-2, 1:-1] & pd[1:-1, :-2])                                       # the upper and left rim of a part
-    for part in (1, 11, 12):                                                           # brush and ears: a see-through edge
-        m = edge & (f.part == part)
-        a[m, :3] = ICE[6]
-    for x, y in ((5, 53), (6, 52), (7, 51), (4, 55)):                                  # the brush's white tip
+    """Fourth drawing, a new start (lead, 2026-12-26: the third was "built from separate segments with dark gaps
+    between them ... reads as a jointed dinosaur, and the muzzle is cut off by the frame edge"). The stance and
+    build of Tibia's small fox: chest up, head high, slim legs, a narrow muzzle, the brush down behind; about one
+    and a half times its size and wholly inside the frame. ONE silhouette with one unbroken outline, shaded as one
+    body in five blue tone steps, lit from above and the left; the far legs are only a tone darker, not outlined
+    apart. Then the glass, and no more of it: four hard white glints along the back, one pale see-through patch in
+    the brush, and the small ember in the chest."""
+    P = R.poly
+    near = [[(30, 50), (24, 52), (17, 55), (12, 59), (15, 61), (22, 60), (30, 56)],                    # the brush
+            [(28, 48), (32, 42), (38, 37), (45, 34), (50, 35), (52, 40), (51, 47), (47, 51), (40, 53), (32, 54)],   # the body
+            [(31, 52), (36, 52), (37, 57), (40, 60), (34, 60), (32, 57)],                              # near hind leg
+            [(46, 48), (49, 48), (49, 57), (51, 60), (46, 60)],                                        # near foreleg
+            [(45, 34), (49, 29), (54, 30), (54, 40), (51, 44)],                                        # neck and chest, up
+            [(48, 24), (55, 24), (58, 28), (57, 33), (51, 34), (47, 30)],                              # the head
+            [(56, 28), (62, 30), (62, 32), (56, 33)],                                                  # a narrow muzzle
+            [(48, 25), (48, 19), (52, 24)], [(52, 24), (54, 19), (56, 25)]]                            # the ears
+    far = [[(37, 53), (40, 53), (42, 58), (44, 59), (40, 59)], [(50, 46), (53, 46), (53, 55), (55, 57), (51, 57)]]
+    body = np.zeros((64, 64), bool)
+    for pts in near:
+        body |= P(pts)
+    back = np.zeros((64, 64), bool)
+    for pts in far:
+        back |= P(pts)
+    back &= ~body
+    allm = body | back
+    sm = R.blur(allm, 5)
+    gy, gx = np.gradient(sm)
+    lit = 0.46 + 4.2 * (0.45 * gx + 0.9 * gy)                                           # one body, lit from above and the left
+    lit += 0.14 * (((X * 7 + Y * 13 + (X * Y) % 3) % 5) == 0) - 0.14 * (((X * 5 + Y * 11) % 7) == 0)   # fur-sized flecks
+    top = np.where(allm.any(0), allm.argmax(0), 0)
+    depth = (Y - top[None, :]) / 22.0                                                  # the back light, the belly and legs dark
+    lit += 0.22 - 0.5 * np.clip(depth, 0, 1) - (X - 36) * 0.004
+    lit[back] -= 0.3
+    lit[P([(51, 35), (54, 34), (54, 41), (51, 44)])] += 0.25                           # the pale bib
+    lit[P([(34, 58), (40, 58), (40, 60), (34, 60)]) | P([(46, 58), (51, 58), (51, 60), (46, 60)])] += 0.3   # pale socks
+    idx = np.clip(np.rint(np.clip(lit, 0, 1) * 4), 0, 4).astype(int)
+    a = np.zeros((64, 64, 4), np.uint8)
+    a[allm, :3] = np.array(BLUE5, np.uint8)[idx[allm]]
+    a[allm, 3] = 255
+    a[P([(13, 57), (18, 55), (21, 57), (17, 60), (13, 60)]) & allm, :3] = (226, 242, 252)     # the see-through patch in the brush
+    pd = np.pad(allm, 1)
+    line = (pd[:-2, 1:-1] | pd[2:, 1:-1] | pd[1:-1, :-2] | pd[1:-1, 2:]) & ~allm
+    a[line] = (8, 14, 38, 255)                                                         # one unbroken outline
+    for x, y in ((31, 45), (32, 44), (37, 39), (38, 38), (43, 36), (44, 35), (49, 31), (50, 30)):   # four hard glints along the back
         a[y, x, :3] = (255, 255, 255)
-    for (x0, y0, n) in ((28, 40, 5), (37, 38, 6), (41, 41, 3), (26, 47, 3), (53, 42, 3)):   # a few sharp glints
-        for i in range(n):
-            a[y0 + i // 3, x0 + i, :3] = (255, 255, 255)
-    a[46, 58, :3] = (255, 226, 130)                                                    # the eye, lit from inside
-    a[46, 57, :3] = INK[0]
-    for x, y in ((62, 48), (63, 48), (63, 49)):                                        # the nose
-        a[y, x] = (*INK[0], 255)
-    for x, y in ((38, 46), (39, 45), (40, 45), (41, 44), (39, 46), (40, 46)):          # the light inside, through the flank
-        a[y, x, :3] = (255, 214, 130)
-    a[45, 40, :3] = (255, 250, 226)
-    return a
+    a[28, 55, :3] = (255, 226, 130)                                                    # the eye
+    a[28, 54, :3] = (8, 14, 38)
+    a[30:32, 62, :3] = (8, 14, 38)                                                     # the nose
+    a[21:24, 49, :3] = BLUE5[0]                                                        # the ear's hollow
+    for x, y in ((50, 40), (51, 40), (50, 41)):                                        # the ember in the chest, small
+        a[y, x, :3] = (255, 200, 110)
+    a[40, 50, :3] = (255, 248, 220)
+    return np.roll(a, -2, axis=1)                                                      # wholly inside the frame
 
 
 def heron_king():

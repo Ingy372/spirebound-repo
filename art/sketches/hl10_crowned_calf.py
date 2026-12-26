@@ -23,7 +23,8 @@ GOLD = [(150, 104, 30), (214, 164, 60), (246, 214, 120)]
 S = 0.72
 
 
-RIDER_AT = (17, 2)          # where the new rider's frame is laid so his hips sit on the calf's saddle
+CALF_BRIDLE = (56, 50)     # the halter on the calf's nose, in the calf's frame: its reins run from here to the hand point
+RIDER_AT = (17, 5)          # where the new rider's frame is laid so his hips sit on the calf's saddle
 
 
 def calf():
@@ -105,7 +106,9 @@ def main():
     at = (4, 6)
     new = ROOT / ".local" / "review" / "hl18" / "upright" / "E_0.png"     # the riding pose drawn again (hl18_rider_upright.py)
     if new.exists():
+        import hl18_rider_upright as H
         rider, at = np.array(Image.open(new).convert("RGBA")), RIDER_AT
+        rider = H.with_reins(rider, (CALF_BRIDLE[0] + 8 - at[0], CALF_BRIDLE[1] + 8 - at[1]))   # the calf's own reins
     both = Image.new("RGBA", (72, 72), (128, 128, 128, 255))
     both.alpha_composite(Image.fromarray(f), (8, 8))
     both.alpha_composite(Image.fromarray(rider), at)               # 4 px back toward the tail, 2 px up: hips on the saddle

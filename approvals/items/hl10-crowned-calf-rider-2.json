@@ -1,0 +1,14 @@
+{
+  "id": "hl10-crowned-calf-rider-2",
+  "title": "The Crowned Calf with its own reins and the new rider",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Reins are now part of each mount's tack: they run from the mount's bridle to one fixed point where the rider's two hands close (written down as a rule). Here the calf has its own reins from its halter to that point, with the Vanguard's new riding pose on it. Right for the calf? Weak points, plainly: the Vanguard is nearly as big as the calf and covers most of it, saddle and blanket included, so what you see is mostly rider; the reins run steeply down to its nose because its head is carried low. If the calf should show more, it needs to be drawn larger or the rider set further back.",
+  "recommend": "Say whether the calf should be bigger under a rider",
+  "old": [],
+  "new": [
+    ".local/review/hl10/calf/sheet.png"
+  ],
+  "pictures": []
+}
