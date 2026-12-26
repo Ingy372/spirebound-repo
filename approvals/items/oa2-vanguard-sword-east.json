@@ -1,0 +1,16 @@
+{
+  "id": "oa2-vanguard-sword-east",
+  "title": "The Vanguard facing east: the sword held out in front",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "open",
+  "ask": "You were right: facing east the sword pointed down along his leg. Now the man and the woman hold it out ahead, pointing east, standing and walking. Nothing else in the frames changed. Approve?",
+  "recommend": "Approve. Weakest: the blade crosses in front of the forward knee on two steps of the walk, and at game size it is a thin bright line. Seen on sheets and loops, not in the game yet.",
+  "old": [],
+  "new": [
+    ".local/review/oa2/sword/sheet.png",
+    ".local/review/oa2/sword/walk_1x.gif",
+    ".local/review/oa2/sword/walk_3x.gif"
+  ],
+  "pictures": []
+}
