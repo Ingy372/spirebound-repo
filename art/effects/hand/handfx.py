@@ -323,6 +323,10 @@ SP3 = ["bash_star", "rend_claws", "hammer_fall", "gold_crescent", "dust_devil", 
        "star_bow", "star_fall", "root_snare", "caltrops", "wind_swirl_green", "peak_split", "world_tree", "root_flower",
        "violet_glow", "shield_wall", "stone_keep", "crossed_swords", "red_axe", "red_verdict", "thunder_maul"]
 SP3_MS = {"cinder_heart": 200, "star_bow": 100, "world_tree": 130, "peak_split": 95, "root_flower": 110, "war_horn": 110}
+# Fable's drawings (2026-12-25; Jay: "a session of fable needs to do all artwork. spells included"), 510 and up in this
+# order; art/effects/looks_fable.lua puts them on spells. The SP3 list above was drawn by Opus and is not approved.
+FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("leafwings", 100), ("winter_flake", 80), ("winter_gale", 90),
+         ("winter_gale_b", 90), ("elder_tree", 110), ("elder_crown", 110), ("gold_leaves", 100), ("root_surge", 90)]
 NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
                 ("thorn_dart", 106)]                       # staged as nine pictures; art/effects/pack_missiles.py packs them
 
@@ -361,7 +365,8 @@ def build(out_dir, game_dir, new=False):
     new: the not-yet-installed effects too (staging only)."""
     make_fx, paints = _maker()
     sp3 = [(n, 455 + i, len(load(n)[1]), SP3_MS.get(n, 90), False) for i, n in enumerate(SP3)]
-    table = list(paints.EFFECTS) + list(paints.HAND_ONLY) + (NEW + sp3 if new else [])
+    fable = [(n, 510 + i, len(load(n)[1]), ms, False) for i, (n, ms) in enumerate(FABLE)]
+    table = list(paints.EFFECTS) + list(paints.HAND_ONLY) + (NEW + sp3 + fable if new else [])
     for name, eid, n, ms, _ in table:
         if marks(name)[0] == "missile":
             raise SystemExit(f"{name}: a missile cannot stand in for effect {eid}")

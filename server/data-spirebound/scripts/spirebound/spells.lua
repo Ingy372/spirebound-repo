@@ -55,11 +55,20 @@ local function fxAfter(pos, effect, ms)
 end
 
 -- SP3: a spell's further looks (row.show), each once per cast: on the caster's tile or the struck one, or on a shape of
--- tiles round it
+-- tiles round it; tiles = { { dx, dy } } names the tiles themselves and shows there whatever the ground is (the
+-- crown of a tall look, on the tile above)
 local function showMore(row, origin, centre)
 	for _, s in ipairs(row.show or {}) do
 		local at = s.at == "caster" and origin or centre
-		for _, t in ipairs(s.area and SpireSpells.areaOffsets(s.area, 0) or { { dx = 0, dy = 0 } }) do
+		for _, t in ipairs(s.tiles or {}) do
+			local pos = Position(at.x + t[1], at.y + t[2], at.z)
+			if (s.ms or 0) > 0 then
+				fxAfter(pos, s.fx, s.ms)
+			else
+				fx(pos, s.fx)
+			end
+		end
+		for _, t in ipairs(s.tiles and {} or s.area and SpireSpells.areaOffsets(s.area, 0) or { { dx = 0, dy = 0 } }) do
 			local pos = Position(at.x + t.dx, at.y + t.dy, at.z)
 			local tile = Tile(pos)
 			if tile and tile:getGround() and not tile:hasProperty(CONST_PROP_BLOCKPROJECTILE) then

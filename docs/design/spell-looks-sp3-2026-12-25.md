@@ -56,3 +56,29 @@ Kept as they are because Jay likes them: the Ranger's light spells. Still to dra
 ## Elemental Chaos
 
 In Worldfire's row (number 394): same level, mana, cooldown, area and total. Every hit is three hits, fire, ice and energy, whose parts add up exactly to the old number. Only the fire part can set off or leave an elemental clash, or the spell would clash with itself and gain damage. Two effects of the split: a monster's resistances now count per element, and bonuses to fire apply to a third of it.
+
+## The Mystic after Jay's notes (2026-12-25, drawn by Fable from here on)
+
+Jay: "a session of fable needs to do all artwork. spells included". The 55 looks above were drawn by Opus, are not approved and are never installed; they are ideas at most.
+
+Which Mystic spells share an effect today (from the spell table):
+
+| Effect today | Spells wearing it |
+|---|---|
+| The one flower (BLOOM) | Mend Other, Bloomburst, Mass Mend, Rejuvenate, Linked Mend, Verdant Renewal, Wildheart, Worldroot, Wellspring, Verdant Surge, Sanctuary Bloom, Second Dawn, Springtide (13) |
+| The thorns (THORN_BURST) | Sapdrain, Bramble Patch, Vinewall, Barkskin, Thornfield, Verdant Renewal, Overgrowth, Wildheart, Worldroot, Verdant Surge, Sanctuary Bloom, Bramble Maw, Worldvine Grasp and others (about 15) |
+| The ice crystals (ICE_SPIRES) | Rimebind, Glacier Core, Icefall, Winter's Breath, Hoarfrost Prison (Icefall and Hoarfrost Prison also share the frost warning) |
+| The leaf bubble (LEAF_WARD) | Mist Veil, Lifeward, Lifeseed, Verdant Lash |
+
+So Jay's three guesses were right: Icefall is the same ice as Glacier Core, Winter's Breath and Hoarfrost Prison; Verdant Renewal is thorns then the flower, the same as Verdant Surge, Wildheart, Worldroot and Sanctuary Bloom; Overgrowth is the same thorns as Thornfield, Bramble Maw and Worldvine Grasp.
+
+First batch for his judgement (`art/effects/hand/layin/fable_mystic.py`, numbers 510 to 519 in the staging pack only, worn through `art/effects/looks_fable.lua` on the filming server only):
+
+| Spell | New look |
+|---|---|
+| Bloomburst | Three pink blossoms open round the friend and one on each tile beside them, then all burst into petals |
+| Rejuvenate | Three leaf-winged moths wind up round the friend, shedding gold dust |
+| Winter's Breath | A great ice flake forms over the caster and shatters; curls of snowy wind roll over every tile and leave it frozen |
+| Worldroot | A tree three tiles tall grows over the caster (two effects, one on the tile above), roots heave beside it, gold leaves fall on everyone healed |
+
+The tree needed one small script change: a `show` entry may name its tiles (`tiles = { { 0, -1 } }`). The rest of the class waits for his answer.

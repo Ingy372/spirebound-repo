@@ -237,3 +237,17 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 - [x] Duskfang, east, built on the war wolf: "approve pl4-duskfang-east-on-war-wolf". Standing a figure on a fitting Tibia figure's own frames (read locally, never committed) is the way that won.
 - [ ] The Grey Foreman (the pick at the spear's angle, on our granite warden): "am i seeing a pickaxe and a spear in this image...? it looks like a dark pole is being held or floating. also i cant tell which direction he is facing. if his head and eyes are looking west, then it matches where the pick should be. if hes looking east, then the pick is behind him." Rule: when a figure is built over another, nothing of the old weapon may be left; the face must plainly look the way he walks; the weapon is on the side he faces. He is not built on the granite warden's east frame again (that frame's face points west; the granite warden in the game has the same fault, noted, not yet redrawn).
 - [ ] The Vault Warden standing tall, built from shapes: "im not sure what happened to all the wardens. but the camera angle looks super funky on them all." Rule: no more figures built from shaded shapes under our own camera; the wardens and the Hornguard stand on a big Tibia humanoid's frames, one first (the Vault Warden), the rest after his answer.
+
+## 2026-12-25, the Mystic's spells filmed in the game, and who draws: Jay's answers
+
+- "a session of fable needs to do all artwork. spells included" Rule: spell looks are drawn by a Fable session. The 55 looks an Opus session drew for SP3 are not approved and are never installed; they are ideas at most.
+- [ ] "bloomburst is starting to overuse the vines for the spells animation. this spell sounds like flowers should appear and then burst. can we work with that?"
+- [ ] "rejuvenate shared the same flower spell animation as a few others now."
+- [ ] "thornfield looks almost the same as a few others ive seen now."
+- [ ] "lifeward and lifeseed share the same animation."
+- [ ] "icefall is almost a copy of another spell ive seen im pretty sure."
+- [ ] "verdant renewal is naother reused animation im pretty sure. same for overgrowth.."
+- [ ] "wildheart same flower animation"
+- [ ] "winters breath should look much better visually as one of the last unlocks. same for world root."
+- What the spell table shows (he was right each time): the one flower is on 13 Mystic spells, the thorns on 15, the ice crystals on 6, the leaf bubble on 4. Icefall, Glacier Core, Winter's Breath and Hoarfrost Prison are the same ice; Verdant Renewal, Verdant Surge, Wildheart, Worldroot and Sanctuary Bloom are thorns then the flower; Overgrowth, Thornfield, Bramble Maw and Worldvine Grasp are the same thorns.
+- Rules (the session's reading): no two spells of a class share an animation. A spell's name says what it shows (Bloomburst: flowers open, then burst). Vines and the one flower are used up: a new look needs a shape the class does not have yet. The last unlocks are the showpieces. A batch of four goes to Jay first; the rest wait for his answer.
