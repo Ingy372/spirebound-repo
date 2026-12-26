@@ -1,0 +1,14 @@
+{
+  "id": "pl4-patrolman-teodric-east",
+  "title": "Patrolman Teodric, one picture facing east",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "open",
+  "ask": "Your pick A, drawn as Old Teodric before he came home: the same grey hair and white beard, helmet lost, head bandaged with blood through it, one arm in a sling, leaning on a broken halberd, in the patrol's red coat. Approve this, or say what is off; the other views come only after your yes.",
+  "recommend": "Approve. Weakest of the four: he is small and busy, so the sling and bandage run together at game size; the coat is patchy; the halberd stands beside him more than under his arm.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/samples/teodric/sheet.png"
+  ],
+  "pictures": []
+}

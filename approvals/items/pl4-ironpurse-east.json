@@ -1,0 +1,14 @@
+{
+  "id": "pl4-ironpurse-east",
+  "title": "Ironpurse, one picture facing east",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "open",
+  "ask": "Your pick A: the bandit with an iron-banded strongbox chained high on his back and a coin sack on a chain for a flail, a red rag round his brow. Approve this, or say what is off; the other views come only after your yes.",
+  "recommend": "Approve. This is the strongest of the four. Weakest points: the strongbox is as big as he is; the chain to the sack is thin at game size.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/samples/purse/sheet.png"
+  ],
+  "pictures": []
+}

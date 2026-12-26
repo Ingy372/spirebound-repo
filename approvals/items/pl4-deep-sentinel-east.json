@@ -1,0 +1,14 @@
+{
+  "id": "pl4-deep-sentinel-east",
+  "title": "The Deep Sentinel, one picture facing east",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "open",
+  "ask": "Your pick A: our stone guard grown old in the dark. Pale crystals grown through his shoulders and back, the face worn away to one cold lamp eye on the side that looks east, a broken drum of pillar in his fist for a club. Approve this, or say what is off; the other views come only after your yes.",
+  "recommend": "Approve. Weakest points: the pillar is short and reads as a stone block; the lamp eye is a small square at game size; under the crystals his build is the Tibia stone golem's.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/samples/deep/sheet.png"
+  ],
+  "pictures": []
+}
