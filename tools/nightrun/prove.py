@@ -362,6 +362,18 @@ def purse_for(cls, level):
     return int(purse)
 
 
+def starting_potions(cls, level, want, others_oz):
+    """(health, mana) a made player starts with: SUPPLY's, less what would leave no room for loot (lead, 2026-12-25: a
+    level 11 caster was handed 70 mana potions, too much for its 500 oz, and went home for weight after one hunt).
+    others_oz: what everything else it wears and carries weighs."""
+    import head as HD
+    import weights as WT
+    oz_h, oz_m = WT.weight(266, 2.7), WT.weight(268, 2.7)
+    room = HD.least_room(WT.capacity(cls, level) - others_oz, want[0] * oz_h + want[1] * oz_m)
+    h = min(want[0], int(room / oz_h + 1e-6))
+    return h, min(want[1], int((room - h * oz_h) / oz_m + 1e-6))
+
+
 def real_player(char, cls, level):
     """Make a night tester what a real player of this level is (NR16). Returns the lines the report carries."""
     import head as HD
@@ -407,8 +419,13 @@ def real_player(char, cls, level):
     bp = put(3, BACKPACK)
     for slot, s_, item, n in keep:
         put(11, item, int(n))
-    want = HD.SUPPLY[cls]
-    shards = shards_for(level)
+    want, shards = list(HD.SUPPLY[cls]), shards_for(level)
+    import weights as WT
+    others = [(BACKPACK, 1), (HAM, want[2]), (ROPE, 1), (SHOVEL, 1), (3035, carried // 100), (3031, carried % 100)] + \
+        [(SHARD[g], n) for g, n in shards.items()] + [(int(item), int(n)) for _s, _i, item, n in keep] + \
+        [(piece["item"], 300 if kind == "arrow" else 1) for kind, piece in gear.items()] + \
+        ([(QUIVER, 1)] if cls == "Ranger" else [])
+    want[0], want[1] = starting_potions(cls, level, want, sum((WT.weight(i, 0) or 0) * n for i, n in others))
     inside = [(266, want[0]), (268, want[1]), (HAM, want[2]), (ROPE, 1), (SHOVEL, 1)] + \
         [(SHARD[g], n) for g, n in shards.items() if n > 0] + [(3035, carried // 100), (3031, carried % 100)]
     for item, n in inside:
@@ -436,7 +453,12 @@ def real_player(char, cls, level):
 
 def real_player_selftest():
     """Every class at levels 20 and 28 gets a weapon of its kind, body armour, legs and the purse, and no rare piece."""
+    import head as HD
     ok = True
+    h, m = starting_potions("Mystic", 11, HD.SUPPLY["Mystic"], 300)     # 500 oz: 200 left, 100 of it for loot and home
+    if (h, m) != (4, 33):
+        print(f"nightrun real-player selftest: a level 11 Mystic starts with {h} health and {m} mana potions, not 4 and 33")
+        ok = False
     for cls in CLASS_ID:
         for lv in (20, 28):
             g = armoury_for(cls, lv)
@@ -444,6 +466,8 @@ def real_player_selftest():
                 [p_["name"] for p_ in g.values() if p_["rung"] == "rare" or p_["level"] > lv]
             if cls == "Ranger" and "arrow" not in g:
                 bad.append("arrows")
+            if lv == 28 and starting_potions(cls, lv, HD.SUPPLY[cls], 200) != tuple(HD.SUPPLY[cls][:2]):
+                bad.append("its full potions at level 28")
             if bad or purse_for(cls, lv) <= 0:
                 print(f"nightrun real-player selftest: {cls} level {lv}: missing or wrong {bad}, purse {purse_for(cls, lv)}")
                 ok = False
