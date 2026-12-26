@@ -26,7 +26,8 @@
   "wood",
   "cord",
   "hoodfur",
-  "antler",
+  "snout",
+  "ice",
   "mark"
  ],
  "palette": "shop_frostpelt_hunter",
@@ -75,7 +76,8 @@
    "wood": 3.0,
    "cord": 4.0,
    "fur": 1.6,
-   "antler": 4.0,
+   "snout": 5.0,
+   "ice": 6.0,
    "mark": 1.4
   },
   "thin": {
@@ -91,7 +93,8 @@
    "bone": 2,
    "wood": 2,
    "cord": 2,
-   "antler": 2
+   "snout": 2,
+   "ice": 2
   },
   "soft": [
    [

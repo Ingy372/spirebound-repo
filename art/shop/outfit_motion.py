@@ -116,21 +116,36 @@ def puff(a, cx, cy, r, age, life):
 
 def frostpelt_hunter():
     base = load("frostpelt_hunter")
-    clouds = [(22, 54, 0), (20, 50, 4)]       # where frost rolls off the pelt
+    r, g, b = (base[..., i].astype(int) for i in range(3))
+    solid = base[..., 3] > 0
+    yy, xx = np.indices(base.shape[:2])
+    ice = solid & (r < 160) & (g > 190) & (b > 230)               # the wolf hood's eyes
+    dark = solid & (r + g + b < 150)
+    pale = solid & (r > 190) & (g > 200) & (b > 215)
+    near = np.zeros_like(solid)                                   # pale fur lying against the outline, back and hem of the pelt
+    for dy, dx in ((0, -1), (1, 0), (1, -1)):
+        near |= np.roll(np.roll(dark, -dy, 0), -dx, 1)
+    edge = pale & near & (xx < 37) & (yy > 37)
+    ICE = np.array([120, 220, 255])
     frames = []
     for f in range(N):
         a = base.copy()
-        for (x0, y0, start) in clouds:                            # the pelt smokes with cold: clouds roll off its back and trail away
-            t = (f - start) % N
-            if t < 6:
-                puff(a, x0 - 2 * t, y0 - t // 2, (2, 3, 3, 4, 4, 3)[t], t, 6)
-        t = f                                                     # and his breath rolls out ahead of him
-        if t < 7:
-            puff(a, 44 + 2 * t, 38 - t, (1, 2, 3, 4, 4, 4, 3)[t], t, 7)
-        for i, (x, y) in enumerate(((17, 21), (27, 26), (15, 34), (60, 44))):         # frost glints on antler points and the spear
-            twinkle(a, x, y, (0, 1, 2, 3, 2, 1, 0, 0)[(f + i * 2) % N], ray=(170, 220, 255, 255))
+        for y, x in zip(*np.nonzero(edge)):                       # icy light swells and fades along the pelt's edge, running down it
+            t = 0.5 + 0.5 * math.sin(2 * math.pi * (f / N - (y - 38) / 26.0))
+            a[y, x, :3] = (base[y, x, :3] * (1 - 0.85 * t) + ICE * 0.85 * t).astype(np.uint8)
+        k = 0.5 + 0.5 * math.sin(2 * math.pi * f / N)             # and in the hood's eyes
+        for y, x in zip(*np.nonzero(ice)):
+            a[y, x, :3] = (np.array([40, 120, 200]) * (1 - k) + np.array([230, 250, 255]) * k).astype(np.uint8)
+            if k > 0.8:
+                for dy, dx in ((0, -1), (-1, 0)):
+                    if pale[y + dy, x + dx]:
+                        a[y + dy, x + dx, :3] = ICE
+        wisp = {3: [(42, 40)], 4: [(43, 39), (44, 39)], 5: [(45, 38), (46, 37), (45, 37)], 6: [(47, 36), (48, 35)], 7: [(49, 34)]}.get(f, [])
+        for x, y in wisp:                                         # one small breath at his mouth
+            if a[y, x, 3] == 0:
+                a[y, x] = (236, 244, 252, 255) if f < 6 else (190, 206, 230, 255)
         frames.append(a)
-    return M.write("frostpelt_hunter_live", frames, "The Frostpelt Hunter (tougher), with both addons: frost rolling off the pelt", 130)
+    return M.write("frostpelt_hunter_live", frames, "The Frostpelt Hunter (tougher): a white wolf's head for a hood, icy light in the fur", 130)
 
 
 def gilded_duelist():
