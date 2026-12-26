@@ -1,0 +1,17 @@
+{
+  "id": "sh5-wings-aurora-views-walk",
+  "title": "Shop wings: Aurora in all four directions, standing and walking (staged)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You approved the Aurora wings ('NICE'). Here they are from every side, first standing, then walking: east, south, north, west. In the walk the root rides on the same place on his back in every frame while the wings keep beating. Entirely our own work. Good from every side, and while walking?",
+  "recommend": "Yes. Weakest point: facing north and south the two wings spread wide and level and hide most of the shoulders; and this is staged on grey, so how they sit over other players and walls in the game is still to be filmed.",
+  "old": [],
+  "new": [
+    "art/shop/out/wings_aurora/film_four.png"
+  ],
+  "pictures": [
+    "art/shop/out/wings_aurora/film_walk.png",
+    "art/shop/out/wings_aurora/sheet_walk.png"
+  ]
+}

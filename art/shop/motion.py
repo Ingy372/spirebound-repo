@@ -125,6 +125,33 @@ def emberstag():
     return write("emberstag", frames, "The Emberstag, antlers alight")
 
 
+def emberstag_views():
+    """The Emberstag standing in all four directions, antlers alight in each (art/shop/base/emberstag/: west is the same
+    animal facing left under the same light, south and north are east and west turned about the diagonal, as Tibia
+    builds its four-legged creatures; the flames are lit after the turn, so they rise in every view)."""
+    import json
+    src = ROOT / "art" / "shop" / "base" / "emberstag"
+    tips = json.loads((src / "tips.json").read_text())
+    d = OUT / "emberstag"
+    four = []
+    for f in range(8):
+        row = np.zeros((64, 4 * 70, 4), np.uint8)
+        for i, v in enumerate("ESNW"):
+            a = np.array(Image.open(src / f"{v}_0.png").convert("RGBA"))
+            if v == "E":                                          # east keeps the fire Jay approved, flame for flame
+                for x, y, s_ in TIPS:
+                    flame(a, x, y, f, s_, big=1 if s_ in (0, 1, 5) else 0)
+            else:
+                for s_, (x, y) in enumerate(tips[v]):
+                    flame(a, x, y - (1 if v == "W" else 0), f, s_, big=1 if s_ in (0, 4) else 0)
+            (d / v).mkdir(parents=True, exist_ok=True)
+            Image.fromarray(a).save(d / v / f"f_{f:02d}.png")
+            row[:, i * 70:i * 70 + 64] = a
+        four.append(row)
+    film(four, d / "film_four.png", 100, z=3, title="The Emberstag: east, south, north, west")
+    return d
+
+
 if __name__ == "__main__":
     for k in sys.argv[1:]:
         print(globals()[k]())

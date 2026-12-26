@@ -327,6 +327,87 @@ def snowman_suit():
     return M.write("snowman_suit_live", frames, "The Snowman Suit (funny): scarf flapping, snow shedding", 130)
 
 
+def _largest(mask):
+    """The biggest joined patch of a mask (the scarf and its tail, not the hat band)."""
+    seen = np.zeros_like(mask)
+    best = []
+    for y0, x0 in zip(*np.nonzero(mask)):
+        if seen[y0, x0]:
+            continue
+        stack, comp = [(y0, x0)], []
+        seen[y0, x0] = True
+        while stack:
+            y, x = stack.pop()
+            comp.append((y, x))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < 64 and 0 <= xx < 64 and mask[yy, xx] and not seen[yy, xx]:
+                        seen[yy, xx] = True
+                        stack.append((yy, xx))
+        if len(comp) > len(best):
+            best = comp
+    out = np.zeros_like(mask)
+    for y, x in best:
+        out[y, x] = True
+    return out
+
+
+def snowman_frame(base, f, flakes):
+    """One frame of the Snowman's live motion on ANY view or walk frame: the scarf (found by its colour, with its own
+    outline) flaps from where it is tied, and he sheds a little snow that stays above him."""
+    r, g, b = (base[..., i].astype(int) for i in range(3))
+    solid = base[..., 3] > 0
+    scarf = _largest(solid & (r > 110) & (g < 120) & (b < 120) & (r - g > 60))
+    a = base
+    if scarf.sum() > 12:
+        ys, xs = np.nonzero(scarf)
+        hat = solid & (r + g + b < 200) & (np.indices(base.shape[:2])[0] < ys.mean())
+        hy, hx = (np.nonzero(hat)[0].mean(), np.nonzero(hat)[1].mean()) if hat.any() else (ys.min(), xs.mean())
+        k = int(np.argmin((ys - hy) ** 2 + (xs - hx) ** 2))         # where it is tied: the end nearest the hat
+        if xs.max() - xs.min() >= ys.max() - ys.min():
+            a = sway(base, scarf, f, 2.0, "x", wave=4.0, axis="y", anchor=int(xs[k]))
+        else:
+            a = sway(base, scarf, f, 2.0, "y", wave=4.0, axis="x", anchor=int(ys[k]))
+    else:
+        a = base.copy()
+    ys, xs = np.nonzero(solid)
+    top, mid = ys.min(), (ys.min() + ys.max()) // 2
+    for (x0, u0, ph, big) in flakes:
+        u = (u0 + f / N) % 1.0
+        x = round(xs.min() + (x0 - 26) / 24 * (xs.max() - xs.min()) - 4 * u + 1.5 * math.sin(ph + u * 6))
+        y = round(max(1, top - 8) + u * (mid - max(1, top - 8)))
+        if u > 0.8 and (x + y) % 2:
+            continue
+        if 0 <= x < 63 and 0 <= y < 63 and a[y, x, 3] == 0:
+            M.put(a, x, y, WHITE)
+            if big and a[y, x + 1, 3] == 0 and a[y + 1, x, 3] == 0:
+                M.put(a, x + 1, y, (214, 228, 250, 255)); M.put(a, x, y + 1, (214, 228, 250, 255))
+    return a
+
+
+def snowman_views():
+    """The Snowman Suit in all four directions, standing and walking, with his live motion in every frame."""
+    src = ROOT / "art" / "output" / "shop_snowman_suit" / "frames"
+    rnd = random.Random(11)
+    flakes = [(rnd.uniform(26, 50), rnd.uniform(0, 1), rnd.uniform(0, 6.3), 1) for _ in range(6)]
+    d = M.OUT / "snowman_suit_live"
+    for kind in ("stand", "walk"):
+        four = []
+        for f in range(N):
+            row = np.zeros((64, 4 * 70, 4), np.uint8)
+            for i, v in enumerate("ESNW"):
+                base = np.array(Image.open(src / (f"{v}_0.png" if kind == "stand" else f"{v}_{f + 1}.png")).convert("RGBA"))
+                a = snowman_frame(base, f, flakes)
+                (d / v).mkdir(parents=True, exist_ok=True)
+                Image.fromarray(a).save(d / v / f"{kind}_{f:02d}.png")
+                row[:, i * 70:i * 70 + 64] = a
+            four.append(row)
+        M.film(four, d / f"film_four_{kind}.png", 130 if kind == "stand" else 100, z=3, title=f"The Snowman Suit, {'standing' if kind == 'stand' else 'walking'}: east, south, north, west")
+        M.strip(four, d / f"sheet_four_{kind}.png", z=1, title=f"The Snowman Suit, {'standing' if kind == 'stand' else 'walking'}")
+    return d
+
+
 def starweaver():
     base = load("starweaver")
     stars = [(35, 47), (40, 51), (35, 55), (40, 59), (47, 56), (52, 54), (55, 58)]
@@ -360,7 +441,7 @@ def starweaver():
     return M.write("starweaver_live", frames, "The Starweaver (pretty): stars that light in turn", 140)
 
 
-ALL = {"ashen_knight": ashen_knight, "frostpelt_hunter": frostpelt_hunter, "gilded_duelist": gilded_duelist, "starweaver": starweaver, "snowman_suit": snowman_suit, "ashen_helms": ashen_helms}
+ALL = {"ashen_knight": ashen_knight, "frostpelt_hunter": frostpelt_hunter, "gilded_duelist": gilded_duelist, "starweaver": starweaver, "snowman_suit": snowman_suit, "ashen_helms": ashen_helms, "snowman_views": snowman_views}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or list(ALL)):

@@ -112,6 +112,25 @@ def aurora():
         frames.append(np.ascontiguousarray(staged[:, :118]))
     M.film(frames, d / "film.png", 110, z=3, title="Aurora wings, facing east (staged on grey)")
     M.strip(frames, d / "sheet.png", z=1, title="Aurora wings, facing east")
+    # the beat in all four directions, side by side (standing; the walk comes next)
+    crop4 = {"E": (0, 0, 118, 108), "S": (10, 0, 150, 108), "N": (10, 0, 150, 108), "W": (40, 0, 164, 108)}
+    four = []
+    for f in range(N):
+        tiles = []
+        for v in "ESNW":
+            wings, st = view(v, f)
+            c = crop4[v]
+            tiles.append(st[c[1]:c[3], c[0]:c[2]])
+            vd = d / v
+            vd.mkdir(exist_ok=True)
+            Image.fromarray(wings).save(vd / f"f_{f:02d}.png")       # the wings alone, on the Vanguard's 164 x 108 stage
+        row = np.zeros((108, sum(t.shape[1] + 6 for t in tiles), 4), np.uint8)
+        x = 0
+        for t in tiles:
+            row[:, x:x + t.shape[1]] = t
+            x += t.shape[1] + 6
+        four.append(row)
+    M.film(four, d / "film_four.png", 110, z=2, title="Aurora wings: east, south, north, west (staged on grey)")
     # one still each of north, south and west: game size, then three times
     z = 3
     crop = {"N": (10, 10, 150, 108), "S": (10, 10, 150, 108), "W": (40, 10, 164, 108)}
@@ -135,5 +154,51 @@ def aurora():
     return d
 
 
+def walk():
+    """The wings on the walking Vanguard, all four directions: the root rides on the same place on his back in every
+    walk frame (found by where his shoulders are in that frame, in whole pixels), and the wings keep beating."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "workbench"))
+    import headsync as H
+    d = M.OUT / "wings_aurora"
+    crop4 = {"E": (0, 0, 118, 108), "S": (10, 0, 150, 108), "N": (10, 0, 150, 108), "W": (40, 0, 164, 108)}
+    four, moves = [], {}
+    for k in range(8):
+        tiles = []
+        for v in "ESNW":
+            r = ROOTS[v]
+            stand = np.array(Image.open(X.VAN / f"{v}_0.png").convert("RGBA"))
+            step = np.array(Image.open(X.VAN / f"{v}_{k + 1}.png").convert("RGBA"))
+            (nx, ny) = r["near"][0]
+            dx, dy = H.match(stand, step, (max(0, nx - 7), max(0, ny - 7), min(63, nx + 7), min(63, ny + 7)), reach=4)
+            moves.setdefault(v, []).append((int(dx), int(dy)))
+            man = np.zeros((H_, W_, 4), np.uint8)
+            man[OY:OY + 64, OX:OX + 64] = step
+            a, b = F.Layer(W_, H_), F.Layer(W_, H_)
+            f = round(k * N / 8)
+            (xy, flip, base) = r["far"]
+            wing(a, (OX + xy[0] + dx, OY + xy[1] + dy), f, far=not r.get("pair"), flip=flip, base=base)
+            (xy, flip, base) = r["near"]
+            wing(b, (OX + xy[0] + dx, OY + xy[1] + dy), f, flip=flip, base=base)
+            wings = F.over(a.rim(RIM).a, b.rim(RIM).a)
+            vd = d / v
+            vd.mkdir(exist_ok=True)
+            Image.fromarray(wings).save(vd / f"walk_{k + 1}.png")
+            st = F.over(man, wings) if r["front"] else F.over(wings, man)
+            c = crop4[v]
+            tiles.append(st[c[1]:c[3], c[0]:c[2]])
+        row = np.zeros((108, sum(t.shape[1] + 6 for t in tiles), 4), np.uint8)
+        x = 0
+        for t in tiles:
+            row[:, x:x + t.shape[1]] = t
+            x += t.shape[1] + 6
+        four.append(row)
+    M.film(four, d / "film_walk.png", 100, z=2, title="Aurora wings, walking: east, south, north, west (staged on grey)")
+    M.strip(four, d / "sheet_walk.png", z=1, title="Aurora wings, walking")
+    for v in "ESNW":
+        print("walking", v, "the root rides with the back by", moves[v])
+    return d
+
+
 if __name__ == "__main__":
     print(aurora())
+    print(walk())

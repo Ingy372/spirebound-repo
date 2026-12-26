@@ -1,0 +1,17 @@
+{
+  "id": "sh5-outfit-snowman-views-walk",
+  "title": "Shop outfit, FUNNY: the Snowman Suit in all four directions, standing and walking",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You approved the Snowman Suit. Here he is from every side, standing and then walking: east, south, north, west. The scarf flaps from where it is tied in every frame (its outline moves with it, nothing is left behind) and his snow stays above him. Entirely our own work. Still funny from every side?",
+  "recommend": "Yes. Weakest points: from the back (north) the carrot only peeks past the hat, and facing south the coal eyes are lost under the brim.",
+  "old": [],
+  "new": [
+    "art/shop/out/snowman_suit_live/film_four_stand.png"
+  ],
+  "pictures": [
+    "art/shop/out/snowman_suit_live/film_four_walk.png",
+    "art/shop/out/snowman_suit_live/sheet_four_walk.png"
+  ]
+}

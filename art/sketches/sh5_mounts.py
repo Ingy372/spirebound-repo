@@ -28,8 +28,9 @@ N = 64
 
 
 class Model:
-    def __init__(self, yaw=-12, tilt=30, ox=32, oy=58, light=(-0.4, 0.66, 0.64), k=1.0, lift=0.0):
+    def __init__(self, yaw=-12, tilt=30, ox=32, oy=58, light=(-0.4, 0.66, 0.64), k=1.0, lift=0.0, mirror=False):
         self.k = k
+        self.mirror = mirror                                         # the west view: the same animal facing left, still lit from the upper left (not a flipped picture)
         self.lift = lift                                             # longer upper legs: everything above the knee is raised
         self.cy, self.sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
         self.ct, self.st = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
@@ -46,6 +47,8 @@ class Model:
         Y = Y + self.lift * min(1.0, max(0.0, (Y - 10) / 8))
         X, Y, Z = X * self.k, Y * self.k, Z * self.k
         x1, z1 = X * self.cy + Z * self.sy, -X * self.sy + Z * self.cy
+        if self.mirror:
+            x1 = -x1
         return x1, Y * self.ct - z1 * self.st, Y * self.st + z1 * self.ct
 
     def px(self, p):
@@ -56,6 +59,8 @@ class Model:
         """World X, Y, Z of what shows at every pixel."""
         ys, xs = np.mgrid[0:N, 0:N]
         x1, y2, z2 = xs + .5 - self.ox, self.oy - (ys + .5), self.Z
+        if self.mirror:
+            x1 = -x1
         Y = y2 * self.ct + z2 * self.st
         z1 = -y2 * self.st + z2 * self.ct
         Y = Y / self.k
@@ -151,8 +156,8 @@ C_COAT, C_HORN, C_HOOF, C_TINE, C_FLAME, C_TAIL = 1, 2, 3, 4, 5, 6
 TAIL = [(40, 38, 50), (70, 66, 82), (110, 104, 120), (160, 152, 160), (206, 198, 196)]
 
 
-def emberstag():
-    mo = Model(oy=61, ox=33, k=0.8)
+def emberstag(west=False):
+    mo = Model(oy=61, ox=31 if west else 33, k=0.8, mirror=west)
     legs(mo, C_COAT, C_HOOF,
          ([(10, 25), (10.8, 15), (10.4, 13.5), (11, 2.5)], [4.4, 2.5, 2.7, 1.8]),
          ([(-13, 25), (-10.5, 16), (-13.8, 10), (-12.5, 2.5)], [5.6, 3.0, 2.4, 1.8]), 5.0, 2.2, stagger=4.0)
@@ -240,10 +245,12 @@ def emberstag():
             base = np.array(COAT[min(len(COAT) - 1, COAT.index(tuple(int(v) for v in a[y, x, :3])) + step)]) if tuple(int(v) for v in a[y, x, :3]) in COAT else a[y, x, :3].astype(int)
             a[y, x, :3] = np.clip(base + np.array((70, 14, -26)) * (0.45 if k < 0.3 else 0.75 if k < 0.6 else 1.0), 0, 255)
     ex, ey = mo.px((25.5, 53.8, 3.8))
-    a[ey, ex:ex + 2, :3] = FIRE[3]                                                                  # an ember eye
-    a[ey, ex + 1, :3] = FIRE[2]
+    sg = -1 if west else 1
+    a[ey, ex, :3] = FIRE[3]                                                                         # an ember eye
+    a[ey, ex + sg, :3] = FIRE[2]
     nx, ny = mo.px((33.1, 49.4, 0.6))
-    a[ny:ny + 2, nx - 1:nx + 1, :3] = HOOF[0]                                                       # nose
+    a[ny:ny + 2, (nx if west else nx - 1):(nx + 2 if west else nx + 1), :3] = HOOF[0]              # nose
+    emberstag.tips = [mo.px((x, y + 2.4, z)) for (x, y, z) in tips]                                 # where each flame stands, for the fire loop
     return edge(a)
 
 
@@ -356,6 +363,15 @@ def main():
         f = fn()
         (OUT / name).mkdir(parents=True, exist_ok=True)
         Image.fromarray(f).save(OUT / name / "E_0.png")
+        if name == "emberstag":                                      # its other three views: west is the same animal facing left, lit from the
+            import json                                               # upper left; south and north are east and west turned about the diagonal
+            tips = {"E": [list(map(int, t)) for t in emberstag.tips]}
+            w = fn(west=True)
+            tips["W"] = [list(map(int, t)) for t in emberstag.tips]
+            tips["S"], tips["N"] = [[y, x] for x, y in tips["E"]], [[y, x] for x, y in tips["W"]]
+            for v, im in (("W", w), ("S", f.transpose(1, 0, 2)), ("N", w.transpose(1, 0, 2))):
+                Image.fromarray(np.ascontiguousarray(im)).save(OUT / name / f"{v}_0.png")
+            (OUT / name / "tips.json").write_text(json.dumps(tips))
         shopkit.sheet(f, title, OUT / name / "sheet.png")
         row.append(f)
         ys, xs = np.nonzero(f[..., 3])

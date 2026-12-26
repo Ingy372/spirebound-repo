@@ -1,0 +1,14 @@
+{
+  "id": "sh5-emberstag-views",
+  "title": "Shop mount: the Emberstag in all four directions, antlers alight (standing)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You approved the Emberstag with fire. Here are its other three views with the new coat: east, south, north, west. West is the same animal facing left under the same light, not a flipped picture; south and north are the side views turned about the diagonal, the way Tibia builds its horses and deer, with the flames lit afterwards so they rise in every view. The walk is not drawn yet. Entirely our own work. Do the other three sides hold up?",
+  "recommend": "East and west, yes. Weakest point: south and north, where a tall animal with a tall rack turned on the diagonal looks as if it leans; that is how Tibia's own mounts are built, but say if it bothers you and I will draw those two by hand.",
+  "old": [],
+  "new": [
+    "art/shop/out/emberstag/film_four.png"
+  ],
+  "pictures": []
+}
