@@ -102,6 +102,8 @@ SpireFx = {
 	BOSS_DANGER = 448, -- a boss's "leave this tile" mark (read by lib/spirebound/bosses.lua)
 	BOSS_SAFE = 449, -- a boss's "stand here" mark
 	STAR_WARNING = 450, -- gold light spreading as a star comes down: the Ranger's "this tile is about to be hit" (0.72 s)
+	VIOLET_HIT = 452, -- Volt Strike's hit
+	ARROW_HIT = 454, -- Piercing Shot's green-gold strike
 }
 
 -- Hand-drawn looks Jay approved on 2026-12-23 (installed by art/effects/hand/handfx.py install). ON = false puts
@@ -119,6 +121,9 @@ SpireFxNext = {
 -- A spell shoots one only while SpireFxNext.ON is true (its pictures must be in the game's files).
 SpireMissile = {
 	LANCE_ARROW = 101, -- a long golden-green arrow (drawn for Lance Shot)
+	VIOLET_SPARK = 103, -- Volt Strike's spark (103, 105 and 106: Jay's yes to their films, 2026-12-25)
+	TRAIL_ARROW = 105, -- Piercing Shot's plain arrow with a short trail
+	THORN_DART = 106, -- Thorn Strike's bramble thorn
 }
 
 SpireSpells.list = {
@@ -166,7 +171,7 @@ SpireSpells.list = {
 	{ name = "Unbroken Line", words = "unbroken line", voc = { V }, level = 250, mana = 400, cd = 90, kind = "dr_party", pct = 15, duration = 10, radius = 4, cast = SpireFx.OATH_HALO, effect = CONST_ME_BLOCKHIT, lostArt = 8 },
 
 	-- Ranger: daylight gold-white and forest green, arrows. Steady: something new every few levels, kiting tools early. -
-	{ name = "Piercing Shot", ranks = true, words = "piercing shot", voc = { R }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.8, max = 1.5, shoot = SpireMissile.LANCE_ARROW, effect = CONST_ME_HITAREA_GREEN, evolve = { { level = 50, shoot = CONST_ANI_CRYSTALLINEARROW, impact2 = SpireFx.PIERCE_BURST }, { level = 120, shoot = CONST_ANI_DIAMONDARROW, impact2 = SpireFx.PIERCE_BURST3 } }, gains = { { level = 18, name = "Ambush", text = "it hits half again as hard on a monster nothing has touched yet", set = { opener = { bonus = 0.5 } } } } },
+	{ name = "Piercing Shot", ranks = true, words = "piercing shot", voc = { R }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.8, max = 1.5, shoot = SpireMissile.TRAIL_ARROW, effect = SpireFx.ARROW_HIT, evolve = { { level = 50, shoot = CONST_ANI_CRYSTALLINEARROW, impact2 = SpireFx.PIERCE_BURST }, { level = 120, shoot = CONST_ANI_DIAMONDARROW, impact2 = SpireFx.PIERCE_BURST3 } }, gains = { { level = 18, name = "Ambush", text = "it hits half again as hard on a monster nothing has touched yet", set = { opener = { bonus = 0.5 } } } } },
 	{ name = "Field Dressing", words = "field dressing", voc = { R }, level = 4, mana = 40, cd = 1, kind = "heal_target", min = 1.2, max = 1.9, base = 15, shoot = CONST_ANI_SMALLHOLY, effect = CONST_ME_SPARKLING },
 	{ name = "Double Nock", words = "double nock", voc = { R }, level = 7, mana = 25, cd = 4, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.5, max = 0.9, hits = 2, hitGap = 180, shoot = CONST_ANI_SIMPLEARROW, effect = CONST_ME_HITAREA_GREEN, untilLevel = 58, becomes = "Rapid Volley" },
 	{ name = "Keen Sight", words = "keen sight", voc = { R }, level = 13, mana = 40, cd = 10, kind = "reveal", radius = 6, cast = CONST_ME_OUTBURST_WHITE, effect = CONST_ME_MAGIC_BLUE },
@@ -201,7 +206,7 @@ SpireSpells.list = {
 	-- Arcanist: ember orange and storm violet. Front-loaded glass cannon: most attacks by 30, big spikes at 55, 80, 100. --
 	{ name = "Ember Strike", ranks = true, words = "ember strike", voc = { A }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_FIREDAMAGE, min = 1.2, max = 2.0, shoot = CONST_ANI_FIRE, effect = CONST_ME_FIREATTACK, evolve = { { level = 50, impact2 = SpireFx.EMBER_BURST, rankDelay = 650 }, { level = 120, effect = SpireFx.EMBER_PILLAR, impact2 = SpireFx.EMBER_BURST3 } }, gains = { { level = 31, name = "Brand", text = "it leaves the monster burning", set = { dot = { type = CONDITION_FIRE, ticks = 4, interval = 2000, pct = 0.1 } } } } },
 	{ name = "Mending Spark", words = "mending spark", voc = { A }, level = 4, mana = 25, cd = 1, kind = "heal_self", min = 1.0, max = 1.6, base = 10, effect = CONST_ME_PURPLEENERGY },
-	{ name = "Volt Strike", words = "volt strike", voc = { A }, level = 9, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 1.2, max = 2.0, shoot = CONST_ANI_ENERGY, effect = CONST_ME_PURPLE_ELECTRIC_SPARK, evolve = { { level = 50, impact2 = CONST_ME_ENERGYHIT }, { level = 120, effect = SpireFx.VIOLET_BOLT, impact2 = false } } }, -- the violet bolt is the hit: the cyan after it read as a second spell (seen 2026-12-23)
+	{ name = "Volt Strike", words = "volt strike", voc = { A }, level = 9, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 1.2, max = 2.0, shoot = SpireMissile.VIOLET_SPARK, effect = SpireFx.VIOLET_HIT, evolve = { { level = 50, impact2 = CONST_ME_ENERGYHIT }, { level = 120, effect = SpireFx.VIOLET_BOLT, impact2 = false } } }, -- the violet bolt is the hit: the cyan after it read as a second spell (seen 2026-12-23)
 	{ name = "Mana Ward", words = "mana ward", voc = { A }, level = 7, mana = 20, cd = 14, kind = "manashield", duration = 180, effect = CONST_ME_PURPLETELEPORT, ranks = "ward" },
 	{ name = "Forked Arc", words = "forked arc", voc = { A }, level = 12, mana = 45, cd = 6, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 0.9, max = 1.5, chain = { jumps = 3, range = 3, falloff = 0.75 }, shoot = CONST_ANI_ENERGY, effect = CONST_ME_PURPLE_ELECTRIC_SPARK },
 	{ name = "Fireburst Wave", ranks = true, big = true, evolve = { { impact2 = SpireFx.FIRE_LICK }, { impact2 = SpireFx.FIRE_LICK3, cast = CONST_ME_FIREAREA } }, rankAt = "tiles", rankDelay = 650, words = "fireburst wave", voc = { A }, level = 14, mana = 80, cd = 4, kind = "attack_area", area = "wave", element = COMBAT_FIREDAMAGE, min = 1.3, max = 2.1, cast = CONST_ME_ORANGE_ENERGY_SPARK, effect = CONST_ME_FIREAREA, anim = "sweep", step = 80 },
@@ -239,7 +244,7 @@ SpireSpells.list = {
 	-- Jay, 2026-12-14 (Q155): the mana shield is "the core mechanic of what they use to fight": both casters at level 7, cheap to cast
 	{ name = "Mist Veil", words = "mist veil", voc = { M }, level = 7, mana = 20, cd = 14, kind = "manashield", duration = 180, effect = SpireFx.LEAF_WARD, ranks = "ward" },
 	{ name = "Sapdrain", words = "sapdrain", voc = { M }, level = 11, mana = 25, cd = 6, kind = "attack_target", element = COMBAT_EARTHDAMAGE, min = 0.7, max = 1.2, leech = 0.5, shoot = CONST_ANI_SMALLEARTH, effect = SpireFx.THORN_BURST },
-	{ name = "Thorn Strike", words = "thorn strike", voc = { M }, level = 8, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_EARTHDAMAGE, min = 1.2, max = 2.0, shoot = CONST_ANI_EARTH, effect = SpireFx.THORN_BURST, evolve = { { level = 50, impact2 = SpireFx.THORN_BURST }, { level = 120, effect = SpireFx.THORN_BURST } } },
+	{ name = "Thorn Strike", words = "thorn strike", voc = { M }, level = 8, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_EARTHDAMAGE, min = 1.2, max = 2.0, shoot = SpireMissile.THORN_DART, effect = SpireFx.THORN_BURST, evolve = { { level = 50, impact2 = SpireFx.THORN_BURST }, { level = 120, effect = SpireFx.THORN_BURST } } },
 	{ name = "Mend Other", ranks = true, evolve = { { cast = SpireFx.BLOOM, impact2 = SpireFx.MEND_RISE }, { cast = SpireFx.BLOOM, impact2 = SpireFx.MEND_RISE3 } }, words = "mend other", voc = { M }, level = 5, mana = 70, cd = 1, kind = "heal_target", min = 1.6, max = 2.6, base = 20, shoot = CONST_ANI_GREENSTAR, effect = SpireFx.BLOOM },
 	{ name = "Hailshards", words = "hailshards", voc = { M }, level = 16, mana = 45, cd = 6, kind = "attack_target", element = COMBAT_ICEDAMAGE, min = 0.55, max = 0.9, hits = 3, hitGap = 160, shoot = CONST_ANI_SMALLICE, effect = CONST_ME_ICEATTACK, gains = { { level = 52, name = "Spike", text = "its last shard is a great spike of ice", set = { finale = { mult = 2.0, shoot = CONST_ANI_ICE, effect = SpireFx.ICE_SPIRES }, extraMana = 35 } } } },
 	{ name = "Frost Wave", ranks = true, big = true, evolve = { { impact2 = SpireFx.RIME_TEETH }, { impact2 = SpireFx.RIME_TEETH3 } }, rankAt = "tiles", rankDelay = 650, words = "frost wave", voc = { M }, level = 21, mana = 70, cd = 4, kind = "attack_area", area = "wave", element = COMBAT_ICEDAMAGE, min = 1.0, max = 1.7, slow = true, cast = SpireFx.ICE_SPIRES, effect = CONST_ME_ICEAREA, anim = "sweep", step = 80 },

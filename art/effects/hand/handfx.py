@@ -313,8 +313,7 @@ def put(name, n, x, y, art):
 STAGE = ROOT / ".local" / "staging" / "fx_hand"
 # Effects drawn but not passed by the lead yet: staged only, never installed from here (four on 2026-12-24).
 # The passed hand-only effects have their rows in art/effects/paints.py HAND_ONLY.
-NEW = [("ember_hit", 451, 8, 80, False), ("violet_hit", 452, 6, 80, False), ("frost_hit", 453, 7, 80, False),
-       ("arrow_hit", 454, 6, 80, False)]                    # the class basics' hits (2026-12-24): staged for filming only
+NEW = [("ember_hit", 451, 8, 80, False), ("frost_hit", 453, 7, 80, False)]   # class basics' hits: staged for filming only
 # SP3 (2026-12-25), 455 and up in this order: every spell a look of its own; art/effects/looks_sp3.lua puts them on spells
 SP3 = ["bash_star", "rend_claws", "hammer_fall", "gold_crescent", "dust_devil", "chain_yank", "dust_rush", "blood_cross",
        "iron_plates", "armour_break", "spike_guard", "stone_heave", "war_horn", "breath_rise", "war_shout", "war_shout_red",

@@ -39,7 +39,11 @@
   },
   {
    "file": "sheet_9.bmp.lzma",
-   "count": 30
+   "count": 36
+  },
+  {
+   "file": "sheet_10.bmp.lzma",
+   "count": 6
   }
  ],
  "effects": [
@@ -887,6 +891,40 @@
     35,
     26,
     27
+   ],
+   "light": [
+    2,
+    215
+   ]
+  },
+  {
+   "name": "violet_hit",
+   "id": 452,
+   "first": 354,
+   "frames": 6,
+   "ms": 80,
+   "box": [
+    34,
+    34,
+    28,
+    28
+   ],
+   "light": [
+    2,
+    215
+   ]
+  },
+  {
+   "name": "arrow_hit",
+   "id": 454,
+   "first": 360,
+   "frames": 6,
+   "ms": 80,
+   "box": [
+    33,
+    32,
+    28,
+    31
    ],
    "light": [
     2,

@@ -503,6 +503,10 @@ HAND_ONLY = [
     ("boss_danger", 448, 10, 100, False),
     ("boss_safe", 449, 10, 100, False),
     ("star_warning", 450, 6, 120, False),
+    # Volt Strike's and Piercing Shot's hits (Jay, 2026-12-25: "approve sp1-film-volt-strike", "approve
+    # sp1-film-piercing-shot"); 451 and 453, the Ember and Frost hits, still wait for his answer
+    ("violet_hit", 452, 6, 80, False),
+    ("arrow_hit", 454, 6, 80, False),
 ]
 
 PAINTERS = {name: globals()[name] for name, *_ in EFFECTS}
