@@ -23,6 +23,9 @@ GOLD = [(150, 104, 30), (214, 164, 60), (246, 214, 120)]
 S = 0.72
 
 
+RIDER_AT = (17, 2)          # where the new rider's frame is laid so his hips sit on the calf's saddle
+
+
 def calf():
     from hl9_hornguard_human import flat
     big = Image.open(ROOT / "art" / "output" / "crowned_aurochs" / "frames" / "E_0.png").convert("RGBA")
@@ -99,9 +102,13 @@ def main():
     with contextlib.redirect_stdout(io.StringIO()):
         import stage as St
         rider = np.array(St.load_rider("ours:vanguard").frames["E"][0])
+    at = (4, 6)
+    new = ROOT / ".local" / "review" / "hl18" / "upright" / "E_0.png"     # the riding pose drawn again (hl18_rider_upright.py)
+    if new.exists():
+        rider, at = np.array(Image.open(new).convert("RGBA")), RIDER_AT
     both = Image.new("RGBA", (72, 72), (128, 128, 128, 255))
     both.alpha_composite(Image.fromarray(f), (8, 8))
-    both.alpha_composite(Image.fromarray(rider), (4, 6))               # 4 px back toward the tail, 2 px up: hips on the saddle
+    both.alpha_composite(Image.fromarray(rider), at)               # 4 px back toward the tail, 2 px up: hips on the saddle
     d.text((16, 150), "with a rider", fill="white", font=font(12))
     im.alpha_composite(both.crop((8, 8, 72, 72)), (16, 168))
     im.alpha_composite(both.crop((8, 8, 72, 72)).resize((192, 192), Image.NEAREST), (16, 244))

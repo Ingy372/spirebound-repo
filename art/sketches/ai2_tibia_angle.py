@@ -47,50 +47,53 @@ def dark_line(f):
 
 
 def glass_fox():
+    """Third drawing (lead, 2026-12-26: "flat blue polygons with straight outlines and still comes from another
+    game"). Now made as the Heron King was: round forms shaded over many small tone steps with a fur-sized pixel
+    texture, in the crouched stance and at the size of Tibia's wolf (back hunched, head carried low and forward,
+    near legs lower than the far ones). The glass is said with little: a few sharp white glints, and a see-through
+    pale edge on the brush and the ears. The neck is a dark step so the head stands clear of it."""
     f = R.Fig()
-    f.seam = 0.55
-    F = lambda pts, t: f.flat(pts, ICE[t])                                            # one hard facet in one tone
-    # the brush: three facets, a white tip
-    F([(21, 46), (13, 39), (6, 37), (3, 41), (8, 47), (18, 51)], 2)
-    F([(21, 46), (13, 39), (6, 37), (10, 42), (19, 48)], 4)
-    F([(6, 37), (3, 41), (6, 44), (9, 41)], 6)
-    # far legs, in shadow, showing beside the near ones
-    F([(34, 50), (38, 50), (39, 57), (41, 59), (36, 59), (35, 56)], 1)
-    F([(50, 47), (54, 47), (54, 56), (56, 58), (51, 58), (51, 54)], 1)
-    # the flank and the haunch
-    F([(21, 45), (49, 42), (51, 50), (44, 54), (31, 54), (23, 51)], 2)
-    F([(21, 45), (30, 44), (33, 51), (30, 55), (24, 53)], 3)                           # the haunch, a facet of its own
-    F([(40, 43), (49, 42), (51, 50), (46, 53)], 3)                                     # the shoulder
-    # the back, seen from above: the lightest plane
-    F([(21, 41), (33, 38), (47, 38), (50, 42), (21, 45)], 5)
-    F([(33, 38), (47, 38), (50, 42), (38, 43)], 4)
+    f.seam = 0.5
+    fur = lambda k, amp=0.1: (lambda x, y: amp * np.sin(x * k + y * 1.3) * np.cos(y * k * 0.9 - x * 0.45)
+                              + 0.05 * (((x.astype(int) * 7 + y.astype(int) * 13) % 5) == 0))
+    # the brush, low behind
+    f.put([(24, 47), (17, 45), (10, 47), (5, 52), (4, 57), (9, 58), (16, 55), (24, 53)], ICE, round_=1.3, base=0.5, tex=fur(1.7))
+    # far legs, in shadow
+    f.put([(33, 52), (37, 52), (38, 57), (41, 60), (36, 60), (34, 57)], ICE, round_=0.8, base=0.2)
+    f.put([(47, 51), (51, 51), (52, 57), (55, 59), (50, 60), (48, 56)], ICE, round_=0.8, base=0.2)
+    # the body: hunched, the back seen from above
+    f.put([(22, 44), (27, 39), (36, 37), (43, 39), (47, 43), (47, 50), (43, 54), (33, 55), (25, 53), (21, 49)],
+          ICE, round_=1.5, base=0.46, tex=fur(1.9))
+    f.put([(22, 45), (27, 42), (31, 45), (33, 51), (30, 55), (25, 54), (21, 50)], ICE, round_=1.2, base=0.4, tex=fur(2.3))   # the haunch
     # near legs
-    F([(25, 52), (31, 52), (31, 57), (29, 59), (32, 62), (26, 62), (25, 58)], 3)
-    F([(44, 51), (48, 51), (48, 59), (50, 62), (44, 62)], 3)
-    F([(29, 59), (32, 62), (26, 62)], 6)                                               # white socks, cut glass
-    F([(46, 59), (50, 62), (44, 62)], 6)
-    # chest and neck
-    F([(47, 38), (53, 37), (55, 44), (51, 50), (49, 42)], 2)                           # the neck, darker, so the head stands clear
-    F([(51, 44), (55, 44), (53, 49), (51, 50)], 6)                                     # the white bib
-    # head: skull, cheek, muzzle, ears
-    F([(47, 31), (56, 31), (59, 37), (56, 42), (48, 41)], 5)
-    F([(50, 37), (56, 38), (56, 42), (50, 41)], 3)
-    F([(56, 35), (63, 38), (62, 41), (56, 42)], 4)
-    F([(56, 39), (62, 40), (62, 41), (56, 42)], 6)
-    F([(49, 33), (50, 26), (54, 32)], 4)
-    F([(50, 32), (50.6, 28), (52.6, 32)], 1)                                           # the ear's hollow
-    F([(54, 32), (56, 27), (58, 34)], 3)
+    f.put([(25, 53), (30, 53), (30, 58), (33, 61), (33, 63), (26, 63), (25, 59)], ICE, round_=1.1, base=0.42, tex=fur(2.1, 0.06))
+    f.put([(42, 52), (47, 52), (47, 59), (50, 61), (50, 63), (43, 63)], ICE, round_=1.1, base=0.46, tex=fur(2.1, 0.06))
+    # the neck: a dark step
+    f.put([(45, 43), (52, 44.5), (53, 48), (49, 50), (45, 49)], ICE, round_=0.8, base=0.12)
+    # the head, carried low and forward: skull, muzzle, two ears
+    f.put([(51, 41), (57, 40), (61, 44), (61, 49), (56, 52), (51, 49)], ICE, round_=1.4, base=0.6, tex=fur(2.4, 0.06))
+    f.put([(58, 45), (63, 48), (63, 51), (58, 52)], ICE, round_=1.0, base=0.72)
+    f.put([(51, 42), (51, 35), (55, 40)], ICE, round_=0.8, base=0.6)
+    f.put([(55, 41), (57, 35), (59, 42)], ICE, round_=0.8, base=0.46)
     a = dark_line(f)
-    for x, y in ((61, 38), (62, 38), (62, 39)):                                                  # the nose
-        a[y, x, :3] = INK[0]
-    a[36, 56, :3] = (255, 236, 150)                                                    # the eye, lit from inside
-    a[36, 55, :3] = INK[0]
-    for (x0, y0), n in (((24, 42), 9), ((36, 40), 8)):                                 # two bright cut edges along the back
+    op = (f.part > 0)
+    pd = np.pad(op, 1)
+    edge = op & ~(pd[:-2, 1:-1] & pd[1:-1, :-2])                                       # the upper and left rim of a part
+    for part in (1, 11, 12):                                                           # brush and ears: a see-through edge
+        m = edge & (f.part == part)
+        a[m, :3] = ICE[6]
+    for x, y in ((5, 53), (6, 52), (7, 51), (4, 55)):                                  # the brush's white tip
+        a[y, x, :3] = (255, 255, 255)
+    for (x0, y0, n) in ((28, 40, 5), (37, 38, 6), (41, 41, 3), (26, 47, 3), (53, 42, 3)):   # a few sharp glints
         for i in range(n):
-            a[y0 - i // 4, x0 + i, :3] = (255, 255, 255)
-    for x, y in ((41, 47), (42, 46), (43, 46), (44, 45), (40, 48)):                    # the light inside, seen through the flank
+            a[y0 + i // 3, x0 + i, :3] = (255, 255, 255)
+    a[46, 58, :3] = (255, 226, 130)                                                    # the eye, lit from inside
+    a[46, 57, :3] = INK[0]
+    for x, y in ((62, 48), (63, 48), (63, 49)):                                        # the nose
+        a[y, x] = (*INK[0], 255)
+    for x, y in ((38, 46), (39, 45), (40, 45), (41, 44), (39, 46), (40, 46)):          # the light inside, through the flank
         a[y, x, :3] = (255, 214, 130)
-    a[47, 42, :3] = (255, 250, 226)
+    a[45, 40, :3] = (255, 250, 226)
     return a
 
 

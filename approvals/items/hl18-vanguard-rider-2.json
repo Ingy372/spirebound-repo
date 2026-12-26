@@ -1,0 +1,14 @@
+{
+  "id": "hl18-vanguard-rider-2",
+  "title": "The Vanguard riding, drawn again with arms, reins, saddle and a real leg",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Left is Tibia's rider on Tibia's horse, right is ours. What made Tibia's read as a rider and ours not: two arms reaching forward to reins, a saddle and girth, a leg with a knee and a boot in a stirrup, and the head sitting over the horse's hindquarters. Ours now has all four: your approved head and shoulder plates kept as they are, set back over the hindquarters; the cloak gone from his front; both arms forward with gauntlets closed on red reins that run to the bridle; a leather saddle edge and girth; thigh, knee, greave and a dark boot in a stirrup at the belly line. A fresh pair of eyes that knew nothing called it a rider sitting on a horse in a riding pose holding the reins. Does he ride now? Weak points: the same eyes said he looks laid over the horse more than sat in the saddle; the two reins are bright and straight; the torso is a plain navy block with one gold line; his sword is not shown; the pony stands, east only. The Crowned Calf is not shown: the reins are drawn to the pony's bridle and fly over the calf's head, so each mount needs its own reins.",
+  "recommend": "Approve the pose, then I detail the torso and do the calf with its own reins",
+  "old": [],
+  "new": [
+    ".local/review/hl18/upright/sample.png"
+  ],
+  "pictures": []
+}
