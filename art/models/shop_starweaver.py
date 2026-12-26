@@ -1,7 +1,7 @@
 """The Starweaver (Spire Shop outfit, base look), built on art/models/humanoid.py. Every part is ours.
 
 Identity (art/OUTFIT_RULES.md step 1):
-  Silhouette: a robe to the ground with wide sleeves, moon-pale hair falling to the waist behind, and a small star
+  Silhouette: a tall pointed hat with a wide brim and a star at its tip, a robe to the ground with wide sleeves, moon-pale hair falling to the waist behind, and a small star
               shining over the raised hand.
   Colours:    midnight blue robe, silver trim, moon-pale hair; white stars.
   Details:    silver hem, silver sash with a clasp, silver cuffs, a silver collar piece, constellations stitched on
@@ -40,6 +40,10 @@ PIXEL_RULES = H.pixel_rules(
 SPEC = H.spec(robe=("robe", "trim", 0.112), torso_r=(0.094, 0.142, 0.182), arm_r=0.058, leg_r=0.044, strands=(-1.3, -0.3, 0.8))
 
 
+# the constellation stitched down the near side of the skirt (forward, side, height)
+STITCHED = ((0.050, -0.150, 0.470), (-0.020, -0.165, 0.380), (0.070, -0.170, 0.300), (0.000, -0.175, 0.210), (0.090, -0.165, 0.150))
+
+
 def build(model_cls, facing):
     m = H.build(model_cls, facing, SPEC, PARTS)
     m.ellipsoid("fringe", "hair", radii=(0.034, 0.084, 0.024), segments=12, rings=6)
@@ -48,10 +52,16 @@ def build(model_cls, facing):
         m.ellipsoid(f"lock_{k}", "hair", radii=(0.040, 0.030, 0.120), segments=10, rings=8)
         m.frustum(f"bell_{k}", "robe", top_ratio=0.45, segments=12)
         m.frustum(f"band_{k}", "trim", top_ratio=0.94, segments=12)
+    m.ellipsoid("brim", "robe", radii=(0.150, 0.170, 0.020), segments=18, rings=6)
+    m.frustum("hatband", "trim", top_ratio=0.86, segments=16)
+    m.cone("hat", "robe", segments=14)
+    m.ellipsoid("hatstar", "star", radii=(0.024, 0.024, 0.024), segments=8, rings=6)
     m.ellipsoid("yoke", "trim", radii=(0.104, 0.156, 0.040), segments=14, rings=6)
-    m.box("seam", "trim", size=(0.026, 0.036, 0.560))
+    m.box("seam", "trim", size=(0.030, 0.060, 0.520))
     m.frustum("sash", "trim", top_ratio=1.0, segments=18)
     m.ellipsoid("star", "star", radii=(0.034, 0.034, 0.034), segments=8, rings=6)
+    for i in range(len(STITCHED)):
+        m.ellipsoid(f"stitch{i}", "glow", radii=(0.017, 0.017, 0.017), segments=8, rings=6)
     for i in range(4):
         m.capsule(f"ray{i}", "glow")
     return m
@@ -67,9 +77,16 @@ def pose(m, t):
     al = p["lagged"]
     m.objects["fringe"].location = head + Vector((0.050, 0, 0.114))
     m.objects["backhair"].location = head + Vector((-0.120, 0.04 * math.sin(al) if walking else 0.0, -0.190))
+    m.objects["brim"].location = head + Vector((-0.105, 0, 0.060))
+    m.objects["brim"].rotation_mode = "XYZ"
+    m.objects["brim"].rotation_euler = (0.0, -0.55, 0.0)
+    H.frustum(m, "hatband", head + Vector((-0.100, 0, 0.066)), (0.100, 0.104), 0.046, (0, -0.55, 0))
+    tip = head + Vector((-0.235, 0, 0.250))
+    m.put_segment("hat", head + Vector((-0.110, 0, 0.090)), tip, 0.098)
+    m.objects["hatstar"].location = tip
     m.objects["yoke"].location = Vector((0.0, 0, 0.850)) + up
-    m.objects["seam"].location = Vector((0.118, 0, 0.400)) + up
-    H.frustum(m, "sash", Vector((0, 0, 0.560)) + up, (0.120, 0.165), 0.050)
+    m.objects["seam"].location = Vector((0.150, 0, 0.360)) + up
+    H.frustum(m, "sash", Vector((0, 0, 0.560)) + up, (0.132, 0.176), 0.056)
     for sign, k in ((1, "l"), (-1, "r")):
         m.objects[f"lock_{k}"].location = head + Vector((0.010, 0.104 * sign, -0.070))
         d = p[f"arm_dir_{k}"]
@@ -83,6 +100,8 @@ def pose(m, t):
         g.rotation_mode = "QUATERNION"
         g.rotation_quaternion = (-d).to_track_quat("Z", "Y")
         g.scale = (0.088, 0.088, 0.034)
+    for i, q in enumerate(STITCHED):
+        m.objects[f"stitch{i}"].location = Vector(q) + up
     c = p["hand_r"] + Vector((0.030, 0.0, 0.105))
     m.objects["star"].location = c
     # the rays lie in the screen's plane facing east: up-and-down on the screen is (0.62, 0, 1), across it is +X
