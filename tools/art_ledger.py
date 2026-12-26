@@ -57,6 +57,8 @@ REASONS = {
     "Creatures, Floor 2": "the Crowned Aurochs, Sunscale, the Mesa Wyrmling and the Fell Wether went into the game in "
                           "their own looks on 2026-12-25; the road table is older (and its own row adds up to 24, not 23)",
     "Bosses, Floors 1 and 2": "the Crowned Aurochs went into the game in its own look on 2026-12-25; the road table is older",
+    "Creatures, Floor 1": "since the road table, Floor 1's cousins and four creatures drawn on Tibia figures (the Vault Warden, "
+                          "Keep Warden, Duskfang and the Grey Foreman, art/creatures/local_looks.json) took looks of their own",
     "Addons": "art/APPROVED.txt still lists both Arcanist addons from the first round; the road table counted the "
               "Arcanist's sash, sent back for more detail, as sketched (its redraw is on the approvals page)",
     "Class looks": "the road table's 'waiting' 1 is the Arcanist's arm swing, a walk not a look: the tool counts looks",
@@ -84,16 +86,22 @@ def snake(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
 
 
+LOCAL_LOOKS = ROOT / "art" / "creatures" / "local_looks.json"   # look numbers only; the pictures stay on the PC
+
+
 def approved() -> set[str]:
-    return {l.strip() for l in (ROOT / "art" / "APPROVED.txt").read_text(encoding="utf-8").splitlines()
-            if l.strip() and not l.startswith("#")}
+    ok = {l.strip() for l in (ROOT / "art" / "APPROVED.txt").read_text(encoding="utf-8").splitlines()
+          if l.strip() and not l.startswith("#")}
+    # the creatures drawn on Tibia's figures (Q199) are packed only after Jay's yes; their pictures are not in the repo
+    return ok | {c["name"] for c in json.loads(LOCAL_LOOKS.read_text(encoding="utf-8"))["looks"]}
 
 
 def our_looks() -> dict[int, str]:
     """look number -> our creature's name (people take a new number; creatures may replace a Tibia number)"""
     looks = {}
-    for f in (ROOT / "art" / "creatures" / "game" / "creatures.json",):
-        for c in json.loads(f.read_text(encoding="utf-8"))["creatures"]:
+    for f in (ROOT / "art" / "creatures" / "game" / "creatures.json", LOCAL_LOOKS):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        for c in d.get("creatures") or d["looks"]:
             if c.get("new_look"):
                 looks[int(c["new_look"])] = c["name"]
             for l in c.get("looks", []):

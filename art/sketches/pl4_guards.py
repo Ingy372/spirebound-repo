@@ -153,6 +153,31 @@ def sheet(name):
     print(d0 / "sheet.png")
 
 
+def no_specks(f, most=8):
+    """Clear any group of up to `most` pixels that touches nothing else (the lead, 2026-12-26: the dark dash under the
+    Keep Warden's fifth step east is a stray mark, not his look)."""
+    f = f.copy()
+    seen = np.zeros((64, 64), bool)
+    for y0, x0 in zip(*np.nonzero(f[..., 3] > 0)):
+        if seen[y0, x0]:
+            continue
+        grp, todo = [], [(y0, x0)]
+        seen[y0, x0] = True
+        while todo:
+            y, x = todo.pop()
+            grp.append((y, x))
+            for j in (-1, 0, 1):
+                for i in (-1, 0, 1):
+                    yy, xx = y + j, x + i
+                    if 0 <= yy < 64 and 0 <= xx < 64 and f[yy, xx, 3] and not seen[yy, xx]:
+                        seen[yy, xx] = True
+                        todo.append((yy, xx))
+        if len(grp) <= most:
+            for y, x in grp:
+                f[y, x] = 0
+    return f
+
+
 def walk(name):
     """The eight walking steps in each direction, as frames, a steps sheet and two lossless films."""
     sys.path.insert(0, str(HERE.parent / "workbench"))
@@ -163,6 +188,8 @@ def walk(name):
     for v in "NESW":
         for i in range(9):
             fr[v, i] = guard(name, v, i)
+            if i:                                                    # a stray mark of a few pixels off the body is no part of him
+                fr[v, i] = no_specks(fr[v, i])
             Image.fromarray(fr[v, i]).save(d0 / "frames" / f"{v}_{i}.png")
     im = Image.new("RGBA", (8 * 68 + 30, 4 * 68 + 40), (50, 50, 54, 255))
     ImageDraw.Draw(im).text((16, 8), "the walk at game size: 8 steps, north, east, south, west", fill="white", font=font(13))
