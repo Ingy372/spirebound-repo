@@ -37,7 +37,7 @@ PIXEL_RULES = H.pixel_rules(
     no_outline=["star", "glow"],
 )
 
-SPEC = H.spec(robe=("robe", "trim", 0.138), torso_r=(0.094, 0.142, 0.182), arm_r=0.058, leg_r=0.044, strands=(-1.3, -0.3, 0.8))
+SPEC = H.spec(robe=("robe", "trim", 0.1), torso_r=(0.094, 0.142, 0.182), arm_r=0.058, leg_r=0.044, strands=(-1.3, -0.3, 0.8))
 
 
 # the constellation stitched down the near side of the skirt (forward, side, height)
@@ -60,7 +60,7 @@ def build(model_cls, facing):
     m.box("trailhem", "trim", size=(0.034, 0.408, 0.040))
     m.ellipsoid("train", "cloth", radii=(0.270, 0.180, 0.026), segments=18, rings=6)
     m.ellipsoid("trainhem", "trim", radii=(0.284, 0.192, 0.014), segments=18, rings=6)
-    m.box("fall", "cloth", size=(0.030, 0.380, 0.640))
+    m.box("fall", "cloth", size=(0.030, 0.26, 0.4))
     m.box("fallhem", "trim", size=(0.034, 0.346, 0.036))
     for i in range(len(TRAIN_STARS)):
         m.ellipsoid(f"tstar{i}", "star", radii=(0.022, 0.022, 0.022), segments=8, rings=6)
@@ -94,14 +94,14 @@ def pose(m, t):
         m.objects[nm].scale = (0.001, 0.001, 0.001)
     o = m.objects["fall"]
     o.rotation_mode = "XYZ"
-    o.rotation_euler = (0.0, 0.26, 0.0)                    # the star-cloth: from both shoulders down the back...
-    o.location = Vector((-0.165, 0, 0.560)) + up
+    o.rotation_euler = (0.0, 0.12, 0.0)                    # the star-cloth: from both shoulders down the back...
+    o.location = Vector((-0.14, 0, 0.680)) + up
     m.objects["fallhem"].scale = (0.001, 0.001, 0.001)
     for nm, x, z in (("trail", -0.370, 0.170), ("trailhem", -0.560, 0.060)):   # ...then trailing out behind on the ground
         t = m.objects[nm]
         t.rotation_mode = "XYZ"
-        t.rotation_euler = (0.0, 1.05, 0.0)
-        t.location = Vector((x, 0, z))
+        t.scale = (0.001, 0.001, 0.001)                     # no cloth trails on the ground: at this camera anything on the
+        t.location = Vector((0, 0, 0.5))                    # ground behind the feet falls outside the 64 px frame
     for i, q in enumerate(TRAIN_STARS):
         m.objects[f"tstar{i}"].scale = (0.001, 0.001, 0.001)
     m.set_tube("joined", [tuple(Vector(q) + up) for q in STITCHED], [0.013] * len(STITCHED))

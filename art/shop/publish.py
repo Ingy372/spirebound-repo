@@ -20,6 +20,8 @@ APPROVED = {
     "tack_parade": ("tack_parade", 120),
     "tack_festival": ("tack_festival", 120),
     "tack_war_barding": ("tack_barding", [110] * 5 + [17000]),     # the glint, then the long rest Jay asked for
+    "wings_aurora": ("wings_aurora", 110),
+    "outfit_snowman_suit": ("snowman_suit_live", 130),
 }
 
 

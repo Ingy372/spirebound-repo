@@ -408,9 +408,12 @@ def snowman_views():
     return d
 
 
-def starweaver():
-    base = load("starweaver")
-    stars = [(35, 47), (40, 51), (35, 55), (40, 59), (47, 56), (52, 54), (55, 58)]
+def starweaver(fit=False):
+    """fit=True: the robe rebuilt to sit inside the frame (lead, 2026-12-26: the approved east's hem and trailing cloth
+    were cut by the frame's edge); the same stars lighting in turn, and her stardust now stays beside her, off the ground."""
+    base = np.array(Image.open(ROOT / "art" / "shop" / "out" / "starweaver2" / "E_0.png").convert("RGBA")) if fit else load("starweaver")
+    stars = [(38, 46), (43, 49), (41, 53), (47, 56), (52, 55), (56, 58), (53, 61)] if fit else [(35, 47), (40, 51), (35, 55), (40, 59), (47, 56), (52, 54), (55, 58)]
+    hx, hy = (48, 50) if fit else (47, 49)
     rnd = random.Random(9)
     dust = [(rnd.uniform(24, 34), rnd.uniform(0, 1), rnd.uniform(0, 6.3)) for _ in range(7)]
     HALO = (255, 244, 190, 255)
@@ -428,20 +431,20 @@ def starweaver():
                         if a[y + dy, x + dx, 3] == 0 and (x + dx + y + dy + f) % 2 == 0:
                             M.put(a, x + dx, y + dy, HALO)
         s = (1, 2, 3, 3, 2, 1, 1, 2)[f]                           # the star in her hand turns and flares
-        twinkle(a, 47, 49, s + 0, ray=(255, 255, 255, 255) if f % 2 else (200, 220, 255, 255))
+        twinkle(a, hx, hy, s + 0, ray=(255, 255, 255, 255) if f % 2 else (200, 220, 255, 255))
         if s == 3:
             for dx, dy in ((1, 1), (-1, -1), (1, -1), (-1, 1)):
-                M.put(a, 47 + dx, 49 + dy, (200, 220, 255, 255))
+                M.put(a, hx + dx, hy + dy, (200, 220, 255, 255))
         for (x0, u0, ph) in dust:                                 # stardust sifts from the star-cloth
             u = (u0 + f / N) % 1.0
-            x, y = round(x0 - 5 * u + math.sin(ph + u * 6)), round(42 + u * 20)
-            if a[y, x, 3] == 0:
+            x, y = round(x0 - 5 * u + math.sin(ph + u * 6)) + (6 if fit else 0), round(42 + u * (9 if fit else 20))
+            if a[y, x, 3] == 0 and not (fit and u > 0.75 and (x + y) % 2):
                 M.put(a, x, y, WHITE if u < 0.5 else (170, 196, 255, 255))
         frames.append(a)
-    return M.write("starweaver_live", frames, "The Starweaver (pretty): stars that light in turn", 140)
+    return M.write("starweaver2_live" if fit else "starweaver_live", frames, "The Starweaver (pretty): stars that light in turn", 140)
 
 
-ALL = {"ashen_knight": ashen_knight, "frostpelt_hunter": frostpelt_hunter, "gilded_duelist": gilded_duelist, "starweaver": starweaver, "snowman_suit": snowman_suit, "ashen_helms": ashen_helms, "snowman_views": snowman_views}
+ALL = {"ashen_knight": ashen_knight, "frostpelt_hunter": frostpelt_hunter, "gilded_duelist": gilded_duelist, "starweaver": starweaver, "snowman_suit": snowman_suit, "ashen_helms": ashen_helms, "snowman_views": snowman_views, "starweaver_fit": lambda: starweaver(True)}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or list(ALL)):

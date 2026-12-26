@@ -57,6 +57,17 @@
      "launch": true
     },
     {
+     "id": "outfit_snowman_suit",
+     "name": "Snowman Suit outfit",
+     "kind": "outfit",
+     "line": "Looks only: a full outfit with both addons, for any class and both sexes.",
+     "price": 1500,
+     "look": "three stacked snowballs, a top hat, a carrot nose and a scarf that flaps",
+     "addon1": "a long knitted scarf",
+     "addon2": "a tall top hat with a red band",
+     "tier": "standard"
+    },
+    {
      "id": "outfit_starweaver",
      "name": "Starweaver outfit",
      "kind": "outfit",
@@ -232,6 +243,13 @@
      "kind": "wings",
      "line": "Looks only; drawn faint in boss rooms and contested grounds.",
      "price": 1000
+    },
+    {
+     "id": "wings_aurora",
+     "name": "Aurora wings",
+     "kind": "wings",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 1500
     },
     {
      "id": "aura_gold_motes",

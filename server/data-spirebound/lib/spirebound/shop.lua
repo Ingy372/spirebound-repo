@@ -68,6 +68,9 @@ outfit("gilded_duelist", "Gilded Duelist", 1500, "standard", "a slim long coat w
 	"a half-cape pinned at one shoulder", "a wide plumed hat", true)
 outfit("ashen_knight", "Ashen Knight", 2000, "radiant", "blackened plate with seams that glow like banked coals",
 	"a scorched, tattered war cloak", "a horned helm with a lit visor slit", true)
+-- The Snowman Suit (Jay approved its art 2026-12-26; group: funny). Price and addons are Claude's call, Jay can veto.
+outfit("snowman_suit", "Snowman Suit", 1500, "standard", "three stacked snowballs, a top hat, a carrot nose and a scarf that flaps",
+	"a long knitted scarf", "a tall top hat with a red band")   -- not in the launch set (spec 7 fixes it at four outfits)
 outfit("starweaver", "Starweaver", 2000, "radiant", "midnight robes stitched with constellations that twinkle",
 	"a mantle of falling stars", "a crescent circlet and veil", true)
 outfit("frostpelt_hunter", "Frostpelt Hunter", 1500, "standard", "layered white furs, bone toggles, snow boots",
@@ -101,7 +104,8 @@ end
 -- others' faint in boss rooms and contested grounds). Prices inside the approved ranges are Claude's call: the
 -- flashier ones dearer (wings 1,000 to 1,500, auras 600 to 800).
 for _, w in ipairs({ { "ember", "Ember wings", 1500, true }, { "glass", "Glass wings", 1500, true },
-	{ "raven", "Raven wings", 1000, true }, { "autumn_leaf", "Autumn leaf wings", 1000 } }) do
+	{ "raven", "Raven wings", 1000, true }, { "autumn_leaf", "Autumn leaf wings", 1000 },
+	{ "aurora", "Aurora wings", 1500 } }) do   -- Aurora: Jay approved its art 2026-12-26; not in the launch set (spec 7: three wings)
 	add({ id = "wings_" .. w[1], kind = "wings", name = w[2], price = w[3], launch = w[4], placeholder = true })
 end
 for _, a in ipairs({ { "gold_motes", "Aura of slow gold motes", 800 }, { "snow", "Aura of drifting snow", 600 },

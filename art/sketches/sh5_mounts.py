@@ -365,9 +365,9 @@ def moonpelt():
         if Y[y, x] < 21.0 or X[y, x] < -8.3 or X[y, x] > 2.3:
             a[y, x, :3] = SILVER[1 if lit[y, x] < 0.6 else 2]                                       # its silver border
     cx, cy = mo.px((-3.5, 25.5, 6.4))
-    for dx, dy in ((0, -2), (1, -2), (-1, -1), (-1, 0), (-1, 1), (0, 2), (1, 2), (2, 1), (2, -1)):
-        if 0 <= cy + dy < N and cloth[cy + dy, cx + dx]:
-            a[cy + dy, cx + dx, :3] = SILVER[2]                                                     # a crescent moon
+    for dx, dy in ((1, -3), (0, -2), (1, -2), (-1, -1), (0, -1), (-1, 0), (0, 0), (-1, 1), (0, 1), (1, 1), (0, 2), (1, 2), (2, 2), (3, 2), (4, 1)):
+        if 0 <= cy + dy < N and cloth[cy + dy, cx + dx]:                                            # a moon, not a letter: thick in the
+            a[cy + dy, cx + dx, :3] = SILVER[2]                                                     # middle, pointed ends, tilted back
     a = contours(a, mo, jump=5.0, dark=PELT[1])
     tl = mo.M == W_TAIL
     pd = np.pad(tl, 1)

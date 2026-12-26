@@ -26,8 +26,12 @@ CRESCENT = ["...XX..",
             "...sss."]
 
 
-def main():
-    a = np.array(Image.open(SRC).convert("RGBA"))
+STARS = ([(35, 47), (40, 51), (35, 55), (40, 59)], [(47, 56), (52, 54), (55, 58)])          # the approved east of 2026-12-26
+STARS2 = ([(38, 46), (43, 49), (41, 53), (47, 56)], [(52, 55), (56, 58), (53, 61)])         # the robe that fits the frame
+
+
+def main(src=SRC, dst=DST, stars=STARS):
+    a = np.array(Image.open(src).convert("RGBA"))
     # 1. take the rendered moon blob off (everything left of the hair's top-left corner)
     a[24:34, 20:31][(a[24:34, 20:31, 3] > 0)] = (0, 0, 0, 0)
     for y in range(30, 34):                                  # close the hair's outline where the blob sat
@@ -61,11 +65,12 @@ def main():
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 a[y + dy, x + dx] = RAY
 
-    constellation([(35, 47), (40, 51), (35, 55), (40, 59)])        # four joined stars down the star-cloth
-    constellation([(47, 56), (52, 54), (55, 58)])                  # three on the skirt
-    DST.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(a).save(DST)
+    constellation(stars[0])                                        # four joined stars down the star-cloth
+    constellation(stars[1])                                        # three on the skirt
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(a).save(dst)
 
 
 if __name__ == "__main__":
     main()
+    main(dst=ROOT / "art" / "shop" / "out" / "starweaver2" / "E_0.png", stars=STARS2) if "--fit" in __import__("sys").argv else None

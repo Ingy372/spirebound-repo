@@ -1,0 +1,16 @@
+{
+  "id": "sh5-outfit-starweaver-fit",
+  "title": "Shop outfit, PRETTY: the Starweaver with a robe that fits its frame (east, beside the one you approved)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You approved the Starweaver. When I drew her other three sides I found her hem and the star-cloth trailing on the ground behind her were cut off flat by the edge of the picture; in the game that shows as a straight cut line, and from the west and north the cloth hid her whole. So the robe is rebuilt closer to the body, with no cloth on the ground. Everything else is kept: the colours, the crescent, the pose, the stars lighting in turn and the star in her hand. Her stardust now stays beside her instead of falling to the ground (your rule that nothing is shed over a trail's ground). First picture: the one you approved. Second: the new one. Is the new east good? The other three sides follow on your yes.",
+  "recommend": "Yes. Weakest point: she is slimmer and less grand without the wide skirt and the train; the stars now sit closer together on the lower robe.",
+  "old": [
+    "art/shop/out/starweaver_live/film.png"
+  ],
+  "new": [
+    "art/shop/out/starweaver2_live/film.png"
+  ],
+  "pictures": []
+}
