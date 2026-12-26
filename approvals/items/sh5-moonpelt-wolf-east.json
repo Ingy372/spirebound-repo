@@ -1,0 +1,14 @@
+{
+  "id": "sh5-moonpelt-wolf-east",
+  "title": "The Moonpelt Wolf (shop mount), facing east (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The shop's second launch mount: a great silver wolf with a thick ruff, a moon-blue eye and a saddle of blue cloth with a silver hem and a crescent moon. Every pixel is ours: drawn by hand as shapes, no Tibia picture read, traced or recoloured. A helper who had not seen it named a white wolf with pointed ears, a bushy tail and a blue saddle blanket with a crescent, facing right. Is this the Moonpelt Wolf? Weakest points: it stands stiff, head high, more like a husky than a hunting wolf; the pelt is nearly white with grey strokes, so silver does not come through; the fur is drawn as blocky tufts; the tail is one plain shape.",
+  "recommend": "Approve the idea and say what would make it worth 2,000; the detail pass follows your pick",
+  "old": [],
+  "new": [
+    ".local/review/sh5_mounts/moonpelt_wolf/sheet.png"
+  ],
+  "pictures": []
+}
