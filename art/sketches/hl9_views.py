@@ -29,6 +29,7 @@ from pl4_finish import tidy  # noqa: E402
 OUT = ROOT / ".local" / "review" / "hl9" / "views"
 LOOKS = OUT / "looks"
 PICK = {k: (t, fn, lid) for k, t, fn, lid, _o in F.PICKS}
+SMALL = ("fell_wether", "mesa_wyrmling")
 FIX = {}                       # {(key, view): [(x, y, (r, g, b) or None), ...]} exact pixels set by hand after the build
 
 
@@ -48,6 +49,8 @@ def west(key):
     ys, xs = np.nonzero(img[..., 3])
     dx = (1 - xs.min() if xs.min() < 1 else 0) or (62 - xs.max() if xs.max() > 62 else 0)
     dy = (1 - ys.min() if ys.min() < 1 else 0) or (62 - ys.max() if ys.max() > 62 else 0)
+    if key in SMALL:                     # a small animal stands at the box's lower right in every view, on its own tile
+        dx = 62 - xs.max() - (2 if key == "mesa_wyrmling" else 0)      # room for its tail's swing
     return np.roll(img, (dy, dx), (0, 1)), note
 
 

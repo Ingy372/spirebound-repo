@@ -33,9 +33,19 @@ import pixkit as K  # noqa: E402
 OUT = ROOT / ".local" / "review" / "hl9" / "walk"
 LOOKS = OUT / "looks"
 # stride (px the foot travels either side of where it stands), lift (px), which legs the drawing has, tail sway (px)
-GAIT = {"crowned_aurochs": dict(stride=5.0, lift=3.0, legs=("hind_near", "fore_near", "hind_far"), tail=1.6),
-        "sunscale": dict(stride=5.0, lift=3.0, legs=("hind_near", "fore_near", "hind_far", "fore_far"), tail=2.0)}
+GAIT = {"crowned_aurochs": dict(stride=5.0, lift=3.0, legs=("hind_near", "fore_near", "hind_far", "fore_far"), tail=1.6),
+        "sunscale": dict(stride=5.0, lift=3.0, legs=("hind_near", "fore_near", "hind_far", "fore_far"), tail=2.0),
+        "fell_wether": dict(stride=3.0, lift=2.0, legs=("hind_near", "fore_near", "hind_far", "fore_far"), tail=0),
+        "mesa_wyrmling": dict(stride=3.0, lift=2.0, legs=("hind_near", "fore_near", "hind_far", "fore_far"), tail=0)}
+BELL = (0, 1, 1, 0, 0, -1, -1, 0)               # the Wether's bell, px along its strap's swing
+FRILL = (0, 4, 6, 3, 0, 4, 6, 3)                # the Wyrmling's frill flares as the body drops (degrees at each end)
+CLUB = ((0, 0), (1, 1), (2, 1), (1, 0), (0, 0), (-1, -1), (-2, -1), (-1, 0))   # its tail and club
 PHASE = {"hind_near": 0.0, "fore_near": 0.25, "hind_far": 0.5, "fore_far": 0.75}
+# Sunscale's wings and tail by walk frame 1 to 8 (Jay, 2026-12-24, on Old Siltjaw: what grows on a creature moves with it).
+# The wings lift as the body drops and settle a frame after it rises; the tail's tip stays clear of the near wing.
+WING_FAR = (0, 4, 7, 4, 0, -3, -5, -3)          # degrees back
+WING_NEAR = (0, 1, 2, 3, 2, 1, 0, -1)           # px the arm's tip rises (the membrane turns with it)
+TAIL = ((0, 0), (1, 1), (2, 1), (1, 0), (0, 0), (-2, -1), (-3, -1), (-2, 0))
 BOB = (0, 0, 1, 1, 0, 0, 1, 1, 0)       # by frame: standing, then walk frames 1 to 8
 STANCE = 0.625                         # five of the eight frames each foot is on the ground
 
@@ -51,6 +61,16 @@ def pose(key, k):
             u = (t - STANCE) / (1 - STANCE)
             out[leg] = (round(g["stride"] * (2 * u - 1)), max(1, round(g["lift"] * math.sin(math.pi * u))))
     out["tail"] = (round(g["tail"] * math.sin(2 * math.pi * (k - 1) / 8)), 0)
+    if key == "sunscale":
+        out["tail"] = TAIL[k - 1]
+        out["wing_far"] = (WING_FAR[k - 1], 0)
+        out["arm"] = (0, WING_NEAR[k - 1])
+        out["wing_near"] = (2.3 * WING_NEAR[k - 1], 0)
+    if key == "fell_wether":
+        out["bell"] = (BELL[k - 1], 0)
+    if key == "mesa_wyrmling":
+        out["frill"] = (FRILL[k - 1], 0)
+        out["tail"] = CLUB[k - 1]
     b = BOB[k]                         # the body rises a pixel twice a stride, as Tibia's walks do; the feet stay down
     for leg in g["legs"]:
         out[leg] = (out[leg][0], out[leg][1] - b)
@@ -58,7 +78,8 @@ def pose(key, k):
 
 
 HEAD = {"crowned_aurochs": ("head", "beard", "horn_near", "horn_far", "tine"),
-        "sunscale": ("head", "brow", "brow_spike", "nose_horn", "cheek_a", "horn_far", "horn_near", "disc")}
+        "sunscale": ("head", "brow", "brow_spike", "nose_horn", "cheek_a", "horn_far", "horn_near", "disc"),
+        "fell_wether": ("head", "horn_near", "horn_far", "strap", "bell"), "mesa_wyrmling": ("head", "frill")}
 NOD = (0, 1, 0, 0, 1, 1, 0, 0, 1)      # the head dips a pixel while the body is down, so it travels two pixels in all
 
 
@@ -96,13 +117,21 @@ def frame(key, k, west=False):
         K.FLIP = False
         X.POSE = {}
     img, _ = V.tidy(img, keep_spurs=key in V.F.KEEP_SPURS)
-    return np.roll(img, -BOB[k], 0) if k > 0 else img
+    return move(img, -BOB[k]) if k > 0 else img
+
+
+def move(img, dy, dx=0):
+    """Shift a frame on its canvas; stops when a lit pixel would leave it (np.roll would bring it in at the other edge)."""
+    ys, xs = np.nonzero(img[..., 3])
+    if ys.min() + dy < 0 or ys.max() + dy > 63 or xs.min() + dx < 0 or xs.max() + dx > 63:
+        raise SystemExit(f"a frame leaves its box: x {xs.min() + dx}-{xs.max() + dx}, y {ys.min() + dy}-{ys.max() + dy}")
+    return np.roll(img, (dy, dx), (0, 1))
 
 
 def offset(drawn, placed):
     """How far the standing drawing was moved on its canvas when it was finished (one clear pixel on every side)."""
     for dy in range(-4, 5):
-        for dx in range(-4, 5):
+        for dx in range(-4, 28):
             if (np.roll(drawn, (dy, dx), (0, 1)) == placed).all():
                 return dy, dx
     raise SystemExit("the standing frame no longer redraws as the approved frame: stop, nothing is written")
@@ -116,8 +145,8 @@ def build(key):
     wo = offset(frame(key, -1, west=True), w0)
     fr = {"E": [e0], "W": [w0]}
     for k in range(1, 9):
-        fr["E"].append(np.roll(frame(key, k), eo, (0, 1)))
-        fr["W"].append(np.roll(frame(key, k, west=True), wo, (0, 1)))
+        fr["E"].append(move(frame(key, k), *eo))
+        fr["W"].append(move(frame(key, k, west=True), *wo))
     fr["S"] = [f.transpose(1, 0, 2).copy() for f in fr["E"]]
     fr["N"] = [f.transpose(1, 0, 2).copy() for f in fr["W"]]
     d = LOOKS / "art" / "output" / key / "frames"

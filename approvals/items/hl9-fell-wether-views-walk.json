@@ -1,0 +1,17 @@
+{
+  "id": "hl9-fell-wether-views-walk",
+  "title": "The Fell Wether: all four views and the walk",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "open",
+  "ask": "East is the frame you approved, unchanged. New: north, south, west and the walk, with the bell swinging. Approve?",
+  "recommend": "Approve. Weakest: the horns are so large that facing north they cover most of the neck, and the short legs make small steps.",
+  "old": [],
+  "new": [
+    ".local/review/hl9/walk/page/fell_wether/sheet.png"
+  ],
+  "pictures": [
+    ".local/review/hl9/walk/page/fell_wether/walk_1x.gif",
+    ".local/review/hl9/walk/page/fell_wether/walk_2x.gif"
+  ]
+}

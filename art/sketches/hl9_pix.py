@@ -94,6 +94,8 @@ def aurochs(horns="wide", crown="tines", spikes=4, mask=False, saddle=True):
     p = Pix()
     # far hind leg first (under the body), then the tail; the far foreleg is hidden behind the head, as on Tibia's
     leg(p, "hind_far", [(24, 50), (23, 54), (23, 57)], (5, 3.6), BLACKH, lo=1, hi=4)
+    if "fore_far" in POSE:                                 # walking, it swings out ahead under the head, as the mammoth's does
+        leg(p, "fore_far", [(49, 48), (50, 53), (51, 58)], (5.6, 4), BLACKH, lo=1, hi=4)
     tl = posed("tail", [(7, 32), (4, 38), (4, 45)])
     sw = tl[-1][0] - 4
     p.part("tail", Pix.m_tube(tl, (2.4, 1.6)), ASH_D, lo=1, hi=4, r=1)
@@ -270,8 +272,9 @@ def wether(horns="spiral", fleece="deep"):
         p.part("beard", Pix.m_tube([(56, 50), (55, 54), (56, 58)], (3.4, 1.2)), FLEECE, lo=1, hi=5, r=1, sep=None)
     # the bell on its strap under the throat
     p.part("strap", Pix.m_tube([(51, 48), (52.5, 51)], 2.0), RED, lo=2, hi=5, r=1, sep=None)
-    p.part("bell", Pix.m_ell(53, 53.5, 2.4, 2.6), GOLD, lo=2, hi=7, r=1)
-    p.set([(53, 55)], GOLD, 0)
+    bx = POSE.get("bell", (0, 0))[0]                        # a walk frame: the bell swings on its strap
+    p.part("bell", Pix.m_ell(53 + bx, 53.5, 2.4, 2.6), GOLD, lo=2, hi=7, r=1)
+    p.set([(53 + bx, 55)], GOLD, 0)
     # the near horn over head and neck
     if horns == "spiral":
         horn(p, "horn_near", [(52, 41), (47, 40), (43, 43), (42, 48), (45, 52), (50, 52), (52, 49)], (5.6, 1.6), CREAM)
@@ -295,15 +298,18 @@ def wyrmling(frill="fan", tail="drag", flat=False):
         # back stood up "like a pole" in the south view, which is this drawing turned about the diagonal)
         tp = [(30, 51), (24.6, 50), (20.6, 46.6), (20, 42), (22.6, 38.6)]
         club = (25.4, 37)
+        tp = posed("tail", tp)
+        club = foot("tail", *club) if "tail" in POSE else club
     else:                                                   # arched over the back, the club held high
         tp = [(29, 49), (24, 44), (23, 37), (27, 31), (34, 29)]
         club = (38, 29.5)
     if tail == "drag":
         p.part("tail", Pix.m_tube(tp, (6, 2.6)), SAND, lo=1.5, hi=6, r=2)
     # far legs, splayed away from us (up the screen)
-    p.part("hind_far", Pix.m_tube([(32, 46), (29, 42), (30, 38)], (4, 2.6)), SAND_D, lo=1, hi=5, r=1)
-    p.part("fore_far", Pix.m_tube([(45, 44), (46, 39), (49, 36)], (4, 2.6)), SAND_D, lo=1, hi=5, r=1)
-    for x, y in ((30, 36), (50, 34)):
+    p.part("hind_far", Pix.m_tube(posed("hind_far", [(32, 46), (29, 42), (30, 38)]), (4, 2.6)), SAND_D, lo=1, hi=5, r=1)
+    p.part("fore_far", Pix.m_tube(posed("fore_far", [(45, 44), (46, 39), (49, 36)]), (4, 2.6)), SAND_D, lo=1, hi=5, r=1)
+    for nm, x, y in (("hind_far", 30, 36), ("fore_far", 50, 34)):
+        x, y = foot(nm, x, y)
         p.colour([(x - 1, y + 1), (x + 1, y), (x + 3, y + 1)], PALE[6])
     w = 1.25 if flat else 1.0
     cy = 49
@@ -328,14 +334,16 @@ def wyrmling(frill="fan", tail="drag", flat=False):
         horn(p, f"cs{i}", [club, (club[0] + dx, club[1] + dy)], (3.4, 1.2), PALE, sep=None)
     p.part("club", Pix.m_ell(club[0], club[1], 3.2, 3.2), PALE, lo=2, hi=7, r=2, sep=None)
     # near legs, splayed toward us (down the screen)
-    p.part("hind_near", Pix.m_tube([(33, 54), (30, 57), (32, 60)], (4.6, 3)), SAND, lo=1.5, hi=6, r=1)
-    p.part("fore_near", Pix.m_tube([(46, 53), (45, 57), (48, 60)], (4.4, 3)), SAND, lo=1.5, hi=6, r=1)
-    for x, y in ((32, 61), (48, 61)):
+    p.part("hind_near", Pix.m_tube(posed("hind_near", [(33, 54), (30, 57), (32, 60)]), (4.6, 3)), SAND, lo=1.5, hi=6, r=1)
+    p.part("fore_near", Pix.m_tube(posed("fore_near", [(46, 53), (45, 57), (48, 60)]), (4.4, 3)), SAND, lo=1.5, hi=6, r=1)
+    for nm, x, y in (("hind_near", 32, 61), ("fore_near", 48, 61)):
+        x, y = foot(nm, x, y)
         p.colour([(x - 1, y), (x + 1, y), (x + 3, y)], PALE[6])
     # the frill behind the head
     c = (53, 47)
     if frill == "fan":
-        fan(p, "frill", c, lambda t: 10.5 + 2.5 * (1 - abs(2 * t - 1)), 95, 275, 8, FRILL)
+        w = POSE.get("frill", (0, 0))                       # a walk frame: degrees the frill's two ends open
+        fan(p, "frill", c, lambda t: 10.5 + 2.5 * (1 - abs(2 * t - 1)), 95 - w[0], 275 + w[0], 8, FRILL)
     elif frill == "double":
         fan(p, "frill", c, lambda t: 13 + 2.5 * (1 - abs(2 * t - 1)), 85, 285, 9, FRILL)
         fan(p, "frill2", c, 8.5, 95, 275, 6, GOLD, sep="all")
@@ -361,7 +369,10 @@ def wyrmling(frill="fan", tail="drag", flat=False):
 def sunscale(sail_kind="full", disc=0, wings="folded", tailfan=False):
     p = Pix()
     # the whip tail, curling up at its end
-    tp = posed("tail", [(16, 45), (9, 46), (5, 41), (5, 34), (9, 30), (13, 32)])
+    tp = [(16, 45), (9, 46), (5, 41), (5, 34), (9, 30), (13, 32)]
+    if "tail" in POSE:                                      # the curl's end swings; its outer bend stays inside the box
+        tx, tu = POSE["tail"]
+        tp = [(x + tx * (i / 5) ** 3, y - tu * (i / 5) ** 3) for i, (x, y) in enumerate(tp)]
     p.part("tail", Pix.m_tube(tp, (5.5, 1.4)), SUNGOLD, lo=1.5, hi=6, r=1)
     if tailfan:
         fan(p, "tailfan", (12, 32), 7, -80, 60, 5, AMBER)
@@ -374,7 +385,8 @@ def sunscale(sail_kind="full", disc=0, wings="folded", tailfan=False):
         x, y = foot(nm, x, y)
         p.colour([(x - 1, y), (x + 1, y), (x + 3, y)], WHITEGOLD[5])
     if wings == "raised":                                   # the far flame wing, raised
-        fan(p, "wing_far", (38, 31), lambda t: 22 + 4 * (1 - abs(2 * t - 1)), 205, 285, 5, AMBER, scallop=0.22)
+        w = POSE.get("wing_far", (0, 0))                    # a walk frame: degrees the wing swings back, and opens
+        fan(p, "wing_far", (38, 31), lambda t: 22 + 4 * (1 - abs(2 * t - 1)), 205 - w[0] - w[1], 285 - w[0], 5, AMBER, scallop=0.22)
     body = [(13, 45), (16, 37), (26, 32), (38, 30), (46, 33), (49, 40), (46, 48), (36, 52), (24, 53), (16, 50)]
     p.part("body", Pix.m_blob(body), SUNGOLD, lo=1.5, hi=6.6, r=5, top=0.6)
     spine = [(15, 41), (26, 37), (38, 35), (47, 37)]
@@ -397,8 +409,9 @@ def sunscale(sail_kind="full", disc=0, wings="folded", tailfan=False):
         for q in ([(45, 40), (36, 39.5), (26, 41.5)], [(45, 40), (36, 42.5), (27, 45)], [(45, 40), (38, 45), (31, 47.5)]):
             p.stroke(q, -2, on=["wing"])
     else:                                                   # the near flame wing, raised over the back
-        fan(p, "wing_near", (36, 40), lambda t: 24 + 4 * (1 - abs(2 * t - 1)), 170, 250, 5, AMBER, scallop=0.22)
-        p.part("arm", Pix.m_tube([(40, 41), (33, 36), (24, 30), (15, 28)], (4, 1.6)), SUNGOLD, lo=2, hi=6, r=1)
+        w = POSE.get("wing_near", (0, 0))
+        fan(p, "wing_near", (36, 40), lambda t: 24 + 4 * (1 - abs(2 * t - 1)), 170 + w[0], 250 + w[0] + w[1], 5, AMBER, scallop=0.22)
+        p.part("arm", Pix.m_tube(posed("arm", [(40, 41), (33, 36), (24, 30), (15, 28)]), (4, 1.6)), SUNGOLD, lo=2, hi=6, r=1)
     # near legs
     p.part("hind_near", Pix.m_tube(posed("hind_near", [(22, 49), (19, 55), (22, 60)]), (6, 3.6)), SUNGOLD, lo=1.5, hi=6, r=2)
     p.part("fore_near", Pix.m_tube(posed("fore_near", [(42, 48), (41, 55), (45, 60)]), (5.6, 3.6)), SUNGOLD, lo=1.5, hi=6, r=2)

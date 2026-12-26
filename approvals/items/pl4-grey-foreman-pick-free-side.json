@@ -1,0 +1,14 @@
+{
+  "id": "pl4-grey-foreman-pick-free-side",
+  "title": "The Grey Foreman: the pickaxe held on his free side facing east",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "Only the east view is redrawn: the pickaxe no longer crosses his body and is held out on his free side, as in the south view, with the shield still on his back. The south view is the one you kept. Game size is at the top. Approve, or say what is off.",
+  "recommend": "Approve. Both views now hold the pickaxe the same way.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/pl4/three_back/grey_foreman_pick_on_free_side.png"
+  ]
+}
