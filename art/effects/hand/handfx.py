@@ -334,7 +334,7 @@ FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("winter_flake", 80), ("winte
          ("recoil_blast", 70), ("snare_noose", 90), ("scatter_stick_a", 80), ("scatter_stick_b", 80), ("mark_ribbon", 100), ("cinder_heart", 140), ("cinder_burst", 80),
          ("tempest_eye_00", 100), ("tempest_eye_01", 100), ("tempest_eye_10", 100), ("tempest_eye_11", 100), ("sap_draw", 80), ("spring_lap", 90), ("briar_a", 100), ("briar_b", 100), ("bark_plates", 100),
          # the Mystic's second batch
-         ("thorn_tusks_a", 90), ("thorn_tusks_b", 90), ("wattle_wall", 90), ("mend_stitch", 100), ("fern_curl", 100)]
+         ("thorn_tusks_a", 90), ("thorn_tusks_b", 90), ("vine_shoots", 90), ("mend_stitch", 100), ("fern_curl", 100)]
 NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
                 ("thorn_dart", 106),
                 # Fable's rod sample (staging only until Jay's yes); 107, 109 to 111 and 113 are installed

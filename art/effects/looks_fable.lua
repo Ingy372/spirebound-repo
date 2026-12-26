@@ -4,7 +4,7 @@
 -- Numbers: art/effects/hand/handfx.py FABLE (510 and up, in that order).
 do
 	local N = {}
-	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "reed_splash", "rending_tear", "recoil_blast", "snare_noose", "scatter_stick_a", "scatter_stick_b", "mark_ribbon", "cinder_heart", "cinder_burst", "tempest_eye_00", "tempest_eye_01", "tempest_eye_10", "tempest_eye_11", "sap_draw", "spring_lap", "briar_a", "briar_b", "bark_plates", "thorn_tusks_a", "thorn_tusks_b", "wattle_wall", "mend_stitch", "fern_curl" }) do
+	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "reed_splash", "rending_tear", "recoil_blast", "snare_noose", "scatter_stick_a", "scatter_stick_b", "mark_ribbon", "cinder_heart", "cinder_burst", "tempest_eye_00", "tempest_eye_01", "tempest_eye_10", "tempest_eye_11", "sap_draw", "spring_lap", "briar_a", "briar_b", "bark_plates", "thorn_tusks_a", "thorn_tusks_b", "vine_shoots", "mend_stitch", "fern_curl" }) do
 		N[name] = 509 + i
 	end
 	local NONE = false
@@ -36,8 +36,8 @@ do
 		["Barkskin"] = { effect = N.bark_plates },
 		-- The Mystic's second batch. Thornfield: great hooked thorns drive up like tusks on each tile (two arrangements)
 		["Thornfield"] = { cast = NONE, effects = { N.thorn_tusks_a, N.thorn_tusks_b } },
-		-- Vinewall: stakes punch up and green withies weave between them into a hurdle
-		["Vinewall"] = { effect = N.wattle_wall },
+		-- Vinewall: bright green shoots and leaves burst out of the top and front of the game's own vine wall and are gone in a second
+		["Vinewall"] = { effect = N.vine_shoots },
 		-- Mass Mend (a buff, small): a needle of light draws three gold stitches across the chest
 		["Mass Mend"] = { effect = N.mend_stitch },
 		-- Verdant Surge (a buff, small): a fiddlehead uncurls into one fern frond beside the feet

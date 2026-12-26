@@ -57,32 +57,51 @@ def thorn_tusks(name, seed):
 WATTLE = {"o": "160e06", "k": "3c2812", "b": "6a4a22", "t": "9c7438", "p": "ccaa60", "g": "3c6e2a", "l": "84c050"}
 
 
-def wattle_wall():
-    """Vinewall, on each tile of the wall: three stakes punch up and green withies weave themselves between them,
-    row over row, into a hurdle; two leaves break from it. A made thing, not a growth of thorns."""
+def vine_shoots():
+    """Vinewall, on each tile of the wall (second drawing, 2026-12-26). The game's own dark brown vine wall lands on the
+    same tiles at once and hid the first drawing (stakes and a woven hurdle), so this is made to be seen OVER it:
+    bright green shoots burst out of the top and front edges of the tangle, lighter than anything in it, unfurl
+    leaves, throw a few clear, and are gone in a second; the standing wall is left clean. Most of it sits in the top
+    and left of the picture, which no later wall piece covers."""
     F = []
-    xs = (35, 47, 59)
-    for i in range(9):
-        c = C()
-        up = [.3, .7, 1, 1, 1, 1, 1, 1, 1][i]
-        rows = [0, 0, 1, 2, 4, 5, 5, 5, 5][i]
-        for r in range(rows):                                             # the weave: over and under, alternate rows
-            y = 54 - r * 4.2
-            pts = [(31 + k * 2.6, y + 1.3 * math.sin(k * 1.0 + (math.pi if r % 2 else 0))) for k in range(13)]
-            m = c.stroke(pts, 2.4, 2.4)
-            c.lit(m, ["p", "t", "b"], "o", light=(0, -1))
-        for x in xs:                                                      # the stakes stand in front where the withy passes behind
-            h = 26 * up
-            m = c.poly([(x - 1.6, 58), (x - 1.6, 58 - h), (x, 58 - h - 2.5), (x + 1.6, 58 - h), (x + 1.6, 58)])
-            c.lit(m, ["t", "b", "k"], "o", light=(-1, -.3))
-        if i <= 2:
-            for x in xs:
-                c.bit(x - 3, 57 - i, "t", "k", 2); c.bit(x + 3, 58 - i, "b", "k", 2)
-        if i >= 5:
-            c.lit(tear(c, 41, 36, 5, 2.6, 120), ["l", "g"], "o")
-            c.lit(tear(c, 54, 41, 4.4, 2.4, 40), ["l", "g"], "o")
+    pal = {"o": "14501c", "g": "4cc83c", "l": "a4f060", "w": "f0ffb0"}
+    # (root x, root y, angle in degrees, length, curl): out of the top edge, the front (left) edge, a few lower down
+    S = [(14, 16, 115, 15, .5), (26, 10, 80, 13, -.4), (38, 12, 100, 16, .3), (50, 10, 62, 14, -.5), (58, 20, 40, 11, .4),
+         (8, 30, 165, 12, -.5), (10, 46, 195, 12, .4), (22, 58, 215, 10, -.3), (40, 36, 95, 9, .5), (52, 46, 30, 10, -.4)]
+    for i in range(10):
+        c, rng = C(), random.Random(5)
+        grow = [.25, .55, .85, 1, 1, 1, .9, .6, .3, 0][i]
+        for k, (x, y, deg, L, curl) in enumerate(S):
+            gk = max(0, min(1, grow * (1.15 - .04 * k)))
+            if gk <= 0:
+                continue
+            pts, a = [(x, y)], math.radians(deg)
+            for s in range(1, 7):
+                a += curl * .22
+                pts.append((pts[-1][0] + math.cos(a) * L * gk / 6, pts[-1][1] - math.sin(a) * L * gk / 6))
+            m = c.stroke(pts, 2.2, 1.2)
+            c.lit(m, ["l", "g", "g"], "o", light=(-.4, -1))
+            if i <= 1:                                              # the bud: a hard bright point
+                c.bit(pts[-1][0], pts[-1][1], "w", "l", 2)
+            if 2 <= i <= 7:                                         # leaves unfurl off the stem, a pair near the tip
+                size = [0, 0, 3.4, 5, 5.6, 5.6, 5, 3.6][i]
+                tx, ty = pts[-1]; mx, my = pts[3]
+                d = math.degrees(a)
+                c.lit(tear(c, tx, ty, size, size * .55, d + 35), ["w", "l", "g"], "o")
+                c.lit(tear(c, mx, my, size * .85, size * .5, d - 70 if k % 2 else d + 80), ["l", "l", "g"], "o")
+        if i >= 4:                                                  # a few leaves thrown clear, tumbling outward and down
+            t = i - 4
+            for q in range(6 if i < 8 else 3):
+                x0, y0, deg = [(12, 8, 130), (30, 4, 95), (50, 6, 60), (4, 34, 175), (60, 28, 20), (34, 30, 250)][q]
+                r = 3 + 2.6 * t
+                x = x0 + r * math.cos(math.radians(deg)); y = y0 - r * math.sin(math.radians(deg)) + .35 * t * t
+                if 2 < x < 61 and 2 < y < 61:
+                    if i <= 7:
+                        c.lit(tear(c, x, y, 4, 2.4, deg + 60 * t), ["w", "l", "g"], "o")
+                    else:
+                        c.bit(x, y, "l", "g" if i == 8 else None, 2)
         F.append(c)
-    save("wattle_wall", "Vinewall on each tile: stakes punch up and green withies weave between them into a hurdle (Fable)", WATTLE, F, mark="part")
+    save("vine_shoots", "Vinewall on each tile: bright green shoots and leaves burst out of the top and front of the vine wall, throw a few leaves clear and are gone (Fable)", pal, F, mark="part")
 
 
 STITCH = {"o": "3a2804", "d": "a8780c", "y": "f0c838", "w": "fff8c8", "g": "4c8a34", "l": "9cd868"}
@@ -160,7 +179,7 @@ def fern_curl():
 
 
 ALL = {"thorn_tusks_a": lambda: thorn_tusks("thorn_tusks_a", 1), "thorn_tusks_b": lambda: thorn_tusks("thorn_tusks_b", 2),
-       "wattle_wall": wattle_wall, "mend_stitch": mend_stitch, "fern_curl": fern_curl}
+       "vine_shoots": vine_shoots, "mend_stitch": mend_stitch, "fern_curl": fern_curl}
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:
