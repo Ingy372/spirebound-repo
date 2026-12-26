@@ -71,7 +71,7 @@ SHARED_ON = {5, 6, 7, 8}                    # shared experience on (7 and 8: on,
 
 
 CLIMB_TRIES = 4          # walks a member gets to the way up on each labyrinth level before the climb is given up
-REST_ROUNDS = 9          # ten-second rests a hurt party waits, twice over, before it counts as not ready (3 minutes)
+REST_ROUNDS = 6          # rounds of a potion each for whoever is hurt, before the party counts as not ready
 
 
 def readiness(st: dict, want_hp: int, want_mana: int) -> list[str]:
@@ -191,11 +191,18 @@ class Party:
                     if p:
                         problems[t.tag] = p
                 # (lead, 2026-12-25: a raid stopped in the temple because one Ranger was at 82% after 16 seconds' rest)
-                # hurt and nothing else wrong: the party waits for the healing, as players do
+                # hurt and nothing else wrong: the hurt drink a potion, as players do. (The same evening, the second try:
+                # three minutes of waiting left a Ranger at 85%: health comes back by one every 8 seconds, so rest alone
+                # heals nobody)
                 hurt = problems and all(x.startswith("health ") for v in problems.values() for x in v)
                 if not hurt or rest == REST_ROUNDS:
                     break
-                self.together(lambda t: t.play([{"do": "wait", "seconds": 10}], "party: rest until healed"), "rest")
+
+                def heal(t):
+                    pot = next((i for i in HD.HP_POTIONS if HD.count(t.st, (i,))), None)
+                    drink = [{"do": "drink", "id": pot}] if pot and t.tag in problems else []
+                    t.play(drink + [{"do": "wait", "seconds": 3}], "party: a potion for the hurt")
+                self.together(heal, "rest")
             if not problems:
                 break
             if attempt == 0 and any("potions" in x for v in problems.values() for x in v):

@@ -959,13 +959,13 @@ def group_selftest() -> bool:
             self.client = type("C", (), {"character": tag})()
             self.st = {"x": pos[0], "y": pos[1], "z": pos[2], "shield": shield, "health": 100, "maxHealth": 100,
                        "bagIds": [[266, 60], [268, 80]], "around": [], "messages": []}
-            self.goals, self.heals = [], 5             # heals: health won in each ten-second rest
+            self.goals, self.heals = [], 10            # heals: health won by each potion
             import threading
             self.stop_flag = threading.Event()        # party.py (e292a1a7): a stop in any member stops the party
 
         def play(self, steps, label, limit=900):
             for s in steps:
-                if "healed" in label:
+                if s.get("do") == "drink":                 # only a potion heals: waiting does not (2026-12-25)
                     self.st["health"] = min(100, self.st["health"] + self.heals)
                 if s.get("to"):
                     self.goals.append(tuple(s["to"]))
