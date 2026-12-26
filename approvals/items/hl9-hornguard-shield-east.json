@@ -1,0 +1,14 @@
+{
+  "id": "hl9-hornguard-shield-east",
+  "title": "The Hornguard, one picture facing east: a shield-wall soldier",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "open",
+  "ask": "Not a recolour this time: the soldier of your sketch C. A tower shield held in front of him, ox-red with bronze horns on it; a horned bronze helm with a face behind the eye-slot; an ox-red cloak over his back; a flanged mace over his shoulder; bronze plate. One picture, game size first. Approve this, or say what is off; the other views come only after your yes.",
+  "recommend": "Approve. Weakest points: the shield hides his legs, so he reads as helm, shield and one big bronze arm; that arm and fist are oversized, like a giant gauntlet; the eye-slot is small at game size.",
+  "old": [],
+  "new": [
+    ".local/review/hl9/east/sheet.png"
+  ],
+  "pictures": []
+}

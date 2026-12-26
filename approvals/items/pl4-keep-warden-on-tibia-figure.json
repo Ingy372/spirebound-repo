@@ -3,12 +3,16 @@
   "title": "The Keep Warden, stood on a big Tibia figure (four views)",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "Made the way you approved for the Vault Warden, on a different Tibia figure so they do not share a body: an armoured brute that grips a great maul in both hands. Ours: bright steel plate, the keep's blue cloth, gold fittings, a steel maul. Game size is first, beside the figure he stands on. Approve, or say what is off.",
   "recommend": "Approve. Weakest points: he is a hunched brute, not the upright knight of the old drawing; the portcullis shield is gone because both hands hold the maul; facing east the tusks of the figure underneath still show as steel on the face. Standing only, not in the game.",
   "old": [],
   "new": [
     ".local/review/pl4/guards/keep/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve pl4-keep-warden-on-tibia-figure",
+    "date": "2026-12-25"
+  }
 }

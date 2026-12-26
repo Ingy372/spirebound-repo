@@ -37,16 +37,39 @@ WOOD = H("#2a1a0e #4a3018 #6e4a26 #8e6a3a")
 IDEAS = {
     "A": dict(look=255, title="A: the burly ganger, pick upright in front", views={
         "E": dict(clear=[(42, 8, 64, 28), (53, 26, 64, 41)], eye=(49, 24), foot=(49, 31), lamp=(36, 30), lit=[(42, 37)]),
-        "S": dict(clear=[(8, 40, 40, 64)], eye=(27, 49), foot=(41, 49), lamp=(36, 28), lit=[(37, 38), (41, 38)])}),
+        "S": dict(clear=[(8, 40, 40, 64)], eye=(27, 49), foot=(41, 49), lamp=(36, 28), lit=[(37, 38), (41, 38)]),
+        "W": dict(clear=[(26, 8, 48, 31), (26, 28, 31, 37)], eye=(39, 25), foot=(39, 31), lamp=(29, 32), lit=[(31, 41)]),
+        "N": dict(clear=[(8, 27, 34, 48)], eye=(22, 38), foot=(33, 38), lamp=None, lit=[])}),
     "B": dict(look=264, title="B: the gaunt overseer, pick carried like a staff", views={
         "E": dict(clear=[(30, 8, 48, 18)], wipe=[(51, 27, 64, 39)], eye=(41, 16), foot=(45, 21), lamp=(37, 27), lit=[(42, 35)]),
         "S": dict(clear=[(7, 30, 20, 46)], wipe=[(26, 51, 38, 64)], eye=(17, 41), foot=(22, 46), lamp=(34, 25), lit=[(35, 36), (39, 36)])}),
 }
 
 
-def base(look, view):
+def base(look, view, step=0):
     import construct as C
-    return np.array(C.tibia_look(look).frames[view][0]).copy()
+    return np.array(C.tibia_look(look).frames[view][step]).copy()
+
+
+POS = {}
+
+
+def moved(I, view, step):
+    """This step's plan: the old head's boxes, the pick and the lamp each follow the piece of the body they sit on."""
+    from pl4_vault_giant import _gray, ride
+    P = dict(I["views"][view])
+    if step:
+        g0, g = _gray(base(I["look"], view, 0)), _gray(base(I["look"], view, step))
+        x0, y0, x1, y1 = P["clear"][0]
+        dx, dy = ride(g0, g, ((x0 + x1) / 2, (y0 + y1) / 2))
+        P["clear"] = [(a + dx - 1, b + dy - 1, c + dx + 1, d + dy + 1) for a, b, c, d in P["clear"]]
+        P["eye"], P["foot"] = (P["eye"][0] + dx, P["eye"][1] + dy), (P["foot"][0] + dx, P["foot"][1] + dy)
+        if P["lamp"]:
+            hx, hy = ride(g0, g, (P["lamp"][0] + 2, P["lamp"][1] + 5), 5)
+            P["lamp"] = (P["lamp"][0] + hx, P["lamp"][1] + hy)
+            P["lit"] = [(x + hx, y + hy) for x, y in P["lit"]]
+    POS[view, step] = (P["eye"], P["lamp"])
+    return P
 
 
 def tone(ramp, t, lo=0, hi=None):
@@ -54,10 +77,10 @@ def tone(ramp, t, lo=0, hi=None):
     return ramp[int(round(lo + max(0.0, min(1.0, t)) * (hi - lo)))]
 
 
-def foreman(idea, view):
+def foreman(idea, view, step=0):
     I = IDEAS[idea]
-    P = I["views"][view]
-    w = base(I["look"], view)
+    P = moved(I, view, step)
+    w = base(I["look"], view, step)
     a = w.copy()
     op = w[..., 3] > 0
     kind = np.full((64, 64), " ", "U1")
@@ -88,7 +111,7 @@ def foreman(idea, view):
         else:
             k = "D"                                                   # skin: dead grey
         kind[y, x] = k
-    for k, ramp, lo, hi in (("I", IRONR, 1, len(IRONR) - 1), ("C", COAT, 1, 5), ("R", RUST, 0, 4), ("g", COAT, 2, 6), ("W", WOOD, 0, 3), ("F", COAT, 2, 6), ("D", DEAD, 1, 6)):
+    for k, ramp, lo, hi in (("I", IRONR, 2, len(IRONR) - 1), ("C", COAT, 1, 3), ("R", RUST, 1, 3), ("g", COAT, 3, 5), ("W", WOOD, 1, 3), ("F", COAT, 2, 4), ("D", DEAD, 3, 6)):
         m = kind == k
         if not m.any():
             continue
@@ -107,7 +130,8 @@ def foreman(idea, view):
     arm = lambda s, k, d: (P["eye"][0] + s * px * k + ux * d, P["eye"][1] + s * py * k + uy * d)   # noqa: E731
     T.pick_head(a, P["eye"], arm(1, 8, 2.2), arm(-1, 8, 2.2), (arm(1, 4, .2), arm(-1, 4, .2)))
     for x, y in P["lit"]:
-        a[y, x] = (255, 190, 70, 255)
+        if 0 <= x < 64 and 0 <= y < 64:
+            a[y, x] = (255, 190, 70, 255)
     seen = np.zeros((64, 64), bool)                                   # specks left where the old head came off: gone
     for y0, x0 in zip(*np.nonzero(a[..., 3] > 0)):
         if seen[y0, x0]:
@@ -124,6 +148,8 @@ def foreman(idea, view):
         if len(comp) < 40:
             for y, x in comp:
                 a[y, x] = 0
+    if not P["lamp"]:
+        return a
     lx, ly = P["lamp"]
     for dy, row in enumerate(LAMP):
         for dx, ch in enumerate(row):
@@ -158,5 +184,42 @@ def main():
     print(OUT / "sheet.png")
 
 
+def views_a():
+    """Idea A, the one Jay took: all four views standing, then the walk."""
+    import clearfilm
+    d0 = OUT / "A" / "frames"
+    d0.mkdir(parents=True, exist_ok=True)
+    fr = {(v, i): foreman("A", v, i) for v in "NESW" for i in range(9)}
+    for (v, i), f in fr.items():
+        Image.fromarray(f).save(d0 / f"{v}_{i}.png")
+    im = Image.new("RGBA", (4 * 262 + 30, 150 + 262 + 4 * 68 + 40), (50, 50, 54, 255))
+    d = ImageDraw.Draw(im)
+    d.text((16, 8), "The Grey Foreman (idea A): north, east, south, west, and the walk", fill="white", font=font(19))
+    d.text((16, 40), "GAME SIZE", fill="white", font=font(12))
+    for j, v in enumerate("NESW"):
+        im.alpha_composite(cell(fr[v, 0], 1), (16 + j * 74, 58))
+        im.alpha_composite(cell(fr[v, 0], 4), (16 + j * 262, 150))
+    d.text((16, 132), "enlarged: standing", fill="white", font=font(13))
+    d.text((16, 420), "the walk at game size: 8 steps, north, east, south, west", fill="white", font=font(13))
+    for r_, v in enumerate("NESW"):
+        for i in range(1, 9):
+            im.alpha_composite(cell(fr[v, i], 1), (16 + (i - 1) * 68, 440 + r_ * 68))
+    im.convert("RGB").save(OUT / "A" / "views.png")
+    for z in (1, 4):
+        pics = []
+        for i in list(range(1, 9)) * 3:
+            c = Image.new("RGBA", (4 * 64 * z, 64 * z), (128, 128, 128, 255))
+            for j, v in enumerate("NESW"):
+                c.alpha_composite(cell(fr[v, i], z), (j * 64 * z, 0))
+            pics.append(np.array(c.convert("RGB")))
+        clearfilm.save(pics, str(OUT / "A" / f"walk_{z}x.webp"), 110)
+    for v in "NESW":
+        print(v, "pick's eye over the 8 steps:", [POS[v, i][0] for i in range(1, 9)], "standing", POS[v, 0][0])
+    print(OUT / "A" / "views.png")
+
+
 if __name__ == "__main__":
-    main()
+    if "A" in sys.argv:
+        views_a()
+    else:
+        main()

@@ -3,12 +3,16 @@
   "title": "The Drowned Warden, stood on a big Tibia figure (four views)",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "Made the way you approved for the Vault Warden, on a different Tibia figure: a giant under a heavy mantle, carrying a long shaft. Ours: sea-green plate flecked with rust, a cloak of kelp where the fur was, weed-green horns. Game size is first, beside the figure he stands on. Approve, or say what is off.",
   "recommend": "Approve the figure, with one known gap: the anchor of the old drawing is not here; he carries a weed-wrapped shaft. If you want the anchor back, say so and it gets drawn onto the shaft he already grips. Standing only, not in the game.",
   "old": [],
   "new": [
     ".local/review/pl4/guards/drowned/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "to similar with just a recolor.",
+    "date": "2026-12-25"
+  }
 }

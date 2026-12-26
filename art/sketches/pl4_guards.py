@@ -92,6 +92,9 @@ def tone(ramp, t, lo, hi):
     return ramp[int(round(lo + max(0.0, min(1.0, t)) * (hi - lo)))]
 
 
+SPAN = {}
+
+
 def guard(name, view, step=0):
     G = GUARDS[name]
     w = base(G["look"], view, step)
@@ -112,7 +115,9 @@ def guard(name, view, step=0):
         m = kind == k
         if not m.any():
             continue
-        p0, p1 = np.percentile(lum[m], 4), np.percentile(lum[m], 96)
+        if step == 0 or (name, view, k) not in SPAN:               # the standing frame sets each colour's range, so
+            SPAN[name, view, k] = (np.percentile(lum[m], 4), np.percentile(lum[m], 96))   # tones never flicker through the walk
+        p0, p1 = SPAN[name, view, k]
         for y, x in zip(*np.nonzero(m)):
             a[y, x, :3] = tone(ramp, (lum[y, x] - p0) / max(1.0, p1 - p0), lo, hi)
     a[kind == "line", :3] = LINE
@@ -148,6 +153,39 @@ def sheet(name):
     print(d0 / "sheet.png")
 
 
+def walk(name):
+    """The eight walking steps in each direction, as frames, a steps sheet and two lossless films."""
+    sys.path.insert(0, str(HERE.parent / "workbench"))
+    import clearfilm
+    d0 = OUT / name
+    (d0 / "frames").mkdir(parents=True, exist_ok=True)
+    fr = {}
+    for v in "NESW":
+        for i in range(9):
+            fr[v, i] = guard(name, v, i)
+            Image.fromarray(fr[v, i]).save(d0 / "frames" / f"{v}_{i}.png")
+    im = Image.new("RGBA", (8 * 68 + 30, 4 * 68 + 40), (50, 50, 54, 255))
+    ImageDraw.Draw(im).text((16, 8), "the walk at game size: 8 steps, north, east, south, west", fill="white", font=font(13))
+    for r_, v in enumerate("NESW"):
+        for i in range(1, 9):
+            im.alpha_composite(cell(fr[v, i], 1), (16 + (i - 1) * 68, 30 + r_ * 68))
+    im.convert("RGB").save(d0 / "steps.png")
+    for z in (1, 4):
+        pics = []
+        for i in list(range(1, 9)) * 3:
+            c = Image.new("RGBA", (4 * 64 * z, 64 * z), (128, 128, 128, 255))
+            for j, v in enumerate("NESW"):
+                c.alpha_composite(cell(fr[v, i], z), (j * 64 * z, 0))
+            pics.append(np.array(c.convert("RGB")))
+        clearfilm.save(pics, str(d0 / f"walk_{z}x.webp"), 110)
+    same = all((fr[v, 0] == guard(name, v, 0)).all() for v in "NESW")
+    print(name, "standing frames unchanged by the walk code:", same, "|", d0 / "steps.png")
+
+
 if __name__ == "__main__":
-    for n in sys.argv[1:] or GUARDS:
-        sheet(n)
+    if sys.argv[1:2] == ["walk"]:
+        for n in sys.argv[2:]:
+            walk(n)
+    else:
+        for n in sys.argv[1:] or GUARDS:
+            sheet(n)

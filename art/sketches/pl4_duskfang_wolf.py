@@ -139,7 +139,7 @@ def _east(w, dx, view="E", step=0):
         under = 46 <= X <= 58 and y >= 44 and low[x] - y <= 2          # the lower jaw only, following its own edge (never a box)
         saddle = 18 <= X <= 44 and y - top[x] <= 4                  # a dark saddle from neck to loin, under the hackles
         mark = mx - 2 <= x <= mx + 6 and my - 2 <= y <= my + 6                      # and dark fur behind the moon mark
-        a[y, x, :3] = PALE[min(4, 1 + k // 2)] if under else COAT[max(0, k - 2) if saddle or mark else k]
+        a[y, x, :3] = COAT[min(len(COAT) - 1, k + (2 if low[x] - y <= 1 else 1))] if under else COAT[max(0, k - 2) if saddle or mark else k]
     a[line, :3] = LINE
     for y, x in zip(*np.nonzero(op & (w[..., 0] > 200) & (w[..., 2] < 90))):     # the eyes, lit violet
         a[y, x, :3] = (255, 236, 150)
