@@ -154,7 +154,7 @@ def leafwings():
             th = ph + t * 5.2
             rad = 16 - 3 * math.sin(t * math.pi) + (10 * (t - .75) / .25 if t > .75 else 0)
             x = 42 + rad * math.cos(th)
-            y = 54 - 40 * min(1, t * 1.15 + k * .04) + 2.2 * math.sin(th * 2)
+            y = 55 - 23 * min(1, t * 1.15 + k * .04) + 2.2 * math.sin(th * 2)
             x = min(53, max(11, x))
             if i == 10 and k != 1:
                 c.bit(x, y, "y", "o", 2)

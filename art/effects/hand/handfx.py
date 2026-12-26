@@ -326,7 +326,10 @@ SP3_MS = {"cinder_heart": 200, "star_bow": 100, "world_tree": 130, "peak_split":
 # Fable's drawings (2026-12-25; Jay: "a session of fable needs to do all artwork. spells included"), 510 and up in this
 # order; art/effects/looks_fable.lua puts them on spells. The SP3 list above was drawn by Opus and is not approved.
 FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("leafwings", 100), ("winter_flake", 80), ("winter_gale", 90),
-         ("winter_gale_b", 90), ("elder_tree", 110), ("elder_crown", 110), ("gold_leaves", 100), ("root_surge", 90)]
+         ("winter_gale_b", 90), ("elder_tree", 110), ("elder_crown", 110), ("gold_leaves", 100), ("root_surge", 90),
+         # round 2 (after his notes on the first four): 520 and up
+         ("green_bloom", 80), ("red_burst_a", 80), ("red_burst_b", 80), ("red_burst_c", 80), ("root_clasp", 80)] + [
+         (f"winter_storm_{r}{q}", 90) for r in range(3) for q in range(3)]
 NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
                 ("thorn_dart", 106)]                       # staged as nine pictures; art/effects/pack_missiles.py packs them
 

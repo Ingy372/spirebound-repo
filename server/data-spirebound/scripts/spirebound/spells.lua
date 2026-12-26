@@ -1652,10 +1652,33 @@ KINDS.heal_burst = function(row, player, var)
 	shootFx(player:getPosition(), centre, row.shoot)
 	target:addHealth(math.random(mn, mx))
 	fx(centre, row.effect)
-	local vis = { effect = row.burstEffect }
+	-- burstEffects: a few looks shared out over the ring so neighbours differ; burstDelay: the look starts now and the
+	-- hit (unchanged) lands that many ms later, on the moment the look bursts
+	local ring = {}
 	for _, t in ipairs(SpireSpells.areaOffsets("ring1", 0)) do
-		hitTile(player, row, zoneCombat[row], Position(centre.x + t.dx, centre.y + t.dy, centre.z), row.burst, vis, centre)
+		local look = row.burstEffects and SpireSpells.tileLook(row.burstEffects, t.dx, t.dy) or row.burstEffect
+		table.insert(ring, { pos = Position(centre.x + t.dx, centre.y + t.dy, centre.z), look = look })
 	end
+	if not row.burstDelay then
+		for _, r in ipairs(ring) do
+			hitTile(player, row, zoneCombat[row], r.pos, row.burst, { effect = r.look }, centre)
+		end
+		return true
+	end
+	for _, r in ipairs(ring) do
+		local tile = Tile(r.pos)
+		if tile and tile:getGround() and not tile:hasProperty(CONST_PROP_BLOCKPROJECTILE) and centre:isSightClear(r.pos) then
+			fx(r.pos, r.look)
+		end
+	end
+	addEvent(function(id)
+		local caster = Player(id)
+		if caster then
+			for _, r in ipairs(ring) do
+				hitTile(caster, row, zoneCombat[row], r.pos, row.burst, { effect = 0 }, centre)
+			end
+		end
+	end, row.burstDelay, player:getId())
 	return true
 end
 

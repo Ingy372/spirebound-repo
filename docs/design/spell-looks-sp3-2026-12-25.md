@@ -82,3 +82,14 @@ First batch for his judgement (`art/effects/hand/layin/fable_mystic.py`, numbers
 | Worldroot | A tree three tiles tall grows over the caster (two effects, one on the tile above), roots heave beside it, gold leaves fall on everyone healed |
 
 The tree needed one small script change: a `show` entry may name its tiles (`tiles = { { 0, -1 } }`). The rest of the class waits for his answer.
+
+### Round two (2026-12-25, after Jay's notes on the first four)
+
+Jay: Bloomburst "its still to simple ... give a quick area of green flowers followed by red flowers only around the caster. the red flowers are what burst and do damage"; "worldroot doesnt match the game"; and buffs stay small (`art/CLAUDE.md`). Drawn in `art/effects/hand/layin/fable_mystic2.py`, numbers 520 to 533 in the staging pack only.
+
+| Spell | Round two |
+|---|---|
+| Bloomburst | `green_bloom` at the healed person's feet; `red_burst_a/b/c` shared out over the eight tiles round them (green shoots, red flowers, burst). The hit lands 400 ms later, on the burst (`burstEffects`, `burstDelay`; the damage is unchanged, and a spell without `burstDelay` behaves as before) |
+| Worldroot | `root_clasp` on each person healed, one tile; no cast look, nothing on empty tiles |
+| Winter's Breath | One storm drawn 192 x 192 and cut into nine effects (`winter_storm_00` to `_22`) shown on the tiles (-2, 0, 2) x (-2, 0, 2) round the caster; no per-tile look |
+| Rejuvenate | The same moths, kept below the name |

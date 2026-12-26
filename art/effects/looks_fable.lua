@@ -5,19 +5,21 @@
 do
 	local N = {}
 	for i, name in ipairs({ "blossom_burst", "petal_pop", "leafwings", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree",
-		"elder_crown", "gold_leaves", "root_surge" }) do
+		"elder_crown", "gold_leaves", "root_surge", "green_bloom", "red_burst_a", "red_burst_b", "red_burst_c", "root_clasp", "winter_storm_00", "winter_storm_01", "winter_storm_02", "winter_storm_10", "winter_storm_11", "winter_storm_12", "winter_storm_20", "winter_storm_21", "winter_storm_22" }) do
 		N[name] = 509 + i
 	end
+	local NONE = false
 	local LOOKS = {
-		-- Bloomburst: three blossoms open round the friend and one on each tile beside them, then all burst into petals
-		["Bloomburst"] = { effect = N.blossom_burst, burstEffect = N.petal_pop },
-		-- Rejuvenate: leaf-winged moths wind up round the friend
+		-- Bloomburst (round 2): small green flowers at the friend's feet (the heal); on the eight tiles round them green
+		-- shoots, then red flowers that burst as the hit lands. Three arrangements so neighbours differ.
+		["Bloomburst"] = { effect = N.green_bloom, burstEffects = { N.red_burst_a, N.red_burst_b, N.red_burst_c }, burstDelay = 400 },
+		-- Rejuvenate: leaf-winged moths wind up round the friend, below the name
 		["Rejuvenate"] = { effect = N.leafwings },
-		-- Winter's Breath: a great ice flake over the caster shatters; snowy wind rolls outward and freezes the ground
-		["Winter's Breath"] = { cast = N.winter_flake, effect = N.winter_gale, effects = { N.winter_gale, N.winter_gale_b } },
-		-- Worldroot: a tree three tiles tall grows over the caster, roots heave round them, gold leaves fall on the healed
-		["Worldroot"] = { cast = N.elder_tree, effect = N.gold_leaves,
-			show = { { fx = N.elder_crown, at = "caster", tiles = { { 0, -1 } } }, { fx = N.root_surge, at = "caster", tiles = { { -1, 0 }, { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 } }, ms = 150 } } },
+		-- Winter's Breath (round 2): one storm drawn whole and shown as nine pieces round the caster
+		["Winter's Breath"] = { cast = NONE, effect = NONE,
+			show = { { fx = N.winter_storm_00, at = "caster", tiles = { { -2, -2 } } }, { fx = N.winter_storm_01, at = "caster", tiles = { { 0, -2 } } }, { fx = N.winter_storm_02, at = "caster", tiles = { { 2, -2 } } }, { fx = N.winter_storm_10, at = "caster", tiles = { { -2, 0 } } }, { fx = N.winter_storm_11, at = "caster", tiles = { { 0, 0 } } }, { fx = N.winter_storm_12, at = "caster", tiles = { { 2, 0 } } }, { fx = N.winter_storm_20, at = "caster", tiles = { { -2, 2 } } }, { fx = N.winter_storm_21, at = "caster", tiles = { { 0, 2 } } }, { fx = N.winter_storm_22, at = "caster", tiles = { { 2, 2 } } } } },
+		-- Worldroot (round 2, a buff, so small): thin roots curl round the feet of each person healed, with a gold glint
+		["Worldroot"] = { cast = NONE, effect = N.root_clasp },
 	}
 	for _, row in ipairs(SpireSpells.list) do
 		for field, value in pairs(LOOKS[row.name] or {}) do
