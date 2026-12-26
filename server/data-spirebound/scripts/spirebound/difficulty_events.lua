@@ -99,6 +99,49 @@ function hits.onHealthChange(creature, attacker, primaryDamage, primaryType, sec
 end
 hits:register()
 
+-- Young climbers' help (Difficulty.GUARD, Difficulty.YOUNG_MANA). Ordinary monsters only: never a player's hit, a
+-- summon's, a floor boss's or a hidden mini-boss's, whose fights were measured without it.
+local guard = CreatureEvent("SpireYoungGuard")
+function guard.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
+	local player = creature:getPlayer()
+	local m = attacker and attacker:isMonster() and not attacker:getMaster() and attacker:getMonster()
+	if player and m and primaryType ~= COMBAT_HEALING then
+		local share = Difficulty.guardShare(player:getVocation():getBaseId(), player:getLevel())
+		local mt = share > 0 and m:getType()
+		if mt and not mt:isRewardBoss() and not SpireTrophies.byBoss(m:getName()) then
+			primaryDamage = Difficulty.guarded(primaryDamage, share)
+			secondaryDamage = Difficulty.guarded(secondaryDamage, share)
+		end
+	end
+	return primaryDamage, primaryType, secondaryDamage, secondaryType
+end
+guard:register()
+
+SpireDifficulty = SpireDifficulty or {}
+local YOUNG_MANA_SUBID = 81
+function SpireDifficulty.youngMana(player, level)
+	player:removeCondition(CONDITION_REGENERATION, CONDITIONID_DEFAULT, YOUNG_MANA_SUBID)
+	local gain = Difficulty.youngMana(player:getVocation():getBaseId(), level or player:getLevel())
+	if gain > 0 then
+		local c = Condition(CONDITION_REGENERATION, CONDITIONID_DEFAULT)
+		c:setParameter(CONDITION_PARAM_SUBID, YOUNG_MANA_SUBID)
+		c:setParameter(CONDITION_PARAM_MANAGAIN, gain)
+		c:setParameter(CONDITION_PARAM_MANATICKS, 2000)
+		c:setTicks(-1)
+		player:addCondition(c)
+	end
+	return gain
+end
+
+local grow = CreatureEvent("SpireYoungMana")
+function grow.onAdvance(player, skill, oldLevel, newLevel)
+	if skill == SKILL_LEVEL then
+		SpireDifficulty.youngMana(player, newLevel)
+	end
+	return true
+end
+grow:register()
+
 -- G12: a Normal climber below level 30 who dies is told after the respawn that it cost no experience. Up to level 21
 -- the engine's own adventurer's blessing takes no experience before our loss hook ever runs, so the death itself is
 -- noted here (the loss hook adds how much was kept when it does run).
@@ -198,6 +241,9 @@ function login.onLogin(player)
 	player:registerEvent("SpireDeathGameHits")
 	player:registerEvent("SpireDeathGameDeath")
 	player:registerEvent("SpireYoungDeath")
+	player:registerEvent("SpireYoungGuard")
+	player:registerEvent("SpireYoungMana")
+	SpireDifficulty.youngMana(player)
 	player:registerEvent("SpireDeathbound")
 	player:registerEvent("SpireHardcorePrepareDeath")
 	player:registerEvent("SpireHardcoreItemDrop")

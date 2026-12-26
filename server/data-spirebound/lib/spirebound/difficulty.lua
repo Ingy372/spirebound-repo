@@ -194,3 +194,50 @@ function Difficulty.extraItemDropChance(mode, blessings, hasAmuletOfLoss, redOrB
 	local b = math.max(0, math.min(5, blessings or 0))
 	return Difficulty.ITEM_DROP_BASE * (5 - b) / 5
 end
+
+-- Help while a class is young (lead, 2026-12-26, for Jay's Q200 gold split: "every class profits comfortably to about
+-- level 20"). The four-hour test of 26 December: two or three monsters strike at once where the money model counted one,
+-- so a Vanguard drank more than it earned to level 19 and kept less than the Ranger after it; and an Arcanist of level 16
+-- stood among six sproutlings without a kill, its shield eating every point of mana as it came back.
+-- Share of an ordinary monster's hit that is turned aside: { level, share } points, straight lines between them.
+Difficulty.GUARD = {
+	[4] = { { 20, 0.30 }, { 30, 0.20 }, { 40, 0.20 }, { 50, 0 } }, -- Vanguard: struck by the most, and Jay's "cash cow"
+	[3] = { { 20, 0.15 }, { 30, 0 } }, -- Ranger
+}
+-- Extra mana every two seconds for an Arcanist or a Mystic (the vocation gives about 1.3 in that time)
+Difficulty.YOUNG_MANA = { { 20, 4 }, { 30, 0 } }
+
+-- Pure: the value at a level on such a line; flat before its first point and after its last.
+function Difficulty.onLine(points, level)
+	if level <= points[1][1] then
+		return points[1][2]
+	end
+	for i = 2, #points do
+		local a, b = points[i - 1], points[i]
+		if level <= b[1] then
+			return a[2] + (b[2] - a[2]) * (level - a[1]) / (b[1] - a[1])
+		end
+	end
+	return points[#points][2]
+end
+
+function Difficulty.guardShare(base, level)
+	local line = Difficulty.GUARD[base]
+	return line and Difficulty.onLine(line, level) or 0
+end
+
+function Difficulty.youngMana(base, level)
+	if base ~= 1 and base ~= 2 then
+		return 0
+	end
+	return math.floor(Difficulty.onLine(Difficulty.YOUNG_MANA, level) + 0.5)
+end
+
+-- Pure: the hit after the guard, sign kept (the engine hands damage over negative); a hit never becomes nothing.
+function Difficulty.guarded(amount, share)
+	if amount == 0 or share <= 0 then
+		return amount
+	end
+	local size = math.max(1, math.floor(math.abs(amount) * (1 - share) + 0.5))
+	return amount < 0 and -size or size
+end
