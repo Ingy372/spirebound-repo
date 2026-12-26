@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-fin-glass",
+  "title": "Shop finisher: shattering glass (one short staged film and its frames)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the shattering glass finisher? On the killing blow a pale crystal swells into a star of shards, lets go of its centre and flies apart. Drawn from nothing; entirely ours. The moving picture is staged on plain grey with our Vanguard, not filmed in the game (no game client may be opened today); the strip beside it shows every frame.",
+  "recommend": "Yes, as a direction. Before a final yes it should be filmed in the game, as you asked for spell looks. The strongest of the three. Weakest point: it is pale, so over snow or white stone it will show less.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx_fin_glass/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx_fin_glass/sheet.png"
+  ]
+}

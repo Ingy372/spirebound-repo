@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-aura-embers",
+  "title": "Shop aura: rising embers (one short staged film and its frames)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the rising embers aura? Embers lift from the feet to the waist and die out. (I drew this in place of the spec's rune ring underfoot, because you have sent back magic circles and runes before.) Drawn from nothing; entirely ours. The moving picture is staged on plain grey with our Vanguard, not filmed in the game (no game client may be opened today); the strip beside it shows every frame.",
+  "recommend": "Yes, as a direction. Before a final yes it should be filmed in the game, as you asked for spell looks. Weakest point: the embers gather at the feet, so on a crowded tile they could be taken for a small fire on the ground.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx_aura_embers/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx_aura_embers/sheet.png"
+  ]
+}

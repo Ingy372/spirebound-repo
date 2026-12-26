@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-aura-snow",
+  "title": "Shop aura: drifting snow (one short staged film and its frames)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the drifting snow aura? Pale flakes drift down and to the left round the wearer. Drawn from nothing; entirely ours. The moving picture is staged on plain grey with our Vanguard, not filmed in the game (no game client may be opened today); the strip beside it shows every frame.",
+  "recommend": "Yes, as a direction. Before a final yes it should be filmed in the game, as you asked for spell looks. Weakest point: it is the busiest of the four auras; a few flakes pass over the body (never the face), and I would thin them if it feels like too much.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx_aura_snow/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx_aura_snow/sheet.png"
+  ]
+}

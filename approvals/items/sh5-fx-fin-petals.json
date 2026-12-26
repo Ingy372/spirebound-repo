@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-fin-petals",
+  "title": "Shop finisher: a bloom of petals (one short staged film and its frames)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the bloom of petals finisher? A pink flower with a gold heart opens, then its petals let go and drift outward. Drawn from nothing; entirely ours. The moving picture is staged on plain grey with our Vanguard, not filmed in the game (no game client may be opened today); the strip beside it shows every frame.",
+  "recommend": "Yes, as a direction. Before a final yes it should be filmed in the game, as you asked for spell looks. Weakest point: it is gentle for a killing blow; that is the joke of it, but it will not suit every taste.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx_fin_petals/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx_fin_petals/sheet.png"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-aura-fireflies",
+  "title": "Shop aura: circling fireflies (one short staged film and its frames)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the fireflies aura? Six green-gold fireflies circle the wearer at three heights, passing behind and in front, and blink. Drawn from nothing; entirely ours. The moving picture is staged on plain grey with our Vanguard, not filmed in the game (no game client may be opened today); the strip beside it shows every frame.",
+  "recommend": "Yes, as a direction. Before a final yes it should be filmed in the game, as you asked for spell looks. Weakest point: at game size a blinking firefly is a green diamond; the charm is in the circling, which a still cannot show.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx_aura_fireflies/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx_aura_fireflies/sheet.png"
+  ]
+}

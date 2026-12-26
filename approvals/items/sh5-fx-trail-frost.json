@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-trail-frost",
+  "title": "Shop footstep trail: frost prints (one short staged film and its frames)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the frost prints trail? Each step leaves a pale blue boot print of rime with a crystal standing off it, which melts within three steps. Drawn from nothing; entirely ours. The moving picture is staged on plain grey with our Vanguard, not filmed in the game (no game client may be opened today); the strip beside it shows every frame.",
+  "recommend": "Yes, as a direction. Before a final yes it should be filmed in the game, as you asked for spell looks. Weakest point: the prints all point the same way and look more like small ice arrows than boot prints.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx_trail_frost/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx_trail_frost/sheet.png"
+  ]
+}

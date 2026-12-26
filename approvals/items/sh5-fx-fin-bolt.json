@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-fin-bolt",
+  "title": "Shop finisher: a lightning fork (one short staged film and its frames)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the lightning fork finisher? A gold bolt strikes down in a zigzag, forks, flares on the ground and breaks into sparks. Drawn from nothing; entirely ours. The moving picture is staged on plain grey with our Vanguard, not filmed in the game (no game client may be opened today); the strip beside it shows every frame.",
+  "recommend": "Yes, as a direction. Before a final yes it should be filmed in the game, as you asked for spell looks. Weakest point: the last three frames are only small sparks in a ring, the plainest ending of the three.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx_fin_bolt/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx_fin_bolt/sheet.png"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-lvl-pillar",
+  "title": "Shop level-up effect: a pillar of light (one short staged film and its frames)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the pillar of light? On a level-up a column of pale gold light stands up behind the player from a pool at the feet, with bits of light lifting off, then narrows and goes. Drawn from nothing; entirely ours. The moving picture is staged on plain grey with our Vanguard, not filmed in the game (no game client may be opened today); the strip beside it shows every frame.",
+  "recommend": "Yes, as a direction. Before a final yes it should be filmed in the game, as you asked for spell looks. Weakest point: it is the one large effect here; it stands behind the player and lasts about a second, but for that second it hides whatever is behind and above them.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx_lvl_pillar/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx_lvl_pillar/sheet.png"
+  ]
+}
