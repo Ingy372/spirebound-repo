@@ -201,11 +201,11 @@ def purse():
     w = base(129)
     a, kind = recolour(w, human, {"cloth": (MAROON, 0, 4), "hair": (HAIRD, 0, 3), "leath": (LEATH, 0, 3), "metal": (IRON, 0, 3)})
     before = a.copy()
-    BOX = [(19, 35), (29, 23), (38, 30), (28, 42)]
+    BOX = [(21, 36), (30, 26), (37, 32), (28, 42)]
     keep = before.copy()
     def wood(x, y):
-        t = ((x - 19) * 0.64 - (y - 35) * 0.77) / 15.6               # along the lid
-        u = ((x - 29) * 0.61 + (y - 23) * 0.79) / 11.4               # down from the lit top edge
+        t = ((x - 21) * 0.67 - (y - 36) * 0.74) / 13.4               # along the lid
+        u = ((x - 30) * 0.76 + (y - 26) * 0.65) / 9.2               # down from the lit top edge
         if abs(t - 0.2) < 0.07 or abs(t - 0.8) < 0.07 or u < 0.08 or u > 0.92:
             return tone(IRON, 0.75 - u * 0.5, 1, 5)                  # the iron bands and edges
         return tone(WOOD, 0.9 - u * 0.75 - (0.2 if int(u * 11) % 3 == 0 else 0), 0, 3)
@@ -214,27 +214,27 @@ def purse():
         for x in range(27, 46):
             if keep[y, x, 3] and kind[y, x] in ("hair", "skin", "line") and x + y >= 66:
                 a[y, x] = keep[y, x]
-    a[33, 29, :3] = a[32, 30, :3] = (240, 200, 90)                   # the lock
-    a[34, 29, :3] = (150, 110, 40)
+    a[34, 29, :3] = a[33, 30, :3] = (240, 200, 90)                   # the lock
+    a[35, 29, :3] = (150, 110, 40)
     for x in range(30, 41):                                          # a red rag round his brow
         y = 37 - (x - 30) // 4
         if a[y, x, 3] and kind[y, x] == "hair":
             a[y, x, :3] = (170, 40, 34)
-    for i in range(0, 12):                                           # the chain that holds the box, across the chest
-        x, y = 37 + i, 43 + i // 2
-        if a[y, x, 3] and kind[y, x] in ("cloth", "leath"):
-            a[y, x, :3] = IRON[5] if i % 2 else IRON[2]
-    for i in range(0, 8):                                            # the flail: chain from the fist, a coin sack at its end
-        x, y = 47 + i, 46 - (i * 5) // 8
-        a[y, x] = (*(IRON[5] if i % 2 else IRON[2]), 255)
-    cx, cy = 57.5, 38.5
-    for y in range(32, 46):
-        for x in range(52, 64):
-            d = ((x + .5 - cx) ** 2 + (y + .5 - cy) ** 2) ** 0.5
-            if d <= 4.3:
-                a[y, x] = (*tone(SACK, 0.95 - d / 4.3 * .35 - ((x - cx) + (y - cy)) / 11, 0, 3), 255)
-    a[35, 54, :3] = a[36, 53, :3] = WOOD[1]                          # the tied neck
-    a[39, 58, :3] = a[40, 57, :3] = (240, 200, 90)                   # a coin showing through a tear
+    for (x0, y0), (x1, y1) in (((36, 42), (48, 49)), ((34, 46), (44, 53))):          # two leather straps hold it tight
+        n = x1 - x0
+        for i in range(n + 1):
+            x, y = x0 + i, round(y0 + (y1 - y0) * i / n)
+            if a[y, x, 3] and kind[y, x] in ("cloth", "leath"):
+                a[y, x, :3] = WOOD[3]
+                if a[y + 1, x, 3] and kind[y + 1, x] in ("cloth", "leath"):
+                    a[y + 1, x, :3] = WOOD[0]
+    a[46, 42, :3] = a[47, 43, :3] = (240, 200, 90)                   # the buckle
+    haft = (WOOD[3], WOOD[2], WOOD[0])                               # a short axe in his fist, head up and forward
+    spike(a, [(47, 49), (51, 44), (55, 38)], 2.2, 2.2, haft)
+    BLADE = [(53, 36), (57, 33), (61, 36), (61, 41), (58, 42), (56, 39)]
+    fill(a, BLADE, lambda x, y: tone(IRON, 0.35 + (x - 53) * .08 - (y - 33) * .03, 2, 5))
+    for y in range(36, 42):
+        a[y, 61, :3] = IRON[5]                                       # the edge
     return rim(a, before), w
 
 
