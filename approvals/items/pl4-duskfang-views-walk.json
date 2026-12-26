@@ -1,0 +1,16 @@
+{
+  "id": "pl4-duskfang-views-walk",
+  "title": "Duskfang: the other three views and the walk",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "open",
+  "ask": "You approved Duskfang facing east. Here are north, south and west made the same way on the war wolf, and the eight-step walk in all four directions (the moving picture shows it). Game size is first. Approve to install him, or say what is off.",
+  "recommend": "Approve. Weakest points: facing north and south the hackles are only pale flecks down the spine; the moon mark is three or four pixels; the walk is the war wolf's own stride. Seen on sheets and loops, not in the game.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/duskfang/wolf/views.png",
+    ".local/review/pl4/duskfang/wolf/walk_3x.gif",
+    ".local/review/pl4/duskfang/wolf/walk_1x.gif"
+  ],
+  "pictures": []
+}

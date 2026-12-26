@@ -1,0 +1,14 @@
+{
+  "id": "pl4-vault-warden-on-tibia-warrior",
+  "title": "The Vault Warden, stood on a big Tibia warrior (four views)",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "open",
+  "ask": "You said the camera looked funky on all the wardens. So this one is no longer built from shapes: he stands on one of Tibia's own big warriors, the way Duskfang stands on the war wolf, so the camera and stance are Tibia's. Ours are the black plate, the gold filigree, the lit keyhole face under a gold-banded helm, the gold key (its head cut with teeth), the round vault door on his arm and the crimson cape on his back. Game size is first, beside the Tibia figure he stands on. Is this the right way for the wardens? Approve, or say what is off.",
+  "recommend": "Approve the approach. Weakest points: the arms and legs keep the warrior's bare-muscle shape under the plate colour; the key reads as a heavy gold maul with slots more than a key; the door changes arm between east and west, as Tibia's own figure swaps its hammer. Standing only, not in the game. The other three guards wait on your answer.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/vault_giant/sheet.png"
+  ],
+  "pictures": []
+}
