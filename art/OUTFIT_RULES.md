@@ -168,3 +168,12 @@ back on a horse facing east and well forward on one facing west, and its walk fr
   straps from its bridle or halter to that point as it falls when the rider is seated on that mount, drawn over the
   mount and under the rider. A new riding pose of any class puts its hands on the same point; a new mount draws its
   reins to it. Other directions get their own hand point when those views are drawn.
+- **The hand points in the other directions (measured 2026-12-26 from Tibia's rider 131 on horse 392, standing
+  frame, in the rider's own 64 x 64 frame as the mount stage lays it; read by eye from the frames at 8x, good to
+  about 2 px).** Where Tibia's two hands meet on the reins: east (36, 38); south (37, 35), the hands side by side at
+  x 33 and 41 with the reins running straight down from between them to the horse's head; west (27, 36), the hands
+  one above the other at y 33 and 39; north (37, 26), the hands side by side at x 33 and 40 with the reins running
+  up to the head. Our Vanguard's east point, (36, 34), sits 4 px above Tibia's because his arms are drawn higher on
+  the chest. Until his south, west and north riding views are drawn (they wait for Jay's yes), tack is drawn to
+  Tibia's points moved up the same 4 px: south (37, 31), west (27, 32), north (37, 22). The art session corrects
+  these lines when those views exist; a mount's reins are then moved to the corrected point, never the hands.

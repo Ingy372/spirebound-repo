@@ -1,11 +1,11 @@
 {
   "id": "hl10-crowned-calf-rider-2",
-  "title": "The Crowned Calf with its own reins and the new rider",
+  "title": "The Crowned Calf drawn larger, with its own reins and the new rider",
   "kind": "art",
   "date": "2026-12-26",
   "status": "open",
-  "ask": "Reins are now part of each mount's tack: they run from the mount's bridle to one fixed point where the rider's two hands close (written down as a rule). Here the calf has its own reins from its halter to that point, with the Vanguard's new riding pose on it. Right for the calf? Weak points, plainly: the Vanguard is nearly as big as the calf and covers most of it, saddle and blanket included, so what you see is mostly rider; the reins run steeply down to its nose because its head is carried low. If the calf should show more, it needs to be drawn larger or the rider set further back.",
-  "recommend": "Say whether the calf should be bigger under a rider",
+  "ask": "The calf is now about the pony's body size, so under the Vanguard its saddle cloth, its short horns and its woolly neck all show round him; it is still the Aurochs' young (beside it at game size, top left). Its own reins run from its halter to the point where his hands close. Right for the calf? Weak points, plainly: it is now 85 parts in 100 of the Aurochs' length, so it is a big calf; the reins cross its near horn on the way down to its nose; made larger from the same drawing, a few of its outline steps are coarser than before.",
+  "recommend": "Approve, or say smaller or larger",
   "old": [],
   "new": [
     ".local/review/hl10/calf/sheet.png"
