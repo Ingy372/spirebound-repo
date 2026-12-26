@@ -341,8 +341,11 @@ def trip_earned(loot_value, coins_now, coins_after_last) -> int:
 def least_room(left_oz: float, least_oz: float) -> float:
     """(lead, 2026-12-25) the room for the least potions when the loot share would not leave it: the caster run of 24
     December bought 70 mana potions, left town with 36 oz free and was "carrying too much" (under GO_HOME_OZ) after one
-    hunt. So LOOT_ROOM_MIN stays free above the going-home mark, but never less than a third of the least potions."""
-    return max(0, min(least_oz, left_oz, max(least_oz / 3, left_oz - GO_HOME_OZ - LOOT_ROOM_MIN)))
+    hunt. So LOOT_ROOM_MIN stays free above the going-home mark, but never less than a third of the least potions.
+    (lead, 2026-12-26: a Vanguard with 1,793 gold and 112 oz free bought 6 health potions, under the 10 Jay sends them
+    home at) and up to three fifths of the least come before half of that loot room."""
+    return max(0, min(least_oz, left_oz, max(least_oz / 3, left_oz - GO_HOME_OZ - LOOT_ROOM_MIN,
+                                             min(least_oz * 0.6, left_oz - GO_HOME_OZ - LOOT_ROOM_MIN / 2))))
 
 
 def fill(room_oz: float, gold: int, share_h: float, have_h: int, have_m: int, oz_h: float, oz_m: float,
@@ -2408,7 +2411,7 @@ def sharing_selftest() -> bool:
     if free_grounds([a, b], "mystic") != [b] or free_grounds([a, b], "arcanist") != [a, b] or free_grounds([a], "mystic") != [a]:
         bad.append("two testers would share a hunting ground")
     HUNTING.clear()
-    if least_room(230, 200) != 130 or least_room(90, 180) != 60 or least_room(20, 200) != 20 or least_room(500, 200) != 200:
+    if least_room(230, 200) != 130 or least_room(90, 180) != 60 or least_room(20, 200) != 20 or least_room(500, 200) != 200 or least_room(112, 89) != 42:
         bad.append("the least potions no longer leave room for loot")
     pilot = (ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
     if "if plan.fair and worth then NightHands.considered(e) end" not in pilot:

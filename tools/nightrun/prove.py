@@ -521,7 +521,8 @@ class Proof:
 
 def p_resupply():
     """Level 14, no potions, gold in the bank and none carried: goes to town, buys enough for the next trip."""
-    how = prepare("Vanguard", level=14, bank=1500, coins=0, drop=POTIONS, pos=None)
+    # a real player's bag, not the Pilot's 294 oz of old gear (2026-12-26: only 8 potions fitted)
+    how = prepare("Vanguard", level=14, bank=1500, coins=0, drop=POTIONS, clear_loot=True, real=True)
     p = Proof("resupply", "Vanguard")
     try:
         st = p.start()
