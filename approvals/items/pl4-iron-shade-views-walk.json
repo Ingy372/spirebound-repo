@@ -3,7 +3,7 @@
   "title": "The Iron Shade: all four views and the walk",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "The Iron Shade you approved, now facing north, south and west as well, and walking, eight steps each way. The helm floats above the empty collar in every view, the fire licks and the lightning flickers from step to step, and all of it moves with the armour. The film shows all four directions at four times size and at game size. Approve to install him?",
   "recommend": "Approve. Weakest points: facing north the lightning is only a spark at one hand, because the body hides the rest; the helm is still large for the body; the armour is dark at game size. Seen on film, not in the game.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/pl4/shade_walk/walk_1x.webp",
     ".local/review/pl4/shade_walk/views.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "this can look a touch cooler. animate the lighting and the neck piece.",
+    "date": "2026-12-26"
+  }
 }

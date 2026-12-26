@@ -21,7 +21,7 @@ T=/root/sbnight
 DB=spirebound_night
 LOGDIR="$W/.local/nightrun"
 mkdir -p "$LOGDIR"
-export MYSQL_HOST=127.0.0.1 MYSQL_USER=spire MYSQL_PASS=spiretest MYSQL_DATABASE=$DB SPIRE_DEV=0 SPIRE_DMGSTAT=1 SPIRE_SHOP_TEST=1
+export MYSQL_HOST=127.0.0.1 MYSQL_USER=spire MYSQL_PASS=spiretest MYSQL_DATABASE=$DB SPIRE_DEV=0 SPIRE_DMGSTAT=1 SPIRE_SHOP_TEST=1 SPIRE_NO_WEEKEND=1
 
 stop() {
   pkill -f "$T/.build/server/canary" 2>/dev/null || true

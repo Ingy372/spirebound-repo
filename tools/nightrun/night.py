@@ -351,6 +351,7 @@ def run(argv):
                 break
             NC.server("start")
             for t in testers:                         # their clients lost the server: restart them, do not wait 15 minutes
+                t.server_back = time.time()
                 t.client.kill()
         time.sleep(30)
     for th in threads:

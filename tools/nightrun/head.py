@@ -268,6 +268,30 @@ def task_for(camp: dict, tasks: list[dict], level: int, cooling: dict, now: floa
     return None
 
 
+def stairs_down(at, points=None):
+    """Pure on `points`: the foot of the nearest staircase that leads down from this upper floor (within 25 tiles)."""
+    feet = [v for k, v in (points or wp()).items() if k.startswith("stairs_") and v[2] == at[2] + 1
+            and max(abs(v[0] - at[0]), abs(v[1] - at[1])) <= 25]
+    return min(feet, key=lambda p: abs(p[0] - at[0]) + abs(p[1] - at[1])) if feet else None
+
+
+def dry_rule(marks: dict, carried) -> dict:
+    """Pure: the leave-the-hunt marks, never above half of what was carried out of town. (Climb of 26 December: both
+    casters could only pay for a few health potions, so their mana potions were under the mark from the first step of
+    every hunt; the client then walked home through the monsters without striking back, and 42 deaths followed.) A
+    kind it carried none of sets no mark: a player without potions fights on and heals with spells."""
+    if carried is None:
+        return marks
+    have = {"health": carried[0], "mana": carried[1]}
+    return {k: min(v, max(1, have[k] // 2)) for k, v in marks.items() if have[k] > 0}
+
+
+def caster_floor(have: int, budget: int, price: int) -> int:
+    """Pure: health potions a caster buys before any mana: up to CASTER_HP_FLOOR, but never more than a third of its
+    money (26 December: 180 gold all went on 4 health potions, and it hunted with no mana)."""
+    return max(0, min(CASTER_HP_FLOOR - have, budget // 3 // price))
+
+
 def money_floor(cls: str, level: int) -> int:
     """Pure: the class's money floor at this level (MONEY_FLOOR)."""
     floor = 0
@@ -617,7 +641,7 @@ class Tester:
             return st
         return self.play(steps, label)
 
-    def to_npc(self, pos, label, name=None):
+    def to_npc(self, pos, label, name=None, again=False):
         """Walk until the NPC is within talking range (2 tiles), as a player stops at a shop counter: the map gets it
         close, then it walks to where it sees the NPC standing."""
         st = self.st
@@ -625,7 +649,11 @@ class Tester:
         steps = PP.walk_steps(here(st), tuple(PP.beside(pos)), fight=True)
         for s_ in steps:
             s_["near"], s_["npc"] = list(pos), name
-        return self.play(steps, label)
+        st = self.play(steps, label)
+        if st and pos[2] == 7 and st.get("z", 7) < 7 and not on_floor2(st) and not again:
+            self.surface()                           # a staircase on the way took it upstairs: down, and on to the shop
+            return self.to_npc(pos, label, name, again=True)
+        return st
 
     def say(self, text, wait=2):
         return self.play([{"do": "say", "text": text}, {"do": "wait", "seconds": wait}], f"say {text}")
@@ -824,6 +852,10 @@ class Tester:
                   phase=self.phase())))
 
     def leave_below(self):
+        """The client's rule for leaving a hunt dry (dry_rule), from what the tester really carried out of town."""
+        return dry_rule(self.leave_marks(), getattr(self, "trip_left", None))
+
+    def leave_marks(self):
         """The hunt step's 'leaveBelow' (client autopilot.lua handlers.hunt): a hunt is left, as a player leaves, when
         its potions are gone; a few are kept for the walk back. Fighters go by health potions, casters by mana."""
         hp, mp = self.want()[0], self.want()[1]
@@ -911,7 +943,7 @@ class Tester:
         # health potions first, enough for two emergencies, then mana, then the rest of the split
         floor_h = 0
         if self.cls in CASTERS:
-            floor_h = max(0, min(CASTER_HP_FLOOR - count(st, HP_POTIONS), budget // each["health potion"],
+            floor_h = max(0, min(caster_floor(count(st, HP_POTIONS), budget, each["health potion"]),
                                  int(max(0, room) // oz(266, 2.7))))
             budget -= floor_h * each["health potion"]
             room -= floor_h * oz(266, 2.7)
@@ -1658,6 +1690,10 @@ class Tester:
             self.play(steps, f"{g['title']} {kind}")
             self.vines(p, steps, f"{g['title']} {kind}")
             self.heard_log()
+            # (run of 24 December: with a full bag the Vanguard picked up 4,876 of the 28,765 gold that dropped) a full
+            # stack of gold becomes one platinum coin between fights, which makes room for the next hundred
+            if count(self.st, 3031) >= 100 and self.st.get("died", 0) == st.get("died", 0):
+                self.change_gold()
             if getattr(self, "task", None):
                 for m in self.messages():
                     mm = re.match(rf"Task: (\d+) of \d+ {re.escape(self.task['monster'])}s", m)
@@ -1711,6 +1747,11 @@ class Tester:
                 r = min(ramps, key=lambda p: abs(p[0] - st["x"]) + abs(p[1] - st["y"]))
                 self.note(f"on a Floor 2 height at {here(st)}: down the ramp at {r}")
                 return self.play(PP.segment_steps("down", r, here(st)), "down a ramp")
+        if not on_floor2(st) and st["z"] < 7:       # (climb of 26 December: 1,612 tries to go UP from The Hearth's
+            down = stairs_down(here(st))             # upper floor, five tester hours) upstairs is not a cave: back down
+            if down:
+                self.note(f"upstairs at {here(st)}: down the stairs at {down}")
+                return self.play(PP.segment_steps("down", down, here(st)), "back downstairs")
         ups = [v for k, v in wp().items() if k.startswith("stairs_") and v[2] == st["z"]]
         if not ups:
             self.wd.trouble(self, "stuck", f"underground at {here(st)} and no known way up")
@@ -1970,7 +2011,8 @@ class Tester:
             try:
                 if not self.client.alive():
                     self.note("starting the client")
-                    self.client.start()
+                    with START_ONE:                  # one client at a time reads the run file (night.py starts them 25 s
+                        self.client.start()          # apart too; after the 06:05 save three started in the same second)
                     self.wd.started(self)
                 if until_level and self.st.get("level", 0) >= until_level and "level 10 weapon" in self.milestones \
                         and any(k.startswith("tier") for k in self.milestones):
@@ -1982,7 +2024,11 @@ class Tester:
             except (NC.ClientGone, NC.ClientStuck) as e:
                 if self.stop_flag.is_set():
                     break                            # the stop button closed it
-                self.failures += 1
+                # (climb of 26 December: the 06:05 server save cost three testers the last three hours) a client lost
+                # to a server restart is not the tester's failure, up to six times
+                saved = time.time() - getattr(self, "server_back", -1e9) < 1800 and getattr(self, "save_fails", 0) < 6
+                self.save_fails = getattr(self, "save_fails", 0) + (1 if saved else 0)
+                self.failures += 0 if saved else 1
                 self.wd.trouble(self, "client", str(e))
                 self.client.kill()
                 if self.failures >= 3:
@@ -1999,6 +2045,9 @@ class Tester:
             self.client.stop()
         except Exception:
             pass
+
+
+START_ONE = threading.Lock()
 
 
 class StopRun(Exception):
@@ -2302,6 +2351,22 @@ def ladder_selftest(text=None) -> bool:
     return ok
 
 
+def dry_selftest() -> bool:
+    """The three faults of the climb of 26 December: hunts left at the first step, no mana bought, lost upstairs."""
+    bad = []
+    if dry_rule({"mana": 20}, (4, 0)) != {} or dry_rule({"mana": 20}, (4, 6)) != {"mana": 3}:
+        bad.append("a hunt entered with few potions is left at its first step again")
+    if dry_rule({"mana": 20}, (10, 70)) != {"mana": 20} or dry_rule({"health": 3}, None) != {"health": 3}:
+        bad.append("a full bag no longer turns home at its mark")
+    if caster_floor(0, 180, 50) != 1 or caster_floor(0, 5000, 50) != CASTER_HP_FLOOR:
+        bad.append("a poor caster spends all its money on health potions")
+    if stairs_down((1244, 1287, 6)) != tuple(wp()["stairs_hearth_up_east"]):
+        bad.append(f"no way down from The Hearth's upper floor: {stairs_down((1244, 1287, 6))}")
+    for b in bad:
+        print("  dry_selftest:", b)
+    return not bad
+
+
 def sharing_selftest() -> bool:
     """(2026-12-25) two lone testers never pick one ground while another fits, and the least potions leave room for loot."""
     bad, a, b = [], dict(id="a"), dict(id="b")
@@ -2323,7 +2388,8 @@ def sharing_selftest() -> bool:
 def keepup_selftest() -> bool:
     """NR11: the real game passes, and a planted new yard gate and a planted new NPC question both fail."""
     ok = (yard_selftest() and question_selftest() and dodge_selftest() and floor2_selftest() and caster_selftest()
-          and ladder_selftest() and reach_selftest() and sharing_selftest())
+          and ladder_selftest() and reach_selftest() and sharing_selftest()
+          and dry_selftest())
     print("nightrun Long Reach selftest: planting a giver who stands in Highrest (must be caught)...")
     real_q = (ROOT / "server/data-spirebound/lib/spirebound/quests.lua").read_text(encoding="utf-8")
     if reach_selftest(real_q.replace('true, 4, 35, 2, "Bounty Warden Cass"', 'true, 4, 35, 2, "Scout Lowen"', 1)):

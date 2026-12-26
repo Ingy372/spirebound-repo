@@ -3,7 +3,7 @@
   "title": "The Deep Sentinel: all four views and the walk",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "The Deep Sentinel you approved, now facing north, south and west as well, and walking, eight steps each way. The crystals and the lamp eye move with his head and shoulders, and the pillar swings in his fist as the arm swings. The film shows all four directions at four times size and at game size. Approve to install him?",
   "recommend": "Approve. Weakest points: facing south the pillar hangs at his side and is hard to tell from his stone arm; facing north there is no eye to see; the loose crystal on his far arm is gone because it could not stay on the arm through the walk. Seen on film, not in the game.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/pl4/deep_walk/walk_1x.webp",
     ".local/review/pl4/deep_walk/views.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "looks cool but the thing in its hand needs to look like hes grasping it. also its not in the south drawing at all.",
+    "date": "2026-12-26"
+  }
 }

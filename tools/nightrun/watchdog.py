@@ -105,6 +105,11 @@ class Watchdog:
         # (a walk cut short by a teleport, e.g. winning the Proving, ends on another floor: not stuck)
         stuck = [ln for ln in stuck if not (re.search(r"reach \(\d+, \d+, (\d+)\)", ln)
                                             and int(re.search(r"reach \(\d+, \d+, (\d+)\)", ln).group(1)) != st.get("z"))]
+        # (the Proving's glowing stone puts whoever steps on it in the boss's pit, on the same floor)
+        if stuck and label == "onto the glowing stone":
+            m = re.search(r"STUCK at \((\d+), (\d+), \d+\) trying to reach \((\d+), (\d+),", stuck[-1])
+            if m and max(abs(int(m[1]) - int(m[3])), abs(int(m[2]) - int(m[4]))) > 6:
+                stuck = []
         if stuck:
             self.trouble(tester, "stuck", f"{label}: {stuck[-1].strip()}", st)
         # death

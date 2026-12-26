@@ -29,6 +29,9 @@ function SpireEvents.weekendBonus(wday, weekNumber)
 end
 
 function SpireEvents.currentWeekend()
+	if os.getenv("SPIRE_NO_WEEKEND") == "1" then
+		return nil -- the night server only (tools/nightrun/sbnight.sh): double loot would spoil its gold figures
+	end
 	local t = os.date("*t")
 	return SpireEvents.weekendBonus(t.wday, tonumber(os.date("%W")))
 end

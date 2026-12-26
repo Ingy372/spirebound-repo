@@ -3,12 +3,16 @@
   "title": "The Hornguard, human-sized soldier, facing east (one picture)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this the Hornguard? A garrison soldier the size of a player: bronze horned helm, bronze breastplate, ox-red shield and cloth, a mace held up in his fist. Weakest points: he is small, so at game size the helm's eye-slit is only a dark notch and which way he faces is not obvious; the shield covers his shield arm completely; the breastplate and weapon arm are one bronze area with little modelling; the horns are large for his body. A fresh helper who had never seen him called him 'a warrior in a horned helmet, holding a shield and a mace' but was unsure of his arms and facing. Only this one picture exists; the other views and the walk follow your yes.",
   "recommend": "Approve if he reads as a soldier at a glance; say what to change otherwise",
   "old": [],
   "new": [
     ".local/review/hl9/east_human/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "this needs a total rework. scrap everything we have and draw it fresh with a different concept.",
+    "date": "2026-12-26"
+  }
 }

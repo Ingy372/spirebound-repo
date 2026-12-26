@@ -3,7 +3,7 @@
   "title": "Ironpurse: all four views and the walk",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Ironpurse with the axe, as you approved, now facing north, south and west as well, and walking, eight steps each way. The strongbox stays strapped to his back (from behind you see it whole; from the front it shows over his shoulder) and the axe stays in his fist. The film shows all four directions at four times size and at game size. Approve to install him?",
   "recommend": "Approve. Weakest points: facing south the box is a wedge behind his head and reads less clearly as a chest; facing west the axe head sits close to his face. Seen on film, not in the game.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/pl4/purse_walk/walk_1x.webp",
     ".local/review/pl4/purse_walk/views.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "the shovel (i know you said axe but it looks more like a shovel. turn it into a battle axe) is not in any hand. it needs to be decided if its one handed or two. also the strong box needs to be secured in the same position across all 4 drawings.",
+    "date": "2026-12-26"
+  }
 }

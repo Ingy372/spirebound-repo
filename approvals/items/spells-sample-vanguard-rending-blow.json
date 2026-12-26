@@ -3,7 +3,7 @@
   "title": "Vanguard sample: Rending Blow",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "A sample by Claude Fable 5.2 so you can judge the hand before the rest of the class is drawn. The real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game. You called the Vanguard's strikes 'a gray slash or a red and gray slash'. This one is not an arc: a serrated steel edge with four long fangs is dragged down across the target, and it leaves three ragged wounds that hang open and drip. The red on the ground by the Vanguard is blood from the monster hitting him. Is this the right direction for the Vanguard?",
   "recommend": "Weakest point: the serrated edge reads a little like a saw blade, and it is still steel and red, the colours you are tired of; the shape is what is new. The wounds are three plain red strokes.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/f1_samples/1 Rending Blow (Vanguard 9) - today and new.webp",
     ".local/review/f1_samples/2 Rending Blow (Vanguard 9) - new, slow.webp",
     ".local/review/f1_samples/3 Rending Blow (Vanguard 9) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "the animation is a little strange. it almost looks like a crown is being dropped on the target.",
+    "date": "2026-12-26"
+  }
 }
