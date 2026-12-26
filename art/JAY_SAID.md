@@ -331,3 +331,14 @@ Premium shop (rules for everything sold)
 - [ ] Gold aura: "try again on this, dont have words but it looks off."
 - [ ] Firefly aura: "this looks like bugs. i know they are fireflies but it doesnt give any wonderous feel. instead it makes me feel like my character is poisoned, sick, or stinks."
 - [ ] Ember aura: "needs to rise a little higher and the fire looks lame."
+
+Walks and once-a-season monsters (same afternoon)
+- [x] Approved: the Horned Grazer's views and walk, the grulla pony, the Heron King.
+- [ ] Hornwater Steer's walk: "the nose is cut off on the walk for facing east. the neck is moving in a different rhythm than the body and it makes it looks broken."
+- [ ] Chime Hart's walk: "this one is out of sync too. it looks broken when it walks."
+- [ ] Crowned Calf: "the fluffy spikes on its back make it look unridable. im sure that will be going through the player when mounted."
+- [ ] The Watchman: "i like it a lot, but make sure it looks like it belongs in the game."
+- [ ] The Walking Cairn: "looks ok but looks like its from a different game."
+- [ ] Thimble: "make thimbles hat on its head. also more detail. it looks drawn kinda."
+- [ ] Mattock: "not bad but needs to be detailed more. having a hard time telling which way its head is facing and what the pack is."
+- [ ] The Glass Fox: "doesnt match the rest of the game. i love the idea though."
