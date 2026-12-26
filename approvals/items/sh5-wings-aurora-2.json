@@ -1,0 +1,17 @@
+{
+  "id": "sh5-wings-aurora-2",
+  "title": "Shop wings: Aurora, now joined to the back from every side (east loop, and one still each of north, south and west)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Your words: 'they need to be at the players back at all times though. its slightly off. this color is what i was going for. lets cut the heavy sparkle fall'. Same colours and blades. Both wings now grow from one spot between the shoulder blades and stay fixed to it while they beat. The second picture shows where they join from the other three sides: facing south they are behind him, facing north they lie over his back. The falling sparkles are gone entirely, so the ground is free for a trail or footprints. Entirely our own work. Are they on his back now?",
+  "recommend": "Yes. Weakest point: facing north and south the two wings spread wide and level, which is right for the view but hides most of his shoulders; and no walk is drawn yet, so how they ride while he moves is still to come.",
+  "old": [],
+  "new": [
+    "art/shop/out/wings_aurora/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/wings_aurora/views.png",
+    "art/shop/out/wings_aurora/sheet.png"
+  ]
+}

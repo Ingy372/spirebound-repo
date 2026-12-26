@@ -209,10 +209,14 @@ def barding(f=0):
         gx = 6 + f * 13
         for y, x in zip(*np.nonzero(plates & p.body)):
             d = (x + (y - 30) * 0.6) - gx
-            if -1 <= d <= 0:
-                p.a[y, x] = (255, 255, 255, 255)
+            if -1 <= d <= 0:                                              # two tones up at its heart, one beside it: never white
+                cur = tuple(int(v) for v in p.a[y, x])
+                if cur in steel:
+                    p.a[y, x] = steel[min(steel.index(cur) + 2, len(steel) - 1)]
             elif -2 <= d <= 1:
-                p.a[y, x] = steel[4]
+                cur = tuple(int(v) for v in p.a[y, x])
+                if cur in steel:
+                    p.a[y, x] = steel[min(steel.index(cur) + 1, len(steel) - 1)]
     return p.a
 
 
@@ -247,9 +251,21 @@ def festival(f=0):
             p.a[y, x] = white[2]
     m = p.cloth([(32, 37), (46, 40), (46, 42), (32, 39)], green)          # a green collar with a gold bell
     p.dot(41, 42, GOLD[4], True); p.dot(41, 43, GOLD[3], True); p.dot(42, 43, GOLD[2], True)
-    p.line([(47, 19), (55, 23)], green[2])                                # a green halter with a red noseband
-    p.line([(55, 22), (55, 27)], red[2])
-    p.free({(46, 13): red[3], (47, 13): red[2], (46, 14): green[3], (47, 14): green[2], (45, 14): green[3]})   # holly by the ear
+    p.line([(57, 24), (57, 27)], red[2])                                  # a red noseband, well clear of the eye
+    hat = {}                                                              # a santa hat on the poll, behind the ear: white trim, red cone flopping back, a bobble
+    for y, (x0, x1) in {15: (41, 45), 14: (40, 45), 13: (39, 44), 12: (38, 43), 11: (37, 41), 10: (36, 39)}.items():
+        for x in range(x0, x1 + 1):
+            hat[(x, y)] = red[4] if x == x0 else red[3] if x < x0 + 3 else red[2] if x < x1 else red[1]
+    for x in range(42, 46):
+        hat[(x, 16)] = white[4]
+    for x in range(41, 46):
+        hat[(x, 17)] = white[3] if x > 41 else white[2]
+    hat[(41, 16)] = white[3]
+    bob = (0, 0, 1, 1, 1, 0, 0, 0)[f % 8]                                 # the bobble bounces
+    hat[(35, 11 + bob)] = red[2]; hat[(35, 10 + bob)] = red[3]
+    for dx, dy, t in ((0, 0, 4), (1, 0, 4), (2, 0, 3), (0, 1, 4), (1, 1, 3), (2, 1, 2), (0, 2, 3), (1, 2, 2), (2, 2, 2)):
+        hat[(32 + dx, 11 + bob + dy)] = white[t]
+    p.free(hat)
     def swag(x0, y0, x1, y1, sag, step=3):
         pts = []
         n = max(abs(x1 - x0), 1)
@@ -258,7 +274,7 @@ def festival(f=0):
             pts.append((round(x0 + (x1 - x0) * t), round(y0 + (y1 - y0) * t + sag * 4 * t * (1 - t))))
         return pts
 
-    runs = [swag(46, 19, 36, 33, 0), swag(34, 32, 24, 32, 3), swag(24, 32, 14, 32, 3), swag(13, 32, 7, 43, 0),
+    runs = [swag(44, 20, 36, 33, 0), swag(34, 32, 24, 32, 3), swag(24, 32, 14, 32, 3), swag(13, 32, 7, 43, 0),
             swag(31, 40, 23, 40, 3), swag(23, 40, 15, 40, 3)]
     i = 0
     for pts in runs:                                                      # the wire first, then a bulb every third pixel
@@ -271,10 +287,11 @@ def festival(f=0):
             i += 1
     tail = {(3, 40): red[2], (2, 41): red[3], (3, 41): white[3], (2, 42): white[4], (1, 43): red[3], (3, 43): white[3], (2, 44): red[2]}
     p.free(tail)                                                          # a red and white ribbon on the tail
+    p.a[20:25, 51:57] = p.base[20:25, 51:57]                              # the eye is the approved pony's own, pixel for pixel (Jay: "make the eyes normal")
     return p.a
 
 
-SETS = {"parade": ("Parade tack, the flag flying", parade, 110), "barding": ("War barding, steel glinting", barding, 120),
+SETS = {"parade": ("Parade tack, the flag flying", parade, 110), "barding": ("War barding, a glint now and then", barding, 110),
         "festival": ("Midwinter lights", festival, 160)}
 
 if __name__ == "__main__":
@@ -283,6 +300,8 @@ if __name__ == "__main__":
         if len(sys.argv) > 1 and key not in sys.argv[1:]:
             continue
         frames = [fn(f) for f in range(8)]
+        if key == "barding":            # the glint crosses in five frames, then ONE still frame is held: 15 to 20 seconds in the game
+            frames, ms = frames[:5] + [fn(7)], [ms] * 5 + [4000]      # (shortened to 4 seconds in this picture)
         d = M.write(f"tack_{key}", frames, f"Fell Pony tack: {title}", ms)
         Image.fromarray(frames[0]).save(d / "E_0.png")
         print("wrote", d)

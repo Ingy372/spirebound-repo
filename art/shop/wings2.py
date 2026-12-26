@@ -5,7 +5,9 @@ doesnt feel premium or special enough"): a big silhouette and live light. One pa
   python art/shop/wings2.py      art/shop/out/wings_aurora/{f_NN.png, film.png, sheet.png}
 
 Aurora wings: seven long blades of light a side, taller than the wearer, that open and close slowly while colour
-runs through them from root to tip (ice blue, violet, rose), tips that flare, and motes of light that fall away.
+runs through them from root to tip (ice blue, violet, rose) and tips that flare. Each wing is fixed by its root to one
+pixel of the wearer's back in every frame and every direction (Jay, 2026-12-26: "they need to be at the players back at
+all times"), and nothing falls from them: the ground belongs to a trail or footprints ("lets cut the heavy sparkle fall").
 Drawn from nothing; staged on grey behind our Vanguard, not filmed in the game.
 """
 from __future__ import annotations
@@ -41,62 +43,95 @@ def shade(c, k):
     return tuple(int(max(0, min(255, v * k))) for v in c[:3]) + (255,)
 
 
-def wing(lay, root, f, far=False):
-    """A raised wing: an arm of light standing up from the shoulder, long blades at its end and shorter ones hanging
-    back from it toward the body; the whole wing lifts and settles and its blades spread and close."""
+def wing(lay, root, f, far=False, flip=1, base=30.0, hang=82.0):
+    """One wing, fixed by its root to one pixel of the wearer's back. A short arm of light stands out from the root;
+    the blades fan from along it, the inner ones hanging back and down, the outer ones standing; the wing lifts and
+    settles on the root and its blades spread and close. flip = -1 draws the wing to the right instead of the left."""
     beat = math.sin(2 * math.pi * f / N)
-    arm_a = math.radians((66 if not far else 88) + 9 * beat)
-    reach = 21 if not far else 18
-    ax, ay = -math.cos(arm_a), -math.sin(arm_a)
+    arm_a = math.radians(base + 8 * beat)
+    reach = 9 if not far else 8
+    ax, ay = -math.cos(arm_a) * flip, -math.sin(arm_a)
     n = 8
-    order = list(range(n))
-    for i in order:                                              # i = 0 by the body, n - 1 at the wing's end
+    for i in range(n):                                           # i = 0 by the body, n - 1 at the wing's end
         t = i / (n - 1)
-        base = (root[0] + ax * reach * t, root[1] + ay * reach * t)
-        a = arm_a - math.radians((104 - 92 * t) * (0.86 + 0.14 * beat))     # inner blades hang back and down, outer ones stand
-        L = (15 + 21 * t ** 0.8) * (0.85 if far else 1.0)
-        dx, dy = -math.cos(a), -math.sin(a)
+        b0 = (root[0] + ax * reach * t, root[1] + ay * reach * t)
+        a = arm_a - math.radians((hang - (hang - 10) * t) * (0.88 + 0.12 * beat))
+        L = (14 + 22 * t ** 0.8) * (0.85 if far else 1.0)
+        dx, dy = -math.cos(a) * flip, -math.sin(a)
         px, py = -dy, dx
-        tip = (base[0] + dx * L, base[1] + dy * L)
-        mid = (base[0] + dx * L * 0.4, base[1] + dy * L * 0.4)
+        tip = (b0[0] + dx * L, b0[1] + dy * L)
+        mid = (b0[0] + dx * L * 0.4, b0[1] + dy * L * 0.4)
         w = 3.2 if not far else 2.6
         col = hue(i / 10.0 - f / N + (0.35 if far else 0))
         if far:
             col = shade(col, 0.6)
-        lay.poly([base, (mid[0] + px * w, mid[1] + py * w), tip, (mid[0] - px * w, mid[1] - py * w)], col)
-        lay.poly([base, (mid[0] - px * w, mid[1] - py * w), tip], shade(col, 0.72))                # the shaded half of each blade
-        lay.line([(base[0] + dx * 2, base[1] + dy * 2), (base[0] + dx * L * 0.8, base[1] + dy * L * 0.8)], shade(col, 1.5) if far else (255, 255, 255, 255), 1)
+        lay.poly([b0, (mid[0] + px * w, mid[1] + py * w), tip, (mid[0] - px * w, mid[1] - py * w)], col)
+        lay.poly([b0, (mid[0] - px * w * flip, mid[1] - py * w * flip), tip], shade(col, 0.72))    # the shaded half of each blade
+        lay.line([(b0[0] + dx * 2, b0[1] + dy * 2), (b0[0] + dx * L * 0.8, b0[1] + dy * L * 0.8)], shade(col, 1.5) if far else (255, 255, 255, 255), 1)
         if not far and (i + f) % 4 == 0 and i > 2:
-            X.star(lay, tip[0], tip[1], 3, [None, None, col, shade(col, 1.3), (255, 255, 255, 255)])
+            X.star(lay, tip[0], tip[1], 2, [None, None, col, shade(col, 1.3), (255, 255, 255, 255)])
     lay.line([root, (root[0] + ax * reach, root[1] + ay * reach)], (236, 250, 255, 255) if not far else (150, 170, 220, 255), 3)   # the arm
 
 
+W_, H_, OX, OY = 164, 108, 50, 44
+# Where the wings join the Vanguard's back in each view (pixels of his own 64 x 64 frame), and how they lie:
+#   east and west: seen from the side, both wings sweep back from one place on the back, the far one behind the near;
+#   south: he faces us, so the wings are behind the body, one each side of the shoulders;
+#   north: we see his back, so the wings lie over it, meeting at the spine between the shoulder blades.
+ROOTS = {
+    "E": dict(near=((35, 45), 1, 24), far=((35, 43), 1, 52), front=False),
+    "W": dict(near=((48, 43), -1, 24), far=((47, 41), -1, 52), front=False),
+    "S": dict(near=((32, 42), 1, 40), far=((42, 41), -1, 40), front=False, pair=True),
+    "N": dict(near=((36, 46), 1, 34), far=((40, 45), -1, 34), front=True, pair=True),
+}
+
+
+def view(v, f):
+    """(the wings alone, the wings on the Vanguard) for one direction and one frame of the beat."""
+    r = ROOTS[v]
+    man = np.zeros((H_, W_, 4), np.uint8)
+    man[OY:OY + 64, OX:OX + 64] = np.array(Image.open(X.VAN / f"{v}_0.png").convert("RGBA"))
+    a, b = F.Layer(W_, H_), F.Layer(W_, H_)
+    (xy, flip, base) = r["far"]
+    wing(a, (OX + xy[0], OY + xy[1]), f, far=not r.get("pair"), flip=flip, base=base)
+    (xy, flip, base) = r["near"]
+    wing(b, (OX + xy[0], OY + xy[1]), f, flip=flip, base=base)
+    wings = F.over(a.rim(RIM).a, b.rim(RIM).a)
+    return wings, (F.over(man, wings) if r["front"] else F.over(wings, man))
+
+
 def aurora():
-    st = X.Stage(116, 108, 48, 44)
-    root = (st.ox + 37, st.oy + 43)
-    rnd = random.Random(14)
-    motes = [(rnd.uniform(-40, 4), rnd.uniform(-44, 0), rnd.uniform(0, 1), rnd.random()) for _ in range(12)]
-    frames, alone = [], []
-    for f in range(N):
-        farl, near, front = st.layer(), st.layer(), st.layer()
-        wing(farl, (root[0] + 9, root[1] - 4), f, far=True)
-        wing(near, root, f)
-        for (dx, dy, u0, hv) in motes:                            # motes of light fall away from the blades
-            u = (u0 + f / N) % 1.0
-            x, y = root[0] + dx - 3 * u, root[1] + dy + u * 30
-            c = hue(hv + f / N)
-            near.px(x, y, (255, 255, 255, 255) if u < 0.3 else c)
-            if u < 0.5:
-                near.px(x, y - 1, c)
-        back = F.over(farl.rim(RIM).a, near.rim(RIM).a)
-        frames.append(F.over(back, st.man()))
-        alone.append(back)
     d = M.OUT / "wings_aurora"
     d.mkdir(parents=True, exist_ok=True)
-    for i, a in enumerate(alone):
-        Image.fromarray(a).save(d / f"f_{i:02d}.png")
-    M.film(frames, d / "film.png", 110, z=3, title="Aurora wings (staged on grey)")
-    M.strip(frames, d / "sheet.png", z=1, title="Aurora wings")
+    for old in d.glob("f_*.png"):
+        old.unlink()
+    frames = []
+    for f in range(N):
+        wings, staged = view("E", f)
+        Image.fromarray(wings[:, :118]).save(d / f"f_{f:02d}.png")
+        frames.append(np.ascontiguousarray(staged[:, :118]))
+    M.film(frames, d / "film.png", 110, z=3, title="Aurora wings, facing east (staged on grey)")
+    M.strip(frames, d / "sheet.png", z=1, title="Aurora wings, facing east")
+    # one still each of north, south and west: game size, then three times
+    z = 3
+    crop = {"N": (10, 10, 150, 108), "S": (10, 10, 150, 108), "W": (40, 10, 164, 108)}
+    tiles = []
+    for v in "NSW":
+        _, st = view(v, 3)
+        im = Image.new("RGBA", (W_, H_), M.GREY)
+        im.alpha_composite(Image.fromarray(st))
+        tiles.append((v, im.crop(crop[v])))
+    wd = sum(t.width * z + t.width + 30 for _, t in tiles) + 12
+    sh = Image.new("RGBA", (wd, 30 + 98 * z + 12), M.PANEL)
+    from PIL import ImageDraw
+    dr = ImageDraw.Draw(sh)
+    x = 12
+    for v, t in tiles:
+        dr.text((x, 8), {"N": "facing north (his back to us: the wings lie over it)", "S": "facing south (the wings are behind him)", "W": "facing west"}[v] + "  - game size, then large", fill=(235, 235, 235, 255))
+        sh.paste(t, (x, 30))
+        sh.paste(t.resize((t.width * z, t.height * z), Image.NEAREST), (x + t.width + 10, 30))
+        x += t.width * z + t.width + 30
+    sh.save(d / "views.png")
     return d
 
 

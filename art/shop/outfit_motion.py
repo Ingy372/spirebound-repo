@@ -185,13 +185,15 @@ def snowman_suit():
     yy, xx = np.indices(base.shape[:2])
     scarf = (base[..., 3] > 0) & (r > 110) & (g < 120) & (b < 120) & (r - g > 60) & (xx < 40) & (yy > 40)
     rnd = random.Random(11)
-    flakes = [(rnd.uniform(30, 60), rnd.uniform(0, 1), rnd.uniform(0, 6.3), 1) for _ in range(6)]
+    flakes = [(rnd.uniform(26, 50), rnd.uniform(0, 1), rnd.uniform(0, 6.3), 1) for _ in range(6)]
     frames = []
     for f in range(N):
         a = sway(base, scarf, f, 2.0, "y", wave=4.0, axis="x", anchor=40)      # the scarf's tail flaps
         for (x0, u0, ph, big) in flakes:                          # he sheds snow as he goes
             u = (u0 + f / N) % 1.0
-            x, y = round(x0 - 6 * u + 1.5 * math.sin(ph + u * 6)), round(14 + u * 46)
+            x, y = round(x0 - 4 * u + 1.5 * math.sin(ph + u * 6)), round(14 + u * 26)     # snow stays on or above him: none reaches the ground,
+            if u > 0.8 and (x + y) % 2:                                                    # which belongs to a trail or footprints
+                continue
             if 0 <= x < 63 and 0 <= y < 63 and a[y, x, 3] == 0:
                 M.put(a, x, y, WHITE)
                 if big and a[y, x + 1, 3] == 0 and a[y + 1, x, 3] == 0:
