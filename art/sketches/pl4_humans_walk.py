@@ -28,7 +28,7 @@ sys.path.insert(0, str(HERE.parent / "workbench"))
 from pl4_cousins_finish import LINE, spike  # noqa: E402
 from pl4_drowned_east import inside, tone  # noqa: E402
 from pl4_drowned_walk import publish, sh  # noqa: E402
-from pl4_samples import BLACK, VIO, COAT, WHITE, WOOD, IRON, human  # noqa: E402
+from pl4_samples import BLACK, VIO, COAT, WHITE, WOOD, IRON, MAROON, HAIRD, LEATH, human  # noqa: E402
 from pl4_vault_giant import _gray, ride  # noqa: E402
 
 _LOOK = {}
@@ -220,7 +220,83 @@ def teodric(view, step=0):
     return a
 
 
-WHO = {"shade": ("The Iron Shade", shade, "samples/shade/E_0.png"), "teodric": ("Patrolman Teodric", teodric, "samples/teodric/E_0.png")}
+# ---------------------------------------------------------------- Ironpurse
+PURSE = {
+    "E": dict(box=[(21, 36), (30, 26), (37, 32), (28, 42)], front=True, rag=(30, 40, 37, lambda i: -(i // 4)), lock=[(29, 34), (30, 33)],
+              straps=[((36, 42), (48, 49)), ((34, 46), (44, 53))], buckle=[(42, 46), (43, 47)],
+              haft=[(47, 49), (51, 44), (55, 38)], blade=[(53, 36), (57, 33), (61, 36), (61, 41), (58, 42), (56, 39)], edge=(61, 36, 42)),
+    "S": dict(box=[(28, 31), (42, 25), (47, 33), (33, 39)], front=True, rag=(33, 43, 35, lambda i: 0), lock=[(38, 30), (39, 30)],
+              straps=[((40, 46), (50, 50)), ((38, 49), (48, 54))], buckle=[(45, 48), (46, 49)],
+              haft=[(54, 46), (56, 40), (57, 34)], blade=[(55, 32), (58, 29), (61, 32), (61, 37), (59, 38), (57, 35)], edge=(61, 32, 38)),
+    "N": dict(box=[(38, 41), (48, 37), (54, 46), (44, 50)], front=False, rag=(31, 41, 36, lambda i: 0), lock=[],
+              straps=[], buckle=[],
+              haft=[(53, 50), (56, 44), (58, 39)], blade=[(56, 37), (59, 34), (61, 37), (61, 42), (59, 42), (58, 40)], edge=(61, 37, 43)),
+    "W": dict(box=[(45, 31), (55, 36), (52, 45), (42, 40)], front=False, rag=(33, 43, 37, lambda i: 0), lock=[(49, 37), (50, 38)],
+              straps=[((36, 46), (46, 52))], buckle=[(41, 49)],
+              haft=[(41, 53), (37, 47), (34, 41)], blade=[(36, 39), (32, 36), (28, 39), (28, 44), (31, 45), (33, 42)], edge=(28, 39, 45)),
+}
+
+
+def purse(view, step=0):
+    V = PURSE[view]
+    w = base(129, view, step)
+    a = w.copy()
+    kind, lum = read(w)
+    paint(a, kind, lum, {"cloth": (MAROON, 0, 4), "hair": (HAIRD, 0, 3), "leath": (LEATH, 0, 3), "metal": (IRON, 0, 3)}, ("purse", view), step)
+    dx, dy = body_off(129, view, step, w)
+    hd = body_off(129, view, step, w, (37, 39))
+    POS["purse", view, step] = (dx, dy)
+    before = a.copy()
+    B = [(p[0] + dx, p[1] + dy) for p in V["box"]]
+    L1 = ((B[1][0] - B[0][0]) ** 2 + (B[1][1] - B[0][1]) ** 2) ** 0.5
+    L2 = ((B[2][0] - B[1][0]) ** 2 + (B[2][1] - B[1][1]) ** 2) ** 0.5
+    ax, ay = (B[1][0] - B[0][0]) / L1, (B[1][1] - B[0][1]) / L1
+    bx, by = (B[2][0] - B[1][0]) / L2, (B[2][1] - B[1][1]) / L2
+    for y in range(64):
+        for x in range(64):
+            if not inside(B, x + .5, y + .5):
+                continue
+            if V["front"] and before[y, x, 3] and kind[y, x] in ("hair", "skin", "line") and y - hd[1] <= 46:
+                continue                                             # his head stays in front of the box
+            t = ((x - B[0][0]) * ax + (y - B[0][1]) * ay) / L1
+            u = ((x - B[1][0]) * bx + (y - B[1][1]) * by) / L2
+            if abs(t - 0.2) < 0.07 or abs(t - 0.8) < 0.07 or u < 0.08 or u > 0.92:
+                a[y, x] = (*tone(IRON, 0.75 - u * 0.5, 1, 5), 255)   # the iron bands and edges
+            else:
+                a[y, x] = (*tone(WOOD, 0.9 - u * 0.75 - (0.2 if int(u * 11) % 3 == 0 else 0), 0, 3), 255)
+    for i, (x, y) in enumerate(V["lock"]):
+        a[y + dy, x + dx, :3] = (240, 200, 90)
+    x0, x1, ry, tilt = V["rag"]
+    for x in range(x0, x1 + 1):                                      # a red rag round his brow
+        yy, xx = ry + tilt(x - x0) + hd[1], x + hd[0]
+        if a[yy, xx, 3] and kind[yy, xx] == "hair" and not inside(B, xx + .5, yy + .5) or (V["front"] and a[yy, xx, 3] and kind[yy, xx] == "hair"):
+            a[yy, xx, :3] = (170, 40, 34)
+    for (sx0, sy0), (sx1, sy1) in V["straps"]:                       # leather straps hold the box tight
+        n = sx1 - sx0
+        for i in range(n + 1):
+            x, y = sx0 + i + dx, round(sy0 + (sy1 - sy0) * i / n) + dy
+            if a[y, x, 3] and kind[y, x] in ("cloth", "leath"):
+                a[y, x, :3] = WOOD[3]
+                if a[y + 1, x, 3] and kind[y + 1, x] in ("cloth", "leath"):
+                    a[y + 1, x, :3] = WOOD[0]
+    for x, y in V["buckle"]:
+        a[y + dy, x + dx, :3] = (240, 200, 90)
+    spike(a, sh(V["haft"], (dx, dy)), 2.2, 2.2, (WOOD[3], WOOD[2], WOOD[0]))
+    BL = [(min(62, max(1, p[0] + dx)), p[1] + dy) for p in V["blade"]]
+    bx0 = min(p[0] for p in BL)
+    for y in range(64):
+        for x in range(64):
+            if inside(BL, x + .5, y + .5):
+                a[y, x] = (*tone(IRON, 0.35 + abs(x - (bx0 if V["edge"][0] > 40 else bx0 + 8)) * .08 - (y - BL[1][1]) * .03, 2, 5), 255)
+    ex, ey0, ey1 = V["edge"]
+    for y in range(ey0, ey1):
+        if a[y + dy, min(62, max(1, ex + dx)), 3]:
+            a[y + dy, min(62, max(1, ex + dx)), :3] = IRON[5]        # the edge
+    rim(a, before)
+    return a
+
+
+WHO = {"purse": ("Ironpurse", purse, "samples/purse/E_0.png"), "shade": ("The Iron Shade", shade, "samples/shade/E_0.png"), "teodric": ("Patrolman Teodric", teodric, "samples/teodric/E_0.png")}
 
 
 def main(names):
