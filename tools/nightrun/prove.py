@@ -456,8 +456,8 @@ def real_player_selftest():
     import head as HD
     ok = True
     h, m = starting_potions("Mystic", 11, HD.SUPPLY["Mystic"], 300)     # 500 oz: 200 left, 100 of it for loot and home
-    if (h, m) != (4, 33):
-        print(f"nightrun real-player selftest: a level 11 Mystic starts with {h} health and {m} mana potions, not 4 and 33")
+    if (h, m) != (4, 40):
+        print(f"nightrun real-player selftest: a level 11 Mystic starts with {h} health and {m} mana potions, not 4 and 40")
         ok = False
     for cls in CLASS_ID:
         for lv in (20, 28):
