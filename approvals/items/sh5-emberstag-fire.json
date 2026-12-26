@@ -1,0 +1,16 @@
+{
+  "id": "sh5-emberstag-fire",
+  "title": "The Emberstag with small moving fire on its antlers (east, short loop)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You said: 'LOVE IT nice job. make its horns with small moving fire.' Seven small flames now stand on the antler tips; each one stretches, leans and lets go a spark on its own beat, and the ember on the brow swells and fades. The stag itself is the frame you approved, untouched. The moving picture shows game size first, then large. Is this the fire?",
+  "recommend": "Yes. Weakest point: with every tip alight the flames cover much of the upper rack, so the antlers' branching is harder to see than in the still picture; I can light fewer tips if you want more horn showing.",
+  "old": [],
+  "new": [
+    "art/shop/out/emberstag/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/emberstag/sheet.png"
+  ]
+}

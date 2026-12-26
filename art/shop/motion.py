@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Live motion for the Spire Shop's pieces (roadmap SH5; Jay, 2026-12-26: "all premium skins should have something
+moving or flashing. lights that rise in brightness and fall, or physical motion for attracting attention").
+
+A premium sample is one direction (east) with its short motion loop. This file holds what the loops share: the
+looping picture Jay sees (game size first, then large), the frame strip, and small live fire.
+
+  python art/shop/motion.py emberstag      art/shop/out/emberstag/{f_NN.png, film.png, sheet.png}
+
+Every pixel is ours: nothing here reads a Tibia picture.
+"""
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).parent))
+import shopkit as K  # noqa: E402
+
+OUT = ROOT / "art" / "shop" / "out"
+GREY = (128, 128, 128, 255)
+PANEL = (44, 44, 50, 255)
+FIRE = [(255, 246, 200, 255), (255, 210, 92, 255), (244, 136, 32, 255), (198, 56, 22, 255), (116, 24, 14, 255)]
+HEIGHT = [3, 4, 5, 4, 3, 5, 4, 3]
+LEAN = [0, 1, 1, 0, -1, -1, 0, 0]
+
+
+def put(a, x, y, c):
+    if 0 <= x < a.shape[1] and 0 <= y < a.shape[0]:
+        a[y, x] = c
+
+
+def flame(a, x, y, f, seed=0, big=0, pal=FIRE):
+    """A small live flame standing on (x, y): a white-hot foot, a yellow heart, orange body, a red tongue that leans
+    and stretches frame by frame, and now and then a spark let go above it."""
+    p = (f + seed * 3) % 8
+    h = HEIGHT[p] + big
+    for k in range(h):
+        lean = round(LEAN[p] * k / max(1, h - 1))
+        if k == 0:
+            row = [(-1, pal[2]), (0, pal[0]), (1, pal[2])]
+        elif k == 1:
+            row = [(-1, pal[2]), (0, pal[1]), (1, pal[3])] if h > 3 else [(0, pal[1]), (1, pal[2])]
+        elif k < h - 1:
+            row = [(0, pal[1] if k == 2 and h > 4 else pal[2]), (1 if LEAN[p] >= 0 else -1, pal[3])]
+        else:
+            row = [(0, pal[3])]
+        for dx, c in row:
+            put(a, x + dx + lean, y - k, c)
+    if p in (2, 5):
+        put(a, x + LEAN[p] * 2, y - h - 1, pal[2] if p == 2 else pal[3])
+    if p == 3:
+        put(a, x + 1, y - h - 2, pal[4])
+
+
+def film(frames, path, ms=100, z=4, title=""):
+    """The looping picture: game size at the left (as a player sees it), twice game size, and large."""
+    h, w = frames[0].shape[:2]
+    W, H = 12 + w + 12 + 2 * w + 12 + z * w + 12, 26 + z * h + 12
+    out = []
+    for a in frames:
+        im = Image.new("RGBA", (W, H), PANEL)
+        d = ImageDraw.Draw(im)
+        d.text((12, 6), (title + "   " if title else "") + "game size  |  twice  |  large", fill=(235, 235, 235, 255))
+        x = 12
+        for s in (1, 2, z):
+            tile = Image.new("RGBA", (w * s, h * s), GREY)
+            tile.alpha_composite(Image.fromarray(a).resize((w * s, h * s), Image.NEAREST))
+            im.alpha_composite(tile, (x, 26))
+            x += w * s + 12
+        out.append(im)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out[0].save(path, save_all=True, append_images=out[1:], duration=ms, loop=0, disposal=1)
+
+
+def strip(frames, path, z=2, title=""):
+    h, w = frames[0].shape[:2]
+    n = len(frames)
+    per = min(n, 8)
+    rows = math.ceil(n / per)
+    im = Image.new("RGBA", (12 + per * (w * z + 6), 26 + rows * (h * z + 6)), PANEL)
+    ImageDraw.Draw(im).text((12, 6), (title + ": " if title else "") + f"every frame of the loop ({n})", fill=(235, 235, 235, 255))
+    for i, a in enumerate(frames):
+        tile = Image.new("RGBA", (w * z, h * z), GREY)
+        tile.alpha_composite(Image.fromarray(a).resize((w * z, h * z), Image.NEAREST))
+        im.alpha_composite(tile, (12 + (i % per) * (w * z + 6), 26 + (i // per) * (h * z + 6)))
+    im.save(path)
+
+
+def write(name, frames, title, ms=100):
+    d = OUT / name
+    d.mkdir(parents=True, exist_ok=True)
+    for old in d.glob("f_*.png"):
+        old.unlink()
+    for i, a in enumerate(frames):
+        Image.fromarray(a).save(d / f"f_{i:02d}.png")
+    film(frames, d / "film.png", ms, title=title)
+    strip(frames, d / "sheet.png", title=title)
+    return d
+
+
+# ---------------------------------------------------------------- the Emberstag's burning antlers
+STAG = ROOT / "art" / "shop" / "base" / "emberstag_E_0.png"          # the approved east frame (ours, from our own model)
+TIPS = [(43, 7, 0), (49, 6, 1), (51, 12, 2), (39, 17, 3), (45, 16, 4), (54, 17, 5), (48, 18, 6)]
+
+
+def emberstag():
+    base = np.array(Image.open(STAG).convert("RGBA"))
+    frames = []
+    for f in range(8):
+        a = base.copy()
+        for x, y, s in TIPS:
+            flame(a, x, y, f, s, big=1 if s in (0, 1, 5) else 0)
+        swell = (1, 2, 3, 2, 1, 0, 0, 0)[f]                      # the ember on the brow breathes
+        if swell >= 2:
+            put(a, 53, 26, FIRE[1]); put(a, 52, 26, FIRE[2])
+        if swell == 3:
+            put(a, 54, 26, FIRE[2])
+        frames.append(a)
+    return write("emberstag", frames, "The Emberstag, antlers alight")
+
+
+if __name__ == "__main__":
+    for k in sys.argv[1:]:
+        print(globals()[k]())

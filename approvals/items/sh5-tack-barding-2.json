@@ -1,0 +1,16 @@
+{
+  "id": "sh5-tack-barding-2",
+  "title": "Fell Pony tack: War barding, more detail (east, short loop)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The armour set on the pony with the approved throat, with more detail: two rows of plates on the quarters, gold hems, a blue enamel boss on the chest, gold towers on the cloth, a brow spike. You said it may stay still and be the cheaper set; I gave it one quiet motion all the same, a glint that runs along the steel and then rests. Is this the barding?",
+  "recommend": "Yes, as the cheaper set. Weakest point: the glint is a plain bright stripe; say if you would sooner have it quite still.",
+  "old": [],
+  "new": [
+    "art/shop/out/tack_barding/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/tack_barding/sheet.png"
+  ]
+}
