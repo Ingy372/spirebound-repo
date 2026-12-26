@@ -5,7 +5,7 @@ local monster = {}
 monster.description = "Ironpurse"
 monster.experience = 1200
 monster.outfit = {
-	lookType = 129, lookHead = 94, lookBody = 79, lookLegs = 79, lookFeet = 94, lookAddons = 0, lookMount = 0,
+	lookType = 2377, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
 monster.health = 2600

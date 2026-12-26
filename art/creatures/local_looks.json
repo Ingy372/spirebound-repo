@@ -36,6 +36,18 @@
    "new_look": 2376,
    "monster": "Patrolman Teodric",
    "stand_in": 134
+  },
+  {
+   "name": "ironpurse",
+   "new_look": 2377,
+   "monster": "Ironpurse",
+   "stand_in": 129
+  },
+  {
+   "name": "iron_shade",
+   "new_look": 2378,
+   "monster": "Iron Shade",
+   "stand_in": 129
   }
  ]
 }

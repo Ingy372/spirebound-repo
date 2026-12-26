@@ -247,23 +247,24 @@ def new_outfit(c: dict, first: int | None) -> bytes:
         return msg
     rows = 1 + c.get("addons", 0)                         # pattern rows: base, addon 1, addon 2 (Tibia's addons)
     depth = 2 if c.get("mounted") else 1                  # pattern depth: on foot, then the riding pose (as Tibia's)
+    stand = c.get("stand_frames", 1)                      # over 1: it moves while standing too (as 251 of Tibia's looks do)
 
-    def info(start, phases):
+    def info(start, phases, ms=300):
         b = field(1, 4) + field(2, rows) + field(3, depth) + field(4, 1)
         for k in range(4 * rows * depth * phases):
             b += field(5, start + k)
         if phases > 1:
             anim = field(2, 0) + field(4, 0)
             for _ in range(phases):
-                anim += field(6, field(1, 300) + field(2, 300))
+                anim += field(6, field(1, ms) + field(2, ms))
             b += field(6, anim)
         b += field(7, c["size"]) + field(8, 0)
         for x, y, w, h in c["boxes"]:
             b += field(9, field(1, x) + field(2, y) + field(3, w) + field(4, h))
         return b
     msg = field(1, c["new_look"])
-    msg += field(2, field(1, 0) + field(2, 0) + field(3, info(first, 1)))
-    msg += field(2, field(1, 1) + field(2, 1) + field(3, info(first + 4 * rows * depth, 8)))
+    msg += field(2, field(1, 0) + field(2, 0) + field(3, info(first, stand, c.get("stand_ms", 110))))
+    msg += field(2, field(1, 1) + field(2, 1) + field(3, info(first + 4 * rows * depth * stand, 8)))
     sx, sy = c.get("shift", (0, 0))
     return msg + field(3, field(26, field(1, sx) + field(2, sy)) if sx or sy else b"")
 
@@ -615,7 +616,7 @@ def check_client(client: Path) -> None:
         n_spr = [sum(1 for n4, w4, x4, _ in top_fields(i3) if n4 == 5) for n, w, x, _ in top_fields(v) if n == 2
                  for n3, w3, i3, _ in top_fields(x) if n3 == 3]
         depth = 2 if c.get("mounted") else 1
-        assert n_spr == [4 * rows * depth, 32 * rows * depth], f"{c['name']}: look {c['new_look']} has the wrong frames ({n_spr})"
+        assert n_spr == [4 * rows * depth * c.get("stand_frames", 1), 32 * rows * depth], f"{c['name']}: look {c['new_look']} has the wrong frames ({n_spr})"
         sprites = [x4 for n, w, x, _ in top_fields(v) if n == 2
                    for n3, w3, i3, _ in top_fields(x) if n3 == 3 for n4, w4, x4, _ in top_fields(i3) if n4 == 5]
         assert all(lo <= s <= hi for s in sprites), f"{c['name']}: sprites outside our sheets"

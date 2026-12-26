@@ -185,7 +185,7 @@ MONSTERS = {
                       voices=["The old shardling chimes softly."]),
     # ---------------------------------------------------------------- AD5 hidden places (s14, s15): hidden beasts with
     # trophies (gear spec 4.8 rules: once per character, 1-3 hours' rest, solo at the top of the band or a small group).
-    "Ironpurse": dict(desc="Ironpurse", look=(129, 94, 79, 79, 94, 0), corpse=18050, hp=2600, xp=1200, speed=110,
+    "Ironpurse": dict(desc="Ironpurse", look=(2377, 0, 0, 0, 0, 0), corpse=18050, hp=2600, xp=1200, speed=110,
                       race="blood", attacks=[("melee", 0, -150), ("physical", -60, -140, 4)], armor=28, defense=28,
                       loot=[(GOLD, 100000, 100), (PLAT, 100000, 8), (3352, 30000, 1), (239, 50000, 2)],
                       voices=["Every coin is counted.", "You owe interest on that, climber."],
@@ -291,7 +291,7 @@ MONSTERS = {
                          events=["SpireUkMatronThink"], spell_chance=15),   # FB1: the drain sickness, Silt Bloom (underkeep_bosses.lua); 15%: pays for the bloom
     "Trap Mimic": dict(desc="a trap mimic", look=(2358, 0, 0, 0, 0, 0), corpse=6072, hp=2200, xp=1100, speed=90, race="blood",
                        attacks=[("melee", 0, -320)], armor=45, defense=45, loot=[(GOLD, 100000, 100), (PLAT, 60000, 4), (3028, 4000, 1)]),
-    "Iron Shade": dict(desc="an iron shade", look=(129, 0, 0, 0, 0, 0), corpse=18138, hp=1800, xp=950, speed=150, race="undead",
+    "Iron Shade": dict(desc="an iron shade", look=(2378, 0, 0, 0, 0, 0), corpse=18138, hp=1800, xp=950, speed=150, race="undead",
                        attacks=[("melee", 0, -200), ("energy", -120, -280, 5)], armor=35, defense=35, dist=3,
                        loot=[(GOLD, 100000, 100), (PLAT, 50000, 3), (3381, 1200, 1)], elements={"physical": 30, "holy": -25}),
     "Keep Warden": dict(desc="a keep warden", look=(2372, 0, 0, 0, 0, 0), corpse=18074, hp=4200, xp=2300, speed=130,
