@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-vanguard-rending-blow-2",
+  "title": "Vanguard sample, second try: Rending Blow",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. You said of the first: 'it almost looks like a crown is being dropped on the target.' Nothing comes down now and there is no bar and no row of points: one ragged tear opens across the target from the Vanguard's side, thin where it starts and widest in the middle, a short burst is thrown out the far side, and the wound hangs open and drips. The big red splash on the ground is the rat's own blood and the white puff on the Vanguard is the rat's bite being blocked; neither is the spell. Is this the right direction for the Vanguard?",
+  "recommend": "Weakest points: it is red on red wherever a monster bleeds, so the tear partly merges with the blood under it; the burst on the far side is only a few drops; and the tear always runs from upper left to lower right, whichever side the Vanguard stands on (a spell look has no direction in the game today).",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Rending Blow (Vanguard 9) - today and new.webp",
+    ".local/review/s2_samples/2 Rending Blow (Vanguard 9) - new, slow.webp",
+    ".local/review/s2_samples/3 Rending Blow (Vanguard 9) - stills.png"
+  ]
+}
