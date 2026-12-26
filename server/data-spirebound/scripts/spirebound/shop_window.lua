@@ -2,7 +2,9 @@
 -- Client -> server (extended opcode 210, JSON): {t="shopwin", a="open"|"cat"|"tryon"|"buy", cat, id}
 -- Server -> client: {t="shopwin", coins, cats=[{id,name,n}], cat, items=[...]}, {t="shopwinclose"}, and after a try-on or
 -- a purchase {t="shopwinsaid", text, ok}.
--- While the shop is off (SpireShop.ENABLED, until launch) the window does not open: nothing is sold.
+-- While the shop is off (SpireShop.ENABLED, until launch) the window does not open: nothing is sold. Staff (Jay's own
+-- character) may look round and try things on while it is off; every buy is refused (Jay, 2026-12-26: "what does the
+-- store look like and offer?").
 -- Try-on: an outfit or mount (its placeholder picture until its art is made) worn for five minutes in a town, once a day
 -- per item per character; it ends at once on leaving town, on logout, or when the five minutes are up. A try-on is a
 -- look only: the character's own outfit is never changed or saved, and a tried-on mount gives no speed.
@@ -166,11 +168,19 @@ function W.tryOn(player, id, now)
 	return true, "You try on " .. e.name .. " for five minutes. It ends when you leave town. (A look only: your own outfit is unchanged.)"
 end
 
+local CLOSED_NOTE = "Look only: the shop is shut until launch. You can browse and try things on; nothing can be bought."
+
+-- May this player look round while the shop is shut? Staff only.
+function W.lookOnly(player)
+	return not SpireShop.ENABLED and player:getGroup():getAccess()
+end
+
 function W.handle(player, buffer)
 	if not buffer:find('"t"%s*:%s*"shopwin"') then
 		return nil
 	end
-	if not SpireShop.ENABLED then
+	local lookOnly = W.lookOnly(player)
+	if not SpireShop.ENABLED and not lookOnly then
 		SpireClient.send(player, { t = "shopwinclose" })
 		player:sendTextMessage(MESSAGE_STATUS, "The shop opens when Spirebound launches. It sells cosmetics and house decorations only: never power.")
 		return false
@@ -183,6 +193,8 @@ function W.handle(player, buffer)
 	if a == "tryon" then
 		ok, said = W.tryOn(player, id)
 		cat = cat or (SpireShop.get(id) and SpireShop.categoryOf(SpireShop.get(id)).id)
+	elseif a == "buy" and lookOnly then
+		ok, said = false, CLOSED_NOTE
 	elseif a == "buy" then
 		local e = SpireShop.get(id)
 		if e and SpireShop.inWindow(e, SpireSeason.current()) then
@@ -192,7 +204,14 @@ function W.handle(player, buffer)
 			ok, said = false, "There is no such item."
 		end
 	end
-	SpireClient.send(player, W.build(player, cat))
+	local msg = W.build(player, cat)
+	if lookOnly then
+		msg.note = CLOSED_NOTE
+		for _, row in ipairs(msg.items) do
+			row.buy = false
+		end
+	end
+	SpireClient.send(player, msg)
 	if said then
 		SpireClient.send(player, { t = "shopwinsaid", text = said, ok = ok == true })
 		if not ok then

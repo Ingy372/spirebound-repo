@@ -1240,6 +1240,7 @@ SpireI18n.register("es", {
 	["Bramblejaw rears up! Step back!"] = "¡Bramblejaw se encabrita! ¡Atrás!",
 	["Every 100 gold coins you carry turn into 1 platinum coin by themselves (and 100 platinum into 1 crystal coin), so your bag never fills with gold."] = "Cada 100 monedas de oro que llevas se convierten solas en 1 moneda de platino (y 100 de platino en 1 moneda de cristal), así que tu bolsa nunca se llena de oro.",
 	["Everything here is looks, homes and comforts: nothing gives strength. Coins are bought on the website."] = "Todo aquí es apariencia, hogar y comodidad: nada da fuerza. Las monedas se compran en la web.",
+	["Look only: the shop is shut until launch. You can browse and try things on; nothing can be bought."] = "Solo para mirar: la tienda está cerrada hasta el lanzamiento. Puedes mirar y probarte cosas; no se puede comprar nada.",
 	["Outfits"] = "Atuendos",
 	["Mounts and tack"] = "Monturas y arreos",
 	["Wings, auras, trails"] = "Alas, auras, estelas",

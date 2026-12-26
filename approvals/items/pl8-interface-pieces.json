@@ -1,0 +1,14 @@
+{
+  "id": "pl8-interface-pieces",
+  "title": "Interface pieces: the marker over a character, the floor badge and the two difficulty marks",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Pick a style: A (steel and blue light), B (bronze) or C (carved stone). Each row shows, left to right: the small markers over a character (green, orange, red, black), the badge that shows which floor you are on, and the marks for the two hard difficulties. The tiny ones are the real size.",
+  "recommend": "A: the diamond markers read best at real size and the blue badge suits the Spire. These are drafts; Fable finishes the row you pick.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/ui_pl8/pl8_for_jay.png"
+  ]
+}

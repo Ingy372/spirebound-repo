@@ -78,3 +78,33 @@ SpireTest.add("shop window: try-on only in town, once a day per item", function(
 	SpireTest.eq((SpireShop.tryOnCheck(SpireShop.get("staff_cook"), "town", nil, 1000)), false, "staff cannot be tried on")
 	SpireTest.eq(SpireShop.TRYON.SECONDS, 300, "five minutes")
 end)
+
+SpireTest.add("shop window: shut for players; staff may look round while it is shut, and can never buy", function()
+	local wasOn, send, buy = SpireShop.ENABLED, SpireClient.send, SpireShop.buy
+	local sent, bought, told = {}, 0, {}
+	SpireShop.ENABLED = false
+	SpireClient.send = function(_, msg) sent[#sent + 1] = msg end
+	SpireShop.buy = function() bought = bought + 1 return true end
+	local function person(access)
+		local p = fakePlayer(990772, 1)
+		p.getGroup = function() return { getAccess = function() return access end } end
+		p.sendTextMessage = function(_, _, text) told[#told + 1] = text end
+		p.sendCancelMessage = p.sendTextMessage
+		return p
+	end
+	local item = SpireShop.catalog[1].id
+	local ok, err = pcall(function()
+		SpireShopWindow.handle(person(false), '{"t":"shopwin","a":"open"}')
+		SpireTest.eq(#sent, 1, "one answer to a player")
+		SpireTest.eq(sent[1].t, "shopwinclose", "shut for a player")
+		sent = {}
+		SpireShopWindow.handle(person(true), '{"t":"shopwin","a":"open"}')
+		SpireTest.eq(sent[1].t, "shopwin", "staff see the window")
+		SpireTest.eq(sent[1].note:find("Look only", 1, true), 1, "and it says so")
+		for _, row in ipairs(sent[1].items) do SpireTest.eq(row.buy, false, row.id .. ": no buy button") end
+		SpireShopWindow.handle(person(true), '{"t":"shopwin","a":"buy","id":"' .. item .. '"}')
+		SpireTest.eq(bought, 0, "a forced buy buys nothing")
+	end)
+	SpireShop.ENABLED, SpireClient.send, SpireShop.buy = wasOn, send, buy
+	if not ok then error(err, 0) end
+end)

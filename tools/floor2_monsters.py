@@ -27,7 +27,7 @@ FLOOR = 2
 # Horn Brute: a party boss for 3 to 5 at about level 45. Five deal about 275 a second: 36,000 is a little over two
 # minutes, plus the time spent dodging charges and the windows where it is dazed. A crowd at the Pass makes it shorter.
 # Crowned Aurochs: a raid boss like the Axe-Lord (up to 20 in the hall). About ten level-55s deal 590 a second;
-# 110,000 is about three minutes (round 4; it was 140,000), longer while its herd shields it. Experience as the Axe-Lord's (8,000 for
+# 180,000 is about five minutes for eight (Jay, Q198, 2026-12-26; it was 110,000), longer while its herd shields it. Experience as the Axe-Lord's (8,000 for
 # 60,000 health) at the same rate.
 BOSSES = {
     # own look 2354 (art/models/horn_brute.py; Jay approved round 4, 2026-12-08) and a bull's corpse, as the Herd Bull's
@@ -39,7 +39,9 @@ BOSSES = {
     # 10 x 59 = 590 a second by tools/balance.py's model (4 + level); 140,000 took them about 4 minutes, the Axe-Lord's
     # raid of nine level-32s needs about 3 (60,000 / 324). 110,000 is about 3.1 minutes, as his. Experience at his rate.
     # own look 2370 (drawn by hand; Jay, 2026-12-25: "approve hl9-aurochs-walk")
-    "Crowned Aurochs": dict(hp=110000, xp=14700, speed=120, armor=40, defense=40, melee=-290, summons=[],
+    # 2026-12-26: 180,000 (Jay, "Q198: yes"): eight level-55s with the raid's real gear beat 110,000 in 3.2 minutes,
+    # no deaths; at the same rate this is a little over five.
+    "Crowned Aurochs": dict(hp=180000, xp=14700, speed=120, armor=40, defense=40, melee=-290, summons=[],
                             look=(2370, 0, 0, 0, 0, 0),
                             change_target=(6000, 15), elements={"physical": 10},
                             voices=["The Crowned Aurochs lowers its great crowned head.", "MMMMRRROOOOO!"],
