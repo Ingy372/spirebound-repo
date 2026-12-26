@@ -162,7 +162,9 @@ def precheck(testers, out, wd, seconds=900, begin=None):
         if not st.get("vocation"):
             why.append(f"{name}: did not get through the Arrival Yard (no class)")
         late = t.ran_low and t.played - t.ran_low < 300   # ran low in the last 5 minutes: no time for the trip yet
-        if t.bought_potions <= 0 and ((t.ran_low and not late) or not resupply_proof):
+        if t.bought_potions <= 0 and getattr(t, "too_poor", False) and resupply_proof:
+            notes.append(f"{name} had no gold for a potion on its last town trip")
+        elif t.bought_potions <= 0 and ((t.ran_low and not late) or not resupply_proof):
             why.append(f"{name}: bought no potions" + (" although it ran low" if t.ran_low else ""))
         elif t.bought_potions <= 0:
             notes.append(f"{name} never ran low on potions, so bought none (buying is proven by the resupply proof)")

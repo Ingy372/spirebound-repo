@@ -1367,6 +1367,9 @@ class Tester:
         self.funds = funds
         funds -= self.bless_up(funds + coins(self.st))
         plan = self.wants(funds + coins(self.st))          # the shops take coins from the bank as well
+        # (2026-12-26: a Mystic with 44 gold failed the pre-check for buying no 45 gold potion) judged by its money, never
+        # by what it chose to buy, so a tester that has the gold and buys none still fails
+        self.too_poor = funds + coins(self.st) < PRICE["health potion"] + PRICE["ham"]
         for npc, sells in (("Innkeeper Roan", ("ham",)), ("Fletcher Tamsin", ("arrow",)),
                            ("Alchemist Ivo", ("health potion", "mana potion"))):
             buy = [[n, k] for n, k in plan if n in sells]
