@@ -164,10 +164,44 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 - [ ] "this one is probably the worst." (sheet 1: Pen Rat, Vault Rat, Frenzied Boar, the Undermother, Duskfang)
 - Rules (the lead's reading): Jay judges a sketch as he would the sprite, so "rough" does not exist for him. No sheets of recolours with parts blocked on top. One direction per creature (the lead picks), drawn as a finished standing east and south frame at game size: clean dark outline, tone steps, no stray pixels, no part floating or cut off, the new feature built into the body and not pasted over it, detail at the level of our approved originals or better. A small creature must still read as what it is at game size (the rats as rats). The artist looks at the picture at game size and 4x, as Jay will, before the lead sees it.
 
+## 2026-12-24, the thirteen Floor 1 cousins as finished frames: Jay's answers
+
+- [ ] "everything approved except wolf. it needs a total rework. the legs, body, head, all of it are off." (sheet 1: the Pen Rat, Vault Rat, Frenzied Boar and the Undermother are approved; Duskfang is redrawn from nothing, not over the moonhowl)
+- "the orginal artwork is almost stronger than the new" (sheet 2, the Dusk bosses: approved)
+- "the originals look better than the new stuff you produced ... ill accept all of the art work for the original side. not a fan of the new work" (sheet 3, the four people: Lanternless Kett, Vigil-Captain Ossery, the Page-Thief and Deadeye Sorrel keep the looks they wear today; no more work on them)
+- Rules (the lead's reading): a cousin made by re-toning an approved look and adding parts to it is weaker than the look it started from; when the base does not carry the idea, draw the creature from nothing. A wolf starts from the camera tool's block and Tibia's wolf: four legs standing under the body, a wolf's head with ears, muzzle and a readable eye in every view.
+
 ## 2026-12-24, Floor 2's seven fish (item icons): Jay's answer
 
 - [ ] "fish arent bad but you could do another pass. i know your work is better. it could use a little more detail"
 - Rules (the lead's reading): a fish icon carries scale rows, fin rays, a lit back and a shaded belly, an eye with a highlight, and its own marking drawn strongly enough to name it at game size. Whiskers and fins never hang under the body where they read as legs (the Stone Loach's barbels). The same goes for any small creature drawn as an item.
+
+## 2026-12-24, Duskfang drawn from nothing: Jay's answer
+
+- [ ] "the worlds head is not detailed enough. the south image is honestly reminding me of a fish. it needs another pass. the legs look good." (the legs are kept as drawn)
+- Rules (the lead's reading): a head Jay judges needs a brow, an eye with a lid and a highlight, a cheek ruff, a muzzle with nose and jaw line, and ears with an inner shadow. A south view made by turning the east can read as a tapering fish (fins along one edge, a tail at the top): look at the turned view by itself at game size, and when it does not read, draw the south as its own drawing: shoulders wider than the hips, a neck, both ears up, the legs outside the body.
+
+## 2026-12-24, three of the approved cousins sent back for new key frames: Jay's answers
+
+- [ ] "i dont like this rat at all. i think we would better drawing a 'giant rat' and making those the vault rats. scale it a little bigger, not to terribly much. tight up the detail on it." (the Vault Rat)
+- [ ] "this pose is honestly more of an idle pose it could strike, but this is not a good pose for a monster" (the Pen Rat sitting up with its cheese)
+- [ ] "i cant identify what hes holding or what the bouncing silver balls are about. try again please. also the view is to zoomed in, could i see this again game sized?" (the Grey Foreman's maul and chain of stones)
+- Rules (the lead's reading): a monster stands in a pose it can fight from, never an idle one. A creature carries one plain thing that reads at game size; small hanging extras read as noise. Every sheet shows game size large and first, with the enlargement beside it.
+
+## 2026-12-24, the eight cousins' four-view sheets (north, west and walks): Jay's answers
+
+- Approved: the Undermother, Gloamthorn, the Frenzied Boar and the Dimming Prism.
+- [ ] "the reeds on its back are to still, they need to move with it" (Old Siltjaw's walk)
+- [ ] "this pose is honestly more of an idle pose it could strike, but this is not a good pose for a monster upon further inspection." (the Pen Rat; a new standing frame on all fours is drawn, see the section above)
+- Rule (the lead's reading): anything that grows from or hangs on a creature (reeds, pods, cloth, a tail) moves with its walk; a part that stands still while the body moves reads as pasted on.
+
+## 2026-12-24, the three new key frames and Duskfang's second pass: Jay's answers
+
+- Approved: the Vault Rat as a giant rat.
+- "no teeth showing, it looks strange. i honestly prefer our old mouse look over the new one" (the Pen Rat: closed, it keeps the look it wears today)
+- [ ] "the pick crosses his body when he looks east and not when he looks south. since he has a shield, lets lean towards not having it cross his body facing east and keep the south drawing" (the Grey Foreman: only the east is redrawn; the south is kept)
+- [ ] "were even further off base. examine it to tibias war wolf. the south drawing is really rough, the legs on east drawing are off, and head is way off." (Duskfang, after the head and the separate south drawing)
+- Rules (the lead's reading): a thing a creature carries sits the same way in every view. When a creature has a close Tibia counterpart, lay that look's frame beside ours at the same scale and match its construction mass by mass (head against body, skull, ear, muzzle, neck, shoulder, back line, where each leg leaves the body and lands, tail) before any detail; ours differs only in coat and its own features. One view at a time: nothing else is drawn until the east is approved. The south of a four-legged creature is the east turned about the diagonal, as Tibia does it; drawing it separately was a mistake.
 
 ## 2026-12-24, the new spell looks and weapon strike roughs shown as still strips: Jay's answers
 

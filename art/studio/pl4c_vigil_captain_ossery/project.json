@@ -1,0 +1,45 @@
+{
+ "name": "pl4c_vigil_captain_ossery",
+ "size": 64,
+ "views": [
+  "E",
+  "S"
+ ],
+ "diagonal": false,
+ "note": "",
+ "palette": {},
+ "layers": [
+  {
+   "name": "body",
+   "tag": "body",
+   "pivot": null,
+   "z": 0,
+   "locked": false
+  },
+  {
+   "name": "outline",
+   "tag": "outline",
+   "pivot": null,
+   "z": 1,
+   "locked": false
+  }
+ ],
+ "locks": {},
+ "frames": {
+  "E": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "S": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ]
+ },
+ "source": null
+}
