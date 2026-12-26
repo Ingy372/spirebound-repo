@@ -1,0 +1,14 @@
+{
+  "id": "sh5-outfit-frostpelt-hunter",
+  "title": "Shop outfit: the Frostpelt Hunter (one drawing, facing east)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the look for the Frostpelt Hunter? Layered white furs from collar to hem, brown only on the belt and boots, dark hair, and a spear with a grey flint head and a red cord carried ahead. Entirely our own work. On a yes I draw the other three directions, then the walk and the two addons.",
+  "recommend": "Yes, as a direction. Weakest points: the fur's shadows are blue-grey, so in the shade he reads silver-white rather than snow-white; the fur edges are broken by a pixel here and there rather than truly shaggy; the hair is plain.",
+  "old": [],
+  "new": [
+    "art/shop/out/frostpelt_hunter/sheet.png"
+  ],
+  "pictures": []
+}

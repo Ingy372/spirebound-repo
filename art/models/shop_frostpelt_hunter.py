@@ -3,7 +3,7 @@
 Identity (art/OUTFIT_RULES.md step 1):
   Silhouette: bulky at the top: a white pelt hanging down the back to the knee, a thick fur ruff and shoulder cape, a hide coat with a deep fur hem, fur-topped
               boots, and a bone-headed spear carried ahead, slanting up the way he faces.
-  Colours:    white fur with blue-grey shadow, tan hide; bone; one red cord under the spear head. Dark hair.
+  Colours:    layered white furs with blue-grey shadow from collar to hem; brown only on belt and boots; a grey flint spear head; one red cord under the spear head. Dark hair.
   Details:    fur ruff, fur shoulder cape, fur hem, fur cuffs and boot tops, bone toggles down the coat front, a belt
               with a bone buckle, a braid, the red cord.
 """
@@ -31,10 +31,10 @@ PARTS = H.PARTS + ["fur", "hide", "bone", "wood", "cord"]
 PIXEL_RULES = H.pixel_rules(
     weight={"bone": 3.0, "wood": 3.0, "cord": 4.0, "fur": 1.6},
     thin={"bone": 2, "wood": 2, "cord": 2},
-    soft=[["hide", "torso"], ["wood", "bone"]],
-    texture={"hide": [0.35, 0.15], "fur": [0.55, 0.35]},
-    fur=["fur"],
-    selout=["fur", "hide"],
+    soft=[["wood", "bone"]],
+    texture={"hide": [0.60, 0.40], "fur": [0.60, 0.40], "torso": [0.60, 0.40], "arm_a": [0.55, 0.35], "arm_b": [0.55, 0.35]},
+    fur=["fur", "hide", "torso", "arm_a", "arm_b", "cuff"],
+    selout=[],
 )
 
 SPEC = H.spec(torso_r=(0.104, 0.156, 0.186), arm_r=0.052, leg_r=0.050, shoulder_y=0.164, boot_r=0.064, boot_h=0.16,
@@ -96,10 +96,10 @@ def pose(m, t):
         H.frustum(m, f"furtop_{k}", p[f"ankle_{k}"] + Vector((0, 0, SPEC["boot_h"] - 0.030)), (0.076, 0.076), 0.060)
     hand = p["hand_r"]
     fwd = Vector((1.0, 0.05, 0.36)).normalized()      # carried ahead, point up, the way he faces
-    m.put_segment("shaft", hand - fwd * 0.260, hand + fwd * 0.300, 0.016)
-    m.put_segment("spearhead", hand + fwd * 0.290, hand + fwd * 0.540, 0.030)
-    m.objects["cord"].location = hand + fwd * 0.270
-    m.put_segment("tail", hand + fwd * 0.265, hand + fwd * 0.265 + Vector((-0.02, 0, -0.10)), 0.012, 0.008)
+    m.put_segment("shaft", hand - fwd * 0.300, hand + fwd * 0.330, 0.017)
+    m.put_segment("spearhead", hand + fwd * 0.330, hand + fwd * 0.560, 0.044)
+    m.objects["cord"].location = hand + fwd * 0.310
+    m.put_segment("tail", hand + fwd * 0.305, hand + fwd * 0.305 + Vector((-0.02, 0, -0.11)), 0.014, 0.008)
 
 
 def assign_depth_parts(m, depth_of):

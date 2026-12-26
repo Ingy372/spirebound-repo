@@ -23,7 +23,8 @@
   "robe",
   "trim",
   "star",
-  "glow"
+  "glow",
+  "cloth"
  ],
  "palette": "shop_starweaver",
  "walk_frames": 8,
@@ -117,6 +118,10 @@
     "robe",
     "trim",
     "torso"
+   ],
+   [
+    "cloth",
+    "trim"
    ]
   ],
   "no_outline": [

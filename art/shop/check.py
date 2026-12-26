@@ -71,8 +71,7 @@ def main():
              f"({', '.join(str(o['px']) for o in ours.values())} pixels)")
         diff = K.pair(a, [f"art/output/{n}/frames/E_0.png" for n in ref], ROOT / ".local" / "review" / "sh5" / f"{name}_pair.png")
         worst = min(d for _, d in diff)
-        print("note  " if worst < 22 else "PASS  ", end="")
-        print("its own outline: " + ", ".join(f"{Path(p).parts[2]} {d}%" for p, d in diff) + " of the two outlines differ (our four class figures differ from each other by 22 to 33%; under 22% is a recut)")
+        line(worst >= 22, "its own outline: " + ", ".join(f"{Path(p).parts[2]} {d}%" for p, d in diff) + " of the two outlines differ (our four class figures differ from each other by 22 to 33%; under 22% is a recut)")
     else:
         print(f"      size: {s['w']} x {s['h']} px, {s['px']} pixels")
     for t in tib:
