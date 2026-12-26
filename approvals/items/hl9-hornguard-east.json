@@ -1,0 +1,14 @@
+{
+  "id": "hl9-hornguard-east",
+  "title": "The Hornguard, first picture, facing east",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "open",
+  "ask": "This is the one you said Opus could try. It is your sketch C: bronze helm with wide horns, red tabard, mace, and the horned skull shield. Only this one frame is drawn. Approve it, and may Opus draw more first pictures?",
+  "recommend": "Approve. Weakest: the shield is turned a little toward us so its skull shows, and the stitching on the chest is faint at game size.",
+  "old": [],
+  "new": [
+    ".local/review/hl9/hornguard/sheet.png"
+  ],
+  "pictures": []
+}
