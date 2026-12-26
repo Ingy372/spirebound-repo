@@ -1,0 +1,14 @@
+{
+  "id": "pl4-deep-sentinel-grasp-views",
+  "title": "The Deep Sentinel: the pillar grasped in his fist (four standing views)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Does he grasp it now? The pillar is pale cut marble instead of his own grey stone, so it shows in every view, the south one included; three stone fingers wrap round it and the marble shows on both sides of the fist. The same hand holds it in all four views. Nothing else on him changed. Weakest points: facing south and north the pillar hangs down beside his leg rather than being raised, as his arm hangs there; the fingers are three plain bands, simple when enlarged; the short end below the fist is only a few pixels. Standing views only; the walk follows your yes.",
+  "recommend": "Approve if the grip reads at game size",
+  "old": [],
+  "new": [
+    ".local/review/pl4/deep_grasp/views.png"
+  ],
+  "pictures": []
+}

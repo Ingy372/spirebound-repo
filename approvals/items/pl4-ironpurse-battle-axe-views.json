@@ -1,0 +1,14 @@
+{
+  "id": "pl4-ironpurse-battle-axe-views",
+  "title": "Ironpurse: two-handed battle axe, strongbox fixed on his back (four standing views)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this Ironpurse? The shovel is gone: he holds a double-bitted battle axe in both fists, across his body, facing east, south and west; facing north his body hides his hands and the axe head shows past his side. The strongbox is one box of one size, strapped square on his upper back at the same tilt in every view. Weakest points: facing east and south his head covers part of the box, so it shows less than facing west and north; he is small and dark, so at game size the fists are two light dots on the haft; the axe head points up facing east, and down toward the ground facing south, west and north. Standing views only; the walk follows your yes.",
+  "recommend": "Approve if the axe and the box read at game size",
+  "old": [],
+  "new": [
+    ".local/review/pl4/purse_axe/views.png"
+  ],
+  "pictures": []
+}

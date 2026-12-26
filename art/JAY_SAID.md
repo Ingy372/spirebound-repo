@@ -288,3 +288,13 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 
 - [x] Approved: what the wand, bow, crossbow and thrown spear shoot; Double Nock; Sundering Bolt; the Mystic's Bloomburst, Rejuvenate, Winter's Breath and Worldroot (round two).
 - [ ] The rod's shot: "the reed is almost seen as an arrow. it needs to be something else." Rule: a caster's shot is never long and straight; nothing a rod or wand throws may be mistakable for an arrow.
+- [ ] Rending Blow (the serrated bar with four fangs coming down): "the animation is a little strange. it almost looks like a crown is being dropped on the target." Rule: nothing shaped like an object falls onto the target; a melee strike starts from the Vanguard's side and travels through the body. No bar, no row of points. It must not go back to the plain red and grey slash he is tired of.
+
+## 2026-12-26 (Jay's answers on the page: riders, Floor 1 walks, the Hornguard)
+- Patrolman Teodric and the Drowned Warden, four views and walk: "approve" (both).
+- All classes on the pony: "the west and north drawing look ok. east and south the rider needs to be re-positioned. it looks funny. also i approve the walk animation for now, but i would really like to see it in game."
+- Ironpurse, four views and walk: "the shovel (i know you said axe but it looks more like a shovel. turn it into a battle axe) is not in any hand. it needs to be decided if its one handed or two. also the strong box needs to be secured in the same position across all 4 drawings." (The lead decided: two-handed, double-bitted.)
+- The Deep Sentinel: "looks cool but the thing in its hand needs to look like hes grasping it. also its not in the south drawing at all."
+- The Iron Shade: "this can look a touch cooler. animate the lighting and the neck piece."
+- The Hornguard, human-sized soldier: "this needs a total rework. scrap everything we have and draw it fresh with a different concept."
+- What follows (my reading): a held thing must show the fist closed round it with the thing showing on both sides of the fist, in every view; a thing a figure carries (a box, a pack) sits in one fixed place on the body in all four views; a weapon head must be far wider than its haft or it reads as a shovel; a rider sits with hips on the saddle and head above the hips.

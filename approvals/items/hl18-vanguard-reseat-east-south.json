@@ -1,0 +1,14 @@
+{
+  "id": "hl18-vanguard-reseat-east-south",
+  "title": "The Vanguard on the pony, facing east and south, sat properly (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Does he sit right now? Facing east he was lying back over the rump: now his hips are on the saddle, his head is above his hips and one leg goes down the flank, measured against Tibia's own rider (shown beside him). Facing south he was beside the pony: now he is on its back with his head above his hips. West, north and the walk are untouched. Weakest points: facing south his brown hair sits against the pony's brown rump, so the head does not stand out; facing east he is turned as a whole, so a few armour edges are a little rough when enlarged; the pony's own south view is drawn on the slant, which I did not change. Only the Vanguard is shown; the other three classes and the women follow your yes.",
+  "recommend": "Approve the seat if he reads as sitting on the pony at game size",
+  "old": [],
+  "new": [
+    ".local/review/hl18/reseat/sample.png"
+  ],
+  "pictures": []
+}

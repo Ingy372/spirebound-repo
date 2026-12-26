@@ -1,0 +1,17 @@
+{
+  "id": "pl4-iron-shade-spark-films",
+  "title": "The Iron Shade: lightning and collar fire animated (films, standing and walking)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is he cooler now? The figure is the same. The lightning takes a different path every frame: a short arc travels between his gauntlets, a fork jumps off it, and a white pulse runs from the collar down to the hands; the purple fire in the collar licks and flares; facing north there are three sparks instead of one. First film: standing still. Second: walking. Weakest points: at game size the fire is small, so the flare is a flicker rather than a flame; facing north the sparks sit on his back and shoulders and are still fewer than in the other views; the game shows a monster's standing picture as one still frame today, so the standing animation needs a change to our installer before it can go in (the walking one can go in as it is) - I have not promised it.",
+  "recommend": "Approve the look; the standing animation follows once the installer can pack it",
+  "old": [],
+  "new": [
+    ".local/review/pl4/shade_spark/stand_4x.webp",
+    ".local/review/pl4/shade_spark/walk_4x.webp",
+    ".local/review/pl4/shade_spark/stand_1x.webp",
+    ".local/review/pl4/shade_spark/frames.png"
+  ],
+  "pictures": []
+}
