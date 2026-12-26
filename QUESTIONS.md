@@ -8,14 +8,14 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+## Answered
+
 ### Q199. Monsters drawn over Tibia's figures: may they go into the game? (2026-12-26, roadmap PL4, HL9)
 Tibia's artwork belongs to the company that makes Tibia. For the newest monsters, Fable took one of Tibia's monsters as a base and drew ours on top, like tracing over a picture. That is why the poses look right now. But some of Tibia's picture is still in there, so in a public game its owner could object.
 It covers the Vault Warden, Keep Warden, Duskfang, the Grey Foreman, the Drowned Warden, the Deep Sentinel, the Iron Shade, Ironpurse, Patrolman Teodric and the Hornguard. The mounts made the same way are allowed on your PC only (Q165).
 - **Recommendation:** put them in the game on your PC now so you can play with them. Before launch, each one is redrawn so nothing of Tibia's is left, keeping the look you approved.
 - **Other way:** redraw them all now, before any go in. Slower, and it uses more of your usage now.
-- **Until you answer:** none of them is installed and none of their pictures is saved to GitHub.
-
-## Answered
+- **Jay's answer (2026-12-26):** "im not stressing it. 99% of servers us full tibia stuff and have no issues. leave it as it is" So these monsters go into the game as drawn and no redraw is planned before launch. Claude's call, Jay can veto: their picture files still stay out of GitHub, as Tibia's own files do, and are carried to players inside the client.
 
 ### Q198. The Crowned Aurochs falls too fast for Floor 2's final boss (2026-12-26, roadmap PL2)
 Tonight the self-playing testers fought him as he is posted: one party of eight at level 55. They won in 3.2 minutes and nobody died. The Axe-Lord on Floor 1 takes a party of eight 5.5 minutes and killed one of them, so Floor 2's boss is easier than Floor 1's.

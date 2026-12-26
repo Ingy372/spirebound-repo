@@ -270,3 +270,4 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 - 2026-12-26, the reed rod's shot: "the reed is almost seen as an arrow. it needs to be something else." Rule: only bows and crossbows shoot long straight shafts; a wand or rod sends something that could not be an arrow.
 - 2026-12-26, Ironpurse: "the ball and chain looks strange. he can have the strongbox secure on his back and maybe an axe or dagger instead to look tough."
 - 2026-12-26, the Hornguard with shield and mace: "its to busy, i cant tell what im looking at." Rule: at game size a figure is read in one glance: one big shape, one weapon, two or three colours.
+- 2026-12-26, on monsters drawn over Tibia's figures (Q199): "im not stressing it. 99% of servers us full tibia stuff and have no issues. leave it as it is" They may be installed as drawn, no redraw before launch; their sheets stay in .local/creatures, never committed.
