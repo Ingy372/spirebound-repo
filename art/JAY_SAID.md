@@ -218,3 +218,9 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 - [ ] All classes: "the last spell any class unlocks should be the coolest looking visually. i think worldfire should be replaced with elemental chaos, and have fire, ice, and lighting going off in one spell."
 - Mystic: "i dont see a list of the mystics spells" (to be filmed).
 - Rules (the session's reading): two different strikes of one class never share a look; ranks of one spell may. A warning is in the element of what lands. A caster's spell always shows something on the caster and on the target. Before blaming a drawing, check that the game shows it: the grey splat was the engine's hit mark lying over ours.
+
+## 2026-12-25, the Hornguard's first picture and the three wardens' four views: Jay's answer
+
+- [ ] "maybe. it needs editing. for some reason, the hornguard, the drowned warden, vault warden, and keep warden all have a heavy lean back on the east and west frames. there is also two more issues. the camera angle (unless it was taken at that angle on purpose) and the fact the the south drawing has the weapons behind the monster instead of in front. doesnt seem to be the case with the keep warden."
+- Rule (the lead's reading, measured): one camera for all four views. A standing figure's top goes to the upper left facing north, east, south and west alike, as Tibia's do; west is never the east drawing mirrored and leaned the other way, and north and south are not drawn upright beside slanted sides. The slant alone reads as falling backward: the pose must carry the head and shoulders over the front foot, knees bent, feet apart, and the east view turns a little toward us so the breast shows. Tool: `art/sketches/onecam.py`.
+- Rule: what he holds before him is in front of the body facing south, and behind it facing north.

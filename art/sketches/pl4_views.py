@@ -3,9 +3,10 @@
 
   python art/sketches/pl4_views.py [vault_warden_east ember_sprite_east]
 
-West is the approved east drawing laid mirrored under the same upper-left light (pixkit.FLIP), leaned the other way.
-The approved east frame is read from its studio project and never redrawn. South and north are their own drawings, upright (a
-standing figure's front and back are not a turn of its side; the diagonal rule is for four-legged animals).
+THE RULE HERE WAS WRONG for these standing figures, and Jay sent them back (2026-12-25: "a heavy lean back on the east and
+west frames"): west was the east drawing mirrored and leaned the other way, north and south were drawn upright. Tibia's
+slant is its camera: the top goes to the upper left in ALL four views. The wardens and the Hornguard are now drawn under
+one camera in pl4_onecam.py (kit: onecam.py). This file stays for the old frames; do not copy its lean.
 Sheet -> .local/review/pl4/views/<name>_views.png. Nothing is installed.
 """
 from __future__ import annotations
@@ -48,7 +49,7 @@ def west(name):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# South and north: a standing figure's front and back are their own drawings, upright (no lean), in the east frame's
+# (The old rule, wrong: see the top of the file.) South and north: a standing figure's front and back are their own drawings, upright (no lean), in the east frame's
 # colours, sizes and details.
 from pl4_finish import BRASS, COAL, CRIMSON, GLOW, GOLD, IRON, STEEL, Pix, about, box, line, ring  # noqa: E402
 

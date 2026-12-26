@@ -1,0 +1,14 @@
+{
+  "id": "pl4-drowned-warden-one-camera",
+  "title": "The Drowned Warden, redrawn without the lean back",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "open",
+  "ask": "All four views now share one camera like Tibia's figures. He grips the anchor in front of him facing you, and his body covers it from behind. Approve?",
+  "recommend": "Approve, if you pick A on the Vault Warden. Weakest: facing west the top of the anchor sits right beside his eye, and facing you a fluke covers his left foot. Standing frames only, not seen in the game yet.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/onecam/drowned_sheet.png"
+  ],
+  "pictures": []
+}
