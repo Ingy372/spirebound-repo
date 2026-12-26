@@ -2,10 +2,17 @@
 """HL18: the riders facing east and south sat properly on the pony (Jay, 2026-12-26: "the west and north drawing look
 ok. east and south the rider needs to be re-positioned. it looks funny."). West, north and the walk are left alone.
 
-Measured on Tibia's own rider (look 131 riding, on horse 392): facing east his head stands 16 px left of and 21 px
-above his boots, clear above the horse's back; ours lay flatter (22 across, 17 up) with the head down at the rump.
-So the east rider is stood up by a turn of 15 degrees about his hips and moved onto the saddle; the south rider is
-turned 8 degrees the other way and moved onto the pony's back, so his head is above his hips and not beside the horse.
+Second try (Jay, 2026-12-26, on the first: "worse. you slide him the wrong direction. examine the picture for
+correctness and that it matches the horse and rider on the tibia horse."). Measured with the mount stage
+(`stage.py seat`, Tibia's rider 131 on horse 392 beside ours), facing east, standing:
+
+  Tibia   hips over the middle of the saddle (0 px off); head 8 px above the back line under him, feet 24 px below
+          it; his middle 0.34 of the way from the horse's tail to its head; 72% of him over the horse
+  ours    hips 8 px in FRONT of the saddle's middle, on the withers; head 12 above the back, feet 19 below; 0.47 along
+
+So he is not turned at all this time: he is moved 8 px back toward the tail and 3 px down, which gives 8 above, 23
+below, 0.34 along and 73% over the pony. South is the same move about the diagonal (3 right, 8 up), as south is the
+east view turned. The first try turned him and moved him 4 px toward the head: the wrong way.
 A sample: the Vanguard only, one picture. Nothing installed; Tibia's rider is read from the local client files.
 
   python art/sketches/hl18_reseat.py      # -> .local/review/hl18/reseat/sample.png
@@ -23,13 +30,13 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "art" / "workbench"))
 OUT = ROOT / ".local" / "review" / "hl18" / "reseat"
-# per direction: degrees turned (PIL: negative is clockwise on the screen), the point turned about, and the move
-SEAT = {"E": (-15, (34, 40), (4, -3)), "S": (8, (40, 34), (8, 1))}
+# per direction: the move in pixels (x right, y down)
+SEAT = {"E": (-8, 3), "S": (3, -8)}
 
 
 def reseat(frame, d):
-    ang, c, (dx, dy) = SEAT[d]
-    a = np.array(Image.fromarray(np.array(frame)).rotate(ang, Image.NEAREST, center=c))
+    dx, dy = SEAT[d]
+    a = np.array(frame)
     o = np.zeros_like(a)
     h, w = a.shape[:2]
     o[max(0, dy):h + min(0, dy), max(0, dx):w + min(0, dx)] = a[max(0, -dy):h + min(0, -dy), max(0, -dx):w + min(0, -dx)]
@@ -46,7 +53,11 @@ def main():
     G = np.array([[[128, 128, 128, 255]] * 32] * 32, np.uint8)
     OUT.mkdir(parents=True, exist_ok=True)
     f = ImageFont.truetype("arial.ttf", 14)
-    cols = (("Tibia's own rider", horse, theirs), ("ours before", pony, ours), ("ours now", pony, new))
+    cols = (("Tibia's own rider", horse, theirs), ("ours today", pony, ours), ("ours new", pony, new))
+    for d in "ES":
+        for t, mount, r in cols:
+            n = S.seat_numbers(mount, r, d, mount.shift)
+            print(d, t, {k: n[k] for k in ("above_back", "below_back", "on_mount", "along")})
     im = Image.new("RGB", (1010, 760), (48, 48, 52))
     dr = ImageDraw.Draw(im)
     dr.text((12, 8), "The Vanguard on the pony, facing east and south", fill="white", font=ImageFont.truetype("arial.ttf", 19))
@@ -63,7 +74,7 @@ def main():
     for i, d in enumerate("ES"):
         c = S.compose(pony, new, d, 0, G, pony.shift).convert("RGB").crop((0, 0, 96, 72))
         im.paste(c.resize((96 * 5, 72 * 5), 0), (12 + i * 500, 392))
-        dr.text((12 + i * 500, 374), "ours now, facing " + ("east", "south")[i], fill="white", font=f)
+        dr.text((12 + i * 500, 374), "ours new, facing " + ("east", "south")[i], fill="white", font=f)
     im.save(OUT / "sample.png")
     print(OUT / "sample.png")
 

@@ -1,0 +1,14 @@
+{
+  "id": "hl18-vanguard-reseat-2",
+  "title": "The Vanguard on the pony, east and south, moved the other way (Tibia, today, new)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You were right: last time I slid him toward the pony's head. Measured this time against Tibia's own rider on Tibia's horse: Tibia's rider has his hips on the middle of the saddle, his head 8 px above the horse's back and his feet 24 px below it; ours today sits 8 px in front of the saddle, on the withers, and 4 px too high. So he is not turned at all now, only moved 8 px back toward the tail and 3 px down (the same move for south), which gives the same numbers as Tibia's (8 above, 23 below, hips on the saddle). Each row shows Tibia, ours today and ours new. Does he sit right? Weak points: facing south he sits over the rump and covers the pony's tail end; his shield hides part of the rump facing east; the pony's own south view is drawn on the slant, unchanged. Only the Vanguard; the other classes and the women follow your yes.",
+  "recommend": "Approve the seat if he reads as sitting in the saddle at game size",
+  "old": [],
+  "new": [
+    ".local/review/hl18/reseat/sample.png"
+  ],
+  "pictures": []
+}
