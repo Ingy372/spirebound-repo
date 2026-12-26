@@ -1,0 +1,1549 @@
+{
+ "enabled": false,
+ "packs": [
+  {
+   "name": "Pouch",
+   "dollars": 5,
+   "coins": 500
+  },
+  {
+   "name": "Purse",
+   "dollars": 10,
+   "coins": 1000
+  },
+  {
+   "name": "Satchel",
+   "dollars": 25,
+   "coins": 2625
+  },
+  {
+   "name": "Coffer",
+   "dollars": 50,
+   "coins": 5500
+  },
+  {
+   "name": "Strongbox",
+   "dollars": 100,
+   "coins": 11500
+  }
+ ],
+ "categories": [
+  {
+   "id": "outfits",
+   "name": "Outfits",
+   "items": [
+    {
+     "id": "outfit_gilded_duelist",
+     "name": "Gilded Duelist outfit",
+     "kind": "outfit",
+     "line": "Looks only: a full outfit with both addons, for any class and both sexes.",
+     "price": 1500,
+     "look": "a slim long coat with gold piping, high boots, gloves",
+     "addon1": "a half-cape pinned at one shoulder",
+     "addon2": "a wide plumed hat",
+     "tier": "standard",
+     "launch": true
+    },
+    {
+     "id": "outfit_ashen_knight",
+     "name": "Ashen Knight outfit",
+     "kind": "outfit",
+     "line": "Looks only: a full outfit with both addons, for any class and both sexes.",
+     "price": 2000,
+     "look": "blackened plate with seams that glow like banked coals",
+     "addon1": "a scorched, tattered war cloak",
+     "addon2": "a horned helm with a lit visor slit",
+     "tier": "radiant",
+     "launch": true
+    },
+    {
+     "id": "outfit_starweaver",
+     "name": "Starweaver outfit",
+     "kind": "outfit",
+     "line": "Looks only: a full outfit with both addons, for any class and both sexes.",
+     "price": 2000,
+     "look": "midnight robes stitched with constellations that twinkle",
+     "addon1": "a mantle of falling stars",
+     "addon2": "a crescent circlet and veil",
+     "tier": "radiant",
+     "launch": true
+    },
+    {
+     "id": "outfit_frostpelt_hunter",
+     "name": "Frostpelt Hunter outfit",
+     "kind": "outfit",
+     "line": "Looks only: a full outfit with both addons, for any class and both sexes.",
+     "price": 1500,
+     "look": "layered white furs, bone toggles, snow boots",
+     "addon1": "a heavy pelt across the shoulders",
+     "addon2": "an antlered hood",
+     "tier": "standard",
+     "launch": true
+    },
+    {
+     "id": "outfit_brasswright",
+     "name": "Brasswright outfit",
+     "kind": "outfit",
+     "line": "Looks only: a full outfit with both addons, for any class and both sexes.",
+     "price": 1500,
+     "look": "a leather apron coat, brass buckles, rolled sleeves",
+     "addon1": "a tool harness with glowing vials",
+     "addon2": "goggles and a geared half-mask",
+     "tier": "standard"
+    },
+    {
+     "id": "outfit_masquerade",
+     "name": "Masquerade outfit",
+     "kind": "outfit",
+     "line": "Looks only: a full outfit with both addons, for any class and both sexes.",
+     "price": 1200,
+     "look": "a ball gown or tailcoat in velvet",
+     "addon1": "a feathered shoulder drape",
+     "addon2": "a jewelled mask",
+     "tier": "standard"
+    },
+    {
+     "id": "outfit_lanternbearer",
+     "name": "Lanternbearer outfit",
+     "kind": "outfit",
+     "line": "Looks only: a full outfit with both addons, for any class and both sexes.",
+     "price": 1200,
+     "look": "a hooded traveller's coat, patched and belted",
+     "addon1": "a lit lantern hung at the belt that lights your tile",
+     "addon2": "a deep hood with a glowing clasp",
+     "tier": "standard"
+    },
+    {
+     "id": "outfit_spire_regent",
+     "name": "Spire Regent outfit",
+     "kind": "outfit",
+     "line": "Looks only: a full outfit with both addons, for any class and both sexes.",
+     "price": 2500,
+     "look": "white and gold court armour, a floor-length tabard",
+     "addon1": "a regent's train",
+     "addon2": "a tall open crown",
+     "tier": "radiant"
+    }
+   ]
+  },
+  {
+   "id": "mounts",
+   "name": "Mounts and tack",
+   "items": [
+    {
+     "id": "mount_emberstag",
+     "name": "Emberstag mount",
+     "kind": "mount",
+     "line": "Looks only: the same speed as every mount, and you are off its back the moment a fight starts.",
+     "price": 2500,
+     "look": "a black stag whose antlers burn low like candle wicks",
+     "launch": true
+    },
+    {
+     "id": "mount_moonpelt_wolf",
+     "name": "Moonpelt Wolf mount",
+     "kind": "mount",
+     "line": "Looks only: the same speed as every mount, and you are off its back the moment a fight starts.",
+     "price": 2000,
+     "look": "a great silver wolf with a saddle of blue cloth",
+     "launch": true
+    },
+    {
+     "id": "mount_brass_strider",
+     "name": "Brass Strider mount",
+     "kind": "mount",
+     "line": "Looks only: the same speed as every mount, and you are off its back the moment a fight starts.",
+     "price": 2500,
+     "look": "a long-legged clockwork bird, gears turning as it walks"
+    },
+    {
+     "id": "mount_glacier_ram",
+     "name": "Glacier Ram mount",
+     "kind": "mount",
+     "line": "Looks only: the same speed as every mount, and you are off its back the moment a fight starts.",
+     "price": 2000,
+     "look": "a shaggy white ram with ice-blue curled horns"
+    },
+    {
+     "id": "mount_royal_charger",
+     "name": "Royal Charger mount",
+     "kind": "mount",
+     "line": "Looks only: the same speed as every mount, and you are off its back the moment a fight starts.",
+     "price": 3000,
+     "look": "a tall warhorse in full gold barding"
+    },
+    {
+     "id": "tack_parade",
+     "name": "Parade tack (for a mount you tamed)",
+     "kind": "tack",
+     "line": "Looks only: dresses a mount you tamed yourself.",
+     "price": 600,
+     "launch": true
+    },
+    {
+     "id": "tack_war_barding",
+     "name": "War barding (for a mount you tamed)",
+     "kind": "tack",
+     "line": "Looks only: dresses a mount you tamed yourself.",
+     "price": 600,
+     "launch": true
+    },
+    {
+     "id": "tack_festival",
+     "name": "Festival ribbons (for a mount you tamed)",
+     "kind": "tack",
+     "line": "Looks only: dresses a mount you tamed yourself.",
+     "price": 600,
+     "launch": true
+    }
+   ]
+  },
+  {
+   "id": "wings",
+   "name": "Wings, auras, trails",
+   "items": [
+    {
+     "id": "wings_ember",
+     "name": "Ember wings",
+     "kind": "wings",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 1500,
+     "launch": true
+    },
+    {
+     "id": "wings_glass",
+     "name": "Glass wings",
+     "kind": "wings",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 1500,
+     "launch": true
+    },
+    {
+     "id": "wings_raven",
+     "name": "Raven wings",
+     "kind": "wings",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 1000,
+     "launch": true
+    },
+    {
+     "id": "wings_autumn_leaf",
+     "name": "Autumn leaf wings",
+     "kind": "wings",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 1000
+    },
+    {
+     "id": "aura_gold_motes",
+     "name": "Aura of slow gold motes",
+     "kind": "aura",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 800,
+     "launch": true
+    },
+    {
+     "id": "aura_snow",
+     "name": "Aura of drifting snow",
+     "kind": "aura",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 600,
+     "launch": true
+    },
+    {
+     "id": "aura_fireflies",
+     "name": "Aura of circling fireflies",
+     "kind": "aura",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 600,
+     "launch": true
+    },
+    {
+     "id": "aura_rune_ring",
+     "name": "Aura of a faint rune ring underfoot",
+     "kind": "aura",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 800,
+     "launch": true
+    },
+    {
+     "id": "trail_sparks",
+     "name": "Trail of sparks",
+     "kind": "trail",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 400,
+     "launch": true
+    },
+    {
+     "id": "trail_petals",
+     "name": "Trail of petals",
+     "kind": "trail",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 400,
+     "launch": true
+    },
+    {
+     "id": "trail_frost",
+     "name": "Trail of frost prints",
+     "kind": "trail",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 400,
+     "launch": true
+    },
+    {
+     "id": "trail_ink",
+     "name": "Trail of ink",
+     "kind": "trail",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 400
+    }
+   ]
+  },
+  {
+   "id": "effects",
+   "name": "Effects",
+   "items": [
+    {
+     "id": "finisher_glass",
+     "name": "Finisher: shattering glass",
+     "kind": "effect",
+     "line": "Looks only: a finisher bursts on your killing blow, a level-up effect when you level (Q157); never over a ground warning.",
+     "price": 600,
+     "launch": true
+    },
+    {
+     "id": "finisher_lightning",
+     "name": "Finisher: a lightning fork",
+     "kind": "effect",
+     "line": "Looks only: a finisher bursts on your killing blow, a level-up effect when you level (Q157); never over a ground warning.",
+     "price": 600,
+     "launch": true
+    },
+    {
+     "id": "finisher_bloom",
+     "name": "Finisher: a bloom of petals",
+     "kind": "effect",
+     "line": "Looks only: a finisher bursts on your killing blow, a level-up effect when you level (Q157); never over a ground warning.",
+     "price": 600,
+     "launch": true
+    },
+    {
+     "id": "levelup_pillar",
+     "name": "Level-up: a pillar of light",
+     "kind": "effect",
+     "line": "Looks only: a finisher bursts on your killing blow, a level-up effect when you level (Q157); never over a ground warning.",
+     "price": 400,
+     "launch": true
+    },
+    {
+     "id": "levelup_banners",
+     "name": "Level-up: a ring of banners",
+     "kind": "effect",
+     "line": "Looks only: a finisher bursts on your killing blow, a level-up effect when you level (Q157); never over a ground warning.",
+     "price": 400,
+     "launch": true
+    },
+    {
+     "id": "levelup_coins",
+     "name": "Level-up: a shower of coins",
+     "kind": "effect",
+     "line": "Looks only: a finisher bursts on your killing blow, a level-up effect when you level (Q157); never over a ground warning.",
+     "price": 400
+    }
+   ]
+  },
+  {
+   "id": "identity",
+   "name": "Name and identity",
+   "items": [
+    {
+     "id": "namecolour_amber",
+     "name": "Name colour: amber",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 300,
+     "launch": true
+    },
+    {
+     "id": "namecolour_rose",
+     "name": "Name colour: rose",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 300,
+     "launch": true
+    },
+    {
+     "id": "namecolour_sage",
+     "name": "Name colour: sage",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 300,
+     "launch": true
+    },
+    {
+     "id": "namecolour_sky",
+     "name": "Name colour: sky",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 300,
+     "launch": true
+    },
+    {
+     "id": "namecolour_lilac",
+     "name": "Name colour: lilac",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 300,
+     "launch": true
+    },
+    {
+     "id": "namecolour_pearl",
+     "name": "Name colour: pearl",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 300,
+     "launch": true
+    },
+    {
+     "id": "namecolour_copper",
+     "name": "Name colour: copper",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 300,
+     "launch": true
+    },
+    {
+     "id": "namecolour_mint",
+     "name": "Name colour: mint",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 300,
+     "launch": true
+    },
+    {
+     "id": "frame_gilt",
+     "name": "Title frame: gilt",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 300,
+     "launch": true
+    },
+    {
+     "id": "frame_silver",
+     "name": "Title frame: silver",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 300,
+     "launch": true
+    },
+    {
+     "id": "frame_ivy",
+     "name": "Title frame: ivy",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 300,
+     "launch": true
+    },
+    {
+     "id": "emblem_lantern",
+     "name": "Chat emblem: lantern",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 200,
+     "launch": true
+    },
+    {
+     "id": "emblem_sword",
+     "name": "Chat emblem: sword",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 200,
+     "launch": true
+    },
+    {
+     "id": "emblem_tower",
+     "name": "Chat emblem: tower",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 200,
+     "launch": true
+    },
+    {
+     "id": "emblem_star",
+     "name": "Chat emblem: star",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 200,
+     "launch": true
+    },
+    {
+     "id": "profile_dawn",
+     "name": "Website profile theme: dawn",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 300,
+     "launch": true
+    },
+    {
+     "id": "profile_dusk",
+     "name": "Website profile theme: dusk",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 300,
+     "launch": true
+    },
+    {
+     "id": "profile_parchment",
+     "name": "Website profile theme: parchment",
+     "kind": "namelook",
+     "line": "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
+     "price": 300,
+     "launch": true
+    }
+   ]
+  },
+  {
+   "id": "season",
+   "name": "This season only",
+   "items": [
+    {
+     "id": "fa_outfit",
+     "name": "First Ascent climbing leathers (rope and pitons) outfit",
+     "kind": "seasonal",
+     "line": "Looks only; sold this season only, never again.",
+     "price": 1500,
+     "launch": true
+    },
+    {
+     "id": "fa_goat",
+     "name": "First Ascent mountain goat mount",
+     "kind": "seasonal",
+     "line": "Looks only; sold this season only, never again.",
+     "price": 2000,
+     "launch": true
+    },
+    {
+     "id": "fa_streamer",
+     "name": "First Ascent wind-streamer trail",
+     "kind": "seasonal",
+     "line": "Looks only; sold this season only, never again.",
+     "price": 400,
+     "launch": true
+    },
+    {
+     "id": "fa_flag",
+     "name": "a First Ascent summit flag for the house",
+     "kind": "seasonal",
+     "line": "Looks only; sold this season only, never again.",
+     "price": 150,
+     "launch": true
+    },
+    {
+     "id": "fa_bundle",
+     "name": "the whole First Ascent set (all four, 20% off)",
+     "kind": "seasonal",
+     "line": "Looks only; sold this season only, never again.",
+     "price": 3240,
+     "launch": true
+    }
+   ]
+  },
+  {
+   "id": "house",
+   "name": "House pieces",
+   "items": [
+    {
+     "id": "piece_hearth_armchair",
+     "name": "a deep Hearthside armchair",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "hearthside"
+    },
+    {
+     "id": "piece_hearth_rug",
+     "name": "a Hearthside rug",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "hearthside"
+    },
+    {
+     "id": "piece_hearth_mantel",
+     "name": "a carved Hearthside mantel",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "hearthside"
+    },
+    {
+     "id": "piece_hearth_kettle",
+     "name": "a Hearthside kettle stand",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 100,
+     "set": "hearthside"
+    },
+    {
+     "id": "piece_hearth_footstool",
+     "name": "a Hearthside footstool",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 100,
+     "set": "hearthside"
+    },
+    {
+     "id": "piece_study_desk",
+     "name": "a tall study desk",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "scholars_study"
+    },
+    {
+     "id": "piece_study_globe",
+     "name": "a study globe",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "scholars_study"
+    },
+    {
+     "id": "piece_study_starchart",
+     "name": "a star chart",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 120,
+     "set": "scholars_study"
+    },
+    {
+     "id": "piece_study_ladder_shelf",
+     "name": "a ladder shelf",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "scholars_study"
+    },
+    {
+     "id": "piece_study_bookcase",
+     "name": "a study bookcase",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "scholars_study"
+    },
+    {
+     "id": "piece_study_lamp",
+     "name": "a reading lamp",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 80,
+     "set": "scholars_study"
+    },
+    {
+     "id": "piece_study_chair",
+     "name": "a reading chair",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 120,
+     "set": "scholars_study"
+    },
+    {
+     "id": "piece_lodge_antler_rack",
+     "name": "an antler rack",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 120,
+     "set": "hunters_lodge"
+    },
+    {
+     "id": "piece_lodge_pelt_rug",
+     "name": "a pelt rug",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 100,
+     "set": "hunters_lodge"
+    },
+    {
+     "id": "piece_lodge_weapon_wall",
+     "name": "a lodge weapon wall",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "hunters_lodge"
+    },
+    {
+     "id": "piece_lodge_long_table",
+     "name": "a long lodge table",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "hunters_lodge"
+    },
+    {
+     "id": "piece_lodge_bench",
+     "name": "a lodge bench",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 80,
+     "set": "hunters_lodge"
+    },
+    {
+     "id": "piece_lodge_hearth",
+     "name": "a lodge hearth",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "hunters_lodge"
+    },
+    {
+     "id": "piece_lodge_lantern",
+     "name": "a lodge lantern",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 70,
+     "set": "hunters_lodge"
+    },
+    {
+     "id": "piece_lodge_stool",
+     "name": "a lodge stool",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 70,
+     "set": "hunters_lodge"
+    },
+    {
+     "id": "piece_regent_throne",
+     "name": "a regent's throne chair",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "regents_hall"
+    },
+    {
+     "id": "piece_regent_banner",
+     "name": "a regent's banner",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 100,
+     "set": "regents_hall"
+    },
+    {
+     "id": "piece_regent_runner",
+     "name": "a red runner",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 120,
+     "set": "regents_hall"
+    },
+    {
+     "id": "piece_regent_candelabrum",
+     "name": "a standing candelabrum",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 120,
+     "set": "regents_hall"
+    },
+    {
+     "id": "piece_regent_chest",
+     "name": "a carved regent's chest",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "regents_hall"
+    },
+    {
+     "id": "piece_regent_vase",
+     "name": "a tall regent's vase",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 90,
+     "set": "regents_hall"
+    },
+    {
+     "id": "piece_garden_fountain",
+     "name": "a stone garden fountain",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "moon_garden"
+    },
+    {
+     "id": "piece_garden_tree",
+     "name": "a pale flowering tree",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 120,
+     "set": "moon_garden"
+    },
+    {
+     "id": "piece_garden_lantern_post",
+     "name": "a garden lantern post",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 100,
+     "set": "moon_garden"
+    },
+    {
+     "id": "piece_garden_bench",
+     "name": "a moonstone garden bench",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 100,
+     "set": "moon_garden"
+    },
+    {
+     "id": "piece_garden_flower_bed",
+     "name": "a moonflower bed",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 50,
+     "set": "moon_garden"
+    },
+    {
+     "id": "piece_music_piano",
+     "name": "a piano that plays a tune",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "music_room"
+    },
+    {
+     "id": "piece_music_harp",
+     "name": "a harp that plays a tune",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "music_room"
+    },
+    {
+     "id": "piece_music_box",
+     "name": "a music box that plays a tune",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150,
+     "set": "music_room"
+    },
+    {
+     "id": "piece_music_stand",
+     "name": "a music stand",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 60,
+     "set": "music_room"
+    },
+    {
+     "id": "piece_music_chair",
+     "name": "a velvet music-room chair",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 100,
+     "set": "music_room"
+    },
+    {
+     "id": "piece_music_rug",
+     "name": "a music-room rug",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 120,
+     "set": "music_room"
+    },
+    {
+     "id": "piece_music_cabinet",
+     "name": "a sheet-music cabinet",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 110,
+     "set": "music_room"
+    },
+    {
+     "id": "mannequin",
+     "name": "a mannequin that wears one of your outfits",
+     "kind": "decoration",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150
+    },
+    {
+     "id": "trophy_stand",
+     "name": "a trophy stand for a boss trophy you earned",
+     "kind": "decoration",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 100
+    },
+    {
+     "id": "room_style",
+     "name": "a wall and floor style for one room",
+     "kind": "decoration",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 200
+    },
+    {
+     "id": "aquarium",
+     "name": "an aquarium that shows fish you have caught",
+     "kind": "decoration",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 600
+    },
+    {
+     "id": "fish_plaque",
+     "name": "a mounted fish plaque",
+     "kind": "decoration",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 150
+    },
+    {
+     "id": "pet_cat",
+     "name": "a house cat that wanders your house",
+     "kind": "decoration",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 500
+    },
+    {
+     "id": "pet_hound",
+     "name": "a house hound that wanders your house",
+     "kind": "decoration",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 500
+    },
+    {
+     "id": "pet_owl",
+     "name": "a house owl that wanders your house",
+     "kind": "decoration",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 500
+    },
+    {
+     "id": "telescope",
+     "name": "a telescope kit",
+     "kind": "furniture",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 80
+    },
+    {
+     "id": "goblin_statue",
+     "name": "a goblin statue kit",
+     "kind": "decoration",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 60
+    },
+    {
+     "id": "minotaur_statue",
+     "name": "a minotaur statue kit",
+     "kind": "decoration",
+     "line": "A house piece; it comes back to your Store Inbox each new season.",
+     "price": 60
+    }
+   ]
+  },
+  {
+   "id": "sets",
+   "name": "Room sets",
+   "items": [
+    {
+     "id": "set_hearthside",
+     "name": "the Hearthside room set",
+     "kind": "set",
+     "line": "A whole room of house pieces at about 25% off; they come back each new season.",
+     "price": 600,
+     "launch": true,
+     "pieces": [
+      {
+       "count": 2,
+       "name": "a deep Hearthside armchair"
+      },
+      {
+       "count": 1,
+       "name": "a Hearthside rug"
+      },
+      {
+       "count": 1,
+       "name": "a carved Hearthside mantel"
+      },
+      {
+       "count": 1,
+       "name": "a Hearthside kettle stand"
+      },
+      {
+       "count": 1,
+       "name": "a Hearthside footstool"
+      }
+     ]
+    },
+    {
+     "id": "set_scholars_study",
+     "name": "the Scholar's Study room set",
+     "kind": "set",
+     "line": "A whole room of house pieces at about 25% off; they come back each new season.",
+     "price": 800,
+     "launch": true,
+     "pieces": [
+      {
+       "count": 1,
+       "name": "a tall study desk"
+      },
+      {
+       "count": 1,
+       "name": "a study globe"
+      },
+      {
+       "count": 1,
+       "name": "a star chart"
+      },
+      {
+       "count": 1,
+       "name": "a ladder shelf"
+      },
+      {
+       "count": 2,
+       "name": "a study bookcase"
+      },
+      {
+       "count": 1,
+       "name": "a reading lamp"
+      },
+      {
+       "count": 1,
+       "name": "a reading chair"
+      }
+     ]
+    },
+    {
+     "id": "set_hunters_lodge",
+     "name": "the Hunter's Lodge room set",
+     "kind": "set",
+     "line": "A whole room of house pieces at about 25% off; they come back each new season.",
+     "price": 800,
+     "launch": true,
+     "pieces": [
+      {
+       "count": 1,
+       "name": "an antler rack"
+      },
+      {
+       "count": 2,
+       "name": "a pelt rug"
+      },
+      {
+       "count": 1,
+       "name": "a lodge weapon wall"
+      },
+      {
+       "count": 1,
+       "name": "a long lodge table"
+      },
+      {
+       "count": 2,
+       "name": "a lodge bench"
+      },
+      {
+       "count": 1,
+       "name": "a lodge hearth"
+      },
+      {
+       "count": 1,
+       "name": "a lodge lantern"
+      },
+      {
+       "count": 1,
+       "name": "a lodge stool"
+      }
+     ]
+    },
+    {
+     "id": "set_regents_hall",
+     "name": "the Regent's Hall room set",
+     "kind": "set",
+     "line": "A whole room of house pieces at about 25% off; they come back each new season.",
+     "price": 1200,
+     "pieces": [
+      {
+       "count": 1,
+       "name": "a regent's throne chair"
+      },
+      {
+       "count": 4,
+       "name": "a regent's banner"
+      },
+      {
+       "count": 2,
+       "name": "a red runner"
+      },
+      {
+       "count": 4,
+       "name": "a standing candelabrum"
+      },
+      {
+       "count": 1,
+       "name": "a carved regent's chest"
+      },
+      {
+       "count": 2,
+       "name": "a tall regent's vase"
+      }
+     ]
+    },
+    {
+     "id": "set_moon_garden",
+     "name": "the Moon Garden room set",
+     "kind": "set",
+     "line": "A whole room of house pieces at about 25% off; they come back each new season.",
+     "price": 1000,
+     "pieces": [
+      {
+       "count": 1,
+       "name": "a stone garden fountain"
+      },
+      {
+       "count": 4,
+       "name": "a pale flowering tree"
+      },
+      {
+       "count": 4,
+       "name": "a garden lantern post"
+      },
+      {
+       "count": 2,
+       "name": "a moonstone garden bench"
+      },
+      {
+       "count": 2,
+       "name": "a moonflower bed"
+      }
+     ]
+    },
+    {
+     "id": "set_music_room",
+     "name": "the Music Room set",
+     "kind": "set",
+     "line": "A whole room of house pieces at about 25% off; they come back each new season.",
+     "price": 900,
+     "pieces": [
+      {
+       "count": 1,
+       "name": "a piano that plays a tune"
+      },
+      {
+       "count": 1,
+       "name": "a harp that plays a tune"
+      },
+      {
+       "count": 1,
+       "name": "a music box that plays a tune"
+      },
+      {
+       "count": 2,
+       "name": "a music stand"
+      },
+      {
+       "count": 4,
+       "name": "a velvet music-room chair"
+      },
+      {
+       "count": 1,
+       "name": "a music-room rug"
+      },
+      {
+       "count": 1,
+       "name": "a sheet-music cabinet"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "staff",
+   "name": "House staff",
+   "items": [
+    {
+     "id": "staff_cook",
+     "name": "a Cook for your kitchen",
+     "kind": "staff",
+     "line": "Cooks your ingredients into the same dishes, at the same cost, as cooking yourself (houses with a kitchen).",
+     "price": 800,
+     "launch": true
+    },
+    {
+     "id": "staff_doorkeeper",
+     "name": "a Doorkeeper",
+     "kind": "staff",
+     "line": "Greets visitors by name and keeps a guest book you can read.",
+     "price": 500,
+     "launch": true
+    },
+    {
+     "id": "staff_bard",
+     "name": "a Bard",
+     "kind": "staff",
+     "line": "Plays one of a handful of tunes when asked; guests hear it.",
+     "price": 600
+    },
+    {
+     "id": "staff_gardener",
+     "name": "a Gardener",
+     "kind": "staff",
+     "line": "The garden's beds flower through the season in colours you pick.",
+     "price": 500
+    },
+    {
+     "id": "staff_livery",
+     "name": "staff livery",
+     "kind": "staff",
+     "line": "Looks only: a matching look for all your staff, and the manor's Steward and Housekeeper.",
+     "price": 300
+    },
+    {
+     "id": "staff_outfit_cook",
+     "name": "an outfit for your cook",
+     "kind": "staff",
+     "line": "Looks only: another outfit for your cook.",
+     "price": 200
+    },
+    {
+     "id": "staff_outfit_doorkeeper",
+     "name": "an outfit for your doorkeeper",
+     "kind": "staff",
+     "line": "Looks only: another outfit for your doorkeeper.",
+     "price": 200
+    },
+    {
+     "id": "staff_outfit_bard",
+     "name": "an outfit for your bard",
+     "kind": "staff",
+     "line": "Looks only: another outfit for your bard.",
+     "price": 200
+    },
+    {
+     "id": "staff_outfit_gardener",
+     "name": "an outfit for your gardener",
+     "kind": "staff",
+     "line": "Looks only: another outfit for your gardener.",
+     "price": 200
+    }
+   ]
+  },
+  {
+   "id": "houses",
+   "name": "Houses",
+   "items": [
+    {
+     "id": "spire_manor",
+     "name": "the deed to Spire Manor (Hearthgate)",
+     "kind": "house",
+     "line": "A house for your account; no stats, no bonuses.",
+     "price": 5500
+    },
+    {
+     "id": "estate_rosewater",
+     "name": "the deed to Rosewater Estate (Hearthgate, garden estate)",
+     "kind": "house",
+     "line": "A house for your account; no stats, no bonuses.",
+     "price": 1500
+    },
+    {
+     "id": "estate_lindenhall",
+     "name": "the deed to Lindenhall Estate (Hearthgate, garden estate)",
+     "kind": "house",
+     "line": "A house for your account; no stats, no bonuses.",
+     "price": 1500
+    },
+    {
+     "id": "estate_willowmere",
+     "name": "the deed to Willowmere Estate (Hearthgate, garden estate)",
+     "kind": "house",
+     "line": "A house for your account; no stats, no bonuses.",
+     "price": 1500
+    },
+    {
+     "id": "estate_ashcourt",
+     "name": "the deed to Ashcourt Estate (Hearthgate, town estate)",
+     "kind": "house",
+     "line": "A house for your account; no stats, no bonuses.",
+     "price": 3000
+    },
+    {
+     "id": "estate_brightwell",
+     "name": "the deed to Brightwell Estate (Hearthgate, town estate)",
+     "kind": "house",
+     "line": "A house for your account; no stats, no bonuses.",
+     "price": 3000
+    },
+    {
+     "id": "estate_highcrest",
+     "name": "the deed to Highcrest Estate (Hearthgate, grand estate)",
+     "kind": "house",
+     "line": "A house for your account; no stats, no bonuses.",
+     "price": 5000
+    },
+    {
+     "id": "spire_manor_2",
+     "name": "the deed to Hornwater Manor (Floor 2's Spire Manor, Highrest)",
+     "kind": "house",
+     "line": "A house for your account; no stats, no bonuses.",
+     "price": 8500,
+     "floor": 2
+    },
+    {
+     "id": "estate_reedbank",
+     "name": "the deed to Reedbank Estate (Highrest, garden estate)",
+     "kind": "house",
+     "line": "A house for your account; no stats, no bonuses.",
+     "price": 1500,
+     "floor": 2
+    },
+    {
+     "id": "estate_mesashade",
+     "name": "the deed to Mesashade Estate (Highrest, garden estate)",
+     "kind": "house",
+     "line": "A house for your account; no stats, no bonuses.",
+     "price": 1500,
+     "floor": 2
+    },
+    {
+     "id": "estate_haybarn",
+     "name": "the deed to Haybarn Estate (Highrest, garden estate)",
+     "kind": "house",
+     "line": "A house for your account; no stats, no bonuses.",
+     "price": 1500,
+     "floor": 2
+    },
+    {
+     "id": "estate_chimefoot",
+     "name": "the deed to Chimefoot Estate (Highrest, town estate)",
+     "kind": "house",
+     "line": "A house for your account; no stats, no bonuses.",
+     "price": 3000,
+     "floor": 2
+    },
+    {
+     "id": "estate_larchgate",
+     "name": "the deed to Larchgate Estate (Highrest, town estate)",
+     "kind": "house",
+     "line": "A house for your account; no stats, no bonuses.",
+     "price": 3000,
+     "floor": 2
+    },
+    {
+     "id": "estate_tarnside",
+     "name": "the deed to Tarnside Estate (Highrest, grand estate)",
+     "kind": "house",
+     "line": "A house for your account; no stats, no bonuses.",
+     "price": 5000,
+     "floor": 2
+    }
+   ]
+  },
+  {
+   "id": "services",
+   "name": "Services",
+   "items": [
+    {
+     "id": "service_name_change",
+     "name": "a name change",
+     "kind": "service",
+     "line": "A new name for one character; the old one is held for 30 days and shown on the website profile.",
+     "price": 500
+    },
+    {
+     "id": "service_change_sex",
+     "name": "a change of sex",
+     "kind": "service",
+     "line": "Looks only: one character's sex changes.",
+     "price": 300
+    },
+    {
+     "id": "service_new_face",
+     "name": "a new face",
+     "kind": "service",
+     "line": "Looks only: pick again from your class's faces.",
+     "price": 200
+    },
+    {
+     "id": "service_character_slot",
+     "name": "an extra character slot",
+     "kind": "service",
+     "line": "One more character on your account (up to four extra).",
+     "price": 800,
+     "limit": 4
+    },
+    {
+     "id": "service_depot_chest",
+     "name": "an extra depot chest",
+     "kind": "service",
+     "line": "Storage only: one more chest in your depot (up to five extra).",
+     "price": 400,
+     "limit": 5
+    },
+    {
+     "id": "service_guild_name",
+     "name": "a guild name change",
+     "kind": "service",
+     "line": "A new name for your guild.",
+     "price": 800
+    },
+    {
+     "id": "service_house_move",
+     "name": "house moving",
+     "kind": "service",
+     "line": "Swap to an equal free house; your furniture is carried over.",
+     "price": 500
+    },
+    {
+     "id": "starter_set",
+     "name": "the Climber's starter set (weapon and armour for your class, levels 1-15)",
+     "kind": "gear",
+     "line": "A weapon and armour for levels 1 to 15 that cannot be improved; the Floor 1 quest weapon beats it at tier 2.",
+     "price": 300
+    },
+    {
+     "id": "mastery_respec",
+     "name": "a Mastery Respec Scroll (choose your style again)",
+     "kind": "respec",
+     "line": "Choose your Mastery style again; 7 days between respecs.",
+     "price": 500
+    }
+   ]
+  },
+  {
+   "id": "fishing",
+   "name": "Fishing",
+   "items": [
+    {
+     "id": "rod_glowing",
+     "name": "Rod look: glowing",
+     "kind": "fishing",
+     "line": "Looks only: your rod or bobber looks different; fish bite the same.",
+     "price": 400
+    },
+    {
+     "id": "rod_carved",
+     "name": "Rod look: carved",
+     "kind": "fishing",
+     "line": "Looks only: your rod or bobber looks different; fish bite the same.",
+     "price": 400
+    },
+    {
+     "id": "bobber_lantern",
+     "name": "Bobber effect: a tiny lantern",
+     "kind": "fishing",
+     "line": "Looks only: your rod or bobber looks different; fish bite the same.",
+     "price": 200
+    },
+    {
+     "id": "bobber_star",
+     "name": "Bobber effect: a falling star",
+     "kind": "fishing",
+     "line": "Looks only: your rod or bobber looks different; fish bite the same.",
+     "price": 200
+    }
+   ]
+  },
+  {
+   "id": "memorials",
+   "name": "Memorials",
+   "items": [
+    {
+     "id": "grave_granite",
+     "name": "a weathered granite gravestone",
+     "kind": "memorial",
+     "line": "Looks only: for a retired character's place on the Memorial wall and the website.",
+     "price": 300
+    },
+    {
+     "id": "grave_marble",
+     "name": "a black marble gravestone",
+     "kind": "memorial",
+     "line": "Looks only: for a retired character's place on the Memorial wall and the website.",
+     "price": 450
+    },
+    {
+     "id": "grave_gilt",
+     "name": "a white stone gravestone with gilt letters",
+     "kind": "memorial",
+     "line": "Looks only: for a retired character's place on the Memorial wall and the website.",
+     "price": 600
+    },
+    {
+     "id": "memorial_epitaph",
+     "name": "an epitaph in your own words",
+     "kind": "memorial",
+     "line": "Your own words on your memorial, checked for names and language.",
+     "price": 200
+    },
+    {
+     "id": "memorial_candles",
+     "name": "a candle ring that burns for one season",
+     "kind": "memorial",
+     "line": "Looks only: for a retired character's place on the Memorial wall and the website.",
+     "price": 200
+    },
+    {
+     "id": "memorial_statue",
+     "name": "a small statue of the character in its last outfit",
+     "kind": "memorial",
+     "line": "Looks only: for a retired character's place on the Memorial wall and the website.",
+     "price": 1500
+    }
+   ]
+  },
+  {
+   "id": "guild",
+   "name": "Guild",
+   "items": [
+    {
+     "id": "guild_banner",
+     "name": "a guild banner (a field, a border and an emblem)",
+     "kind": "guild",
+     "line": "Looks only: for your guild, bought by any member.",
+     "price": 800
+    },
+    {
+     "id": "guild_emblems",
+     "name": "a banner emblem pack",
+     "kind": "guild",
+     "line": "Looks only: for your guild, bought by any member.",
+     "price": 300
+    },
+    {
+     "id": "guild_castle_skin",
+     "name": "a Spire Siege castle skin in your colours",
+     "kind": "guild",
+     "line": "Looks only: for your guild, bought by any member.",
+     "price": 2000
+    }
+   ]
+  },
+  {
+   "id": "supporters",
+   "name": "Supporter rewards",
+   "items": [
+    {
+     "id": "supporter_patron",
+     "name": "the title Patron and a Patron chat emblem",
+     "kind": "supporter",
+     "line": "Given, never sold.",
+     "at": 2500
+    },
+    {
+     "id": "supporter_mantle",
+     "name": "the Patron's Mantle outfit",
+     "kind": "supporter",
+     "line": "Given, never sold.",
+     "at": 10000
+    },
+    {
+     "id": "supporter_courser",
+     "name": "the Patron's Courser mount",
+     "kind": "supporter",
+     "line": "Given, never sold.",
+     "at": 25000
+    },
+    {
+     "id": "supporter_plinth",
+     "name": "a statue plinth with your name in Hearthgate's square for one season",
+     "kind": "supporter",
+     "line": "Given, never sold.",
+     "at": 50000
+    }
+   ]
+  }
+ ]
+}

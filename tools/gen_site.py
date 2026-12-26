@@ -159,6 +159,12 @@ h3{color:var(--gold);margin:1.2em 0 .3em}
 p,li{max-width:75ch}
 ul li::marker{color:var(--ember)}
 b{color:#fff4d6}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.ware{display:flex;gap:10px;background:#0000004d;border:1px solid #5c462588;border-radius:4px;padding:10px}
+.ware>div{min-width:0}.ware b{display:block;color:var(--gold2);line-height:1.3}.ware small{display:block;color:var(--mute);line-height:1.45}
+.ware .price{display:block;color:var(--ember);font-weight:700;font-size:.9rem}
+.ware img,.soon-pic{flex:0 0 64px;width:64px;height:64px;image-rendering:pixelated;object-fit:contain}
+.soon-pic{display:flex;align-items:center;justify-content:center;text-align:center;font-size:.7rem;line-height:1.2;color:var(--mute);border:1px dashed var(--edge);border-radius:4px}
 .card{background:#0000004d;border:1px solid #5c462588;border-left:3px solid var(--ember);border-radius:4px;padding:10px 14px;margin:12px 0}
 table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.93rem;border:1px solid #000}
 th,td{padding:6px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #0007}
@@ -858,6 +864,44 @@ def privacy() -> str:
     return legal_html("privacy")
 
 
+def shop(d: dict | None = None) -> str:
+    """SH7: every item the Spire Shop's own list holds (data/shop_catalogue.json, tools/shop_catalogue.py)."""
+    d = d or json.loads((ROOT / "data" / "shop_catalogue.json").read_text(encoding="utf-8"))
+    coins = "".join(f'<div class="card"><b>{e(p["name"])}</b><br>{p["coins"]:,} coins<br>${p["dollars"]}</div>' for p in d["packs"])
+    jump = " | ".join(f'<a href="#{e(c["id"])}">{e(c["name"])}</a>' for c in d["categories"] if c["items"])
+    out = [f"""<p>The Spire Shop sells looks, homes and comfort: no faster levels and no paid odds. Its only
+gear, the Climber's starter set for levels 1 to 15, cannot be improved, and the first quest weapon beats it at tier 2. 100 coins are worth $1.</p><p>{jump}</p><h2>Coins</h2><div class="stat">{coins}</div>"""]
+    for c in d["categories"]:
+        if not c["items"]:
+            continue
+        lines = {i["line"] for i in c["items"]}
+        shared = lines.pop() if len(lines) == 1 else None          # one honest line for the whole shelf, not on every tile
+        out.append(f'<h2 id="{e(c["id"])}">{e(c["name"])}</h2>' + (f"<p>{e(shared)}</p>" if shared else "") + '<div class="shelf">')
+        for i in c["items"]:
+            name = i["name"][0].upper() + i["name"][1:]
+            pic = f'img/shop/{i["id"]}.png'
+            art = f'<img src="{pic}" alt="">' if (IMG / "shop" / f'{i["id"]}.png').exists() else '<span class="soon-pic">Picture coming</span>'
+            price = f'{i["price"]:,} coins' if i.get("price") else f'Given at {i["at"]:,} coins bought'
+            said = [i["look"] + "."] if i.get("look") else []
+            if i.get("addon1"):
+                said.append(f'Addons: {i["addon1"]}; {i["addon2"]}.')
+            if i.get("pieces"):
+                said.append("Holds " + ", ".join((f'{p["count"]} x ' if p["count"] > 1 else "") + re.sub(r"^(a|an) ", "", p["name"])
+                                                 for p in i["pieces"]) + ".")
+            if not shared:
+                said.append(i["line"])
+            words = " ".join(x[0].upper() + x[1:] for x in said)
+            out.append(f'<div class="ware" id="{e(i["id"])}">{art}<div><b>{e(name)}</b><span class="price">{e(price)}</span>'
+                       f'<small>{e(words)}</small></div></div>')
+        out.append("</div>")
+    return "\n".join(out)
+
+
+def shop_open() -> bool:
+    f = ROOT / "data" / "shop_catalogue.json"
+    return f.exists() and json.loads(f.read_text(encoding="utf-8"))["enabled"]
+
+
 PAGES = {
     "index.html": ("Welcome to the tower", home),
     "how-to-play.html": ("How to play", how_to_play),
@@ -878,7 +922,13 @@ PAGES = {
 }
 
 
-def build(out: Path) -> list[str]:
+def build(out: Path, with_shop: bool = False) -> list[str]:
+    # the shop's page and its menu line only once the shop is open (or for a private look: tools/shop_catalogue.py)
+    group = next(items for g, items in MENU if g == "The game")
+    group[:] = [x for x in group if x[0] != "shop.html"] + ([("shop.html", "Spire Shop")] if with_shop or shop_open() else [])
+    PAGES.pop("shop.html", None)
+    if len(group) and group[-1][0] == "shop.html":
+        PAGES["shop.html"] = ("Spire Shop", shop)
     out.mkdir(parents=True, exist_ok=True)
     (out / "style.css").write_text(CSS.strip() + "\n", encoding="utf8")
     img, src = out / "img", ROOT / "website" / "public" / "img"
