@@ -5,7 +5,7 @@
   "date": "2026-12-25",
   "status": "open",
   "ask": "This is the one you said Opus could try. It is your sketch C: bronze helm with wide horns, red tabard, mace, and the horned skull shield. Only this one frame is drawn. Approve it, and may Opus draw more first pictures?",
-  "recommend": "Approve. Weakest: the shield is turned a little toward us so its skull shows, and the stitching on the chest is faint at game size.",
+  "recommend": "Approve. He is drawn big, close to the Drowned Warden's size and well over twice the bulk of the Tibia knight he replaces; say if a common guard should be smaller. Weakest: the shield is turned a little toward us so its skull shows, and the stitching on the chest is faint at game size.",
   "old": [],
   "new": [
     ".local/review/hl9/hornguard/sheet.png"
