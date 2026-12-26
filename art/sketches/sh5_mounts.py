@@ -220,13 +220,13 @@ def emberstag():
 # ------------------------------------------------------------------------------------------- the Moonpelt Wolf
 PELT = [(44, 54, 84), (72, 88, 122), (106, 124, 156), (146, 162, 190), (188, 200, 220), (222, 230, 242), (246, 250, 255)]
 BLUE = [(18, 28, 84), (30, 52, 128), (48, 82, 172), (84, 124, 212)]
-PAW = [(60, 72, 100), (106, 124, 156), (160, 174, 198)]
+PAW = [(72, 88, 122), (146, 162, 190), (222, 230, 242)]
 SILVER = [(150, 162, 186), (214, 222, 236), (250, 252, 255)]
 W_PELT, W_PAW, W_NOSE, W_EAR, W_TAIL = 1, 2, 3, 4, 5
 CLOTH = (-11.5, 5.5, 21.0)                                           # world X from, X to, Y above: where the cloth lies
 
 
-def locks(mo, centre, R, n_lat, n_lon, length, r0, rng, lat=(15, 165), lon=(-80, 80), mat=W_PELT, bare=None):
+def locks(mo, centre, R, n_lat, n_lon, length, r0, rng, lat=(15, 165), lon=(-80, 80), mat=W_PELT, bare=None, lay=(-1.0, -0.55, 0.0), out=0.35):
     """Overlapping locks of fur on a round mass: each a little cone lying back and down along the pelt."""
     cx, cy, cz = centre
     for i in range(n_lat):
@@ -237,7 +237,7 @@ def locks(mo, centre, R, n_lat, n_lon, length, r0, rng, lat=(15, 165), lon=(-80,
             p = np.array((cx, cy, cz)) + n * (R - 0.6)
             if bare and bare[0] < p[0] < bare[1] and p[1] > bare[2]:
                 continue                                             # no locks where the cloth lies
-            back = np.array((-1.0, -0.55, 0.0)) + n * 0.35
+            back = np.array(lay) + n * out
             back /= np.linalg.norm(back)
             L = length * rng.uniform(0.8, 1.25)
             mo.limb([p, p + back * L], [r0 * rng.uniform(0.85, 1.15), 0.45], mat)
@@ -245,24 +245,31 @@ def locks(mo, centre, R, n_lat, n_lon, length, r0, rng, lat=(15, 165), lon=(-80,
 
 def moonpelt():
     rng = np.random.default_rng(7)
-    mo = Model(oy=60, ox=32, k=0.83, lift=3.5)
-    legs(mo, W_PELT, W_PAW,
-         ([(8, 24), (9.5, 13), (10, 3)], [4.4, 2.8, 2.3]),
-         ([(-12, 24), (-8.5, 15), (-13, 9), (-11.5, 3)], [6.0, 3.0, 2.3, 2.2]), 6.0, 2.5, stagger=5.0)
-    mo.limb([(-11, 27, 0), (-1, 27, 0), (8, 28.5, 0)], [7.6, 7.0, 9.6], W_PELT)                     # a short barrel and a deep chest
-    mo.limb([(-18, 29, 0), (-26, 25, 0), (-33, 18, 0)], [3.0, 5.4, 2.0], W_TAIL, 0.0, 1.0)          # a full brush, carried out behind, dark at its tip
-    mo.ball((10, 31.5, 0), 10.0, W_PELT)                                                            # the ruff's mass
-    mo.limb([(12, 32, 0), (19, 31, 0)], [8.6, 6.8], W_PELT)                                         # a short thick neck, held low
-    mo.ball((22.5, 31, 0), 6.8, W_PELT)                                                             # skull
-    mo.limb([(25.5, 29.5, 0), (34.5, 26, 0)], [4.5, 2.6], W_PELT)                                   # muzzle
-    mo.ball((35.6, 26.6, 0), 1.7, W_NOSE)
-    for s in (-1, 1):
-        mo.limb([(20, 36, s * 4.0), (17.5, 43.5, s * 5.6)], [3.0, 0.7], W_EAR if s > 0 else W_PELT)     # ears
-    locks(mo, (10, 31.5, 0), 10.0, 6, 7, 5.2, 2.2, rng, lat=(10, 150), bare=CLOTH)                  # the heavy ruff, layer on layer
-    locks(mo, (14, 31.5, 0), 8.4, 4, 5, 3.6, 1.7, rng, lat=(20, 150), lon=(-60, 80))
-    locks(mo, (-11, 27, 0), 7.6, 2, 4, 3.0, 1.6, rng, lat=(10, 70), bare=CLOTH)                     # a few locks on the rump
-    locks(mo, (-1, 27, 0), 7.0, 2, 5, 3.0, 1.6, rng, lat=(95, 150))                                 # belly fringe
-    locks(mo, (-26, 25, 0), 5.4, 4, 5, 3.6, 1.6, rng, lat=(15, 165), mat=W_TAIL)                    # the brush
+    mo = Model(oy=60, ox=29, k=0.95, lift=3.5)
+    fore = ([(9, 24), (10, 13), (10.5, 3)], [4.2, 2.6, 2.2])
+    hind = ([(-12, 24), (-7.5, 15.5), (-13.5, 9.5), (-11.5, 3)], [6.0, 3.0, 2.2, 2.1])           # a bent hock
+    for sd in (-1, 1):                                                                             # far pair first, a step apart
+        for (pts, radii), d in ((fore, 4.5), (hind, -4.5)):
+            off = [(x + (d if sd < 0 else 0), y) for x, y in pts]
+            mo.limb([(x, y, sd * 5.6) for x, y in off], radii, W_PELT)
+            mo.limb([(off[-1][0] - 0.5, 2.2, sd * 5.6), (off[-1][0] + 3.2, 1.8, sd * 5.6)], [2.5, 2.1], W_PAW)   # a paw, toes forward
+    mo.limb([(-12, 27, 0), (-3, 28.5, 0), (8, 28, 0)], [7.2, 5.6, 9.8], W_PELT)                    # a lean waist behind a deep chest
+    mo.limb([(-18, 29, 0), (-22, 22, 0), (-25, 11, 0)], [2.8, 4.8, 1.8], W_TAIL, 0.0, 1.0)         # the brush, hanging at an angle behind
+    mo.ball((10, 31, 0), 9.6, W_PELT)                                                              # the ruff's mass
+    mo.limb([(12, 32, 0), (18, 33, 0)], [8.0, 7.0], W_PELT)                                        # the neck, held low
+    mo.ball((21.5, 33.5, 0), 6.8, W_PELT)                                                          # a broad skull
+    for sd in (-1, 1):
+        mo.ball((21, 31, sd * 4.4), 4.4, W_PELT)                                                   # cheeks
+    mo.limb([(25, 32, 0), (30.5, 30.2, 0)], [4.6, 3.3], W_PELT)                                    # a short strong muzzle
+    mo.ball((32.2, 30.9, 0), 1.9, W_NOSE)
+    mo.limb([(22.5, 39, -4.5), (23.5, 47.5, -5.5)], [3.0, 0.6], W_PELT)                            # two upright ears: the far one
+    mo.limb([(19, 39, 4.5), (17.5, 47.5, 5.5)], [3.2, 0.6], W_EAR)                                 # and the near one
+    long = dict(lay=(-1.0, -0.22, 0.0), out=0.12)
+    locks(mo, (10, 31, 0), 9.6, 5, 5, 7.5, 1.7, rng, lat=(15, 140), bare=CLOTH, **long)             # the ruff: long pointed locks lying back
+    locks(mo, (14, 32, 0), 8.0, 3, 4, 6.0, 1.5, rng, lat=(25, 140), lon=(-50, 80), **long)
+    locks(mo, (21, 31, 4.4), 4.4, 2, 3, 4.0, 1.3, rng, lat=(70, 150), lon=(-30, 70), lay=(-0.8, -0.6, 0.0), out=0.1)   # cheek fur
+    locks(mo, (8, 28, 0), 9.8, 2, 5, 4.0, 1.4, rng, lat=(110, 160), lay=(-0.7, -0.7, 0.0), out=0.1)  # chest fringe
+    locks(mo, (-22, 22, 0), 4.8, 4, 4, 4.6, 1.4, rng, lat=(20, 165), mat=W_TAIL, lay=(-0.3, -1.0, 0.0), out=0.15)   # the brush
     a = shade(mo, {W_PELT: PELT, W_PAW: PAW, W_NOSE: HOOF, W_EAR: PELT, W_TAIL: PELT[:5]}, floor=0.1, gamma=0.8)
     tip = (mo.M == W_TAIL) & (mo.T > 0.72)
     for y, x in zip(*np.nonzero(tip)):
@@ -272,7 +279,7 @@ def moonpelt():
     lit = np.clip((mo.NRM * mo.L).sum(-1), 0, 1)
     pelt = mo.M == W_PELT
     cloth = pelt & (X > -9.5) & (X < 3.5) & (Y > 23.5) & (Z > -7)                                   # the blue cloth, following the back
-    back = pelt & ~cloth & ((X < 19) | (Y > 34))                                                                 # a blue-grey back over a cold white underside
+    back = pelt & ~cloth & ((X < 17) | (Y > 37))                                                                 # a blue-grey back over a cold white underside
     for y, x in zip(*np.nonzero(back)):
         up = mo.NRM[y, x, 1]
         c = tuple(int(v) for v in a[y, x, :3])
@@ -291,13 +298,13 @@ def moonpelt():
     pd = np.pad(tl, 1)
     rim = (pd[:-2, 1:-1] | pd[2:, 1:-1] | pd[1:-1, :-2] | pd[1:-1, 2:]) & ~tl & (mo.M > 0)
     a[rim, :3] = PELT[0]                                                                            # a dark line parts the brush from the rump
-    ex, ey = mo.px((27, 32.6, 4.9))
+    ex, ey = mo.px((25.5, 35, 5.6))
     a[ey - 1:ey + 2, ex - 1:ex + 3, :3] = PELT[1]                                                   # a dark socket
     a[ey, ex:ex + 2, :3] = (110, 214, 255)                                                          # a moon-blue eye
     a[ey, ex + 1, :3] = (210, 244, 255)
-    ix, iy = mo.px((19, 39.5, 5.4))
+    ix, iy = mo.px((18.5, 42.5, 5.6))
     a[iy - 1:iy + 2, ix, :3] = PELT[1]                                                              # the ear's dark inside
-    mx, my = mo.px((33.5, 25, 2.2))
+    mx, my = mo.px((31, 29, 2.6))
     a[my, mx - 4:mx + 1, :3] = PELT[1]                                                              # the line of the mouth
     return edge(a)
 
