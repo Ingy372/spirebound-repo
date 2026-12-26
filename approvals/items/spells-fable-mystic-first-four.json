@@ -3,7 +3,7 @@
   "title": "The Mystic's first four new spell looks, drawn by Fable: Bloomburst, Rejuvenate, Winter's Breath, Worldroot",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "Drawn by Claude Fable 5.2, as you asked. Each film is the real game: today's look on the left, the new one on the right. The films were remade on the 25th at full quality after you said they were too poor to judge. For each spell: (1) today and new side by side at real speed, (2) the new one alone in slow motion, about three times slower, (3) six stills. Click any picture to make it bigger. Bloomburst: pink blossoms open round the friend and on every tile beside them, then all burst into petals. Rejuvenate: three leaf-winged moths wind up round the friend, shedding gold dust. Winter's Breath: a great ice flake forms over the caster and shatters, while curls of snowy wind roll over every tile and leave it frozen. Worldroot: a tree three tiles tall grows over the caster, roots heave out of the ground beside it, and gold leaves fall on everyone healed. No two of the four share a shape, and none uses the vines or the old flower. The red marks on the grass in the Worldroot film are blood left from an earlier fight, not the spell. Are these the standard for the rest of the Mystic? None of this is in the game.",
   "recommend": "Bloomburst is the strongest and does what you asked: flowers appear, then burst. Weakest points, plainly: Rejuvenate's moths are small at game size and partly hidden behind the character's name. Winter's Breath is the one I am least sure of: every tile plays the same curl, so it reads as a grid, the ice flake is small beside the storm, and today's wall of ice spikes is arguably the more imposing of the two, though it is the look four spells share. Worldroot's tree is over quickly (about a second and a half) and its two root legs are plain; the gold leaves on a healed friend could not be shown because the test character was alone.",
   "old": [],
@@ -21,5 +21,9 @@
     ".local/review/spells_fable_mystic/clear/1 Worldroot - today and new.webp",
     ".local/review/spells_fable_mystic/clear/2 Worldroot - new, slow.webp",
     ".local/review/spells_fable_mystic/clear/3 Worldroot - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "bloomburst: its still to simple for what i was imagining. give a quick area of green flowers followed by red flowers only around the caster. the red flowers are what burst and do damage. worldroot doesnt match the game. we have a lot of big flashy spells. when a group is together, might end up being a lot to keep track of. lets keep buffs visable much smaller scale. i know what i said about the last spell thing, but this is a buff. so it doesnt have to be that grand",
+    "date": "2026-12-25"
+  }
 }
