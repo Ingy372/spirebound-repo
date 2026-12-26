@@ -62,7 +62,7 @@ def selftest() -> bool:
     # (the lead, 2026-12-22) right-sized shopping and leaving a hunt when the potions are gone
     wiring += [w for w in ("local lb = step.leaveBelow", "hunt: leaving, potions nearly gone", "idx = #plan.steps",
                            # (Jay, 2026-12-26) mana shield always, casters drink mana at 70%, fight while leaving
-                           "not shielded and (not inPz or", "< NightHands.manaAt(player:getVocation())", "if holding and ((lb.health") if w not in pilot]
+                           "not shielded and (not inPz or", "< NightHands.manaAt(player:getVocation())", "if holding and ((lb.health", "hunt: boxed in by %d on the way home") if w not in pilot]
     head_src = (ROOT / "tools/nightrun/head.py").read_text(encoding="utf-8")
     wiring += [w for w in ('s["leaveBelow"] = self.leave_below()', "self.trip_left = (count(end, HP_POTIONS)",
                            'or ("low on" in why and not short)', "bh, bm = fill(room, budget, health_share(",

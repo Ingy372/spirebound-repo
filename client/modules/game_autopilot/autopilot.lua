@@ -1331,6 +1331,20 @@ function handlers.hunt(player)
                 fight(player, 1)
                 return
             elseif (lb.health and h < lb.health) or (lb.mana and m < lb.mana) then
+                -- (four-hour test, 2026-12-26: a Mystic boxed in by eight Field Rats stood 20 minutes without a blow,
+                -- every step home refused) three seconds on one spot is boxed in: it fights what stands next to it and
+                -- tries the way home again every 8 seconds
+                local spot = fmtPos(player:getPosition())
+                if stepData.pinSpot ~= spot then stepData.pinSpot, stepData.pinAt = spot, now() end
+                local pinned = now() - stepData.pinAt > 3
+                if pinned and now() - (stepData.retreatAt or 0) <= 8 then
+                    if not stepData.pinLogged then
+                        stepData.pinLogged = true
+                        log(string.format('hunt: boxed in by %d on the way home: fighting out', adj))
+                    end
+                    fight(player, 1)
+                    return
+                end
                 if now() - (stepData.retreatAt or 0) > 1.5 then
                     stepData.retreatAt = now()
                     if g_game.isAttacking() then g_game.cancelAttack() end
