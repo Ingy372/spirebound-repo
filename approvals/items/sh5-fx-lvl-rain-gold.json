@@ -1,16 +1,16 @@
 {
-  "id": "sh5-fx-lvl-rain-gold",
-  "title": "Level-up: it rains gold (all gold version; staged film)",
-  "kind": "art",
-  "date": "2026-12-26",
-  "status": "open",
-  "ask": "You said: 'weakkkk. MAKE IT RAINNN. players should feel rich.' 140 coins now pour down round the player, turning as they fall with streaks of light behind them, bounce once, and heap up ankle-deep before the heap goes out in twinkles. This is the all-gold version; the mixed one is the next item. The coins in this picture are drawn by us to read like the game's coins, because a shop picture may not hold Tibia's own; in the game the plan is to show the game's real coin pictures (the lead will confirm that can be done). Staged on grey, not filmed in the game. Is this rich enough?",
-  "recommend": "Yes to the rain. Pick gold or mixed after seeing both; my pick is the mixed one, it looks like more money.",
-  "old": [],
-  "new": [
-    "art/shop/out/fx2_lvl_rain_gold/film.png"
-  ],
-  "pictures": [
-    "art/shop/out/fx2_lvl_rain_gold/sheet.png"
-  ]
+ "id": "sh5-fx-lvl-rain-gold",
+ "title": "Level-up: it rains gold (all gold version; staged film)",
+ "kind": "art",
+ "date": "2026-12-26",
+ "status": "open",
+ "ask": "You said: 'weakkkk. MAKE IT RAINNN. players should feel rich.' 140 coins now pour down round the player, turning as they fall with streaks of light behind them, bounce once, and heap up ankle-deep before the heap goes out in twinkles. This is the all-gold version; the mixed one is the next item. The coins are our own drawings, in this picture and in the game: nothing we sell may hold a Tibia picture, so the rain cannot use the game's Tibia coin images. Ours are drawn to read as the same gold, platinum and crystal coins. Staged on grey, not filmed in the game. Is this rich enough?",
+ "recommend": "Yes to the rain. Pick gold or mixed after seeing both; my pick is the mixed one, it looks like more money.",
+ "old": [],
+ "new": [
+  "art/shop/out/fx2_lvl_rain_gold/film.png"
+ ],
+ "pictures": [
+  "art/shop/out/fx2_lvl_rain_gold/sheet.png"
+ ]
 }

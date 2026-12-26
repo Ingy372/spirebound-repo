@@ -24,7 +24,10 @@
   "gilt",
   "linen",
   "ribbon",
-  "blade"
+  "blade",
+  "hat",
+  "plume",
+  "cape"
  ],
  "palette": "shop_gilded_duelist",
  "walk_frames": 8,
@@ -71,7 +74,9 @@
    "gilt": 2.6,
    "linen": 2.2,
    "blade": 3.0,
-   "ribbon": 2.0
+   "ribbon": 2.0,
+   "plume": 3.0,
+   "hat": 1.6
   },
   "thin": {
    "eye": 3,

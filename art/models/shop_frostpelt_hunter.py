@@ -21,19 +21,19 @@ PALETTE = "shop_frostpelt_hunter"
 REFERENCE = "outfit_128.png"
 PROJECTION = "oblique"
 CANVAS_OFFSET = H.CANVAS_OFFSET
-SIGNATURE = ["fur", "hide"]
-HEAD_PARTS = ["skin", "hair", "strand", "eye", "brow", "nose"]
+SIGNATURE = ["fur", "antler"]
+HEAD_PARTS = ["skin", "hair", "strand", "eye", "brow", "nose", "hoodfur", "antler"]
 LEG_PARTS = ["leg_a", "leg_b", "boot_a", "boot_b"]
-CHECK = {"size": (0.85, 1.6), "head": 0.08, "legs_side": 0.04, "eye": 1}
+CHECK = {"size": (0.85, 1.6), "head": 0.08, "legs_side": 0.02, "legs_updown": 0.02, "eye": 1}   # the great pelt hangs over the legs from behind, as a cloak does
 PERSON_CHECK = {"motion_report_only": True}
 
-PARTS = H.PARTS + ["fur", "hide", "bone", "wood", "cord"]
+PARTS = H.PARTS + ["fur", "hide", "bone", "wood", "cord", "hoodfur", "antler", "mark"]
 PIXEL_RULES = H.pixel_rules(
-    weight={"bone": 3.0, "wood": 3.0, "cord": 4.0, "fur": 1.6},
-    thin={"bone": 2, "wood": 2, "cord": 2},
+    weight={"bone": 3.0, "wood": 3.0, "cord": 4.0, "fur": 1.6, "antler": 4.0, "mark": 1.4},
+    thin={"bone": 2, "wood": 2, "cord": 2, "antler": 2},
     soft=[["wood", "bone"]],
     texture={"hide": [0.60, 0.40], "fur": [0.60, 0.40], "torso": [0.60, 0.40], "arm_a": [0.55, 0.35], "arm_b": [0.55, 0.35]},
-    fur=["fur", "hide", "torso", "arm_a", "arm_b", "cuff"],
+    fur=["fur", "cuff"],
     selout=[],
 )
 
@@ -46,9 +46,15 @@ def build(model_cls, facing):
     m.ellipsoid("fringe", "hair", radii=(0.036, 0.085, 0.024), segments=12, rings=6)
     m.ellipsoid("nape", "hair", radii=(0.052, 0.092, 0.064), segments=12, rings=6)
     m.capsule("braid", "hair")
-    m.ellipsoid("ruff", "fur", radii=(0.128, 0.170, 0.056), segments=16, rings=8)
+    m.ellipsoid("ruff", "fur", radii=(0.150, 0.200, 0.078), segments=16, rings=8)
     m.ellipsoid("cape", "fur", radii=(0.120, 0.200, 0.060), segments=16, rings=8)
-    m.box("pelt", "fur", size=(0.050, 0.290, 0.420))
+    m.ellipsoid("pelt", "fur", radii=(0.150, 0.280, 0.310), segments=18, rings=12)      # addon 2: the great white pelt
+    m.ellipsoid("peltmark", "mark", radii=(0.070, 0.100, 0.250), segments=12, rings=10)
+    m.ellipsoid("hood", "hoodfur", radii=(0.130, 0.134, 0.118), segments=18, rings=10)   # addon 1: the antlered fur hood
+    for k in ("f", "b"):
+        m.tube(f"beam_{k}", "antler", points=3)
+        m.capsule(f"tine1_{k}", "antler")
+        m.capsule(f"tine2_{k}", "antler")
     m.frustum("skirt", "hide", top_ratio=0.66, segments=18)
     m.frustum("hem", "fur", top_ratio=0.94, segments=18)
     for i in range(3):
@@ -75,10 +81,17 @@ def pose(m, t):
     m.objects["nape"].location = head + Vector((-0.085, 0, -0.030))
     sw = 0.03 * math.sin(al) if walking else 0.0
     m.put_segment("braid", head + Vector((-0.125, -0.02, -0.060)), head + Vector((-0.215, -0.03 + sw, -0.330)), 0.030, 0.018)
-    o = m.objects["pelt"]
-    o.rotation_mode = "XYZ"
-    o.rotation_euler = Euler((0.0, 0.26, 0.0))
-    o.location = Vector((-0.165, 0, 0.640)) + up
+    m.objects["pelt"].location = Vector((-0.215, 0, 0.640)) + up
+    m.objects["peltmark"].location = Vector((-0.330, 0, 0.640)) + up
+    m.objects["hood"].location = p["cap"] + Vector((-0.048, 0, 0.000))
+    m.objects["fringe"].scale = (0.001, 0.001, 0.001)
+    for k, lean, side in (("f", 0.45, 0.09), ("b", -0.75, -0.09)):       # one antler leans forward, one back, so both show
+        base = head + Vector((-0.050 + 0.030 * lean, side, 0.105))
+        mid = base + Vector((0.070 * lean - 0.02, side * 0.5, 0.170))
+        tip = mid + Vector((-0.030 * lean - 0.02, side * 0.3, 0.170))
+        m.set_tube(f"beam_{k}", [tuple(base), tuple(mid), tuple(tip)], [0.036, 0.030, 0.018])
+        m.put_segment(f"tine1_{k}", mid, mid + Vector((0.150 * (1 if lean > 0 else -1), 0, 0.070)), 0.026, 0.012)
+        m.put_segment(f"tine2_{k}", mid + (tip - mid) * 0.55, mid + (tip - mid) * 0.55 + Vector((-0.120 * (1 if lean > 0 else -1), 0, 0.060)), 0.022, 0.010)
     m.objects["ruff"].location = Vector((0.0, 0, 0.858)) + up
     m.objects["cape"].location = Vector((-0.030, 0, 0.815)) + up
     H.frustum(m, "skirt", Vector((-0.006, 0, 0.410)) + up, (0.160, 0.190), 0.180)

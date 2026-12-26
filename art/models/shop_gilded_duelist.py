@@ -22,14 +22,14 @@ REFERENCE = "outfit_128.png"
 PROJECTION = "oblique"
 CANVAS_OFFSET = H.CANVAS_OFFSET
 SIGNATURE = ["coat", "gilt"]
-HEAD_PARTS = ["skin", "hair", "strand", "eye", "brow", "nose"]
+HEAD_PARTS = ["skin", "hair", "strand", "eye", "brow", "nose", "hat", "plume"]
 LEG_PARTS = ["leg_a", "leg_b", "boot_a", "boot_b"]
-CHECK = {"size": (0.85, 1.45), "head": 0.08, "legs_side": 0.04, "eye": 1}
+CHECK = {"size": (0.85, 1.7), "head": 0.08, "legs_side": 0.02, "legs_updown": 0.02, "eye": 1}   # the cape hangs over the legs from behind; the plume makes him taller
 PERSON_CHECK = {"motion_report_only": True}
 
-PARTS = H.PARTS + ["coat", "gilt", "linen", "ribbon", "blade"]
+PARTS = H.PARTS + ["coat", "gilt", "linen", "ribbon", "blade", "hat", "plume", "cape"]
 PIXEL_RULES = H.pixel_rules(
-    weight={"gilt": 2.6, "linen": 2.2, "blade": 3.0, "ribbon": 2.0},
+    weight={"gilt": 2.6, "linen": 2.2, "blade": 3.0, "ribbon": 2.0, "plume": 3.0, "hat": 1.6},
     thin={"gilt": 2, "blade": 2, "ribbon": 2},
     soft=[["coat", "torso"], ["coat", "gilt"], ["blade", "gilt"]],
     texture={"coat": [0.35, 0.15]},
@@ -55,6 +55,13 @@ def build(model_cls, facing):
     for k in ("l", "r"):
         m.frustum(f"gauntlet_{k}", "linen", top_ratio=1.55, segments=12)
         m.frustum(f"boottop_{k}", "cuff", top_ratio=1.30, segments=12)
+    m.frustum("brim", "hat", top_ratio=1.0, segments=20)                  # addon 1: the wide plumed hat
+    m.ellipsoid("crown", "hat", radii=(0.092, 0.092, 0.070), segments=14, rings=8)
+    m.frustum("band", "gilt", top_ratio=1.0, segments=16)
+    m.tube("plume", "plume", points=5)
+    m.box("cape", "cape", size=(0.036, 0.560, 0.500))                     # addon 2: the gold-lined cape
+    m.box("capehem", "gilt", size=(0.044, 0.572, 0.050))
+    m.box("capeedge", "gilt", size=(0.044, 0.040, 0.500))
     m.capsule("blade", "blade")
     m.capsule("grip", "gilt")
     m.ellipsoid("basket", "gilt", radii=(0.046, 0.040, 0.046), segments=10, rings=8)
@@ -95,6 +102,18 @@ def pose(m, t):
         g.scale = (0.001, 0.001, 0.001)
         ankle = p[f"ankle_{k}"]
         H.frustum(m, f"boottop_{k}", ankle + Vector((0, 0, SPEC["boot_h"] - 0.035)), (0.060, 0.060), 0.060)
+    cap = p["cap"]
+    H.frustum(m, "brim", cap + Vector((-0.060, 0, 0.010)), (0.168, 0.168), 0.026)
+    m.objects["crown"].location = cap + Vector((-0.060, 0, 0.060))
+    H.frustum(m, "band", cap + Vector((-0.060, 0, 0.034)), (0.098, 0.098), 0.026)
+    m.set_tube("plume", [tuple(cap + Vector(q)) for q in ((-0.02, 0.08, 0.06), (-0.10, 0.10, 0.17), (-0.22, 0.10, 0.23), (-0.34, 0.08, 0.20), (-0.42, 0.06, 0.11))],
+               [0.028, 0.052, 0.058, 0.048, 0.022])
+    m.objects["fringe"].scale = (0.001, 0.001, 0.001)
+    for name, dz, dx in (("cape", 0.0, 0.0), ("capehem", -0.230, -0.100), ("capeedge", 0.0, 0.0)):
+        o = m.objects[name]
+        o.rotation_mode = "XYZ"
+        o.rotation_euler = Euler((0.0, 0.42, 0.30))
+        o.location = Vector((-0.235 + dx, 0.03 + (0.265 if name == "capeedge" else 0.0), 0.640 + dz)) + up
     hand = p["hand_r"]
     fwd = Vector((1.0, 0.10, 0.22)).normalized()
     m.put_segment("grip", hand - fwd * 0.050, hand + fwd * 0.050, 0.013)

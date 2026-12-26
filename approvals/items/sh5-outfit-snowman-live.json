@@ -1,0 +1,16 @@
+{
+  "id": "sh5-outfit-snowman-live",
+  "title": "Shop outfit, FUNNY: the Snowman Suit (east, short loop)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Group: funny. The whole outline is the joke: three snowballs stacked, a black top hat with a red band, a carrot nose, a red scarf, twig arms, and only boots showing below. The scarf's tail swings and he sheds snow. Entirely our own work. One direction with its loop, as asked. On a yes I draw the other three directions, then the walk, and split the addons so each can be worn alone. Is this the funny one?",
+  "recommend": "Yes. A helper who had not seen it named the game-size picture in one word: 'a snowman', and said it would clearly stand out. Weakest points: the coal eyes do not show under the hat brim at this size, and the twig arm lies across the body where it is easy to miss. (The last small change, hanging the scarf down the back so it stops reading as lips, was made after the helper looked.)",
+  "old": [],
+  "new": [
+    "art/shop/out/snowman_suit_live/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/snowman_suit_live/sheet.png"
+  ]
+}

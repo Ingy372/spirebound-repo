@@ -2,9 +2,9 @@
 """Every frame of the Fell Pony: standing and eight walk frames, east and west, each built from the inside of its
 own camera render (renders/<view>_<frame>.png, baked by walk_render.py); south and north by the diagonal rule.
 
-    python art/studio/fell_pony_c/draw.py            writes frames/<view>_<n>.png (with tack), frames_bare/ (without),
+    python art/studio/fell_pony_c/draw.py            writes frames/<view>_<n>.png (with tack),
                                                      tack/<view>_<n>.png (the tack alone, its own layer)
-    python art/studio/fell_pony_c/draw.py --export   also art/output/fell_pony_c and art/output/fell_pony_c_bare
+    python art/studio/fell_pony_c/draw.py --export   also art/output/fell_pony_c, and then lays the approved throat on it
 
 How a frame is made (the east standing frame Jay approved, draw_E.py, is the pattern and stays exactly as it is):
 1. The base is that frame's render: its part boundaries, its light turned into the coat's tone steps. West is its own
@@ -630,13 +630,14 @@ def export(name, frames):
 
 if __name__ == "__main__":
     fr = all_frames(True)
-    bare = all_frames(False)
-    for sub in ("frames", "frames_bare", "tack"):
+    # No bare (untacked) copy is written any more, here or in art/output: the old one carried the throat Jay sent
+    # back, and three shop tack sets were painted on it (Jay, 2026-12-26: "all of the horses have the wrong throat. we
+    # need to delete this image so this doesnt happen again"). The shop's bare frame is art/shop/base/.
+    for sub in ("frames", "tack"):
         (HERE / sub).mkdir(exist_ok=True)
     rough_left = []
     for (view, f), (img, lay) in fr.items():
         Image.fromarray(img).save(HERE / "frames" / f"{view}_{f}.png")
-        Image.fromarray(bare[(view, f)][0]).save(HERE / "frames_bare" / f"{view}_{f}.png")
         Image.fromarray(lay["tack"]).save(HERE / "tack" / f"{view}_{f}.png")
         if (view, f) == ("W", 0):                          # the west standing frame's layers, as east's are kept
             (HERE / "layers" / "W").mkdir(parents=True, exist_ok=True)
@@ -655,4 +656,15 @@ if __name__ == "__main__":
     print(f"wrote {len(fr)} frames; east standing frame {'is the approved frame, pixel for pixel' if same else 'DIFFERS from the approved frame: ' + str(int((approved != fr[('E', 0)][0]).any(-1).sum())) + ' px'}")
     print("outline:", "; ".join(rough_left) if rough_left else "no pixel sticking out and no dent in any frame")
     if "--export" in sys.argv:
-        print("exported", export("fell_pony_c", fr), "and", export("fell_pony_c_bare", bare))
+        print("exported", export("fell_pony_c", fr))
+        # the throat Jay approved on 2026-12-23 is not in this file's own drawing: it is laid on the exported frames
+        # by art/sketches/pony_throat_all.py, so an export must always be followed by it or the old throat comes back
+        import subprocess
+        subprocess.run([sys.executable, str(HERE.parent.parent / "sketches" / "pony_throat_all.py"), "--apply"], check=True)
+        root = HERE.parent.parent / "output" / "fell_pony_c"
+        sheet = Image.new("RGBA", ((FRAMES + 1) * 64, 4 * 64), (0, 0, 0, 0))          # the sheet again, with the throat on it
+        for r, d in enumerate("NESW"):
+            for i in range(FRAMES + 1):
+                sheet.paste(Image.open(root / "frames" / f"{d}_{i}.png"), (i * 64, r * 64))
+        sheet.save(root / "fell_pony_c_sheet.png")
+        print("the approved throat laid on all 36 exported frames")

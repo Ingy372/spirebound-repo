@@ -24,7 +24,10 @@
   "hide",
   "bone",
   "wood",
-  "cord"
+  "cord",
+  "hoodfur",
+  "antler",
+  "mark"
  ],
  "palette": "shop_frostpelt_hunter",
  "walk_frames": 8,
@@ -71,7 +74,9 @@
    "bone": 3.0,
    "wood": 3.0,
    "cord": 4.0,
-   "fur": 1.6
+   "fur": 1.6,
+   "antler": 4.0,
+   "mark": 1.4
   },
   "thin": {
    "eye": 3,
@@ -85,7 +90,8 @@
    "sole": 3,
    "bone": 2,
    "wood": 2,
-   "cord": 2
+   "cord": 2,
+   "antler": 2
   },
   "soft": [
    [
@@ -123,10 +129,6 @@
   "no_outline": [],
   "fur": [
    "fur",
-   "hide",
-   "torso",
-   "arm_a",
-   "arm_b",
    "cuff"
   ],
   "texture": {

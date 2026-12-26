@@ -1,0 +1,16 @@
+{
+  "id": "sh5-outfit-gilded-duelist-live",
+  "title": "Shop outfit, COOLER: the Gilded Duelist redrawn, wearing both addons (east, short loop)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Group: cooler. Redrawn with one bold shape: a wide hat with a great red plume sweeping back (addon 1) and a wine-red cape with a gold hem (addon 2), over the teal and gold coat, rapier ahead. The motion belongs to the outfit: the plume nods along its length, the cape's hem swings out and back, and a flash runs the whole blade and bursts at its point. Entirely our own work. One direction with its loop, as asked. On a yes I draw the other three directions, then the walk, and split the addons so each can be worn alone. Is this the Duelist?",
+  "recommend": "Yes, as a direction. A helper who had not seen him named him at game size: 'an adventurer with a red feather in the hat and a teal coat, something like a swashbuckler'. Weakest points, from the same helper: the rapier is short and does not clearly read as a sword, the cape shows only as a narrow red strip, and he 'belongs in the crowd, nicer than average'. He needs one thing more to be worth the top price; my pick is a longer cape that flares wide.",
+  "old": [],
+  "new": [
+    "art/shop/out/gilded_duelist_live/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/gilded_duelist_live/sheet.png"
+  ]
+}

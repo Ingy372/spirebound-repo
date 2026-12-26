@@ -73,61 +73,116 @@ def ashen_knight():
     return M.write("ashen_knight_live", frames, "The Ashen Knight (tougher): coals that breathe", 120)
 
 
+def sway(base, mask, f, amp, along, wave=6.0, axis="y", anchor=None):
+    """Move part of the outfit itself: the pixels in mask ride a wave that grows with their distance from where the
+    part is fixed (anchor, measured along x or y), so a plume, a scarf or a cape hem swings and the rest stands."""
+    a = base.copy()
+    ys, xs = np.nonzero(mask)
+    dark = (24, 18, 20, 255)
+    a[mask] = (0, 0, 0, 0)
+    for y, x in zip(ys, xs):
+        d = abs((x if along == "x" else y) - anchor)
+        k = round(amp * min(1.0, d / 14.0) * math.sin(2 * math.pi * f / N - d / wave))
+        yy, xx = (y + k, x) if axis == "y" else (y, x + k)
+        if 0 <= yy < 64 and 0 <= xx < 64:
+            a[yy, xx] = base[y, x]
+    for y, x in zip(ys, xs):                                     # a pixel the part has left, shut in by the figure, is closed dark
+        if a[y, x, 3] == 0:
+            n = sum(1 for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= y + dy < 64 and 0 <= x + dx < 64 and a[y + dy, x + dx, 3] > 0)
+            if n >= 3:
+                a[y, x] = dark
+    return a
+
+
+MIST = [(240, 247, 255, 255), (206, 222, 242, 255), (166, 188, 218, 255)]
+
+
+def puff(a, cx, cy, r, age, life):
+    """A cloud of frost: full and pale when young, broken and thin as it goes; never drawn over the figure."""
+    for dy in range(-r, r + 1):
+        for dx in range(-r - 1, r + 2):
+            if (dx / (r + 1.0)) ** 2 + (dy / (r + 0.3)) ** 2 <= 1:
+                x, y = cx + dx, cy + dy
+                if not (0 <= x < 64 and 0 <= y < 64) or a[y, x, 3] > 0:
+                    continue
+                u = age / life
+                edge = (dx / (r + 1.0)) ** 2 + (dy / (r + 0.3)) ** 2
+                if u > 0.5 and edge < 0.22 * u:                     # it thins from its heart outward, leaving a ragged ring
+                    continue
+                if u > 0.75 and (dx * 5 + dy * 3 + age) % 4 == 0:
+                    continue
+                a[y, x] = MIST[0] if dy < 0 and u < 0.4 else MIST[1] if u < 0.7 else MIST[2]
+
+
 def frostpelt_hunter():
     base = load("frostpelt_hunter")
-    rnd = random.Random(6)
-    flakes = [(rnd.uniform(22, 58), rnd.uniform(0, 1), rnd.uniform(0, 6.3), rnd.randint(0, 1)) for _ in range(9)]
-    MIST = [(236, 244, 252, 255), (200, 216, 236, 255), (160, 180, 208, 255)]
+    clouds = [(22, 54, 0), (20, 50, 4)]       # where frost rolls off the pelt
     frames = []
     for f in range(N):
         a = base.copy()
-        t = f                                                     # his breath smokes in the cold: a puff that swells, drifts and thins
-        if t < 6:
-            cx, cy = 45 + t, 38 - t
-            r_ = (1, 2, 2, 3, 3, 2)[t]
-            for dy in range(-r_, r_ + 1):
-                for dx in range(-r_ - 1, r_ + 2):
-                    if (dx / (r_ + 1.0)) ** 2 + (dy / (r_ + 0.2)) ** 2 <= 1 and a[cy + dy, cx + dx, 3] == 0:
-                        thin = t >= 4 and (dx + dy + t) % 2 == 0
-                        if not thin:
-                            M.put(a, cx + dx, cy + dy, MIST[0] if dy < 0 and t < 3 else MIST[1] if t < 5 else MIST[2])
-        twinkle(a, 61, 45, (0, 1, 2, 3, 2, 1, 0, 0)[f], ray=(170, 220, 255, 255))      # frost glints on the spear head
-        twinkle(a, 39, 45, (0, 0, 0, 1, 2, 1, 0, 0)[f], only_on=True)                  # and on the furs
-        twinkle(a, 50, 58, (2, 1, 0, 0, 0, 0, 1, 2)[f], only_on=True)
-        for (x0, u0, ph, big) in flakes:                          # snow blows off him
-            u = (u0 + f / N) % 1.0
-            x, y = round(x0 - 8 * u + 1.5 * math.sin(ph + u * 6)), round(16 + u * 40)
-            if a[y, x, 3] == 0:
-                M.put(a, x, y, WHITE)
-                if big and a[y, x + 1, 3] == 0:
-                    M.put(a, x + 1, y, (214, 228, 250, 255)); M.put(a, x, y + 1, (214, 228, 250, 255))
+        for (x0, y0, start) in clouds:                            # the pelt smokes with cold: clouds roll off its back and trail away
+            t = (f - start) % N
+            if t < 6:
+                puff(a, x0 - 2 * t, y0 - t // 2, (2, 3, 3, 4, 4, 3)[t], t, 6)
+        t = f                                                     # and his breath rolls out ahead of him
+        if t < 7:
+            puff(a, 44 + 2 * t, 38 - t, (1, 2, 3, 4, 4, 4, 3)[t], t, 7)
+        for i, (x, y) in enumerate(((17, 21), (27, 26), (15, 34), (60, 44))):         # frost glints on antler points and the spear
+            twinkle(a, x, y, (0, 1, 2, 3, 2, 1, 0, 0)[(f + i * 2) % N], ray=(170, 220, 255, 255))
         frames.append(a)
-    return M.write("frostpelt_hunter_live", frames, "The Frostpelt Hunter (tougher): breath and blown snow", 130)
+    return M.write("frostpelt_hunter_live", frames, "The Frostpelt Hunter (tougher), with both addons: frost rolling off the pelt", 130)
 
 
 def gilded_duelist():
     base = load("gilded_duelist")
-    blade = [(51, 47), (52, 47), (53, 46), (54, 46), (55, 46), (56, 45), (57, 45), (58, 45), (59, 45), (60, 44), (61, 44)]
-    gold = [(34, 46), (36, 45), (33, 48), (54, 51), (48, 60), (44, 58)]
+    r, g, b = (base[..., i].astype(int) for i in range(3))
+    yy, xx = np.indices(base.shape[:2])
+    red = (base[..., 3] > 0) & (r > 90) & (g < 130) & (b < 140) & (r - g > 50)
+    plume = red & (yy < 36) & (xx < 34)
+    cape = red & (yy > 44) & (xx < 41)
+    blade = [(x, 47 - (x - 51) // 3) for x in range(51, 63)]
     frames = []
     for f in range(N):
-        a = base.copy()
-        if f < 6:                                                 # light runs up the rapier and flares at its point
+        a = sway(base, plume, f, 2.2, "x", wave=5.0, axis="y", anchor=34)       # the plume nods along its length
+        a = sway(a, cape, f, 2.0, "y", wave=4.0, axis="x", anchor=44)          # the cape's hem swings out and back
+        if f < 6:                                                 # a flash runs the whole length of the blade
             i = f * 2
-            for k, col in ((0, WHITE), (1, WHITE), (-1, (220, 236, 255, 255))):
+            for k in (-1, 0, 1, 2):
                 if 0 <= i + k < len(blade):
                     x, y = blade[i + k]
-                    M.put(a, x, y, col); M.put(a, x, y - 1, (220, 236, 255, 255) if k >= 0 else a[y - 1, x])
-        twinkle(a, 61, 44, (0, 0, 0, 0, 1, 3, 2, 1)[f])
-        for i, (x, y) in enumerate(gold):                         # the gold catches the light, one piece after another
-            twinkle(a, x, y, (0, 1, 2, 1, 0, 0, 0, 0)[(f + i * 3) % N], core=(255, 255, 236, 255), ray=(255, 232, 140, 255), only_on=True)
-        sway = (0, 0, 1, 1, 1, 0, 0, 0)[f]                        # the ribbon on his queue lifts in the air
-        if sway:
-            for x, y in ((26, 37), (25, 38), (26, 39)):
-                if a[y, x, 3] == 0:
-                    M.put(a, x, y, (30, 110, 120, 255) if (x + y) % 2 else (60, 170, 170, 255))
+                    for dy in (-1, 0, 1):
+                        if a[y + dy, x, 3] > 0:
+                            a[y + dy, x] = WHITE
+        twinkle(a, 61, 44, (0, 0, 0, 0, 2, 3, 3, 1)[f])
+        if f in (5, 6):
+            for d in (3, 4):
+                for dx, dy in ((d, 0), (-d, 0), (0, d), (0, -d)):
+                    M.put(a, 61 + dx, 44 + dy, (214, 230, 255, 255))
+        for i, (x, y) in enumerate(((39, 47), (55, 52), (48, 60), (30, 24))):   # the gold catches the light in turn
+            twinkle(a, x, y, (0, 1, 2, 1, 0, 0, 0, 0)[(f + i * 2) % N], core=(255, 255, 236, 255), ray=(255, 232, 140, 255), only_on=True)
         frames.append(a)
-    return M.write("gilded_duelist_live", frames, "The Gilded Duelist (cooler): steel and gold that flash", 120)
+    return M.write("gilded_duelist_live", frames, "The Gilded Duelist (cooler), with both addons: plume, cape and blade", 120)
+
+
+def snowman_suit():
+    base = load("snowman_suit")
+    r, g, b = (base[..., i].astype(int) for i in range(3))
+    yy, xx = np.indices(base.shape[:2])
+    scarf = (base[..., 3] > 0) & (r > 110) & (g < 120) & (b < 120) & (r - g > 60) & (xx < 40) & (yy > 40)
+    rnd = random.Random(11)
+    flakes = [(rnd.uniform(30, 60), rnd.uniform(0, 1), rnd.uniform(0, 6.3), 1) for _ in range(6)]
+    frames = []
+    for f in range(N):
+        a = sway(base, scarf, f, 2.0, "y", wave=4.0, axis="x", anchor=40)      # the scarf's tail flaps
+        for (x0, u0, ph, big) in flakes:                          # he sheds snow as he goes
+            u = (u0 + f / N) % 1.0
+            x, y = round(x0 - 6 * u + 1.5 * math.sin(ph + u * 6)), round(14 + u * 46)
+            if 0 <= x < 63 and 0 <= y < 63 and a[y, x, 3] == 0:
+                M.put(a, x, y, WHITE)
+                if big and a[y, x + 1, 3] == 0 and a[y + 1, x, 3] == 0:
+                    M.put(a, x + 1, y, (214, 228, 250, 255)); M.put(a, x, y + 1, (214, 228, 250, 255))
+        frames.append(a)
+    return M.write("snowman_suit_live", frames, "The Snowman Suit (funny): scarf flapping, snow shedding", 130)
 
 
 def starweaver():
@@ -163,7 +218,7 @@ def starweaver():
     return M.write("starweaver_live", frames, "The Starweaver (pretty): stars that light in turn", 140)
 
 
-ALL = {"ashen_knight": ashen_knight, "frostpelt_hunter": frostpelt_hunter, "gilded_duelist": gilded_duelist, "starweaver": starweaver}
+ALL = {"ashen_knight": ashen_knight, "frostpelt_hunter": frostpelt_hunter, "gilded_duelist": gilded_duelist, "starweaver": starweaver, "snowman_suit": snowman_suit}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or list(ALL)):
