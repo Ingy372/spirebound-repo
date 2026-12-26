@@ -8,13 +8,13 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+## Answered
+
 ### Q197. May the Opus art session draw first pictures too, or do those wait for a Fable session? (2026-12-25, roadmap PL4, HL9, HL10)
 On 2026-12-08 you said the first picture of any creature you judge by eye is drawn by a Fable session ("Yes, move to Fable"). The art session running now is Opus. Until you answer it keeps your rule: it makes walks, other views and installs for creatures whose first picture you have approved. The two Hornguards, three mounts and the once-a-season monsters wait, because each still needs a first picture.
 - **Recommendation:** let Opus try one, the Hornguard, and judge it by eye. If it is not good enough, first pictures go back to Fable only.
 - **Assumed until you answer:** your rule stands and no first pictures are drawn by Opus.
-- **Jay's answer:**
-
-## Answered
+- **Jay's answer (2026-12-25):** "Let Opus try one"
 
 ### Q195. Should a hidden boss heal once it has beaten someone and everybody is gone? (2026-12-24, roadmap PL2)
 Floor 1's hidden bosses keep their wounds for good. On a test copy Old Tusk stood at 6% health for ten minutes after beating a Vanguard, and the next character killed him in 4 seconds. So a boss can be worn down one death at a time, or finished off by a passer-by for the trophy. Fights: `reviews/floor1-miniboss-fights-2026-12-24.md`.
