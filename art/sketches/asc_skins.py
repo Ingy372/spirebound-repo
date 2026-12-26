@@ -6,10 +6,14 @@ The outline never changes: every skin is painted inside today's icon (art/output
 our own drawing), pixel for pixel on the same shape. The light and dark of today's icon are kept as the shading, and
 a pattern in two colours is laid over the whole weapon, blade and hilt.
 
-  1  Verdigris    old bronze and sea-green: water-grain bands
-  2  Cinderseam   charcoal iron and molten orange: glowing cracks
-  3  Stormvein    deep indigo and blue-white: a forked bolt down the blade
-  4  Crownfire    crimson and bright gold: stair chevrons climbing to the tip
+  1  Crownfire    crimson and bright gold: stair chevrons climbing to the tip
+  2  Verdigris    old bronze and sea-green: water-grain bands
+  3  Cinderseam   charcoal iron and molten orange: glowing cracks
+  4  Stormvein    deep indigo and blue-white: a forked bolt down the blade
+
+(Jay, 2026-12-26, on the first order with Crownfire last: "loving it up to the last upgrade, ascension 4. i feel
+like that is much more basic look than the rest. it either needs to be upgrade or set it as the tier 1 upgrade."
+The lead's call: Crownfire is level 1. The other eleven Floor 1 weapons are in asc_skins_all.py.)
 
   python art/sketches/asc_skins.py     # writes .local/review/asc_skins/{row.png, <skin>.png}
 
@@ -158,14 +162,14 @@ def crownfire(x, y, k, t):
 
 
 SKINS = [
+    ("Crownfire", "crimson and bright gold", crownfire,
+     dict(A=ramp((96, 0, 14), (255, 62, 56)), B=ramp((176, 104, 0), (255, 246, 150)), line=(40, 0, 8))),
     ("Verdigris", "old bronze and sea-green", verdigris,
      dict(A=ramp((74, 46, 20), (232, 178, 96)), B=ramp((14, 74, 66), (130, 236, 196)), line=(26, 20, 14))),
     ("Cinderseam", "charcoal and molten orange", cinderseam,
      dict(A=ramp((30, 28, 34), (122, 116, 128)), B=ramp((150, 34, 0), (255, 232, 120)), line=(8, 6, 8))),
     ("Stormvein", "deep indigo and blue-white", stormvein,
      dict(A=ramp((30, 16, 84), (120, 92, 232)), B=ramp((40, 130, 236), (236, 252, 255)), line=(10, 6, 34))),
-    ("Crownfire", "crimson and bright gold", crownfire,
-     dict(A=ramp((96, 0, 14), (255, 62, 56)), B=ramp((176, 104, 0), (255, 246, 150)), line=(40, 0, 8))),
 ]
 
 
