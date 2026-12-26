@@ -294,7 +294,47 @@ def festival(f=0):
 SETS = {"parade": ("Parade tack, the flag flying", parade, 110), "barding": ("War barding, a glint now and then", barding, 110),
         "festival": ("Midwinter lights", festival, 160)}
 
+def walk_east(cut=48):
+    """The three tack sets on the WALKING pony, facing east, by the locked walk (art/workbench/lockwalk.py): everything
+    from the belly line up (the pony's head, neck and body with its tack and the tack's own motion) is the standing
+    picture moved as one piece; only the legs come from the pony's approved walk frames. The belly line is taken at
+    row 48, just under the lowest hem of any of the three."""
+    sys.path.insert(0, str(ROOT / "art" / "workbench"))
+    import lockwalk as LW
+    import motion as M
+    pony = ROOT / "art" / "output" / "fell_pony_c" / "frames"
+    out = []
+    for key, n in (("parade", 8), ("festival", 8), ("barding", 6)):
+        d = M.OUT / f"tack_{key}"
+        frames, moves = [], []
+        for k in range(8):
+            stand = np.array(Image.open(d / ("f_05.png" if key == "barding" else f"f_{k % n:02d}.png")).convert("RGBA"))   # the barding's glint rests while it walks
+            step = np.array(Image.open(pony / f"E_{k + 1}.png").convert("RGBA"))
+            bare = np.array(Image.open(BARE).convert("RGBA"))
+            dx, dy = LW.H.match(bare, step, LW.body_box(bare, 46))      # where the pony's body is in this step, read from the bare pony
+            o = step.copy()
+            o[:max(0, cut + dy + 1)] = 0
+            up = stand.copy()
+            up[cut + 1:] = 0
+            ys, xs = np.nonzero(up[..., 3])
+            ok = (ys + dy >= 0) & (ys + dy < 64) & (xs + dx >= 0) & (xs + dx < 64)
+            o[ys[ok] + dy, xs[ok] + dx] = up[ys[ok], xs[ok]]
+            frames.append(o)
+            moves.append((int(dx), int(dy)))
+        (d / "walk_E").mkdir(exist_ok=True)
+        for i, a in enumerate(frames):
+            Image.fromarray(a).save(d / "walk_E" / f"f_{i:02d}.png")
+        M.film(frames, d / "film_walk.png", 100, title=f"Fell Pony tack, walking east: {key}")
+        M.strip(frames, d / "sheet_walk.png", title=f"Fell Pony tack, walking east: {key}")
+        print(key, "walking east: the locked picture rides by", moves)
+        out.append(d)
+    return out
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["walk"]:
+        walk_east()
+        sys.exit(0)
     import motion as M
     for key, (title, fn, ms) in SETS.items():
         if len(sys.argv) > 1 and key not in sys.argv[1:]:
