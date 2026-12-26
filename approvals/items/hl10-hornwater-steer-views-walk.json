@@ -1,0 +1,15 @@
+{
+  "id": "hl10-hornwater-steer-views-walk",
+  "title": "Hornwater Steer: all four views and the walk",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You approved the east picture; this is the rest: the other three views and the walk, as they stand on your PC. Weakest points: facing east the muzzle touches the edge of the picture; north and south are the west and east drawings turned on the slant, as Tibia builds them; the south view shows mostly the hump and horns. Does the whole set pass?",
+  "recommend": "Approve, or say which view or step is wrong",
+  "old": [],
+  "new": [
+    ".local/review/hl10/mounts/hornwater_steer/sheet/walk_2x.gif",
+    ".local/review/hl10/mounts/hornwater_steer/sheet/sheet.png"
+  ],
+  "pictures": []
+}

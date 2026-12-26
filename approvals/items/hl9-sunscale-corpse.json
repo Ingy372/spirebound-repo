@@ -1,0 +1,14 @@
+{
+  "id": "hl9-sunscale-corpse",
+  "title": "Sunscale's body (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Sunscale still leaves a dead human's body, and no Tibia corpse is gold and winged, so this is made from our own Sunscale: sunk flat onto its belly, wings fallen, the gold dulled, the eye shut, lying in a dark pool. Is this body right for it? Weakest points: it is the living figure pressed flat, so the pose is stiff rather than sprawled; the wing on its back still stands up a little; there is only this one stage, the decaying stages follow your yes. (The Mesa Wyrmling needs no drawing: Tibia's dead salamander fits it.)",
+  "recommend": "Approve if it reads as the dead Sunscale at game size",
+  "old": [],
+  "new": [
+    ".local/review/hl9/sunscale_corpse/sheet.png"
+  ],
+  "pictures": []
+}

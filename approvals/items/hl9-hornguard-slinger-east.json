@@ -1,0 +1,14 @@
+{
+  "id": "hl9-hornguard-slinger-east",
+  "title": "The Hornguard Slinger, facing east (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "This follows your answer on the herdsman (hl9-herdsman-east): if you send him back, the Slinger changes with him. He is drawn in the same manner so the two belong together: the same hide mantle and plain legs, a smaller skull mask of a young bull with short horns, a sling whirling above his head in one bare arm, a bag of stones at his hip in the other hand. Is this the Slinger? Weakest points: the sling is a thin loop with a stone, small at game size; the hand on the bag is two or three pixels; like the herdsman, which way he faces rests on the skull's muzzle alone.",
+  "recommend": "Approve together with the herdsman, or send both back",
+  "old": [],
+  "new": [
+    ".local/review/hl9/herdsman/slinger_sheet.png"
+  ],
+  "pictures": []
+}

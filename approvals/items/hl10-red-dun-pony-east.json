@@ -1,0 +1,14 @@
+{
+  "id": "hl10-red-dun-pony-east",
+  "title": "The Red Dun Fell Pony, facing east (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The same approved pony in the red dun coat: a warm red-tan with a deeper red mane, tail and lower legs; the tack is unchanged. Is this coat right? Weakest point: the red saddle cloth is close to the coat's colour, so the cloth stands out less than on the Dun and the Grulla.",
+  "recommend": "Approve the coat; say if the cloth should change colour on this one",
+  "old": [],
+  "new": [
+    ".local/review/hl10/coats/red_dun.png"
+  ],
+  "pictures": []
+}

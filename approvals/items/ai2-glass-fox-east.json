@@ -1,0 +1,14 @@
+{
+  "id": "ai2-glass-fox-east",
+  "title": "The Glass Fox (once-a-season monster), facing east (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The first of the six once-a-season monsters, drawn fresh (the old sketches were not shown to you). A fox grown out of shard crystal: its whole body cut in cold blue glass with a warm light at its heart, tall shard ears, two shards on its back and a tail of two long crystal blades. Is this the Glass Fox? Weakest points: it is the size of a real fox, small for a monster met once a season; its legs are dark blue and read less as crystal than the body; the light inside is a few warm pixels and cannot be seen moving in one still picture.",
+  "recommend": "Approve the idea, or say if it should be bigger",
+  "old": [],
+  "new": [
+    ".local/review/season2/glass_fox/sheet.png"
+  ],
+  "pictures": []
+}

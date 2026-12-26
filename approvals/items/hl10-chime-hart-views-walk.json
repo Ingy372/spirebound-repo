@@ -1,0 +1,15 @@
+{
+  "id": "hl10-chime-hart-views-walk",
+  "title": "Chime Hart: all four views and the walk",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The standing set had no answer from you and went on to the walk on your word to push it through; this is the whole set as it stands on your PC. Weakest points: facing east the antlers and muzzle touch the edge of the picture; facing north and south the Hart is the west and east drawing turned on the slant, the way Tibia builds its deer, so it looks tipped on a flat sheet; the south view's head hangs low. Does the whole set pass?",
+  "recommend": "Approve, or say which view or step is wrong",
+  "old": [],
+  "new": [
+    ".local/review/hl10/mounts/chime_hart/sheet/walk_2x.gif",
+    ".local/review/hl10/mounts/chime_hart/sheet/sheet.png"
+  ],
+  "pictures": []
+}

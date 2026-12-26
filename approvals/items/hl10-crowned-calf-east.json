@@ -1,0 +1,14 @@
+{
+  "id": "hl10-crowned-calf-east",
+  "title": "The Crowned Calf, facing east (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The rare mount that follows a party out of the Crowned Aurochs' hall: the Aurochs' own young, pony-sized, with the same pale mane and bone crown, a short horn instead of the great one, and a blue saddle cloth edged in gold. Is this the Calf? Weakest points: it is our Aurochs made smaller, so it reads as a small Aurochs more than as a young animal (no bigger head or longer legs, as a real calf has); making it smaller cost some of the fur's detail; the curled lower horn is still an adult's.",
+  "recommend": "Approve if a small crowned bull is what you want to ride; say if it should look younger",
+  "old": [],
+  "new": [
+    ".local/review/hl10/calf/sheet.png"
+  ],
+  "pictures": []
+}

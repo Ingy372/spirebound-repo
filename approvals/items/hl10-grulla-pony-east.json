@@ -1,0 +1,14 @@
+{
+  "id": "hl10-grulla-pony-east",
+  "title": "The Grulla Fell Pony, facing east (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The same approved pony in the grulla coat: mouse-grey with darker legs, a near-black mane and tail; the tack is unchanged. Is this coat right? Weakest point: the grey is plain, with no dorsal stripe or leg bars showing at this size, so it may read as simply a grey pony.",
+  "recommend": "Approve the coat; the other views and the walk are the Dun's, recoloured",
+  "old": [],
+  "new": [
+    ".local/review/hl10/coats/grulla.png"
+  ],
+  "pictures": []
+}

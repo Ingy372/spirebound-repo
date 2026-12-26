@@ -1,0 +1,15 @@
+{
+  "id": "hl10-horned-grazer-views-walk",
+  "title": "Horned Grazer: all four views and the walk",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You approved the east picture; this is the rest: the other three views and the walk, as they stand on your PC. Weakest points: the walk is small, the legs move only a little and steps 5 to 8 nearly repeat steps 1 to 4; north and south are the west and east drawings turned on the slant, as Tibia builds them. Does the whole set pass?",
+  "recommend": "Approve, or say which view or step is wrong",
+  "old": [],
+  "new": [
+    ".local/review/hl10/mounts/horned_grazer/sheet/walk_2x.gif",
+    ".local/review/hl10/mounts/horned_grazer/sheet/sheet.png"
+  ],
+  "pictures": []
+}

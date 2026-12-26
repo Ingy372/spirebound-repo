@@ -74,6 +74,49 @@ def herdsman():
     return a
 
 
+def slinger():
+    """The Hornguard Slinger, in the herdsman's manner so the two belong together: the same hide mantle and plain
+    legs, a smaller skull mask of a young bull with short horns, a sling whirling above his head in one bare arm and
+    a bag of stones at his hip in the other hand. Follows Jay's answer on the herdsman."""
+    a = np.zeros((64, 64, 4), np.uint8)
+    flat(a, [(50, 47), (55, 46), (58, 57), (53, 59)], LEG, (1, 0))
+    flat(a, [(53, 58), (59, 56), (62, 61), (55, 63)], HIDE, (1, 0))
+    flat(a, [(41, 49), (47, 48), (49, 59), (44, 61)], LEG, (2, 1))
+    flat(a, [(43, 60), (51, 60), (52, 64), (43, 64)], HIDE, (1, 0))
+    flat(a, [(37, 39), (45, 35), (52, 36), (55, 41), (55, 46), (53, 51), (50, 47), (47, 52), (44, 48), (41, 52), (38, 48), (36, 45)],
+         HIDE, (3, 2, 1))
+    for x, y in ((40, 42), (44, 44), (48, 42), (51, 44), (45, 39)):
+        a[y, x, :3] = HIDE[0]
+        a[y + 1, x + 1, :3] = HIDE[0]
+    flat(a, [(37, 29), (43, 27), (47, 29), (48, 33), (45, 36), (40, 36), (37, 33)], BONE, (4, 3, 2))   # a young bull's skull
+    flat(a, [(45, 30), (51, 31), (52, 34), (48, 36), (45, 35)], BONE, (4, 3, 2))
+    horn = (BONE[4], BONE[3], BONE[1])
+    spike(a, [(38, 29), (36, 26), (36, 24)], 2.4, 1.0, horn)                       # short horns
+    spike(a, [(45, 28), (47, 25), (49, 24)], 2.4, 1.0, horn)
+    a[30:33, 43:46] = (*LINE, 255)
+    a[31, 44] = (190, 60, 40, 255)
+    a[32:34, 50] = (*LINE, 255)
+    flat(a, [(50, 37), (53, 36), (58, 26), (55, 25)], SKIN, (2, 1))                # the sling arm, raised
+    a[22:26, 54:58] = (*SKIN[2], 255)                                              # its fist
+    a[25, 54:58, :3] = SKIN[0]
+    for x, y in ((56, 21), (57, 19), (58, 17), (59, 15), (60, 13), (60, 11), (59, 9), (57, 8), (55, 8), (53, 9), (52, 11), (52, 13), (53, 15), (54, 17), (55, 19), (55, 21)):
+        a[y, x] = (*WOOD[2], 255)                                                  # the sling's cords, a loop in the air
+    for y in range(6, 11):                                                         # the stone in its cradle
+        for x in range(54, 59):
+            if (x - 56) ** 2 + (y - 8) ** 2 <= 5:
+                a[y, x] = (*STEEL[2 if y < 8 else 1], 255)
+    flat(a, [(47, 44), (55, 46), (56, 49), (48, 48)], SKIN, (2, 1))                # the other arm, down at his hip
+    flat(a, [(54, 47), (59, 47), (60, 53), (56, 55), (53, 52)], WOOD, (2, 1, 0))   # a bag of stones
+    a[46:48, 55:58] = (*SKIN[2], 255)                                              # the hand on its neck
+    a[50, 56] = (*STEEL[2], 255)
+    a[51, 57] = (*STEEL[2], 255)
+    op = a[..., 3] > 0
+    pd = np.pad(op, 1)
+    near = pd[:-2, 1:-1] | pd[2:, 1:-1] | pd[1:-1, :-2] | pd[1:-1, 2:]
+    a[near & ~op] = (*LINE, 255)
+    return a
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     f = herdsman()
@@ -94,6 +137,20 @@ def main():
     bg.alpha_composite(Image.fromarray(g).resize((72 * 5, 72 * 5), Image.NEAREST))
     bg.crop((150, 0, 360, 360)).convert("RGB").save(OUT / "naming_test.png")
     print(OUT / "sheet.png")
+    g, h = slinger(), herdsman()
+    Image.fromarray(g).save(OUT / "slinger_E_0.png")
+    im = Image.new("RGBA", (760, 460), (50, 50, 54, 255))
+    d = ImageDraw.Draw(im)
+    d.text((16, 8), "The Hornguard Slinger, facing east (beside the herdsman)", fill="white", font=font(19))
+    d.text((16, 40), "GAME SIZE: slinger, herdsman", fill="white", font=font(12))
+    im.alpha_composite(cell(g, 1), (16, 58))
+    im.alpha_composite(cell(h, 1), (86, 58))
+    im.alpha_composite(cell(g, 2), (16, 130))
+    d.text((270, 40), "enlarged", fill="white", font=font(12))
+    im.alpha_composite(cell(g, 6).crop((26 * 6, 0, 64 * 6, 64 * 6)), (270, 58))
+    im.alpha_composite(cell(h, 6).crop((26 * 6, 0, 64 * 6, 64 * 6)), (510, 58))
+    im.convert("RGB").save(OUT / "slinger_sheet.png")
+    print(OUT / "slinger_sheet.png")
 
 
 if __name__ == "__main__":
