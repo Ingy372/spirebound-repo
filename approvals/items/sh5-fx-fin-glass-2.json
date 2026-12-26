@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-fin-glass-2",
+  "title": "Finisher: shattering glass, on a boar dying (staged film)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Shown as you asked, on something dying: our own boar stands, takes the killing blow (the white flash), and the finisher plays where it stood while the body goes. Staged on grey, not filmed in the game; in the game the monster's body stays on the ground under it. A star of pale glass grows on the kill and bursts into shards that fly out and fall. Is this the glass finisher?",
+  "recommend": "Yes, as a direction. Weakest point: the same as the petals, it is small beside the monster.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx2_fin_glass/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx2_fin_glass/sheet.png"
+  ]
+}

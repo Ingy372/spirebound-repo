@@ -442,6 +442,48 @@ def trail_petals(n=8):
     return frames, alone, 110
 
 
+# ---------------------------------------------------------------- finishers, shown on a monster dying
+BOAR = ROOT / "art" / "output" / "boar" / "frames" / "E_0.png"        # our own boar (built here on our own model)
+
+
+def finisher(key, n=8):
+    """Two beats of the boar standing, the killing blow, then the finisher over the place it stood while it goes."""
+    W, H = 96, 96
+    boar = np.array(Image.open(BOAR).convert("RGBA"))
+    ys, xs = np.nonzero(boar[..., 3])
+    bx, by = (xs.min() + xs.max()) // 2, (ys.min() + ys.max()) // 2
+    ox, oy = 48 - bx, 54 - by                                     # the boar's middle sits at (48, 54)
+    ex, ey = 48 - F.C[0], 54 - F.C[1]                             # and the effect's own middle on it
+
+    def place(a, x, y):
+        out = np.zeros((H, W, 4), np.uint8)
+        im = Image.fromarray(out)
+        im.alpha_composite(Image.fromarray(a), (x, y))
+        return np.array(im)
+
+    stand = place(boar, ox, oy)
+    white = stand.copy()
+    white[stand[..., 3] > 0] = (255, 255, 255, 255)
+    frames, alone = [stand, stand, stand], []
+    hit = F.Layer(W, H)
+    star(hit, 48, 50, 3, LIGHT)
+    frames.append(F.over(white, hit.a))                            # the killing blow
+    for f in range(n):
+        fx_ = place(getattr(F, key)(f, n), ex, ey)
+        body = stand.copy()
+        if f == 0:
+            body[stand[..., 3] > 0] = (255, 255, 255, 255)
+        elif f in (1, 2):                                          # the body breaks up and is gone
+            yy, xx = np.indices(body.shape[:2])
+            body[(xx + yy * (2 if f == 2 else 1)) % (2 if f == 1 else 3) != 0] = (0, 0, 0, 0)
+        else:
+            body[:] = 0
+        frames.append(F.over(body, fx_))
+        alone.append(fx_)
+    frames += [np.zeros((H, W, 4), np.uint8)] * 2
+    return frames, alone, [260, 260, 260, 90] + [110] * n + [300, 700]
+
+
 FX = {
     "lvl_rain_gold": ("Level-up: it rains gold", lvl_rain_gold),
     "lvl_rain_mix": ("Level-up: it rains gold, platinum and crystal", lvl_rain_mix),
@@ -452,6 +494,9 @@ FX = {
     "aura_wisps": ("Aura: wandering lights", aura_wisps),
     "trail_sparks": ("Trail: a wake of lightning sparks", trail_sparks),
     "trail_petals": ("Trail: falling petals", trail_petals),
+    "fin_glass": ("Finisher: shattering glass, on a boar dying", lambda: finisher("fin_glass")),
+    "fin_bolt": ("Finisher: a lightning fork, on a boar dying", lambda: finisher("fin_bolt")),
+    "fin_petals": ("Finisher: a bloom of petals, on a boar dying", lambda: finisher("fin_petals")),
 }
 
 
