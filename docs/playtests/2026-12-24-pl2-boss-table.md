@@ -39,7 +39,7 @@ Hollowfang 18 to 26 s, Briar Mother 22 to 38 s, Drowned Warden 42 s. Details:
 | Boss | Posted for | Health | Plan time | Latest valid result | Played | Game version | Warned attacks in that fight? |
 |---|---|---|---|---|---|---|---|
 | Horn Brute | 3 to 5 at about level 45 | 36,000 | a little over 2 minutes for five | **4 at level 45: 215 s, no deaths** (22 Dec, older rules: 4 in 117 s, 3 in 173 s) | 23 Dec | 62a2ba98 | not recorded |
-| Crowned Aurochs | a raid: one party of eight at level 55 (Q188) | 110,000 | 3.1 minutes for ten; model 3.9 for eight | **10 at level 55: 240 s, no deaths.** Handed-out potions and gear; two parties, so not the way it is now posted. No valid fight with eight | 22 Dec | c6092856 | old |
+| Crowned Aurochs | a raid: one party of eight at level 55 (Q188) | 110,000 | 3.1 minutes for ten; model 3.9 for eight | **8 at level 55: 3.2 min, no deaths**, one party, own gear, real client; lowest health 43% (a Ranger), 8 health potions in all. Six of the eight did it in 193 s the same night. (Earlier: 10 at 55 in 240 s.) | 26 Dec | raid server's build of 25 Dec evening | yes |
 | Greymane (elite) | 1 at about 48 to 50 | 7,500 | about 30 s (approved 24 Dec) | **alone at 50, all four classes won:** Vanguard 26 s, Ranger 28, Arcanist 40, Mystic 48; lowest health 46% (Ranger) | 24 Dec | the health commit of 24 Dec, testers 50823ee1 | yes |
 | The Hive Regent (elite) | 1 at about 50 to 52 | 8,000 | about 30 s (approved 24 Dec) | **alone at 52, all four classes won:** Vanguard 26 s, Ranger 28, Arcanist 32, Mystic 40; lowest health 47% (Ranger) | 24 Dec | the health commit of 24 Dec, testers 50823ee1 | yes |
 | Scarback (elite) | 1 at about 54 to 56 | 6,500 | about 30 s (approved 24 Dec) | **alone at 56, all four classes won:** Vanguard 18 s, Ranger 22, Arcanist 32, Mystic 48; lowest health 48% (Ranger) | 24 Dec | the health commit of 24 Dec, testers 50823ee1 | yes |
@@ -78,7 +78,7 @@ The Vault Warden (60,000 health, Underkeep wing 5) opens with Floor 8 and the Un
   "six in about 5 minutes" target.
 - **Horn Brute:** killed by eight at level 55 in 125 s and 3.4 minutes on the way to the Aurochs (23 Dec): far over his
   posted party. One more fight of four at level 45 reached 2% before a charge carried him out of his area (fixed).
-- **Crowned Aurochs with eight** (23 Dec): 85% left, because seven never joined in (a tester fault, fixed in 0a8ef49f).
+- **Crowned Aurochs with eight** (23 Dec): 85% left, because seven never joined in (a tester fault, fixed in 0a8ef49f). Settled on 26 Dec: a full eight won in 3.2 minutes.
 - **Night reports:** the party runs of 22 December record the Gate Hound killed every time, without a time. The solo
   night runs have not reached a boss of either floor beyond the Proving.
 

@@ -10,6 +10,10 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 ## Answered
 
+### Q198. The Crowned Aurochs falls too fast for Floor 2's final boss (2026-12-26, roadmap PL2)
+Tonight the self-playing testers fought him as he is posted: one party of eight at level 55. They won in 3.2 minutes and nobody died. The Axe-Lord on Floor 1 takes a party of eight 5.5 minutes and killed one of them, so Floor 2's boss is easier than Floor 1's.
+- **Recommendation:** raise his health from 110,000 to 180,000, which should make the fight a little over 5 minutes; his hits stay as they are. The testers fight him again before it goes into the game. Nothing is changed yet.
+
 ### Q197. May the Opus art session draw first pictures too, or do those wait for a Fable session? (2026-12-25, roadmap PL4, HL9, HL10)
 On 2026-12-08 you said the first picture of any creature you judge by eye is drawn by a Fable session ("Yes, move to Fable"). The art session running now is Opus. Until you answer it keeps your rule: it makes walks, other views and installs for creatures whose first picture you have approved. The two Hornguards, three mounts and the once-a-season monsters wait, because each still needs a first picture.
 - **Recommendation:** let Opus try one, the Hornguard, and judge it by eye. If it is not good enough, first pictures go back to Fable only.

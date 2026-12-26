@@ -4,6 +4,7 @@ Newest at the bottom. 2–3 lines per finished task, plain English. Older entrie
 
 ---
 
+- **2026-12-26 PL2: the Crowned Aurochs beaten by a full eight at level 55** in 3.2 minutes, no deaths, 8 health potions in all, lowest health 43% (`docs/playtests/2026-12-24-pl2-boss-table.md`). Easier than Floor 1's Axe-Lord, so more health is proposed (Q198), nothing changed. The Drain Matron run was held up by a tester the raid server never logged out; raid server restarted, run started again.
 - **2026-12-25 (night) Live server restarted** (22:28 to 22:31, on the last commit): online on 7171/7172 with the new art in the client. The monsters' new looks were not seen in the game by the lead.
 - **2026-12-25 (night) Test parties (PL2):** a member left on a labyrinth level walks again up to four times (af0e879d); a hurt member drinks in the temple before setting out (fe4b1d5a); the raid tool can play the Drain Matron with four (b1ae2ed2). First Crowned Aurochs result: six of the eight arrived and killed him at 55 in 193 s, no deaths, no health potions; the full eight are being played.
 - **2026-12-25 (night) Spell films Jay can judge:** `art/workbench/clearfilm.py` makes lossless films and the approvals page no longer stretches pictures (2fb191a3). New art rules from Jay in `art/CLAUDE.md`: buffs stay small and on the person; a sample is one drawing.
