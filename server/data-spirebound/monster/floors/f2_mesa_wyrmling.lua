@@ -11,7 +11,7 @@ monster.outfit = {
 monster.health = 1908
 monster.maxHealth = 1908
 monster.race = "blood"
-monster.corpse = 18050
+monster.corpse = 17427
 monster.speed = 110
 monster.manaCost = 0
 
