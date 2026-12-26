@@ -897,12 +897,14 @@ def group_selftest() -> bool:
             self.client = type("C", (), {"character": tag})()
             self.st = {"x": pos[0], "y": pos[1], "z": pos[2], "shield": shield, "health": 100, "maxHealth": 100,
                        "bagIds": [[266, 60], [268, 80]], "around": [], "messages": []}
-            self.goals = []
+            self.goals, self.heals = [], 5             # heals: health won in each ten-second rest
             import threading
             self.stop_flag = threading.Event()        # party.py (e292a1a7): a stop in any member stops the party
 
         def play(self, steps, label, limit=900):
             for s in steps:
+                if "healed" in label:
+                    self.st["health"] = min(100, self.st["health"] + self.heals)
                 if s.get("to"):
                     self.goals.append(tuple(s["to"]))
                     self.st.update(x=s["to"][0], y=s["to"][1], z=s["to"][2])
@@ -935,6 +937,13 @@ def group_selftest() -> bool:
         bad(f"ten did not gather apart at Highrest's temple: {sorted(spots)}")
     if not rp.ready_up("in the self-check"):
         bad(f"ready_up refused a ready party: {rp.events[-1]}")
+    fakes[5].st["health"] = 60                       # hurt, but healing: waited for (2026-12-25)
+    if not rp.ready_up("in the self-check, one hurt"):
+        bad(f"ready_up did not wait for a hurt member to heal: {rp.events[-1]}")
+    fakes[5].st["health"], fakes[5].heals = 60, 0    # hurt and never healing: refused in the end
+    if rp.ready_up("in the self-check, one hurt for good"):
+        bad("ready_up passed a member who stayed hurt")
+    fakes[5].st["health"] = 100
     fakes[3].st["shield"] = 0
     rp.ready = False
     rp.m["vanguard"].st["around"] = []

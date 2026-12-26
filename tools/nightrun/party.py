@@ -70,6 +70,9 @@ PARTIED = {3, 4, 5, 6, 7, 8, 9, 10}         # the client's party shields (gameli
 SHARED_ON = {5, 6, 7, 8}                    # shared experience on (7 and 8: on, but blinking while a member lags)
 
 
+REST_ROUNDS = 9          # ten-second rests a hurt party waits, twice over, before it counts as not ready (3 minutes)
+
+
 def readiness(st: dict, want_hp: int, want_mana: int) -> list[str]:
     """Pure: what keeps one member from being ready (empty when ready): its party shield, its health and its potions
     against what it wants to carry. (pl2-raid, 2026-12-23) shared experience off is a warning (shared_off), not a
@@ -179,12 +182,19 @@ class Party:
             if not all(sh in PARTIED for sh in shields.values()):     # (shared off alone: a warning, below)
                 self.form()
             self.together(lambda t: t.play([{"do": "wait", "seconds": 8}], "party: rest in the temple"), "rest")
-            problems = {}
-            for t in self.members():
-                least = HD.SUPPLY[t.cls]
-                p = readiness(t.st, min(least[0], 5), min(least[1], 10))
-                if p:
-                    problems[t.tag] = p
+            for rest in range(REST_ROUNDS + 1):
+                problems = {}
+                for t in self.members():
+                    least = HD.SUPPLY[t.cls]
+                    p = readiness(t.st, min(least[0], 5), min(least[1], 10))
+                    if p:
+                        problems[t.tag] = p
+                # (lead, 2026-12-25: a raid stopped in the temple because one Ranger was at 82% after 16 seconds' rest)
+                # hurt and nothing else wrong: the party waits for the healing, as players do
+                hurt = problems and all(x.startswith("health ") for v in problems.values() for x in v)
+                if not hurt or rest == REST_ROUNDS:
+                    break
+                self.together(lambda t: t.play([{"do": "wait", "seconds": 10}], "party: rest until healed"), "rest")
             if not problems:
                 break
             if attempt == 0 and any("potions" in x for v in problems.values() for x in v):
