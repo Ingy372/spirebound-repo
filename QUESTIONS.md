@@ -8,6 +8,12 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q200. How much gold should each class make? (2026-12-26, roadmap PL1)
+Jay, 2026-12-26: "casters typically struggle to generate gold because its so expensive keeping up with their mana burn. its the cost of doing extra damage. ... typically players play a few accounts, one or two to farm gold and then mains that receive the benefits of the extra accounts. it should be SOME what fair where casters are able to generate at least a little gold, but it should not be like what a vangaurd (who takes less damage, and is able to carry more loot) who is typically the cash cow. we dont have to follow this structure as a hard rule ... im open to suggestions about this."
+Today's plan does not do this: it has the casters earning about the same as the Vanguard on most grounds, for about 8% more experience. In the test runs they really lost gold on most hunts.
+- **Recommendation:** gold kept after supplies, hunting alone on the same ground: Vanguard 100%, Ranger about 70%, Arcanist and Mystic about 30%, and casters gain 15 to 25% more experience an hour for it. Up to about level 20 every class makes a comfortable profit, because a new player has no second character to pay for the first. A caster who burns mana for the fastest experience may lose gold; one who hunts normally never does.
+- **Assumed until you answer:** the recommendation. No price or monster changes until the levelling test has been run again.
+
 ## Answered
 
 ### Q199. Monsters drawn over Tibia's figures: may they go into the game? (2026-12-26, roadmap PL4, HL9)
