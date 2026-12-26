@@ -1,0 +1,15 @@
+{
+  "id": "sh5-emberstag-east",
+  "title": "The Emberstag (shop mount), facing east (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The shop's first launch mount, shown beside the Fell Pony at game size. A black stag with a deep chest and an arched neck, a branching rack whose tips burn low like candle wicks and glow down into the horn, a little ember light on its head, an ember eye, a pale flick of a tail, and a crimson saddle cloth with a scalloped gold hem and a leather seat. Every pixel is ours: built here as a small model of our own, seen from the Fell Pony's camera, with no Tibia picture read, traced or recoloured. A helper who had not seen it named a stag with glowing antler tips and a red-and-gold saddle cloth, four legs, facing right. Is this the Emberstag? Weakest points: the legs are dark and stand stiff, with little shape at the knee and hock; the two antlers overlap, so the rack reads as one cluster of points; the coat is smooth, with no fur drawn; the helper called the join of neck and head abrupt.",
+  "recommend": "Approve the idea, or say what it still needs to be worth 2,500",
+  "old": [],
+  "new": [
+    ".local/review/sh5_mounts/emberstag/sheet.png",
+    ".local/review/sh5_mounts/beside_pony.png"
+  ],
+  "pictures": []
+}

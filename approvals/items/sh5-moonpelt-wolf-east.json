@@ -1,0 +1,14 @@
+{
+  "id": "sh5-moonpelt-wolf-east",
+  "title": "The Moonpelt Wolf (shop mount), facing east (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The shop's second launch mount (it is the right-hand animal in the Emberstag's picture beside the Fell Pony). A great wolf with a heavy ruff laid on in overlapping locks, a blue-grey back over a cold white chest and legs, a low head with a moon-blue eye, a full brush with a dark tip, and a blue cloth with a silver border and crescent that follows the curve of its back. Every pixel is ours: built here as a small model of our own, seen from the Fell Pony's camera, no Tibia picture read, traced or recoloured. A helper who had not seen the try before this one named a pale wolf or hound with a blue saddle and a white emblem, four legs, facing right, but could not find its tail and called its legs stubby; the brush was then darkened and set apart and the legs lengthened, and this try has not been named again. Is this the Moonpelt Wolf? Weakest points: it is the weaker of the two; the brush sticks straight out like a second body; the ruff's locks read as lumps more than fur at game size; the face is plain, with little beyond the eye; the crescent is cut by the cloth's edge.",
+  "recommend": "Send it back with what you want changed, unless the idea already pleases you",
+  "old": [],
+  "new": [
+    ".local/review/sh5_mounts/moonpelt_wolf/sheet.png"
+  ],
+  "pictures": []
+}
