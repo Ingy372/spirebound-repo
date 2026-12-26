@@ -1798,6 +1798,10 @@ def cmd_motion(a):
         for w, t in diffs[:a.top] or [(0, "no motion differences found")]:
             lines.append(f"  [{w:4.1f}] {t}")
         lines += ["  -- every region, frame by frame --"] + motion_table(mo) + motion_table(mr)
+    import headsync                                        # head against shoulders, and the frame edges (2026-12-26)
+    sync_lines, sync_ok = headsync.check(ours, ref, [v for v in "NESW" if v in views])
+    lines += ["", *sync_lines]
+    report["head_and_body"] = {"ok": sync_ok, "lines": sync_lines}
     text = "\n".join(lines)
     (out / "motion.txt").write_text(text + "\n", encoding="utf-8")
     (out / "motion.json").write_text(json.dumps(report, indent=1), encoding="utf-8")

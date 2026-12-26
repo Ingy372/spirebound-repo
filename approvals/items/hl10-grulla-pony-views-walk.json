@@ -1,0 +1,15 @@
+{
+  "id": "hl10-grulla-pony-views-walk",
+  "title": "The Grulla Fell Pony: the other three directions and the walk",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You approved the grulla facing east; this is the same coat on the pony's north, south and west views and every walk frame. The animal, tack and walk are the approved Fell Pony's. Weak point: the coat is dark, so at game size the legs merge a little while walking. Ready to go into the game on your yes.",
+  "recommend": "Approve, then it is installed with the red dun",
+  "old": [],
+  "new": [
+    ".local/review/hl10/coats/grulla/sheet.png",
+    ".local/review/hl10/coats/grulla/walk_2x.gif"
+  ],
+  "pictures": []
+}
