@@ -1,7 +1,7 @@
 -- SP3's looks (2026-12-25), waiting for Jay's yes: which new drawing each spell wears. Nothing in the game reads this
 -- file. The filming server adds it to the end of its own copy of lib/spirebound/spells.lua (FX_SP3=1); a batch he
 -- approves is written into the real table by hand and its lines leave this file.
--- Numbers: art/effects/hand/handfx.py SP3 (455 and up, in that order).
+-- Numbers: art/effects/hand/handfx.py SP3 (601 and up, in that order).
 do
 	local N = {}
 	for i, name in ipairs({ "bash_star", "rend_claws", "hammer_fall", "gold_crescent", "dust_devil", "chain_yank", "dust_rush", "blood_cross",
@@ -11,7 +11,7 @@ do
 		"glance_hit", "mercy_feather", "pin_shaft", "lance_wake", "true_eye", "far_shot", "squall_arrow", "net_fall",
 		"star_bow", "star_fall", "root_snare", "caltrops", "wind_swirl_green", "peak_split", "world_tree", "root_flower", "violet_glow",
 		"shield_wall", "stone_keep", "crossed_swords", "red_axe", "red_verdict", "thunder_maul" }) do
-		N[name] = 454 + i
+		N[name] = 600 + i
 	end
 	local NONE = false -- takes a look away
 	local LOOKS = {

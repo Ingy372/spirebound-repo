@@ -43,7 +43,31 @@
   },
   {
    "file": "sheet_10.bmp.lzma",
-   "count": 6
+   "count": 36
+  },
+  {
+   "file": "sheet_11.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_12.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_13.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_14.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_15.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_16.bmp.lzma",
+   "count": 15
   }
  ],
  "effects": [
@@ -930,6 +954,384 @@
     2,
     215
    ]
+  },
+  {
+   "name": "hearth_pop",
+   "id": 455,
+   "first": 366,
+   "frames": 5,
+   "ms": 70,
+   "box": [
+    33,
+    35,
+    31,
+    25
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "bolt_punch",
+   "id": 456,
+   "first": 371,
+   "frames": 5,
+   "ms": 70,
+   "box": [
+    35,
+    36,
+    29,
+    23
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "spear_dust",
+   "id": 457,
+   "first": 376,
+   "frames": 6,
+   "ms": 80,
+   "box": [
+    20,
+    41,
+    44,
+    14
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "twin_thunk",
+   "id": 458,
+   "first": 382,
+   "frames": 7,
+   "ms": 80,
+   "box": [
+    19,
+    20,
+    45,
+    44
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "sunder_break",
+   "id": 459,
+   "first": 389,
+   "frames": 10,
+   "ms": 80,
+   "box": [
+    13,
+    11,
+    51,
+    51
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "sunder_gather",
+   "id": 460,
+   "first": 399,
+   "frames": 5,
+   "ms": 70,
+   "box": [
+    18,
+    19,
+    46,
+    38
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "green_bloom",
+   "id": 461,
+   "first": 404,
+   "frames": 8,
+   "ms": 80,
+   "box": [
+    24,
+    34,
+    35,
+    28
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "red_burst_a",
+   "id": 462,
+   "first": 412,
+   "frames": 11,
+   "ms": 80,
+   "box": [
+    18,
+    26,
+    46,
+    38
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "red_burst_b",
+   "id": 463,
+   "first": 423,
+   "frames": 11,
+   "ms": 80,
+   "box": [
+    17,
+    21,
+    47,
+    43
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "red_burst_c",
+   "id": 464,
+   "first": 434,
+   "frames": 11,
+   "ms": 80,
+   "box": [
+    13,
+    25,
+    51,
+    39
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "leafwings",
+   "id": 465,
+   "first": 445,
+   "frames": 11,
+   "ms": 100,
+   "box": [
+    16,
+    24,
+    47,
+    40
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "root_clasp",
+   "id": 466,
+   "first": 456,
+   "frames": 9,
+   "ms": 80,
+   "box": [
+    25,
+    42,
+    35,
+    21
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "winter_storm_00",
+   "id": 467,
+   "first": 465,
+   "frames": 14,
+   "ms": 90,
+   "box": [
+    40,
+    35,
+    24,
+    29
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "winter_storm_01",
+   "id": 468,
+   "first": 479,
+   "frames": 14,
+   "ms": 90,
+   "box": [
+    0,
+    17,
+    64,
+    47
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "winter_storm_02",
+   "id": 469,
+   "first": 493,
+   "frames": 14,
+   "ms": 90,
+   "box": [
+    0,
+    23,
+    53,
+    41
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "winter_storm_10",
+   "id": 470,
+   "first": 507,
+   "frames": 14,
+   "ms": 90,
+   "box": [
+    19,
+    0,
+    45,
+    64
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "winter_storm_11",
+   "id": 471,
+   "first": 521,
+   "frames": 14,
+   "ms": 90,
+   "box": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "winter_storm_12",
+   "id": 472,
+   "first": 535,
+   "frames": 14,
+   "ms": 90,
+   "box": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "winter_storm_20",
+   "id": 473,
+   "first": 549,
+   "frames": 14,
+   "ms": 90,
+   "box": [
+    21,
+    0,
+    43,
+    52
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "winter_storm_21",
+   "id": 474,
+   "first": 563,
+   "frames": 14,
+   "ms": 90,
+   "box": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "winter_storm_22",
+   "id": 475,
+   "first": 577,
+   "frames": 14,
+   "ms": 90,
+   "box": [
+    0,
+    0,
+    63,
+    64
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
   }
  ]
 }

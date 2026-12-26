@@ -4,28 +4,36 @@
 -- Numbers: art/effects/hand/handfx.py FABLE (510 and up, in that order).
 do
 	local N = {}
-	for i, name in ipairs({ "blossom_burst", "petal_pop", "leafwings", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "green_bloom", "red_burst_a", "red_burst_b", "red_burst_c", "root_clasp", "winter_storm_00", "winter_storm_01", "winter_storm_02", "winter_storm_10", "winter_storm_11", "winter_storm_12", "winter_storm_20", "winter_storm_21", "winter_storm_22", "hearth_pop", "reed_splash", "bolt_punch", "spear_dust", "rending_saw", "twin_thunk", "sunder_break", "sunder_gather" }) do
+	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "reed_splash", "rending_saw", "recoil_blast", "snare_noose", "scatter_stick_a", "scatter_stick_b", "mark_ribbon", "cinder_heart", "cinder_burst", "tempest_eye_00", "tempest_eye_01", "tempest_eye_10", "tempest_eye_11", "sap_draw", "spring_lap", "briar_a", "briar_b", "bark_plates" }) do
 		N[name] = 509 + i
 	end
 	local NONE = false
 	local LOOKS = {
-		-- Bloomburst (round 2): small green flowers at the friend's feet (the heal); on the eight tiles round them green
-		-- shoots, then red flowers that burst as the hit lands. Three arrangements so neighbours differ.
-		["Bloomburst"] = { effect = N.green_bloom, burstEffects = { N.red_burst_a, N.red_burst_b, N.red_burst_c }, burstDelay = 400 },
-		-- Rejuvenate: leaf-winged moths wind up round the friend, below the name
-		["Rejuvenate"] = { effect = N.leafwings },
-		-- Winter's Breath (round 2): one storm drawn whole and shown as nine pieces round the caster
-		["Winter's Breath"] = { cast = NONE, effect = NONE,
-			show = { { fx = N.winter_storm_00, at = "caster", tiles = { { -2, -2 } } }, { fx = N.winter_storm_01, at = "caster", tiles = { { 0, -2 } } }, { fx = N.winter_storm_02, at = "caster", tiles = { { 2, -2 } } }, { fx = N.winter_storm_10, at = "caster", tiles = { { -2, 0 } } }, { fx = N.winter_storm_11, at = "caster", tiles = { { 0, 0 } } }, { fx = N.winter_storm_12, at = "caster", tiles = { { 2, 0 } } }, { fx = N.winter_storm_20, at = "caster", tiles = { { -2, 2 } } }, { fx = N.winter_storm_21, at = "caster", tiles = { { 0, 2 } } }, { fx = N.winter_storm_22, at = "caster", tiles = { { 2, 2 } } } } },
-		-- Worldroot (round 2, a buff, so small): thin roots curl round the feet of each person healed, with a gold glint
-		["Worldroot"] = { cast = NONE, effect = N.root_clasp },
-		-- Floor 1 samples, one attack for each of the other classes (missiles: handfx.py NEW_MISSILES, 109 and 113)
+		-- Floor 1 sample still waiting (the approved looks are in the real table since 2026-12-26)
 		-- Rending Blow: a serrated edge dragged across the target and a ragged wound that drips; no steel arc, no stock blood
 		["Rending Blow"] = { effect = N.rending_saw, impact2 = NONE },
-		-- Double Nock: two arrows fly one after the other (the bow's own arrow) and stand side by side in the target
-		["Double Nock"] = { shoot = 109, effect = N.twin_thunk, hitOnce = true },
-		-- Sundering Bolt: sparks gather on the caster, a jagged bolt flies, a shell of violet glass round the target splits
-		["Sundering Bolt"] = { cast = N.sunder_gather, shoot = 113, effect = N.sunder_break },
+		-- The next samples (2026-12-26), one item each on the approvals page
+		-- Ranger. Recoil Shot: a hard white knock and tongues of driven air thrown outward
+		["Recoil Shot"] = { effect = N.recoil_blast },
+		-- Snare: a rope noose jerks shut round the legs on a line to a stake
+		["Snare"] = { effect = N.snare_noose },
+		-- Scatter Shot: short arrows stand in the ground on each tile and shiver (two arrangements)
+		["Scatter Shot"] = { effects = { N.scatter_stick_a, N.scatter_stick_b } },
+		-- Tracker's Mark: a marking arrow with a long red ribbon streaming beside the quarry
+		["Tracker's Mark"] = { effect = N.mark_ribbon },
+		-- Arcanist. Heart of Cinders: a black coal beats over the target for the two seconds, then splits into standing fire
+		["Heart of Cinders"] = { warn = N.cinder_heart, effect = N.cinder_burst },
+		-- Eye of the Tempest: a wheeling wall of cloud with an eye opens over the area before the lightning falls
+		["Eye of the Tempest"] = { show = { { fx = N.tempest_eye_00, tiles = { { 0, 0 } } }, { fx = N.tempest_eye_01, tiles = { { 2, 0 } } }, { fx = N.tempest_eye_10, tiles = { { 0, 2 } } }, { fx = N.tempest_eye_11, tiles = { { 2, 2 } } } } },
+		-- Mystic. Sapdrain: amber sap wells out of the target in beads and is drawn up and away
+		["Sapdrain"] = { effect = N.sap_draw },
+		-- Springtide (a buff, small): spring water wells round the feet of each person healed
+		["Springtide"] = { effect = N.spring_lap },
+		-- Bramble Patch: a low briar cane arches over each tile, hooked thorns and red hips (the second arrangement,
+		-- briar_b, is drawn and waits: the ground spells show one picture on every tile today)
+		["Bramble Patch"] = { effect = N.briar_a },
+		-- Barkskin (a buff, small): plates of bark clap on at the sides from the ground up, hold, flake away
+		["Barkskin"] = { effect = N.bark_plates },
 	}
 	for _, row in ipairs(SpireSpells.list) do
 		for field, value in pairs(LOOKS[row.name] or {}) do

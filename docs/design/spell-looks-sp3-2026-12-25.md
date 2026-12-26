@@ -110,3 +110,26 @@ Jay: "knock out all of the remaining artwork for floor 1. remember, samples. onc
 | Sundering Bolt (Arcanist) | `sunder_bolt` 113 | `sunder_gather` on the caster, `sunder_break` on the target |
 
 The missiles are the size of Tibia's own (his note on the first roughs: "all of this looks like its from a totall different game"). The north-east picture of each is the east one turned by the script, only so the tool has it; every other direction waits for his yes. No weapon is wired: the films use the test command `/pilot strike missile hit [times] [monster]` (a monster stands four tiles east and does not walk; the missile flies to it every two seconds).
+
+## 2026-12-26: what Jay approved is in the game's files; the next samples are drawn
+
+**Approved and installed (effects 455 to 475, missiles 107, 109, 110, 111, 113; they draw over the engine's hit mark, `TOP_FROM` in `art/effects/paints.py`):** the wand, bow, crossbow and spear strikes (wired by `server/data-spirebound/scripts/spirebound/weapon_strikes.lua`: looks only, the engine still works out every hit; special arrows and bolts keep their own; a plain shot that misses wears the look of the last plain shot that hit), Double Nock, Sundering Bolt, and the Mystic's Bloomburst, Rejuvenate, Winter's Breath and Worldroot. Each strike has a hand-drawn diagonal now, not a turned copy. Double Nock's white puff is the engine's own mark on a bloodless monster (the filming Shardling), not ours. Sundering Bolt's "second bolt" in the film was the monster's own shot coming back.
+
+**Sent back:** the rod's shot ("the reed is almost seen as an arrow. it needs to be something else"): now `moss_clod`, a round clod of wet moss and root (staging missile 108).
+
+**Next samples, drawn and staged, not filmed yet (the PC is busy with a tester run):** `art/effects/hand/layin/fable_ra.py` and `fable_m3.py`.
+
+| Spell | Look |
+|---|---|
+| Recoil Shot (Ranger 11) | `recoil_blast`: a hard white knock, tongues of driven air thrown outward |
+| Snare (Ranger 14) | `snare_noose`: a rope noose jerks shut round the legs on a line to a stake |
+| Scatter Shot (Ranger 16) | `scatter_stick_a/b`: short arrows stand in the ground on each tile and shiver |
+| Tracker's Mark (Ranger 22) | `mark_ribbon`: a marking arrow with a long red ribbon beside the quarry |
+| Heart of Cinders (Arcanist) | `cinder_heart` beats over the target for the two seconds, then `cinder_burst` |
+| Eye of the Tempest (Arcanist) | `tempest_eye_00..11`: a wheeling wall of cloud with an eye, over the area before the lightning |
+| Sapdrain (Mystic 11) | `sap_draw`: amber sap wells out in beads and is drawn up and away |
+| Springtide (Mystic 17, a buff) | `spring_lap`: spring water wells round the feet, a ripple, three drops |
+| Bramble Patch (Mystic 25) | `briar_a`: a low briar cane arches over each tile, hooked thorns, red hips |
+| Barkskin (Mystic 32, a buff) | `bark_plates`: plates of bark clap on at the sides from the ground up, then flake away |
+
+The Ranger's and Mystic's style spells listed at level 1 come after the spells every player of the class gets.

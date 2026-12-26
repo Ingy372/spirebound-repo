@@ -314,7 +314,8 @@ STAGE = ROOT / ".local" / "staging" / "fx_hand"
 # Effects drawn but not passed by the lead yet: staged only, never installed from here (four on 2026-12-24).
 # The passed hand-only effects have their rows in art/effects/paints.py HAND_ONLY.
 NEW = [("ember_hit", 451, 8, 80, False), ("frost_hit", 453, 7, 80, False)]   # class basics' hits: staged for filming only
-# SP3 (2026-12-25), 455 and up in this order: every spell a look of its own; art/effects/looks_sp3.lua puts them on spells
+# SP3 (2026-12-25), 601 and up in this order (they began at 455 until the installed effects needed those numbers,
+# 2026-12-26): every spell a look of its own; art/effects/looks_sp3.lua puts them on spells
 SP3 = ["bash_star", "rend_claws", "hammer_fall", "gold_crescent", "dust_devil", "chain_yank", "dust_rush", "blood_cross",
        "iron_plates", "armour_break", "spike_guard", "stone_heave", "war_horn", "breath_rise", "war_shout", "war_shout_red",
        "cinder_heart", "cinder_burst", "sunder_rift", "cinder_rock", "sky_rock", "fire_wash", "chaos_fire", "chaos_ice",
@@ -325,19 +326,17 @@ SP3 = ["bash_star", "rend_claws", "hammer_fall", "gold_crescent", "dust_devil", 
 SP3_MS = {"cinder_heart": 200, "star_bow": 100, "world_tree": 130, "peak_split": 95, "root_flower": 110, "war_horn": 110}
 # Fable's drawings (2026-12-25; Jay: "a session of fable needs to do all artwork. spells included"), 510 and up in this
 # order; art/effects/looks_fable.lua puts them on spells. The SP3 list above was drawn by Opus and is not approved.
-FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("leafwings", 100), ("winter_flake", 80), ("winter_gale", 90),
-         ("winter_gale_b", 90), ("elder_tree", 110), ("elder_crown", 110), ("gold_leaves", 100), ("root_surge", 90),
-         # round 2 (after his notes on the first four): 520 and up
-         ("green_bloom", 80), ("red_burst_a", 80), ("red_burst_b", 80), ("red_burst_c", 80), ("root_clasp", 80)] + [
-         (f"winter_storm_{r}{q}", 90) for r in range(3) for q in range(3)] + [
-         # Floor 1 samples (weapon hits, and one spell each for Vanguard, Ranger, Arcanist): 534 and up
-         ("hearth_pop", 70), ("reed_splash", 70), ("bolt_punch", 70), ("spear_dust", 80), ("rending_saw", 70), ("twin_thunk", 80),
-         ("sunder_break", 80), ("sunder_gather", 70)]
+FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("winter_flake", 80), ("winter_gale", 90), ("winter_gale_b", 90),
+         ("elder_tree", 110), ("elder_crown", 110), ("gold_leaves", 100), ("root_surge", 90),
+         # Floor 1 samples still waiting: the rod's hit and Rending Blow (the approved ones are in paints.py HAND_ONLY)
+         ("reed_splash", 70), ("rending_saw", 70),
+         # the next samples (2026-12-26): four Ranger, two Arcanist, four Mystic
+         ("recoil_blast", 70), ("snare_noose", 90), ("scatter_stick_a", 80), ("scatter_stick_b", 80), ("mark_ribbon", 100), ("cinder_heart", 140), ("cinder_burst", 80),
+         ("tempest_eye_00", 100), ("tempest_eye_01", 100), ("tempest_eye_10", 100), ("tempest_eye_11", 100), ("sap_draw", 80), ("spring_lap", 90), ("briar_a", 100), ("briar_b", 100), ("bark_plates", 100)]
 NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
                 ("thorn_dart", 106),
-                # Fable's Floor 1 samples, east only finished (staging only until Jay's yes)
-                ("hearth_sparks", 107), ("reed_dart", 108), ("warden_arrow", 109), ("warden_bolt", 110), ("warden_spear", 111),
-                ("sunder_bolt", 113)]                       # staged as nine pictures; art/effects/pack_missiles.py packs them
+                # Fable's rod sample (staging only until Jay's yes); 107, 109 to 111 and 113 are installed
+                ("moss_clod", 108)]                         # staged as nine pictures; art/effects/pack_missiles.py packs them
 
 
 def _maker():
@@ -373,7 +372,7 @@ def build(out_dir, game_dir, new=False):
     """Every effect in paints.EFFECTS from its letters: frame PNGs in out_dir/<name>/, then the maker's own packing.
     new: the not-yet-installed effects too (staging only)."""
     make_fx, paints = _maker()
-    sp3 = [(n, 455 + i, len(load(n)[1]), SP3_MS.get(n, 90), False) for i, n in enumerate(SP3)]
+    sp3 = [(n, 601 + i, len(load(n)[1]), SP3_MS.get(n, 90), False) for i, n in enumerate(SP3)]
     fable = [(n, 510 + i, len(load(n)[1]), ms, False) for i, (n, ms) in enumerate(FABLE)]
     table = list(paints.EFFECTS) + list(paints.HAND_ONLY) + (NEW + sp3 + fable if new else [])
     for name, eid, n, ms, _ in table:
@@ -417,6 +416,9 @@ def build(out_dir, game_dir, new=False):
             e["top"] = True
         p.write_text(json.dumps(m, indent=1))
     if new:                                                 # the missiles: nine directions each, as pictures only
+        import shutil
+        for d in sorted((HERE.parent / "missiles").iterdir()):   # the installed ones too, so a staged pack holds them all
+            shutil.copytree(d, out_dir.parent / "missiles" / d.name, dirs_exist_ok=True)
         for name, mid in NEW_MISSILES:
             d = out_dir.parent / "missiles" / f"{mid}_{name}"
             d.mkdir(parents=True, exist_ok=True)

@@ -52,6 +52,27 @@
   "boss_safe",
   "star_warning",
   "violet_hit",
-  "arrow_hit"
+  "arrow_hit",
+  "hearth_pop",
+  "bolt_punch",
+  "spear_dust",
+  "twin_thunk",
+  "sunder_break",
+  "sunder_gather",
+  "green_bloom",
+  "red_burst_a",
+  "red_burst_b",
+  "red_burst_c",
+  "leafwings",
+  "root_clasp",
+  "winter_storm_00",
+  "winter_storm_01",
+  "winter_storm_02",
+  "winter_storm_10",
+  "winter_storm_11",
+  "winter_storm_12",
+  "winter_storm_20",
+  "winter_storm_21",
+  "winter_storm_22"
  ]
 }

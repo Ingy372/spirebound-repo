@@ -195,6 +195,8 @@ def pack():
         color, level = LIGHT.get(name, (215, 2))
         manifest.append({"name": name, "id": eid, "first": len(frames), "frames": n, "ms": ms,
                          "box": [box[0], box[1], box[2] - box[0], box[3] - box[1]], "light": [level, color]})
+        if eid >= paints.TOP_FROM:                          # drawn over the engine's own hit mark, as Jay saw them filmed
+            manifest[-1]["top"] = True
         frames += fs
     cols = SHEET // 64
     sheets = []

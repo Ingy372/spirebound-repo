@@ -104,6 +104,21 @@ SpireFx = {
 	STAR_WARNING = 450, -- gold light spreading as a star comes down: the Ranger's "this tile is about to be hit" (0.72 s)
 	VIOLET_HIT = 452, -- Volt Strike's hit
 	ARROW_HIT = 454, -- Piercing Shot's green-gold strike
+	-- 455 to 475: drawn by Fable, Jay's yes on 2026-12-26
+	HEARTH_POP = 455, -- the Wand of Hearth Sparks' hit (455 to 457: scripts/spirebound/weapon_strikes.lua)
+	BOLT_PUNCH = 456, -- the Trailwarden Crossbow's hit
+	SPEAR_DUST = 457, -- the Trailwarden Spear's hit
+	TWIN_THUNK = 458, -- Double Nock: two arrows side by side in the target
+	SUNDER_BREAK = 459, -- Sundering Bolt: a shell of violet glass round the target splits
+	SUNDER_GATHER = 460, -- Sundering Bolt: sparks gather on the caster
+	GREEN_BLOOM = 461, -- Bloomburst: small green flowers at the friend's feet
+	RED_BURST_A = 462, RED_BURST_B = 463, RED_BURST_C = 464, -- Bloomburst: red flowers that burst, three arrangements
+	LEAFWINGS = 465, -- Rejuvenate: leaf-winged moths winding up round the friend
+	ROOT_CLASP = 466, -- Worldroot: thin roots round the feet of each person healed
+	-- Winter's Breath: one storm in nine pieces, row then column, two tiles apart round the caster
+	WINTER_STORM_00 = 467, WINTER_STORM_01 = 468, WINTER_STORM_02 = 469,
+	WINTER_STORM_10 = 470, WINTER_STORM_11 = 471, WINTER_STORM_12 = 472,
+	WINTER_STORM_20 = 473, WINTER_STORM_21 = 474, WINTER_STORM_22 = 475,
 }
 
 -- Hand-drawn looks Jay approved on 2026-12-23 (installed by art/effects/hand/handfx.py install). ON = false puts
@@ -124,6 +139,12 @@ SpireMissile = {
 	VIOLET_SPARK = 103, -- Volt Strike's spark (103, 105 and 106: Jay's yes to their films, 2026-12-25)
 	TRAIL_ARROW = 105, -- Piercing Shot's plain arrow with a short trail
 	THORN_DART = 106, -- Thorn Strike's bramble thorn
+	-- 107 to 113: Jay's yes on 2026-12-26 (108 is a rod sample still waiting, 112 is free)
+	HEARTH_SPARKS = 107, -- the Wand of Hearth Sparks (weapon_strikes.lua)
+	WARDEN_ARROW = 109, -- the Trailwarden Bow's plain arrow, and Double Nock
+	WARDEN_BOLT = 110, -- the Trailwarden Crossbow's plain bolt
+	WARDEN_SPEAR = 111, -- the Trailwarden Spear
+	SUNDER_BOLT = 113, -- Sundering Bolt's jagged bolt
 }
 
 SpireSpells.list = {
@@ -173,7 +194,7 @@ SpireSpells.list = {
 	-- Ranger: daylight gold-white and forest green, arrows. Steady: something new every few levels, kiting tools early. -
 	{ name = "Piercing Shot", ranks = true, words = "piercing shot", voc = { R }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.8, max = 1.5, shoot = SpireMissile.TRAIL_ARROW, effect = SpireFx.ARROW_HIT, evolve = { { level = 50, shoot = CONST_ANI_CRYSTALLINEARROW, impact2 = SpireFx.PIERCE_BURST }, { level = 120, shoot = CONST_ANI_DIAMONDARROW, impact2 = SpireFx.PIERCE_BURST3 } }, gains = { { level = 18, name = "Ambush", text = "it hits half again as hard on a monster nothing has touched yet", set = { opener = { bonus = 0.5 } } } } },
 	{ name = "Field Dressing", words = "field dressing", voc = { R }, level = 4, mana = 40, cd = 1, kind = "heal_target", min = 1.2, max = 1.9, base = 15, shoot = CONST_ANI_SMALLHOLY, effect = CONST_ME_SPARKLING },
-	{ name = "Double Nock", words = "double nock", voc = { R }, level = 7, mana = 25, cd = 4, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.5, max = 0.9, hits = 2, hitGap = 180, shoot = CONST_ANI_SIMPLEARROW, effect = CONST_ME_HITAREA_GREEN, untilLevel = 58, becomes = "Rapid Volley" },
+	{ name = "Double Nock", words = "double nock", voc = { R }, level = 7, mana = 25, cd = 4, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.5, max = 0.9, hits = 2, hitGap = 180, shoot = SpireMissile.WARDEN_ARROW, effect = SpireFx.TWIN_THUNK, hitOnce = true, untilLevel = 58, becomes = "Rapid Volley" },
 	{ name = "Keen Sight", words = "keen sight", voc = { R }, level = 13, mana = 40, cd = 10, kind = "reveal", radius = 6, cast = CONST_ME_OUTBURST_WHITE, effect = CONST_ME_MAGIC_BLUE },
 	{ name = "Scatter Shot", ranks = true, big = true, evolve = { { impact2 = SpireFx.SCATTER_RAIN }, { impact2 = SpireFx.SCATTER_RAIN3 } }, rankAt = "tiles", words = "scatter shot", voc = { R }, level = 16, mana = 45, cd = 4, kind = "attack_area", area = "wave", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.7, max = 1.3, cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_HITAREA_GREEN, anim = "sweep", step = 70 },
 	{ name = "Recoil Shot", words = "recoil shot", voc = { R }, level = 11, mana = 40, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.7, max = 1.2, push = 2, shoot = CONST_ANI_BURSTARROW, effect = CONST_ME_BLOW_GREEN, gains = { { level = 52, name = "Hobble", text = "it also slows the monster for 4 seconds", set = { slow = { seconds = 4, strength = 0.4 } } } } },
@@ -251,12 +272,12 @@ SpireSpells.list = {
 	{ name = "Conjure Healing Rune", words = "conjure healing rune", voc = { M }, level = 28, mana = 400, cd = 2, kind = "conjure", item = 3160, count = 1, effect = CONST_ME_GREEN_RINGS },
 	{ name = "Bramble Patch", words = "bramble patch", voc = { M }, level = 25, mana = 100, cd = 14, kind = "zone", at = "target", area = "target1", duration = 8, element = COMBAT_EARTHDAMAGE, min = 0.3, max = 0.5, base = 2, slowZone = true, shoot = CONST_ANI_EARTH, effect = SpireFx.THORN_BURST },
 	{ name = "Purify", words = "purify", voc = { M }, level = 13, mana = 90, cd = 6, kind = "purify", radius = 4, cast = CONST_ME_GREEN_RINGS, effect = CONST_ME_WHITE_SMOKES },
-	{ name = "Bloomburst", words = "bloomburst", voc = { M }, level = 31, mana = 90, cd = 8, kind = "heal_burst", min = 1.2, max = 2.0, base = 15, element = COMBAT_EARTHDAMAGE, burst = 0.5, shoot = CONST_ANI_GREENSTAR, effect = SpireFx.BLOOM, burstEffect = CONST_ME_PLANTATTACK },
+	{ name = "Bloomburst", words = "bloomburst", voc = { M }, level = 31, mana = 90, cd = 8, kind = "heal_burst", min = 1.2, max = 2.0, base = 15, element = COMBAT_EARTHDAMAGE, burst = 0.5, shoot = CONST_ANI_GREENSTAR, effect = SpireFx.GREEN_BLOOM, burstEffects = { SpireFx.RED_BURST_A, SpireFx.RED_BURST_B, SpireFx.RED_BURST_C }, burstDelay = 400 },
 	{ name = "Vinewall", words = "vinewall", voc = { M }, level = 34, mana = 120, cd = 16, kind = "vine_wall", width = 3, ahead = 2, effect = SpireFx.THORN_BURST },
 	{ name = "Barkskin", words = "barkskin", voc = { M }, level = 32, mana = 150, cd = 30, kind = "dr_party", pct = 10, duration = 120, radius = 4, cast = CONST_ME_GREEN_RINGS, effect = SpireFx.THORN_BURST },
 	{ name = "Mass Mend", big = true, words = "mass mend", voc = { M }, level = 36, mana = 160, cd = 2, kind = "heal_party", min = 1.0, max = 1.6, base = 20, radius = 4, cast = CONST_ME_GREEN_RINGS, effect = SpireFx.BLOOM },
 	{ name = "Rimebind", words = "rimebind", voc = { M }, level = 23, mana = 80, cd = 12, kind = "attack_target", element = COMBAT_ICEDAMAGE, min = 0.6, max = 1.0, root = 3, shoot = CONST_ANI_ICE, effect = CONST_ME_ICEATTACK, impact2 = SpireFx.ICE_SPIRES },
-	{ name = "Rejuvenate", words = "rejuvenate", voc = { M }, level = 43, mana = 100, cd = 6, kind = "hot_target", duration = 10, shoot = CONST_ANI_GREENSTAR, effect = SpireFx.BLOOM },
+	{ name = "Rejuvenate", words = "rejuvenate", voc = { M }, level = 43, mana = 100, cd = 6, kind = "hot_target", duration = 10, shoot = CONST_ANI_GREENSTAR, effect = SpireFx.LEAFWINGS },
 	{ name = "Tidecrash", words = "tidecrash", voc = { M }, level = 39, mana = 110, cd = 14, kind = "attack_area", area = "wave", element = COMBAT_ICEDAMAGE, min = 0.8, max = 1.3, push = 2, anim = "sweep", step = 90, cast = SpireFxNext.SPRING_RING, effect = SpireFxNext.SPRING_RING },
 	{ name = "Conjure Binding Rune", words = "conjure binding rune", voc = { M }, level = 46, mana = 500, cd = 2, kind = "conjure", item = 3165, count = 1, effect = CONST_ME_ROOTS },
 	{ name = "Summon Wolf Companion", words = "summon wolf companion", voc = { M }, level = 48, mana = 300, cd = 30, kind = "summon", monster = "Wolf Companion", effect = CONST_ME_GREENSMOKE },
@@ -270,9 +291,9 @@ SpireSpells.list = {
 	{ name = "Mana Bloom", words = "mana bloom", voc = { M }, level = 130, mana = 200, cd = 60, kind = "mana_party", duration = 30, radius = 5, cast = CONST_ME_GREEN_RINGS, effect = CONST_ME_MAGIC_BLUE },
 	{ name = "Overgrowth", words = "overgrowth", voc = { M }, level = 160, mana = 450, cd = 30, kind = "attack_area", area = "ring3", element = COMBAT_EARTHDAMAGE, min = 2.4, max = 3.6, base = 20, root = 2, anim = "burst", step = 120, cast = SpireFx.THORN_BURST, effect = SpireFx.THORN_BURST },
 	{ name = "Wildheart", words = "wildheart", voc = { M }, level = 230, mana = 400, cd = 180, kind = "form", duration = 16, dr = 10, aura = SpireFx.BLOOM, pulse = { kind = "heal", every = 2, radius = 4, min = 0.8, max = 1.2, base = 20, effect = SpireFx.BLOOM }, cast = SpireFx.THORN_BURST },
-	{ name = "Worldroot", words = "worldroot", voc = { M }, level = 300, mana = 700, cd = 90, kind = "heal_party", min = 3.0, max = 4.4, base = 60, radius = 6, ward = { pct = 30, duration = 6 }, purify = true, cast = SpireFx.THORN_BURST, effect = SpireFx.BLOOM },
+	{ name = "Worldroot", words = "worldroot", voc = { M }, level = 300, mana = 700, cd = 90, kind = "heal_party", min = 3.0, max = 4.4, base = 60, radius = 6, ward = { pct = 30, duration = 6 }, purify = true, effect = SpireFx.ROOT_CLASP },
 	{ name = "Wellspring", words = "wellspring", voc = { M }, level = 120, mana = 400, cd = 45, kind = "heal_zone", min = 1.0, max = 1.6, base = 40, radius = 3, duration = 8, cast = SpireFxNext.SPRING_RING, effect = SpireFx.BLOOM, lostArt = 5 },
-	{ name = "Winter's Breath", words = "winters breath", voc = { M }, level = 250, mana = 600, cd = 40, kind = "attack_area", area = "ring2", element = COMBAT_ICEDAMAGE, min = 3.2, max = 5.0, base = 30, cast = SpireFx.ICE_SPIRES, effect = SpireFx.ICE_SPIRES, lostArt = 8, anim = "burst", step = 150 },
+	{ name = "Winter's Breath", words = "winters breath", voc = { M }, level = 250, mana = 600, cd = 40, kind = "attack_area", area = "ring2", element = COMBAT_ICEDAMAGE, min = 3.2, max = 5.0, base = 30, lostArt = 8, anim = "burst", step = 150, show = { { fx = SpireFx.WINTER_STORM_00, at = "caster", tiles = { { -2, -2 } } }, { fx = SpireFx.WINTER_STORM_01, at = "caster", tiles = { { 0, -2 } } }, { fx = SpireFx.WINTER_STORM_02, at = "caster", tiles = { { 2, -2 } } }, { fx = SpireFx.WINTER_STORM_10, at = "caster", tiles = { { -2, 0 } } }, { fx = SpireFx.WINTER_STORM_11, at = "caster", tiles = { { 0, 0 } } }, { fx = SpireFx.WINTER_STORM_12, at = "caster", tiles = { { 2, 0 } } }, { fx = SpireFx.WINTER_STORM_20, at = "caster", tiles = { { -2, 2 } } }, { fx = SpireFx.WINTER_STORM_21, at = "caster", tiles = { { 0, 2 } } }, { fx = SpireFx.WINTER_STORM_22, at = "caster", tiles = { { 2, 2 } } } } },
 	-- Style abilities (gear progression spec 4.2): learned when the class's Mastery reaches 10, never by level alone.
 	{ name = "Hearthbreaker", words = "hearthbreaker", voc = { V }, level = 10, style = 1, mana = 60, cd = 12, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 1.8, max = 2.6, range = 1, vuln = { pct = 10, duration = 6 }, cast = SpireFx.GROUND_CRACK, effect = SpireFx.GROUND_CRACK },
 	{ name = "Truesight Arrow", words = "truesight arrow", voc = { R }, level = 10, style = 1, mana = 50, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 2.0, max = 3.0, shoot = SpireMissile.LANCE_ARROW, effect = CONST_ME_HITAREA_GREEN, execute = { below = 0.3, bonus = 0.5 } },
@@ -302,7 +323,7 @@ SpireSpells.list = {
 	{ name = "Heart of Cinders", words = "heart of cinders", voc = { A }, level = 1, style = 3, final = "cinderheart", mana = 600, cd = 20, kind = "attack_target", element = COMBAT_FIREDAMAGE, min = 6.0, max = 8.4, base = 60, range = 7, charge = 2000, warn = SpireFx.EMBER_SIGIL, shoot = CONST_ANI_FIRE, cast = SpireFx.FIRE_LICK, effect = SpireFx.EMBER_PILLAR },
 	{ name = "Ashen Path", words = "ashen path", voc = { A }, level = 1, style = 3, final = "ashwalker", mana = 300, cd = 14, kind = "trail_dash", tiles = 5, duration = 6, element = COMBAT_FIREDAMAGE, min = 0.8, max = 1.2, base = 10, cast = CONST_ME_ORANGETELEPORT, effect = SpireFx.EMBER_PILLAR },
 	{ name = "Eye of the Tempest", words = "eye of the tempest", voc = { A }, level = 1, style = 3, final = "tempest", mana = 600, cd = 20, kind = "attack_area", area = "target3", element = COMBAT_ENERGYDAMAGE, min = 3.0, max = 4.4, base = 30, delay = 900, warn = SpireFxNext.STATIC_GROUND, anim = "rain", cast = CONST_ME_PURPLEENERGY, effect = SpireFx.VIOLET_BOLT },
-	{ name = "Sundering Bolt", words = "sundering bolt", voc = { A }, level = 1, style = 3, final = "spellbreaker", mana = 400, cd = 14, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 3.0, max = 4.4, base = 20, vuln = { pct = 20, duration = 8, jumps = true }, slow = true, drainMana = 0.5, shoot = CONST_ANI_ENERGYBALL, effect = SpireFx.VOID_PULL },
+	{ name = "Sundering Bolt", words = "sundering bolt", voc = { A }, level = 1, style = 3, final = "spellbreaker", mana = 400, cd = 14, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 3.0, max = 4.4, base = 20, vuln = { pct = 20, duration = 8, jumps = true }, slow = true, drainMana = 0.5, cast = SpireFx.SUNDER_GATHER, shoot = SpireMissile.SUNDER_BOLT, effect = SpireFx.SUNDER_BREAK },
 	{ name = "Second Dawn", words = "second dawn", voc = { M }, level = 1, style = 3, final = "dawnmender", mana = 700, cd = 60, kind = "heal_party", min = 3.4, max = 4.8, base = 80, radius = 6, ward = { pct = 10, duration = 10 }, might = { pct = 10, duration = 10 }, cast = SpireFx.BLOOM, effect = SpireFx.BLOOM },
 	{ name = "Verdant Lash", words = "verdant lash", voc = { M }, level = 1, style = 3, final = "briarmender", mana = 350, cd = 10, kind = "attack_target", element = COMBAT_EARTHDAMAGE, min = 2.4, max = 3.4, base = 20, range = 6, healAlly = 0.6, shoot = CONST_ANI_EARTH, cast = CONST_ME_GREEN_RINGS, effect = SpireFx.LEAF_WARD },
 	{ name = "Worldvine Grasp", words = "worldvine grasp", voc = { M }, level = 1, style = 3, final = "blightcaller", mana = 500, cd = 20, kind = "attack_area", area = "ring3", element = COMBAT_EARTHDAMAGE, min = 3.2, max = 4.6, base = 30, root = 1, poisonGround = { duration = 6, share = 0.15 }, anim = "burst", step = 130, cast = SpireFx.THORN_BURST, effect = SpireFx.THORN_BURST },

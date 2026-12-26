@@ -468,6 +468,10 @@ EFFECTS = [
 # rows are kept apart so nothing here tries to paint them; make_fx.py packs one only once art/effects/hand/handfx.py
 # install has put its frames in output/ and listed it in art/effects/hand/installed.json. Ids from the spell session
 # (2026-12-23); missile 101 (the long arrow) is packed apart by art/effects/pack_missiles.py.
+# Effects from this number up carry the client's "draw on top" flag (tools/install_effects.py): without it the client
+# lays a new effect under the engine's own hit mark. Jay approved these looks from films of a build that had it
+# (2026-12-26); the older ones stay as he has seen them in play.
+TOP_FROM = 455
 HAND_ONLY = [
     ("hew_finish", 419, 6, 60, False),
     ("static_ground", 420, 8, 125, False),
@@ -507,6 +511,29 @@ HAND_ONLY = [
     # sp1-film-piercing-shot"); 451 and 453, the Ember and Frost hits, still wait for his answer
     ("violet_hit", 452, 6, 80, False),
     ("arrow_hit", 454, 6, 80, False),
+    # Fable's first approved batch (Jay, 2026-12-26): Floor 1's weapon hits, Double Nock and Sundering Bolt
+    ("hearth_pop", 455, 5, 70, False),
+    ("bolt_punch", 456, 5, 70, False),
+    ("spear_dust", 457, 6, 80, False),
+    ("twin_thunk", 458, 7, 80, False),
+    ("sunder_break", 459, 10, 80, False),
+    ("sunder_gather", 460, 5, 70, False),
+    # and the Mystic's four (the same day): Bloomburst, Rejuvenate, Worldroot, Winter's Breath (one storm in nine pieces)
+    ("green_bloom", 461, 8, 80, False),
+    ("red_burst_a", 462, 11, 80, False),
+    ("red_burst_b", 463, 11, 80, False),
+    ("red_burst_c", 464, 11, 80, False),
+    ("leafwings", 465, 11, 100, False),
+    ("root_clasp", 466, 9, 80, False),
+    ("winter_storm_00", 467, 14, 90, False),
+    ("winter_storm_01", 468, 14, 90, False),
+    ("winter_storm_02", 469, 14, 90, False),
+    ("winter_storm_10", 470, 14, 90, False),
+    ("winter_storm_11", 471, 14, 90, False),
+    ("winter_storm_12", 472, 14, 90, False),
+    ("winter_storm_20", 473, 14, 90, False),
+    ("winter_storm_21", 474, 14, 90, False),
+    ("winter_storm_22", 475, 14, 90, False),
 ]
 
 PAINTERS = {name: globals()[name] for name, *_ in EFFECTS}

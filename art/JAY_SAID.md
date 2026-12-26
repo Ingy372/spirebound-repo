@@ -283,3 +283,8 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 - Ironpurse with the strapped box and the axe: "approve pl4-ironpurse-axe-east".
 - The Hornguard, simple picture on the big base: "this is still weird and messy. i dont know what im looking at. i see the head, the body, a foot, and a shield. a disconnected arm thats maybe holding a mace? its messy."
 - What follows from it (the lead's reading, not Jay's words): before a figure goes to Jay, each part must be nameable at game size (head, two arms, two legs, shield, weapon in a hand), and a fresh helper who has never seen it is asked "what is this?". Scattered single pixels read as noise: a small figure is drawn in flat areas of two or three tones. The Hornguard became a human-sized garrison soldier, not a big figure.
+
+## 2026-12-26, the Floor 1 spell samples: Jay's answers
+
+- [x] Approved: what the wand, bow, crossbow and thrown spear shoot; Double Nock; Sundering Bolt; the Mystic's Bloomburst, Rejuvenate, Winter's Breath and Worldroot (round two).
+- [ ] The rod's shot: "the reed is almost seen as an arrow. it needs to be something else." Rule: a caster's shot is never long and straight; nothing a rod or wand throws may be mistakable for an arrow.

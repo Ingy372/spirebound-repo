@@ -44,12 +44,18 @@ def turned(g):
     return out
 
 
-def missile(name, about, pal, pix):
-    """pix: {(x, y): letter} for the east drawing, 32 x 32, no outline (it is added: 'o')"""
+def missile(name, about, pal, pix, ne_pix=None):
+    """pix: {(x, y): letter} for the east drawing, 32 x 32, no outline (it is added: 'o'). ne_pix: the north-east
+    drawing by hand; without it the east one is turned (fine for round things). The tool makes the other seven
+    directions from these two by quarter turns and mirrors, as Tibia's own are."""
     e = np.full((32, 32), ".", dtype="<U1")
     for (x, y), ch in pix.items():
         e[y, x] = ch
     ne = turned(e)
+    if ne_pix:
+        ne = np.full((32, 32), ".", dtype="<U1")
+        for (x, y), ch in ne_pix.items():
+            ne[y, x] = ch
     frames = []
     for g in (outline(e), outline(ne)):
         c = C()
@@ -75,19 +81,31 @@ def hearth_sparks():
     run(p, 10, 8, "ya"); run(p, 11, 8, "ar")                 # three sparks tumbling behind it
     run(p, 20, 10, "ya"); run(p, 21, 10, "ar")
     run(p, 15, 4, "ar"); run(p, 16, 4, "rr")
-    missile("hearth_sparks", "what the Wand of Hearth Sparks shoots: a hearth ember with three sparks behind it (Fable, east only)",
+    missile("hearth_sparks", "what the Wand of Hearth Sparks shoots: a hearth ember with three sparks behind it (Fable)",
             {"o": "3a1206", "r": "c8421a", "a": "f08a1c", "y": "ffd24a", "w": "fff6c8"}, p)
 
 
-def reed_dart():
+def moss_clod():
+    """Jay on the reed: "the reed is almost seen as an arrow. it needs to be something else." Nothing long or
+    straight: a round clod of wet moss and root, two drops shaken off behind it."""
     p = {}
-    run(p, 15, 8, "llllllDlllllllpp")                          # a cut reed: pale top, green underside, one joint
-    run(p, 16, 8, "ggggggDgggggggppw")
-    run(p, 14, 5, "sb"); run(p, 13, 3, "bs")                   # root hairs trailing
-    run(p, 17, 5, "sb"); run(p, 18, 3, "bs")
-    run(p, 15, 6, "bs"); run(p, 16, 4, "bbsb")
-    missile("reed_dart", "what the Reedroot Rod shoots: a cut reed with its root hairs trailing (Fable, east only)",
-            {"o": "16200c", "D": "2a5a1e", "g": "5a9a3a", "l": "a4d86a", "p": "e4f4b0", "w": "ffffff", "b": "6a4420", "s": "a8804a"}, p)
+    run(p, 11, 17, "llg")
+    run(p, 12, 15, "lpllggD")
+    run(p, 13, 14, "lppllgggD")
+    run(p, 14, 13, "llplgbggDD")
+    run(p, 15, 13, "lllggsbgDD")
+    run(p, 16, 13, "glggggDgDD")
+    run(p, 17, 13, "ggbsgDgDDD")
+    run(p, 18, 14, "gDgbDDDD")
+    run(p, 19, 15, "DDDDDD")
+    run(p, 20, 17, "DD")
+    run(p, 9, 20, "s"); run(p, 10, 19, "sb")                    # root threads sticking out of it
+    run(p, 21, 14, "bs"); run(p, 22, 13, "s")
+    run(p, 12, 24, "s"); run(p, 13, 23, "b")
+    run(p, 14, 8, "lg"); run(p, 15, 8, "gD")                    # two drops thrown off behind
+    run(p, 19, 5, "lg"); run(p, 20, 5, "gD")
+    missile("moss_clod", "what the Reedroot Rod shoots: a round clod of wet moss and root, two drops shaken off behind it (Fable)",
+            {"o": "101a0a", "D": "2a5a1e", "g": "5a9a3a", "l": "a4d86a", "p": "e4f4b0", "b": "6a4420", "s": "a8804a"}, p)
 
 
 def warden_arrow():
@@ -97,8 +115,19 @@ def warden_arrow():
     run(p, 15, 20, "www"); run(p, 16, 22, "www"); run(p, 17, 20, "hhh")
     run(p, 13, 5, "gl"); run(p, 14, 6, "glg"); run(p, 15, 8, "gl")      # green fletching, two vanes
     run(p, 19, 5, "gg"); run(p, 18, 6, "ggg"); run(p, 17, 8, "gg")
-    missile("warden_arrow", "what the Trailwarden Bow shoots: a pale arrow with a broad steel head and green fletching (Fable, east only)",
-            {"o": "14140c", "n": "5a3c1c", "t": "e8d8a8", "h": "8a94a8", "w": "f4f8ff", "g": "2e7a2a", "l": "7cc850"}, p)
+    q = {}
+    for k in range(15):
+        q[(7 + k, 24 - k)] = "n" if k < 2 else "t"
+    for xy in ((22, 7), (23, 7), (24, 7), (21, 8), (22, 8), (22, 9), (24, 6), (25, 6), (23, 6)):
+        q[xy] = "w"
+    for xy in ((23, 8), (24, 8), (23, 9), (24, 9), (23, 10), (25, 7)):
+        q[xy] = "h"
+    for xy in ((6, 23), (6, 22), (7, 22), (7, 21), (8, 21)):
+        q[xy] = "l"
+    for xy in ((8, 25), (9, 25), (9, 24), (10, 24), (10, 23)):
+        q[xy] = "g"
+    missile("warden_arrow", "what the Trailwarden Bow shoots: a pale arrow with a broad steel head and green fletching (Fable)",
+            {"o": "14140c", "n": "5a3c1c", "t": "e8d8a8", "h": "8a94a8", "w": "f4f8ff", "g": "2e7a2a", "l": "7cc850"}, p, q)
 
 
 def warden_bolt():
@@ -106,8 +135,17 @@ def warden_bolt():
     run(p, 15, 10, "nttgtttttt"); run(p, 16, 10, "nbbDbbbbbb")       # short and thick, a green band
     run(p, 14, 20, "h"); run(p, 15, 20, "www"); run(p, 16, 20, "hhhh"); run(p, 17, 20, "k")   # a square iron head
     run(p, 13, 10, "kk"); run(p, 18, 10, "kk")                       # two stiff leather vanes
-    missile("warden_bolt", "what the Trailwarden Crossbow shoots: a short thick bolt with a square iron head (Fable, east only)",
-            {"o": "14140c", "n": "3a2610", "t": "b88a50", "b": "7a5228", "g": "7cc850", "D": "2e7a2a", "h": "8a94a8", "w": "f4f8ff", "k": "4a4034"}, p)
+    q = {}
+    for k in range(8):
+        q[(11 + k, 21 - k)] = "n" if k == 0 else "g" if k == 3 else "t"
+        q[(12 + k, 21 - k)] = "n" if k == 0 else "D" if k == 3 else "b"
+    for k in range(8, 11):
+        q[(11 + k, 21 - k)] = "w"; q[(12 + k, 21 - k)] = "h"
+    q[(19, 12)] = "w"; q[(22, 12)] = "h"; q[(22, 10)] = "w"
+    for xy in ((10, 20), (10, 19), (13, 22), (13, 23)):
+        q[xy] = "k"
+    missile("warden_bolt", "what the Trailwarden Crossbow shoots: a short thick bolt with a square iron head (Fable)",
+            {"o": "14140c", "n": "3a2610", "t": "b88a50", "b": "7a5228", "g": "7cc850", "D": "2e7a2a", "h": "8a94a8", "w": "f4f8ff", "k": "4a4034"}, p, q)
 
 
 def warden_spear():
@@ -115,8 +153,17 @@ def warden_spear():
     run(p, 15, 2, "ntttttttgltttttttttttt"); run(p, 16, 2, "nbbbbbbbDgbbbbbbbbbbbb")   # a long shaft, a green wrap
     run(p, 13, 24, "ww"); run(p, 14, 23, "wwww"); run(p, 15, 23, "wwwwww.")                # a leaf blade
     run(p, 16, 23, "hhhhhhh"); run(p, 17, 23, "hhhh"); run(p, 18, 24, "hh")
-    missile("warden_spear", "what a thrown Trailwarden Spear looks like: a long shaft with a green wrap and a leaf blade (Fable, east only)",
-            {"o": "14140c", "n": "3a2610", "t": "b88a50", "b": "7a5228", "g": "7cc850", "l": "c0f090", "D": "2e7a2a", "h": "8a94a8", "w": "f4f8ff"}, p)
+    q = {}
+    for k in range(18):
+        wrap = k in (7, 8)
+        q[(3 + k, 28 - k)] = "n" if k == 0 else ("l" if k == 8 else "g") if wrap else "t"
+        q[(4 + k, 28 - k)] = "n" if k == 0 else "D" if wrap else "b"
+    for xy in ((21, 10), (22, 9), (21, 8), (23, 8), (22, 7), (24, 7), (23, 6), (25, 6), (26, 5), (22, 8), (23, 7), (24, 6), (20, 9), (21, 9)):
+        q[xy] = "w"
+    for xy in ((22, 10), (23, 10), (24, 9), (25, 8), (26, 7), (23, 9), (24, 8), (25, 7), (22, 11), (26, 6)):
+        q[xy] = "h"
+    missile("warden_spear", "what a thrown Trailwarden Spear looks like: a long shaft with a green wrap and a leaf blade (Fable)",
+            {"o": "14140c", "n": "3a2610", "t": "b88a50", "b": "7a5228", "g": "7cc850", "l": "c0f090", "D": "2e7a2a", "h": "8a94a8", "w": "f4f8ff"}, p, q)
 
 
 # ------------------------------------------------------------------------------------------------ their small hits
@@ -402,7 +449,7 @@ def sunder_gather():
     save("sunder_gather", "Sundering Bolt on the caster: violet sparks snap in to a point at the chest (Fable)", {k: VIO[k] for k in "kmlw"}, F)
 
 
-ALL = {f.__name__: f for f in (hearth_sparks, reed_dart, warden_arrow, warden_bolt, warden_spear, hearth_pop, reed_splash, bolt_punch,
+ALL = {f.__name__: f for f in (hearth_sparks, moss_clod, warden_arrow, warden_bolt, warden_spear, hearth_pop, reed_splash, bolt_punch,
                                spear_dust, rending_saw, twin_thunk, sunder_bolt, sunder_break, sunder_gather)}
 
 if __name__ == "__main__":

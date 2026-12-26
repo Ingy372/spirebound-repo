@@ -2038,6 +2038,9 @@ function buffs.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 	if primaryType == COMBAT_HEALING then
 		return primaryDamage, primaryType, secondaryDamage, secondaryType
 	end
+	if SpireStrikes and attacker and attacker ~= creature and attacker:isPlayer() and (primaryDamage ~= 0 or secondaryDamage ~= 0) then
+		SpireStrikes.landed(attacker:getPlayer(), creature, origin) -- PL19: the class weapon's own look on the struck tile
+	end
 	local now = os.time()
 	local cid = creature:getId()
 	-- SP2 ranks: a signature spell's cast counts when it hurts a real monster; its rank gives nothing against players
