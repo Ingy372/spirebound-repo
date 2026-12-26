@@ -253,6 +253,7 @@ def patch_core(build: Path) -> None:
     import install_effects
     n = install_effects.patch_server(build / "data" / "items" / "appearances.dat")
     print(f"spell effects: {n} Spirebound effects registered")
+    register_local_looks(build / "data" / "items" / "appearances.dat")
     # the class outfits (own look numbers, art/creatures/game): locked, each class is given its own by
     # scripts/spirebound/class_outfits.lua. Each sex has its own body (Jay approved the other gender 2026-11-26).
     # Canary: type 0 = female, 1 = male.
@@ -265,6 +266,24 @@ def patch_core(build: Path) -> None:
     if 'looktype="2001"' not in text:
         outfits.write_text(text.replace("</outfits>", ours + "</outfits>"), encoding="utf-8")
     print("class outfits: 8 Spirebound outfits listed (4 classes x 2 sexes)")
+
+
+def register_local_looks(path: Path) -> None:
+    """The look numbers of the local-only creatures (Q165, Q199: drawn on Tibia's figures, so their pictures stay in
+    .local/creatures on Jay's PC). No server copy has .local, and Canary refuses a monster whose look number it does
+    not know, so the numbers alone are committed in art/creatures/local_looks.json and written in here."""
+    import json
+    import install_effects as fx
+    looks = json.loads((ROOT / "art" / "creatures" / "local_looks.json").read_text(encoding="utf-8"))["looks"]
+    committed = json.loads((ROOT / "art" / "creatures" / "game" / "creatures.json").read_text(encoding="utf-8"))["creatures"]
+    clash = {c["new_look"] for c in committed if c.get("new_look")} & {c["new_look"] for c in looks}
+    if clash:
+        raise SystemExit(f"art/creatures/local_looks.json: look numbers {sorted(clash)} are used twice")
+    data = fx.strip_outfits(path.read_bytes(), {c["new_look"] for c in looks})
+    for c in sorted(looks, key=lambda c: c["new_look"]):
+        data += fx.field(2, fx.new_outfit(c, None))
+    path.write_bytes(data)
+    print("local-only creatures: " + ", ".join(f"{c['name']} {c['new_look']}" for c in looks))
 
 
 def patch_foods(build: Path) -> None:

@@ -1,0 +1,25 @@
+{
+ "about": "The look numbers of the creatures whose pictures are drawn on Tibia's figures and stay in .local/creatures on Jay's PC (Q165, Q199). Numbers only, no pictures. tools/build_server.py gives them to every server copy; the client gets the pictures from the local pack through tools/install_effects.py.",
+ "looks": [
+  {
+   "name": "vault_warden",
+   "new_look": 2371,
+   "monster": "Vault Warden"
+  },
+  {
+   "name": "keep_warden",
+   "new_look": 2372,
+   "monster": "Keep Warden"
+  },
+  {
+   "name": "duskfang",
+   "new_look": 2373,
+   "monster": "Duskfang"
+  },
+  {
+   "name": "grey_foreman",
+   "new_look": 2374,
+   "monster": "The Grey Foreman"
+  }
+ ]
+}

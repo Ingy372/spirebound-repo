@@ -5,7 +5,7 @@ local monster = {}
 monster.description = "a keep warden"
 monster.experience = 2300
 monster.outfit = {
-	lookType = 131, lookHead = 114, lookBody = 114, lookLegs = 114, lookFeet = 114, lookAddons = 2, lookMount = 0,
+	lookType = 2372, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
 monster.health = 4200

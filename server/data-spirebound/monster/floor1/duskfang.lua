@@ -5,7 +5,7 @@ local monster = {}
 monster.description = "duskfang"
 monster.experience = 2630
 monster.outfit = {
-	lookType = 2330, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
+	lookType = 2373, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
 monster.health = 2800
