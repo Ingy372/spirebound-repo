@@ -140,12 +140,15 @@ def precheck(testers, out, wd, seconds=900, begin=None):
                      (begin.get(t.tag) or {}).get("experience") or t.st.get("experience") or 0) for t in testers}
     threads = []
     for t in testers:
+        t.errands_wait = True
         th = threading.Thread(target=t.run, args=(seconds,), daemon=True, name=f"pre_{t.tag}")
         th.start()
         threads.append(th)
         time.sleep(25)
     for th in threads:
         th.join(seconds + 600)
+    for t in testers:
+        t.errands_wait = False
     weapon_proof = PV.results().get("weapon10", {}).get("result") == "PASS"
     resupply_proof = PV.results().get("resupply", {}).get("result") == "PASS"
     why, notes = [], []
@@ -167,7 +170,8 @@ def precheck(testers, out, wd, seconds=900, begin=None):
             why.append(f"{name}: level {lvl} without the level 10 weapon")
         # from level 10 a level takes most of the 15 minutes, and a --from-level run starts at the temple and walks out
         # (NR10, 2026-12-20: about 12 of the 15 minutes): experience gained counts there, as it does from level 15
-        if lvl <= lv0 and not (lv0 >= 10 and xp > xp0):
+        # (2026-12-26: from level 8, for a climb that goes on after a stop: the same walk out, 6 of the 15 minutes shopping)
+        if lvl <= lv0 and not (lv0 >= 8 and xp > xp0):
             why.append(f"{name}: gained no level in {seconds // 60} minutes (level {lv0})")
         notes.append(f"{name} level {lv0} to {lvl}, {t.bought_potions} potions bought")
     for w in why:

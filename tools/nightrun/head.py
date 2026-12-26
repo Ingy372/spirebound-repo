@@ -275,6 +275,9 @@ def stairs_down(at, points=None):
     return min(feet, key=lambda p: abs(p[0] - at[0]) + abs(p[1] - at[1])) if feet else None
 
 
+MANA_RESERVE = 10     # (Jay, 2026-12-26: town when "potions drop below 10 potions left")
+
+
 def dry_rule(marks: dict, carried) -> dict:
     """Pure: the leave-the-hunt marks, never above half of what was carried out of town. (Climb of 26 December: both
     casters could only pay for a few health potions, so their mana potions were under the mark from the first step of
@@ -283,6 +286,11 @@ def dry_rule(marks: dict, carried) -> dict:
     if carried is None:
         return marks
     have = {"health": carried[0], "mana": carried[1]}
+    # (four-hour test, 2026-12-26: a poor Arcanist carried 2 mana potions, turned home after the first and walked six
+    # minutes for every minute of hunting, so it never earned its way out) a caster that could not even pay for
+    # MANA_RESERVE mana potions hunts on with its wand and the mana that comes back; its health potions send it home
+    if "mana" in marks and "health" not in marks and have["mana"] < MANA_RESERVE:
+        return {"health": max(1, min(3, have["health"] // 2))} if have["health"] > 0 else {}
     return {k: min(v, max(1, have[k] // 2)) for k, v in marks.items() if have[k] > 0}
 
 
@@ -900,6 +908,8 @@ class Tester:
         if self.cls in CASTERS:
             if "mana" in marks and mp < marks["mana"]:
                 low = "low on mana potions"
+            elif "health" in marks and hp < marks["health"]:
+                low = "low on health potions"
         elif "health" in marks and hp < marks["health"]:
             low = "low on health potions"
         if low:
@@ -919,7 +929,9 @@ class Tester:
                 and self.played - self.__dict__.get("full_trip", -1e9) > 300:
             self.full_trip = self.played
             return "backpack full"
-        if (mp if self.cls in CASTERS else hp) == 0:   # it carried none out: a trip when it can pay for some (town_due)
+        # a poor caster goes back once what it carries pays for MANA_RESERVE mana potions, not for one or two
+        poor = self.cls in CASTERS and coin_value(st) + st.get("lootValue", 0) < MANA_RESERVE * PRICE["mana potion"]
+        if (mp if self.cls in CASTERS else hp) == 0 and not poor:   # it carried none out: a trip when it can pay for some (town_due)
             self.ran_low = self.ran_low or self.played
             return "low on mana potions" if self.cls in CASTERS else "low on health potions"
         if want[3] and count(st, ARROWS) < 40:
@@ -1094,7 +1106,8 @@ class Tester:
         """(Jay, 2026-12-22) on every town trip: the quests, tiers and unlocks its level now allows (unlocks.py), then
         the hunting task for the ground it picks next."""
         try:
-            self.unlock_errands()
+            if not getattr(self, "errands_wait", False):   # (the pre-check measures hunting: far quests come after it)
+                self.unlock_errands()
         except Exception as e:                         # an errand must never end the run: a trouble for the report
             self.wd.trouble(self, "errand", f"unlock errands failed: {e!r}")
         self.next_ground = self.pick_ground()
@@ -2400,7 +2413,9 @@ def ladder_selftest(text=None) -> bool:
 def dry_selftest() -> bool:
     """The three faults of the climb of 26 December: hunts left at the first step, no mana bought, lost upstairs."""
     bad = []
-    if dry_rule({"mana": 20}, (4, 0)) != {} or dry_rule({"mana": 20}, (4, 6)) != {"mana": 3}:
+    if dry_rule({"mana": 20}, (4, 0)) != {"health": 2} or dry_rule({"mana": 20}, (10, 2)) != {"health": 3} \
+            or dry_rule({"mana": 20}, (0, 2)) != {} or dry_rule({"mana": 20}, (4, 12)) != {"mana": 6} \
+            or dry_rule({"health": 10}, (6, 0)) != {"health": 3}:
         bad.append("a hunt entered with few potions is left at its first step again")
     if dry_rule({"mana": 20}, (10, 70)) != {"mana": 20} or dry_rule({"health": 3}, None) != {"health": 3}:
         bad.append("a full bag no longer turns home at its mark")
