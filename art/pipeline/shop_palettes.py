@@ -1,0 +1,41 @@
+"""The Spire Shop outfits' colours (roadmap SH5), read by outfit_palettes.py. Our own colours, chosen by eye."""
+from outfit_palette import base, ramp
+
+GOLD = ((120, 76, 10), (255, 236, 150), (226, 170, 40))
+BLACK_LEATHER = ((12, 11, 16), (112, 110, 126), (48, 46, 58))
+TEAL = ((6, 34, 40), (96, 208, 204), (22, 118, 126))
+LINEN = ((122, 110, 96), (255, 252, 240), (228, 218, 196))
+
+SOOT = ((12, 12, 20), (164, 170, 186), (60, 63, 80))
+COALS = ((120, 26, 6), (255, 226, 110), (255, 122, 20))
+MIDNIGHT = ((10, 12, 52), (120, 146, 236), (44, 58, 150))
+SILVER = ((80, 88, 116), (246, 248, 255), (168, 178, 206))
+FUR = ((58, 64, 78), (246, 248, 252), (150, 160, 176))
+HIDE = ((50, 32, 18), (196, 156, 108), (124, 88, 54))
+BONE = ((120, 106, 80), (250, 242, 222), (206, 190, 158))
+
+SHOP = {
+    "shop_gilded_duelist": {
+        **base(hair=((96, 72, 36), (250, 236, 184), (196, 164, 96)), arms=TEAL, legs=((8, 26, 32), (70, 150, 150), (20, 78, 86)), boots=BLACK_LEATHER,
+               torso=TEAL, cuff=LINEN, belt=BLACK_LEATHER, buckle=GOLD),
+        "coat": ramp(*TEAL), "gilt": ramp(*GOLD), "linen": ramp(*LINEN), "ribbon": ramp(*BLACK_LEATHER),
+        "blade": ramp((70, 80, 100), (252, 254, 255), (186, 198, 214)),
+    },
+    "shop_ashen_knight": {
+        **base(hair=((90, 84, 76), (250, 246, 236), (188, 180, 166)), arms=SOOT, legs=SOOT, boots=((8, 8, 12), (104, 108, 122), (36, 38, 48)),
+               torso=SOOT, cuff=SOOT, belt=COALS, buckle=COALS),
+        "plate": ramp((20, 21, 32), (196, 202, 216), (84, 88, 108)), "rim": ramp((120, 76, 10), (255, 236, 150), (226, 170, 40)), "coal": ramp(*COALS), "cloak": ramp((8, 8, 12), (96, 92, 100), (34, 32, 40)), "hand": ramp((60, 64, 84), (240, 244, 250), (150, 158, 180)),
+        "blade": ramp((30, 32, 44), (206, 212, 226), (104, 108, 126)),
+    },
+    "shop_starweaver": {
+        **base(hair=((98, 84, 134), (244, 238, 255), (190, 176, 222)), arms=MIDNIGHT, legs=MIDNIGHT, boots=((8, 8, 20), (70, 76, 120)),
+               torso=MIDNIGHT, cuff=SILVER, belt=SILVER, buckle=((150, 160, 190), (255, 255, 255))),
+        "robe": ramp(*MIDNIGHT), "trim": ramp(*SILVER), "star": [[255, 255, 255]] * 8, "glow": [[188, 208, 255]] * 8,
+    },
+    "shop_frostpelt_hunter": {
+        **base(hair=((30, 18, 10), (140, 96, 56), (72, 46, 26)), arms=HIDE, legs=HIDE, boots=((40, 24, 14), (176, 136, 92), (104, 72, 44)),
+               torso=HIDE, cuff=FUR, belt=((30, 18, 12), (120, 84, 52)), buckle=BONE),
+        "fur": ramp(*FUR), "hide": ramp(*HIDE), "bone": ramp(*BONE), "wood": ramp((40, 24, 12), (170, 120, 72), (98, 62, 34)),
+        "cord": ramp((90, 14, 22), (236, 70, 70), (176, 28, 40)),
+    },
+}

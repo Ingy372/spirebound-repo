@@ -1,0 +1,106 @@
+"""The Frostpelt Hunter (Spire Shop outfit, base look), built on art/models/humanoid.py. Every part is ours.
+
+Identity (art/OUTFIT_RULES.md step 1):
+  Silhouette: bulky at the top: a white pelt hanging down the back to the knee, a thick fur ruff and shoulder cape, a hide coat with a deep fur hem, fur-topped
+              boots, and a bone-headed spear carried ahead, slanting up the way he faces.
+  Colours:    white fur with blue-grey shadow, tan hide; bone; one red cord under the spear head. Dark hair.
+  Details:    fur ruff, fur shoulder cape, fur hem, fur cuffs and boot tops, bone toggles down the coat front, a belt
+              with a bone buckle, a braid, the red cord.
+"""
+from __future__ import annotations
+
+import math
+
+from mathutils import Euler, Vector
+
+import humanoid as H
+
+NAME = "shop_frostpelt_hunter"
+WALK_FRAMES = 8
+PALETTE = "shop_frostpelt_hunter"
+REFERENCE = "outfit_128.png"
+PROJECTION = "oblique"
+CANVAS_OFFSET = H.CANVAS_OFFSET
+SIGNATURE = ["fur", "hide"]
+HEAD_PARTS = ["skin", "hair", "strand", "eye", "brow", "nose"]
+LEG_PARTS = ["leg_a", "leg_b", "boot_a", "boot_b"]
+CHECK = {"size": (0.85, 1.6), "head": 0.08, "legs_side": 0.04, "eye": 1}
+PERSON_CHECK = {"motion_report_only": True}
+
+PARTS = H.PARTS + ["fur", "hide", "bone", "wood", "cord"]
+PIXEL_RULES = H.pixel_rules(
+    weight={"bone": 3.0, "wood": 3.0, "cord": 4.0, "fur": 1.6},
+    thin={"bone": 2, "wood": 2, "cord": 2},
+    soft=[["hide", "torso"], ["wood", "bone"]],
+    texture={"hide": [0.35, 0.15], "fur": [0.55, 0.35]},
+    fur=["fur"],
+    selout=["fur", "hide"],
+)
+
+SPEC = H.spec(torso_r=(0.104, 0.156, 0.186), arm_r=0.052, leg_r=0.050, shoulder_y=0.164, boot_r=0.064, boot_h=0.16,
+              strands=(-1.2, -0.2, 0.9))
+
+
+def build(model_cls, facing):
+    m = H.build(model_cls, facing, SPEC, PARTS)
+    m.ellipsoid("fringe", "hair", radii=(0.036, 0.085, 0.024), segments=12, rings=6)
+    m.ellipsoid("nape", "hair", radii=(0.052, 0.092, 0.064), segments=12, rings=6)
+    m.capsule("braid", "hair")
+    m.ellipsoid("ruff", "fur", radii=(0.128, 0.170, 0.056), segments=16, rings=8)
+    m.ellipsoid("cape", "fur", radii=(0.120, 0.200, 0.060), segments=16, rings=8)
+    m.box("pelt", "fur", size=(0.050, 0.290, 0.420))
+    m.frustum("skirt", "hide", top_ratio=0.66, segments=18)
+    m.frustum("hem", "fur", top_ratio=0.94, segments=18)
+    for i in range(3):
+        m.ellipsoid(f"toggle{i}", "bone", radii=(0.014, 0.030, 0.014), segments=8, rings=6)
+    for k in ("l", "r"):
+        m.frustum(f"furcuff_{k}", "fur", top_ratio=1.0, segments=12)
+        m.frustum(f"furtop_{k}", "fur", top_ratio=1.0, segments=12)
+    m.capsule("shaft", "wood")
+    m.cone("spearhead", "bone", segments=8)
+    m.ellipsoid("cord", "cord", radii=(0.026, 0.026, 0.030), segments=8, rings=6)
+    m.capsule("tail", "cord")
+    return m
+
+
+def _spear_hand(sh, a, walking):
+    return sh + Vector((0.135, -0.010, -0.150)) + (Vector((0.03 * math.sin(a), 0, 0.01 * abs(math.sin(a)))) if walking else Vector())
+
+
+def pose(m, t):
+    p = H.pose(m, t, hands={"r": _spear_hand})
+    up, head, a, walking = p["up"], p["head"], p["a"], p["walking"]
+    al = p["lagged"]
+    m.objects["fringe"].location = head + Vector((0.050, 0, 0.116))
+    m.objects["nape"].location = head + Vector((-0.085, 0, -0.030))
+    sw = 0.03 * math.sin(al) if walking else 0.0
+    m.put_segment("braid", head + Vector((-0.125, -0.02, -0.060)), head + Vector((-0.215, -0.03 + sw, -0.330)), 0.030, 0.018)
+    o = m.objects["pelt"]
+    o.rotation_mode = "XYZ"
+    o.rotation_euler = Euler((0.0, 0.26, 0.0))
+    o.location = Vector((-0.165, 0, 0.640)) + up
+    m.objects["ruff"].location = Vector((0.0, 0, 0.858)) + up
+    m.objects["cape"].location = Vector((-0.030, 0, 0.815)) + up
+    H.frustum(m, "skirt", Vector((-0.006, 0, 0.410)) + up, (0.160, 0.190), 0.180)
+    H.frustum(m, "hem", Vector((-0.006, 0, 0.385)) + up, (0.178, 0.206), 0.060)
+    for i in range(3):
+        m.objects[f"toggle{i}"].location = Vector((0.118 + 0.014 * i, 0, 0.690 - 0.075 * i)) + up
+        m.objects[f"toggle{i}"].scale = (0.001, 0.001, 0.001)
+    for sign, k in ((1, "l"), (-1, "r")):
+        d = p[f"arm_dir_{k}"]
+        c = m.objects[f"furcuff_{k}"]
+        c.location = p[f"hand_{k}"] - d * 0.085
+        c.rotation_mode = "QUATERNION"
+        c.rotation_quaternion = d.to_track_quat("Z", "Y")
+        c.scale = (0.064, 0.064, 0.050)
+        H.frustum(m, f"furtop_{k}", p[f"ankle_{k}"] + Vector((0, 0, SPEC["boot_h"] - 0.030)), (0.076, 0.076), 0.060)
+    hand = p["hand_r"]
+    fwd = Vector((1.0, 0.05, 0.36)).normalized()      # carried ahead, point up, the way he faces
+    m.put_segment("shaft", hand - fwd * 0.260, hand + fwd * 0.300, 0.016)
+    m.put_segment("spearhead", hand + fwd * 0.290, hand + fwd * 0.540, 0.030)
+    m.objects["cord"].location = hand + fwd * 0.270
+    m.put_segment("tail", hand + fwd * 0.265, hand + fwd * 0.265 + Vector((-0.02, 0, -0.10)), 0.012, 0.008)
+
+
+def assign_depth_parts(m, depth_of):
+    return None

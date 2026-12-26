@@ -1,0 +1,14 @@
+{
+  "id": "sh5-outfit-gilded-duelist",
+  "title": "Shop outfit: the Gilded Duelist (one drawing, facing east)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the look for the Gilded Duelist? A teal long coat with gold piping and a gold shoulder piece, pale hair tied back, black boots, a rapier held out ahead. Entirely our own work (our figure, our colours; nothing of Tibia's). On a yes I draw the other three directions, then the walk and the two addons.",
+  "recommend": "Yes. It reads at game size as a slim swordsman in teal and gold, unlike any class outfit. Weakest points: the sword hand and cuff sit in a small busy patch at the chest, and the legs are mostly hidden by the coat, so the feet read as two dark shapes.",
+  "old": [],
+  "new": [
+    "art/shop/out/gilded_duelist/sheet.png"
+  ],
+  "pictures": []
+}

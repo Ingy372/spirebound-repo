@@ -335,6 +335,10 @@ OUTFITS["cutthroat"] = {**OUTFITS["bandit"], "hood": ramp(*OCHRE), "cape": ramp(
     "knife": ramp((70, 80, 100), (252, 254, 255), (186, 198, 214)), "paint": [[200, 30, 24]] * 8,
     "fetish": ramp((150, 140, 118), (255, 252, 240))}
 
+# The Spire Shop outfits (roadmap SH5) keep their colours in their own file
+from shop_palettes import SHOP  # noqa: E402
+OUTFITS.update(SHOP)
+
 if __name__ == "__main__":
     path = Path(__file__).resolve().parent / "palette.json"
     data = json.loads(path.read_text())
