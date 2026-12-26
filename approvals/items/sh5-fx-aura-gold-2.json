@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-aura-gold-2",
+  "title": "Aura: gold light, started again (staged loop)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You said of the first gold aura: 'try again on this, dont have words but it looks off.' Started again with a different idea: no circling motes. A pool of gold light under the feet swells and sinks like a breath, four-pointed gold glints open and close round the body each on its own beat, and fine gold dust lifts off. Staged on grey with our Vanguard, not filmed in the game. Does this one look right?",
+  "recommend": "Yes, as a direction. Weakest point: the pool under the feet is a flat oval and may read as a spotlight; it can be dropped, keeping the glints and dust.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx2_aura_gold/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx2_aura_gold/sheet.png"
+  ]
+}

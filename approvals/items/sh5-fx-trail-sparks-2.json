@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-trail-sparks-2",
+  "title": "Trail: a wake of lightning sparks (staged loop, player walking)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You said the spark trail looked like 'sparks and gold falling out of his pocket' and must be 'more flashy'. No gold now: white-hot sparks are born behind the walker with long points, crackle with small lightning between them, and cool through pale blue to violet as they are left behind. This is a TRAIL (it hangs in the air behind the player), not footprints (which lie on the ground); a player wears one or the other, and the shop will say so. Staged on grey with our Vanguard, not filmed in the game. Flashy enough?",
+  "recommend": "Yes. Weakest point: the wake is densest right behind the back, where it can hide a little of the shield arm.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx2_trail_sparks/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx2_trail_sparks/sheet.png"
+  ]
+}

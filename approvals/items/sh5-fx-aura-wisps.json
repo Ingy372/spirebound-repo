@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-aura-wisps",
+  "title": "Aura: wandering lights, in place of the fireflies (staged loop)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You said the fireflies looked 'like bugs' and made the character look 'poisoned, sick, or stinks'. Replaced: no green and nothing insect-like. Four soft lights, two pale blue and two warm white, each with a white heart and a misty halo, wander slowly round the wearer on wide lazy rounds with a short fading tail, and each swells and dims in turn. Staged on grey with our Vanguard, not filmed in the game. Does this give the wonder?",
+  "recommend": "Yes. If it still does not, my other idea is small paper lanterns that float up and away.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx2_aura_wisps/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx2_aura_wisps/sheet.png"
+  ]
+}

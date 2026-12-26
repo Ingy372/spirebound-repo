@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-lvl-rain-mix",
+  "title": "Level-up: it rains gold, platinum and crystal (mixed version; staged film)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The same rain with the three coins mixed: about half gold, a third platinum and a sixth crystal. Same note as the gold one: these coins are our drawings standing in for the game's real coin pictures. Is this the one?",
+  "recommend": "Yes, this one over all-gold. Weakest point: at game size the platinum coins are pale against a light floor, and the crystal ones read as blue gems more than coins.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx2_lvl_rain_mix/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx2_lvl_rain_mix/sheet.png"
+  ]
+}
