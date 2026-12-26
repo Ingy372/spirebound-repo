@@ -83,7 +83,11 @@
   },
   {
    "file": "sheet_20.bmp.lzma",
-   "count": 3
+   "count": 36
+  },
+  {
+   "file": "sheet_21.bmp.lzma",
+   "count": 33
   }
  ],
  "effects": [
@@ -1594,6 +1598,132 @@
     0,
     32,
     63
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "rending_tear",
+   "id": 490,
+   "first": 723,
+   "frames": 11,
+   "ms": 70,
+   "box": [
+    21,
+    27,
+    42,
+    35
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "snare_noose",
+   "id": 491,
+   "first": 734,
+   "frames": 10,
+   "ms": 90,
+   "box": [
+    31,
+    43,
+    30,
+    20
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "mark_ribbon",
+   "id": 492,
+   "first": 744,
+   "frames": 9,
+   "ms": 100,
+   "box": [
+    12,
+    22,
+    25,
+    32
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "sap_draw",
+   "id": 493,
+   "first": 753,
+   "frames": 10,
+   "ms": 80,
+   "box": [
+    26,
+    12,
+    30,
+    48
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "spring_lap",
+   "id": 494,
+   "first": 763,
+   "frames": 8,
+   "ms": 90,
+   "box": [
+    29,
+    33,
+    26,
+    27
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "bark_plates",
+   "id": 495,
+   "first": 771,
+   "frames": 9,
+   "ms": 100,
+   "box": [
+    27,
+    28,
+    30,
+    32
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fern_curl",
+   "id": 496,
+   "first": 780,
+   "frames": 9,
+   "ms": 100,
+   "box": [
+    41,
+    37,
+    16,
+    23
    ],
    "light": [
     2,

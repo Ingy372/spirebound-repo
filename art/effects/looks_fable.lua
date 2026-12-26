@@ -4,29 +4,15 @@
 -- Numbers: art/effects/hand/handfx.py FABLE (510 and up, in that order).
 do
 	local N = {}
-	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "spore_burst", "rending_tear", "recoil_blast", "snare_noose", "mark_ribbon", "sap_draw", "spring_lap", "bark_plates", "fern_curl", "shield_slam", "second_breath", "field_bandage", "cinder_pop", "mend_spark", "hail_shards", "dew_cross" }) do
+	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "spore_burst", "recoil_blast", "shield_slam", "second_breath", "field_bandage", "cinder_pop", "mend_spark", "hail_shards", "dew_cross" }) do
 		N[name] = 509 + i
 	end
 	local NONE = false
 	local LOOKS = {
 		-- Floor 1 sample still waiting (the approved looks are in the real table since 2026-12-26)
-		-- Rending Blow: a serrated edge dragged across the target and a ragged wound that drips; no steel arc, no stock blood
-		["Rending Blow"] = { effect = N.rending_tear, impact2 = NONE },
 		-- The next samples (2026-12-26), one item each on the approvals page
 		-- Ranger. Recoil Shot: a hard white knock and tongues of driven air thrown outward
-		["Recoil Shot"] = { effect = N.recoil_blast },
-		-- Snare: a rope noose jerks shut round the legs on a line to a stake
-		["Snare"] = { effect = N.snare_noose },
-		-- Tracker's Mark: a marking arrow with a long red ribbon streaming beside the quarry
-		["Tracker's Mark"] = { effect = N.mark_ribbon },
-		-- Mystic. Sapdrain: amber sap wells out of the target in beads and is drawn up and away
-		["Sapdrain"] = { effect = N.sap_draw },
-		-- Springtide (a buff, small): spring water wells round the feet of each person healed
-		["Springtide"] = { effect = N.spring_lap },
-		-- Barkskin (a buff, small): plates of bark clap on at the sides from the ground up, hold, flake away
-		["Barkskin"] = { effect = N.bark_plates },
-		-- Verdant Surge (a buff, small): a fiddlehead uncurls into one fern frond beside the feet
-		["Verdant Surge"] = { cast = NONE, effect = N.fern_curl },
+		["Recoil Shot"] = { shoot = 112, effect = N.recoil_blast }, -- 112: our own knocking bolt in place of the stock burst arrow (Jay, 2026-12-26)
 		-- The next samples (2026-12-26 evening). Heals carry the green health sign Jay asked for on Mass Mend, each in its own version.
 		-- Vanguard. Shield Bash: a white clang, a ring of steel light thrown out, daze stars round the head (the stock stun stars go)
 		["Shield Bash"] = { effect = N.shield_slam, impact2 = NONE },

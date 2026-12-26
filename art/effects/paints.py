@@ -550,6 +550,14 @@ HAND_ONLY = [
     ("cinder_heart", 487, 14, 155, False),
     ("cinder_burst", 488, 11, 80, False),
     ("tempest_bolt", 489, 9, 80, False),
+    # 490 to 496: drawn by Fable, Jay's plain "approve" on each (2026-12-26)
+    ("rending_tear", 490, 11, 70, False),
+    ("snare_noose", 491, 10, 90, False),
+    ("mark_ribbon", 492, 9, 100, False),
+    ("sap_draw", 493, 10, 80, False),
+    ("spring_lap", 494, 8, 90, False),
+    ("bark_plates", 495, 9, 100, False),
+    ("fern_curl", 496, 9, 100, False),
 ]
 
 PAINTERS = {name: globals()[name] for name, *_ in EFFECTS}

@@ -315,7 +315,42 @@ def hail_shards():
     save("hail_shards", "Hailshards: three long shards of ice stab into the target from three sides, one after another, and burst into chips (Fable)", ICE, F)
 
 
-ALL = {f.__name__: f for f in (shield_slam, second_breath, field_bandage, cinder_pop, mend_spark, hail_shards, dew_cross)}
+KNOCK = {"o": "101418", "d": "5a3c22", "t": "a8743c", "k": "56606c", "s": "a4b0bc", "w": "f4f8fc", "m": "6cc47c", "l": "b8f0c0"}
+
+
+def recoil_bolt():
+    """What Recoil Shot fires (Jay on the first sample: "looks like its using a flaming arrow that already exists in
+    tibia ... if the red arrow is the recoil shot then it needs to be swapped to something else"; it was the stock
+    burst arrow). Our own: a short heavy knocking bolt with a blunt steel head like a hammer's face, thick wood, and
+    two streaks of the same driven green air its hit throws. Every direction drawn, none a turned copy."""
+    dirs = {"e": 0, "ne": 45, "n": 90, "nw": 135, "w": 180, "sw": 225, "s": 270, "se": 315, "c": None}
+    frames = []
+    for name, deg in dirs.items():
+        c = C()
+        cx, cy = 47.5, 47.5
+        if deg is None:                                       # seen end on: the hammer face alone
+            c.lit(c.oval(cx, cy, 4.2, 4.2), ["w", "s", "k"], "o", light=(-.6, -1))
+            frames.append(c); continue
+        t = math.radians(deg)
+        ux, uy = math.cos(t), -math.sin(t)
+        nx, ny = -uy, ux
+        P = lambda along, side=0: (cx + ux * along + nx * side, cy + uy * along + ny * side)
+        for side, back, L in ((4.2, -2, 9), (-4.2, -4, 8)):   # the driven air beside it
+            m = c.stroke([P(back, side), P(back - L, side)], 1.6, .6)
+            c.lit(m, ["l", "m"], None)
+        shaft = c.stroke([P(-11), P(4)], 2.6, 2.6)            # thick wood
+        c.lit(shaft, ["t", "d"], "o", light=(-.5, -1))
+        fl = c.poly([P(-12, 0), P(-9, 3.4), P(-6, 0), P(-9, -3.4)])   # stub fletching
+        c.lit(fl, ["l", "m"], "o", light=(-.5, -1))
+        head = c.poly([P(3, 3.6), P(9, 4.4), P(10.5, 0), P(9, -4.4), P(3, -3.6)])   # the blunt steel head
+        c.lit(head, ["w", "s", "k"], "o", light=(-.5, -1))
+        c.flat(c.stroke([P(9.6, 2.6), P(9.6, -2.6)], .8, .8) & head, "w")           # its bright face
+        frames.append(c)
+    save("recoil_bolt", "what Recoil Shot fires: a short heavy knocking bolt with a blunt steel head, two streaks of driven air beside it (Fable)",
+         KNOCK, frames, mark="missile " + " ".join(dirs))
+
+
+ALL = {f.__name__: f for f in (shield_slam, second_breath, field_bandage, cinder_pop, mend_spark, hail_shards, dew_cross, recoil_bolt)}
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:

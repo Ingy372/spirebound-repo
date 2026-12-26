@@ -128,6 +128,14 @@ SpireFx = {
 	BRIAR_A = 484, BRIAR_B = 485, BRIAR_C = 486, -- Bramble Patch: three low thickets, each a loop of one second
 	CINDER_HEART = 487, CINDER_BURST = 488, -- Heart of Cinders: the coal that builds through the charge, and its explosion
 	TEMPEST_BOLT = 489, -- Eye of the Tempest: lightning in the stock storm cloud's own colours
+	-- 490 to 496: drawn by Fable, Jay's plain "approve" on each (2026-12-26)
+	RENDING_TEAR = 490, -- Rending Blow: a serrated edge dragged across the target and a ragged wound that drips
+	SNARE_NOOSE = 491, -- Snare: a rope noose jerks shut round the legs on a line to a stake
+	MARK_RIBBON = 492, -- Tracker's Mark: a marking arrow with a long red ribbon streaming beside the quarry
+	SAP_DRAW = 493, -- Sapdrain: amber sap wells out of the target in beads and is drawn up and away
+	SPRING_LAP = 494, -- Springtide (small): spring water wells round the feet of each person healed
+	BARK_PLATES = 495, -- Barkskin (small): plates of bark clap on at the sides, hold, flake away
+	FERN_CURL = 496, -- Verdant Surge (small): a fiddlehead uncurls into one fern frond beside the feet
 }
 
 -- Hand-drawn looks Jay approved on 2026-12-23 (installed by art/effects/hand/handfx.py install). ON = false puts
@@ -169,7 +177,7 @@ SpireSpells.list = {
 	{ name = "Heavy Strike", ranks = true, words = "heavy strike", voc = { V }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.8, max = 1.5, range = 1, effect = SpireFx.STEEL_ARC, evolve = { { level = 50, impact2 = SpireFx.HEAVY_FALL }, { level = 120, effect = SpireFx.STEEL_ARC, impact2 = SpireFx.HEAVY_FALL3 } }, gains = { { level = 53, name = "Hew", text = "it hits a third harder on a monster below a third of its health", set = { execute = { below = 0.33, bonus = 0.33, effect = SpireFxNext.HEW_FINISH } } } } },
 	{ name = "Second Wind", words = "second wind", voc = { V }, level = 3, mana = 30, cd = 1, kind = "heal_self", scale = "level", min = 1.0, max = 1.6, base = 20, effect = CONST_ME_OUTBURST_YELLOW },
 	{ name = "Shield Bash", words = "shield bash", voc = { V }, level = 5, mana = 25, cd = 8, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.5, max = 0.9, range = 1, push = 1, root = 2, pvpMove = true, effect = CONST_ME_BLOCKHIT, impact2 = CONST_ME_STUN },
-	{ name = "Rending Blow", words = "rending blow", voc = { V }, level = 9, mana = 35, cd = 6, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.9, max = 1.6, range = 1, effect = SpireFx.STEEL_ARC, impact2 = CONST_ME_DRAWBLOOD, dot = { type = CONDITION_BLEEDING, ticks = 5, interval = 2000, pct = 0.12 } },
+	{ name = "Rending Blow", words = "rending blow", voc = { V }, level = 9, mana = 35, cd = 6, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.9, max = 1.6, range = 1, effect = SpireFx.RENDING_TEAR, dot = { type = CONDITION_BLEEDING, ticks = 5, interval = 2000, pct = 0.12 } },
 	-- Jay, 2026-12-24: "let rally cry be a buff and either exeta res or the spell 'challenge me'": Rally Cry challenges
 	-- nothing; the party within 4 tiles moves a quarter faster for 8 s and is freed from slows (numbers Claude's call)
 	{ name = "Rally Cry", words = "rally cry", voc = { V }, level = 15, mana = 40, cd = 25, kind = "party_haste", speed = 0.25, duration = 8, radius = 4, cast = CONST_ME_OUTBURST_YELLOW, effect = CONST_ME_SOUND_YELLOW },
@@ -207,10 +215,10 @@ SpireSpells.list = {
 	{ name = "Keen Sight", words = "keen sight", voc = { R }, level = 13, mana = 40, cd = 10, kind = "reveal", radius = 6, cast = CONST_ME_OUTBURST_WHITE, effect = CONST_ME_MAGIC_BLUE },
 	{ name = "Scatter Shot", ranks = true, big = true, evolve = { { impact2 = SpireFx.SCATTER_MORE }, { impact2 = SpireFx.SCATTER_MOST } }, rankAt = "tiles", words = "scatter shot", voc = { R }, level = 16, mana = 45, cd = 4, kind = "attack_area", area = "wave", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.7, max = 1.3, cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_HITAREA_GREEN, effects = { SpireFx.SCATTER_STICK_A, SpireFx.SCATTER_STICK_B }, anim = "sweep", step = 70 },
 	{ name = "Recoil Shot", words = "recoil shot", voc = { R }, level = 11, mana = 40, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.7, max = 1.2, push = 2, shoot = CONST_ANI_BURSTARROW, effect = CONST_ME_BLOW_GREEN, gains = { { level = 52, name = "Hobble", text = "it also slows the monster for 4 seconds", set = { slow = { seconds = 4, strength = 0.4 } } } } },
-	{ name = "Snare", words = "snare", voc = { R }, level = 14, mana = 60, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.2, max = 0.3, range = 7, root = 3, shoot = CONST_ANI_EARTHARROW, effect = CONST_ME_ROOTS },
+	{ name = "Snare", words = "snare", voc = { R }, level = 14, mana = 60, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.2, max = 0.3, range = 7, root = 3, shoot = CONST_ANI_EARTHARROW, effect = SpireFx.SNARE_NOOSE },
 	{ name = "Ambush Shot", words = "ambush shot", voc = { R }, level = 22, mana = 40, cd = 8, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 1.0, max = 1.6, opener = { bonus = 0.6 }, shoot = CONST_ANI_ONYXARROW, effect = CONST_ME_CLAW_GREEN, retired = "Piercing Shot" },
 	{ name = "Disengage", words = "disengage", voc = { R }, level = 25, mana = 60, cd = 12, kind = "leap_away", tiles = 2, cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_POFF },
-	{ name = "Tracker's Mark", words = "trackers mark", voc = { R }, level = 22, mana = 60, cd = 15, kind = "mark", pct = 10, duration = 15, shoot = CONST_ANI_FLASHARROW, effect = CONST_ME_REDSMOKE },
+	{ name = "Tracker's Mark", words = "trackers mark", voc = { R }, level = 22, mana = 60, cd = 15, kind = "mark", pct = 10, duration = 15, shoot = CONST_ANI_FLASHARROW, effect = SpireFx.MARK_RIBBON },
 	{ name = "Caltrops", words = "caltrops", voc = { R }, level = 27, mana = 60, cd = 16, kind = "zone", at = "self", area = "square1", duration = 8, slowZone = true, cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_WOODEN_STAKES },
 	{ name = "Swift Foot", words = "swift foot", voc = { R }, level = 32, mana = 100, cd = 2, kind = "haste", speed = 0.7, duration = 22, effect = CONST_ME_WHIRLWIND_BLOW_GREEN },
 	{ name = "Breach Arrow", words = "breach arrow", voc = { R }, level = 34, mana = 50, cd = 8, kind = "breach", tiles = 6, shoot = SpireMissile.LANCE_ARROW, effect = SpireFx.LIGHT_NEEDLES },
@@ -273,7 +281,7 @@ SpireSpells.list = {
 	{ name = "Dewfall", words = "dewfall", voc = { M }, level = 2, mana = 25, cd = 1, kind = "heal_self", min = 1.1, max = 1.8, base = 12, effect = CONST_ME_GREEN_RINGS },
 	-- Jay, 2026-12-14 (Q155): the mana shield is "the core mechanic of what they use to fight": both casters at level 7, cheap to cast
 	{ name = "Mist Veil", words = "mist veil", voc = { M }, level = 7, mana = 20, cd = 14, kind = "manashield", duration = 180, effect = SpireFx.LEAF_WARD, ranks = "ward" },
-	{ name = "Sapdrain", words = "sapdrain", voc = { M }, level = 11, mana = 25, cd = 6, kind = "attack_target", element = COMBAT_EARTHDAMAGE, min = 0.7, max = 1.2, leech = 0.5, shoot = CONST_ANI_SMALLEARTH, effect = SpireFx.THORN_BURST },
+	{ name = "Sapdrain", words = "sapdrain", voc = { M }, level = 11, mana = 25, cd = 6, kind = "attack_target", element = COMBAT_EARTHDAMAGE, min = 0.7, max = 1.2, leech = 0.5, shoot = CONST_ANI_SMALLEARTH, effect = SpireFx.SAP_DRAW },
 	{ name = "Thorn Strike", words = "thorn strike", voc = { M }, level = 8, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_EARTHDAMAGE, min = 1.2, max = 2.0, shoot = SpireMissile.THORN_DART, effect = SpireFx.THORN_BURST, evolve = { { level = 50, impact2 = SpireFx.THORN_BURST }, { level = 120, effect = SpireFx.THORN_BURST } } },
 	{ name = "Mend Other", ranks = true, evolve = { { cast = SpireFx.BLOOM, impact2 = SpireFx.MEND_RISE }, { cast = SpireFx.BLOOM, impact2 = SpireFx.MEND_RISE3 } }, words = "mend other", voc = { M }, level = 5, mana = 70, cd = 1, kind = "heal_target", min = 1.6, max = 2.6, base = 20, shoot = CONST_ANI_GREENSTAR, effect = SpireFx.BLOOM },
 	{ name = "Hailshards", words = "hailshards", voc = { M }, level = 16, mana = 45, cd = 6, kind = "attack_target", element = COMBAT_ICEDAMAGE, min = 0.55, max = 0.9, hits = 3, hitGap = 160, shoot = CONST_ANI_SMALLICE, effect = CONST_ME_ICEATTACK, gains = { { level = 52, name = "Spike", text = "its last shard is a great spike of ice", set = { finale = { mult = 2.0, shoot = CONST_ANI_ICE, effect = SpireFx.ICE_SPIRES }, extraMana = 35 } } } },
@@ -283,7 +291,7 @@ SpireSpells.list = {
 	{ name = "Purify", words = "purify", voc = { M }, level = 13, mana = 90, cd = 6, kind = "purify", radius = 4, cast = CONST_ME_GREEN_RINGS, effect = CONST_ME_WHITE_SMOKES },
 	{ name = "Bloomburst", words = "bloomburst", voc = { M }, level = 31, mana = 90, cd = 8, kind = "heal_burst", min = 1.2, max = 2.0, base = 15, element = COMBAT_EARTHDAMAGE, burst = 0.5, shoot = CONST_ANI_GREENSTAR, effect = SpireFx.GREEN_BLOOM, burstEffects = { SpireFx.RED_BURST_A, SpireFx.RED_BURST_B, SpireFx.RED_BURST_C }, burstDelay = 400 },
 	{ name = "Vinewall", words = "vinewall", voc = { M }, level = 34, mana = 120, cd = 16, kind = "vine_wall", width = 3, ahead = 2, effect = SpireFx.VINE_SHOOTS },
-	{ name = "Barkskin", words = "barkskin", voc = { M }, level = 32, mana = 150, cd = 30, kind = "dr_party", pct = 10, duration = 120, radius = 4, cast = CONST_ME_GREEN_RINGS, effect = SpireFx.THORN_BURST },
+	{ name = "Barkskin", words = "barkskin", voc = { M }, level = 32, mana = 150, cd = 30, kind = "dr_party", pct = 10, duration = 120, radius = 4, cast = CONST_ME_GREEN_RINGS, effect = SpireFx.BARK_PLATES },
 	{ name = "Mass Mend", big = true, words = "mass mend", voc = { M }, level = 36, mana = 160, cd = 2, kind = "heal_party", min = 1.0, max = 1.6, base = 20, radius = 4, effect = SpireFx.MEND_CROSS },
 	{ name = "Rimebind", words = "rimebind", voc = { M }, level = 23, mana = 80, cd = 12, kind = "attack_target", element = COMBAT_ICEDAMAGE, min = 0.6, max = 1.0, root = 3, shoot = CONST_ANI_ICE, effect = CONST_ME_ICEATTACK, impact2 = SpireFx.ICE_SPIRES },
 	{ name = "Rejuvenate", words = "rejuvenate", voc = { M }, level = 43, mana = 100, cd = 6, kind = "hot_target", duration = 10, shoot = CONST_ANI_GREENSTAR, effect = SpireFx.LEAFWINGS },
@@ -307,7 +315,7 @@ SpireSpells.list = {
 	{ name = "Hearthbreaker", words = "hearthbreaker", voc = { V }, level = 10, style = 1, mana = 60, cd = 12, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 1.8, max = 2.6, range = 1, vuln = { pct = 10, duration = 6 }, cast = SpireFx.GROUND_CRACK, effect = SpireFx.GROUND_CRACK },
 	{ name = "Truesight Arrow", words = "truesight arrow", voc = { R }, level = 10, style = 1, mana = 50, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 2.0, max = 3.0, shoot = SpireMissile.LANCE_ARROW, effect = CONST_ME_HITAREA_GREEN, execute = { below = 0.3, bonus = 0.5 } },
 	{ name = "Ember Crown", words = "ember crown", voc = { A }, level = 10, style = 1, mana = 120, cd = 12, kind = "attack_area", area = "ring2", element = COMBAT_FIREDAMAGE, min = 1.4, max = 2.2, cast = CONST_ME_ORANGE_ENERGY_SPARK, effect = SpireFx.FIRE_LICK, anim = "burst", step = 90 },
-	{ name = "Verdant Surge", words = "verdant surge", voc = { M }, level = 10, style = 1, mana = 140, cd = 12, kind = "heal_party", min = 1.4, max = 2.2, base = 30, radius = 4, cast = SpireFx.THORN_BURST, effect = SpireFx.BLOOM },
+	{ name = "Verdant Surge", words = "verdant surge", voc = { M }, level = 10, style = 1, mana = 140, cd = 12, kind = "heal_party", min = 1.4, max = 2.2, base = 30, radius = 4, effect = SpireFx.FERN_CURL },
 	-- Path abilities (P1b, gear spec 4.2): one per path, learned when that path's Mastery reaches 10 (around Floors 4-5).
 	-- Only climbers on that path can cast them (`path`). Built from spell kinds that already exist.
 	{ name = "Shieldwall Vow", words = "shieldwall vow", voc = { V }, level = 1, style = 2, path = "bulwark", mana = 250, cd = 60, kind = "dr_party", pct = 20, duration = 8, radius = 3, cast = SpireFx.OATH_HALO, effect = CONST_ME_BLOCKHIT },
@@ -349,7 +357,7 @@ SpireSpells.list = {
 	{ name = "Lance Shot", big = true, words = "lance shot", voc = { R }, level = 47, mana = 80, cd = 8, kind = "attack_area", area = "beam7", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.8, max = 1.3, anim = "sweep", step = 35, cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_HITAREA_GREEN, lance = SpireMissile.LANCE_ARROW },
 	{ name = "Cinder Burst", big = true, words = "cinder burst", voc = { A }, level = 6, mana = 35, cd = 6, kind = "attack_area", area = "target1", element = COMBAT_FIREDAMAGE, min = 0.7, max = 1.2, shoot = CONST_ANI_FIRE, effect = SpireFx.FIRE_LICK, anim = "burst", step = 70 },
 	{ name = "Static Field", words = "static field", voc = { A }, level = 49, mana = 160, cd = 16, kind = "zone", at = "target", area = "target1", duration = 6, element = COMBAT_ENERGYDAMAGE, min = 0.4, max = 0.7, base = 2, shoot = CONST_ANI_ENERGY, effect = CONST_ME_ENERGYAREA, ground = SpireFxNext.STATIC_GROUND },
-	{ name = "Springtide", big = true, words = "springtide", voc = { M }, level = 17, mana = 90, cd = 4, kind = "heal_party", min = 0.6, max = 1.0, base = 12, radius = 3, cast = CONST_ME_GREEN_RINGS, effect = SpireFx.BLOOM, ring = SpireFxNext.SPRING_RING },
+	{ name = "Springtide", big = true, words = "springtide", voc = { M }, level = 17, mana = 90, cd = 4, kind = "heal_party", min = 0.6, max = 1.0, base = 12, radius = 3, cast = CONST_ME_GREEN_RINGS, effect = SpireFx.SPRING_LAP, ring = SpireFxNext.SPRING_RING },
 	-- Challenge (Jay, 2026-12-24: "it should be a totally different spell ... exeta res"; 2026-12-23: "tibia players know
 	-- it, know its mechanics and how its works"): Tibia's own challenge, its words, level 20, 30 mana, 2 s, the 3x3
 	-- around the caster, bosses included, its red shimmer. The 6 s hold is Jay's (2026-12-23). The words are Jay's.
