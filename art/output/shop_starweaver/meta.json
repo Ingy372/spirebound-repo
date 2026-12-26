@@ -24,7 +24,8 @@
   "trim",
   "star",
   "glow",
-  "cloth"
+  "cloth",
+  "moon"
  ],
  "palette": "shop_starweaver",
  "walk_frames": 8,
@@ -69,8 +70,9 @@
    "boot_a": 1.4,
    "boot_b": 1.4,
    "trim": 2.6,
-   "star": 6.0,
-   "glow": 4.0
+   "star": 8.0,
+   "glow": 4.0,
+   "moon": 8.0
   },
   "thin": {
    "eye": 3,

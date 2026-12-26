@@ -242,22 +242,27 @@ def fin_glass(f, n):
 
 def fin_bolt(f, n):
     lay = Layer()
-    path = [(36, 4), (30, 13), (35, 20), (29, 28), (33, 36)]
-    fork = [(35, 20), (41, 26), (39, 33)]
+    path = [(38, 2), (31, 11), (37, 18), (29, 27), (34, 38)]
+    forks = ([(37, 18), (44, 20), (46, 25)], [(29, 27), (23, 29), (21, 34)])
     if f <= 4:
-        k = (2, 4, 5, 5, 5)[f]
-        lay.line(path[:k], BOLT[2], 4 if f in (2, 3) else 3)
+        k = (2, 3, 5, 5, 5)[f]
+        lay.line(path[:k], BOLT[3], 4)
         lay.line(path[:k], BOLT[4], 2)
         if f >= 2:
-            lay.line(fork if f < 4 else fork[:2], BOLT[2], 3)
-            lay.line(fork if f < 4 else fork[:2], BOLT[4], 1 if f == 4 else 2)
-    if 2 <= f <= 4:                                                # the strike on the ground
-        r = (0, 0, 5, 7, 6)[f]
-        lay.poly([(33 - r, 37), (33, 37 - r * 0.7), (33 + r, 37), (33, 37 + r * 0.5)], BOLT[3])
-        lay.blob(33, 37, BOLT, 3 if f == 3 else 2)
+            for fk in forks[:2 if f < 4 else 1]:
+                lay.line(fk, BOLT[3], 2)
+    if 2 <= f <= 4:                                                # the burst where it lands: a small pointed star
+        r = (0, 0, 5, 8, 6)[f]
+        pts = []
+        for i in range(10):
+            g = i * 0.6283 - 1.57
+            rr = r if i % 2 == 0 else r * 0.42
+            pts.append((34 + math.cos(g) * rr, 39 + math.sin(g) * rr * 0.7))
+        lay.poly(pts, BOLT[3])
+        lay.blob(34, 39, [BOLT[0], BOLT[3], BOLT[4], BOLT[4], BOLT[4]], 2)
     if f >= 4:                                                     # it lets go: pieces of the bolt hang, then sparks fly out
         d = (0, 0, 0, 0, 3, 7, 11, 14)[f]
-        for i, (g, base) in enumerate(((3.6, (31, 30)), (5.5, (36, 30)), (2.6, (30, 38)), (0.4, (37, 38)), (4.7, (33, 26)), (1.4, (34, 40)))):
+        for i, (g, base) in enumerate(((3.5, (30, 36)), (5.9, (38, 36)), (2.7, (30, 41)), (0.5, (38, 41)), (4.4, (32, 33)), (5.1, (36, 33)))):
             if f == 7 and i % 2:
                 continue
             lay.blob(base[0] + math.cos(g) * d, base[1] + math.sin(g) * d * 0.7, BOLT, 2 if f < 6 else 1)

@@ -1,0 +1,14 @@
+{
+  "id": "sh5-outfit-starweaver",
+  "title": "Shop outfit: the Starweaver (one drawing, facing east)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the look for the Starweaver? A midnight-blue robe with a silver front and collar, a crescent moon standing on the brow, moon-pale hair, a star-cloth falling from both shoulders and trailing behind with four joined stars on it, three more joined stars on the skirt, and a small star over the open hand. Entirely our own work. On a yes I draw the other three directions, then the walk and the two addons.",
+  "recommend": "Yes, as a direction. Weakest points: robe, sleeve and star-cloth are all the same blue, so the arms do not stand apart from the body; the crescent and the stars are drawn by hand over the rendered figure for this sample and must be carried into every other view; the face is plain.",
+  "old": [],
+  "new": [
+    "art/shop/out/starweaver/sheet.png"
+  ],
+  "pictures": []
+}

@@ -1,7 +1,7 @@
 """The Ashen Knight (Spire Shop outfit, base look), built on art/models/humanoid.py. Every part is ours.
 
 Identity (art/OUTFIT_RULES.md step 1):
-  Silhouette: heavy: a long scorched cloak with a glowing hem trailing behind, one big layered shoulder plate each side, a greatsword held upright ahead of him with its blade
+  Silhouette: a horned helm; heavy: a long scorched cloak with a glowing hem trailing behind, one big layered shoulder plate each side, a greatsword held upright ahead of him with its blade
               standing over his head, armoured feet.
   Colours:    blackened plate with grey steel rims; seams and the sword's fuller glow like banked coals; ash-pale hair.
   Details:    glowing seams round the shoulder plates, waist, knees and wrists, a glowing crack down the breastplate,
@@ -22,12 +22,12 @@ REFERENCE = "outfit_128.png"
 PROJECTION = "oblique"
 CANVAS_OFFSET = H.CANVAS_OFFSET
 SIGNATURE = ["plate", "coal"]
-HEAD_PARTS = ["skin", "hair", "strand", "eye", "brow", "nose"]
+HEAD_PARTS = ["skin", "hair", "strand", "eye", "brow", "nose", "helm", "horn"]
 LEG_PARTS = ["leg_a", "leg_b", "boot_a", "boot_b"]
 CHECK = {"size": (0.85, 1.6), "head": 0.08, "legs_side": 0.04, "eye": 1}
 PERSON_CHECK = {"motion_report_only": True}
 
-PARTS = H.PARTS + ["plate", "rim", "coal", "blade", "cloak"]
+PARTS = H.PARTS + ["plate", "rim", "coal", "blade", "cloak", "horn", "helm"]
 PIXEL_RULES = H.pixel_rules(
     weight={"coal": 5.0, "rim": 2.0, "blade": 2.4, "plate": 1.4},
     thin={"coal": 2, "rim": 2},
@@ -55,8 +55,11 @@ def build(model_cls, facing):
         m.ellipsoid(f"knee_{k}", "plate", radii=(0.052, 0.054, 0.050), segments=10, rings=6)
         m.frustum(f"kneeseam_{k}", "coal", top_ratio=1.0, segments=12)
         m.frustum(f"wrist_{k}", "coal", top_ratio=1.0, segments=10)
-    m.box("cloak", "cloak", size=(0.030, 0.300, 0.560))
-    m.box("cloakhem", "coal", size=(0.034, 0.306, 0.030))
+    m.box("cloak", "cloak", size=(0.030, 0.420, 0.600))
+    m.box("cloakhem", "coal", size=(0.034, 0.428, 0.030))
+    m.ellipsoid("helm", "helm", radii=(0.128, 0.126, 0.112), segments=18, rings=10)
+    for k in ("l", "r"):
+        m.cone(f"horn_{k}", "horn", segments=8)
     m.capsule("blade", "blade")
     m.capsule("fuller", "coal")
     m.capsule("guard", "rim")
@@ -82,6 +85,10 @@ def pose(m, t):
     m.objects["fringe"].location = head + Vector((0.050, 0, 0.116))
     m.objects["nape"].location = head + Vector((-0.085, 0, -0.030))
     m.objects["gorget"].location = Vector((0.010, 0, 0.862)) + up
+    m.objects["helm"].location = p["cap"] + Vector((0.0, 0, 0.006))
+    m.objects["fringe"].scale = (0.001, 0.001, 0.001)
+    for sign, k in ((1, "l"), (-1, "r")):
+        m.put_segment(f"horn_{k}", head + Vector((-0.030, 0.100 * sign, 0.080)), head + Vector((-0.075, 0.165 * sign, 0.215)), 0.040)
     m.set_tube("crack", [tuple(Vector(q) + up) for q in ((0.118, -0.050, 0.800), (0.126, -0.020, 0.750), (0.124, -0.045, 0.700),
                                                         (0.120, -0.015, 0.650), (0.112, -0.040, 0.600))], [0.001] * 5)
     H.frustum(m, "waist", Vector((0, 0, 0.548)) + up, (0.122, 0.170), 0.030)
@@ -104,9 +111,8 @@ def pose(m, t):
     for name, z in (("cloak", 0.560), ("cloakhem", 0.292)):
         o = m.objects[name]
         o.rotation_mode = "XYZ"
-        o.rotation_euler = Euler((0.0, 0.30, 0.0))
-        o.location = Vector((-0.175 - (0.080 if name == "cloakhem" else 0.0), 0, z)) + up
-        o.scale = (0.001, 0.001, 0.001)
+        o.rotation_euler = Euler((0.0, 0.36, 0.0))
+        o.location = Vector((-0.215 - (0.095 if name == "cloakhem" else 0.0), 0, z)) + up
     hand = p["hand_r"]
     fwd = UPRIGHT
     side = Vector((0.0, 1.0, 0.0))

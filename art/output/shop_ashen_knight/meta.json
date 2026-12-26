@@ -24,7 +24,9 @@
   "rim",
   "coal",
   "blade",
-  "cloak"
+  "cloak",
+  "horn",
+  "helm"
  ],
  "palette": "shop_ashen_knight",
  "walk_frames": 8,

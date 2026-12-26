@@ -27,9 +27,9 @@ LEG_PARTS = ["boot_a", "boot_b", "sole"]
 CHECK = {"size": (0.85, 1.45), "head": 0.08, "legs_side": 0.0, "legs_updown": 0.0, "eye": 1}
 PERSON_CHECK = {"motion_report_only": True}
 
-PARTS = H.PARTS + ["robe", "trim", "star", "glow", "cloth"]
+PARTS = H.PARTS + ["robe", "trim", "star", "glow", "cloth", "moon"]
 PIXEL_RULES = H.pixel_rules(
-    weight={"trim": 2.6, "star": 6.0, "glow": 4.0},
+    weight={"trim": 2.6, "star": 8.0, "glow": 4.0, "moon": 8.0},
     thin={"trim": 2, "star": 2, "glow": 2},
     soft=[["robe", "trim", "torso"], ["cloth", "trim"]],
     texture={"robe": [0.4, 0.22]},
@@ -42,7 +42,7 @@ SPEC = H.spec(robe=("robe", "trim", 0.138), torso_r=(0.094, 0.142, 0.182), arm_r
 
 # the constellation stitched down the near side of the skirt (forward, side, height)
 TRAIN_STARS = ((-0.300, -0.050, 0.070), (-0.470, 0.000, 0.066))
-STITCHED = ((0.050, -0.150, 0.470), (-0.020, -0.165, 0.380), (0.070, -0.170, 0.300), (0.000, -0.175, 0.210), (0.090, -0.165, 0.150))
+STITCHED = ((0.150, -0.175, 0.350), (0.030, -0.200, 0.270), (0.150, -0.200, 0.170), (0.030, -0.205, 0.080))
 
 
 def build(model_cls, facing):
@@ -54,10 +54,13 @@ def build(model_cls, facing):
         m.frustum(f"bell_{k}", "robe", top_ratio=0.45, segments=12)
         m.frustum(f"hang_{k}", "robe", top_ratio=0.45, segments=12)
         m.frustum(f"band_{k}", "trim", top_ratio=0.94, segments=12)
-    m.tube("crescent", "trim", points=9)
+    m.tube("crescent", "moon", points=9)
+    m.frustum("circlet", "trim", top_ratio=1.0, segments=16)
+    m.box("trail", "cloth", size=(0.030, 0.400, 0.420))
+    m.box("trailhem", "trim", size=(0.034, 0.408, 0.040))
     m.ellipsoid("train", "cloth", radii=(0.270, 0.180, 0.026), segments=18, rings=6)
     m.ellipsoid("trainhem", "trim", radii=(0.284, 0.192, 0.014), segments=18, rings=6)
-    m.box("fall", "cloth", size=(0.030, 0.340, 0.600))
+    m.box("fall", "cloth", size=(0.030, 0.380, 0.640))
     m.box("fallhem", "trim", size=(0.034, 0.346, 0.036))
     for i in range(len(TRAIN_STARS)):
         m.ellipsoid(f"tstar{i}", "star", radii=(0.022, 0.022, 0.022), segments=8, rings=6)
@@ -67,7 +70,7 @@ def build(model_cls, facing):
     m.frustum("sash", "trim", top_ratio=1.0, segments=18)
     m.ellipsoid("star", "star", radii=(0.034, 0.034, 0.034), segments=8, rings=6)
     for i in range(len(STITCHED)):
-        m.ellipsoid(f"stitch{i}", "glow", radii=(0.024, 0.024, 0.024), segments=8, rings=6)
+        m.ellipsoid(f"stitch{i}", "star", radii=(0.030, 0.030, 0.030), segments=8, rings=6)
     for i in range(4):
         m.capsule(f"ray{i}", "glow")
     return m
@@ -83,21 +86,25 @@ def pose(m, t):
     al = p["lagged"]
     m.objects["fringe"].location = head + Vector((0.050, 0, 0.114))
     m.objects["backhair"].location = head + Vector((-0.120, 0.04 * math.sin(al) if walking else 0.0, -0.190))
-    cc = head + Vector((0.120, 0, 0.260))                 # a crescent standing on the brow, horns up
-    pts = [tuple(cc + (Vector((1, 0, 0)) * math.cos(math.radians(g)) + Vector((0.50, 0, 0.90)) * math.sin(math.radians(g))) * 0.105) for g in range(190, 351, 20)]
-    m.set_tube("crescent", pts, [0.008, 0.014, 0.020, 0.025, 0.028, 0.025, 0.020, 0.014, 0.008])
+    H.frustum(m, "circlet", head + Vector((-0.020, 0, 0.088)), (0.098, 0.100), 0.026)
+    cc = head + Vector((0.010, 0, 0.300))                 # a crescent standing on the brow, horns up
+    pts = [tuple(cc + (Vector((1, 0, 0)) * math.cos(math.radians(g)) + Vector((0.50, 0, 0.90)) * math.sin(math.radians(g))) * 0.085) for g in range(70, 291, 27)]
+    m.set_tube("crescent", pts, [0.008, 0.018, 0.028, 0.036, 0.040, 0.036, 0.028, 0.018, 0.008])
     for nm in ("train", "trainhem"):
         m.objects[nm].scale = (0.001, 0.001, 0.001)
     o = m.objects["fall"]
     o.rotation_mode = "XYZ"
-    o.rotation_euler = (0.0, 0.80, 0.0)
-    o.location = Vector((-0.330, 0, 0.500)) + up
-    m.objects["fallhem"].rotation_mode = "XYZ"
-    m.objects["fallhem"].rotation_euler = (0.0, 0.80, 0.0)
-    m.objects["fallhem"].location = Vector((-0.545, 0, 0.292)) + up
+    o.rotation_euler = (0.0, 0.26, 0.0)                    # the star-cloth: from both shoulders down the back...
+    o.location = Vector((-0.165, 0, 0.560)) + up
+    m.objects["fallhem"].scale = (0.001, 0.001, 0.001)
+    for nm, x, z in (("trail", -0.370, 0.170), ("trailhem", -0.560, 0.060)):   # ...then trailing out behind on the ground
+        t = m.objects[nm]
+        t.rotation_mode = "XYZ"
+        t.rotation_euler = (0.0, 1.05, 0.0)
+        t.location = Vector((x, 0, z))
     for i, q in enumerate(TRAIN_STARS):
-        m.objects[f"tstar{i}"].location = Vector((-0.300 - 0.14 * i, -0.06 + 0.10 * i, 0.560 - 0.135 * i)) + up
-    m.set_tube("joined", [tuple(Vector(q) + up) for q in STITCHED], [0.007] * len(STITCHED))
+        m.objects[f"tstar{i}"].scale = (0.001, 0.001, 0.001)
+    m.set_tube("joined", [tuple(Vector(q) + up) for q in STITCHED], [0.013] * len(STITCHED))
     m.objects["yoke"].location = Vector((0.0, 0, 0.850)) + up
     m.objects["seam"].location = Vector((0.150, 0, 0.360)) + up
     H.frustum(m, "sash", Vector((0, 0, 0.560)) + up, (0.132, 0.176), 0.056)

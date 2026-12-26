@@ -1,14 +1,14 @@
 {
-  "id": "sh5-outfit-ashen-knight",
-  "title": "Shop outfit: the Ashen Knight (one drawing, facing east)",
-  "kind": "art",
-  "date": "2026-12-26",
-  "status": "open",
-  "ask": "Is this the look for the Ashen Knight? Blackened plate with seams that glow like banked coals, ash-white hair, a broad sword carried ahead with a glowing groove down the blade. Entirely our own work. On a yes I draw the other three directions, then the walk and the two addons.",
-  "recommend": "Yes, as a direction. Weakest points: he stands in the same pose as the Vanguard with a sword ahead, so his outline is the closest of the three to a class outfit (the glow and black plate set him apart, the shape less so); the gauntlet on the sword is small; the legs are dark and read as one mass.",
-  "old": [],
-  "new": [
-    "art/shop/out/ashen_knight/sheet.png"
-  ],
-  "pictures": []
+ "id": "sh5-outfit-ashen-knight",
+ "title": "Shop outfit: the Ashen Knight (one drawing, facing east)",
+ "kind": "art",
+ "date": "2026-12-26",
+ "status": "open",
+ "ask": "Is this the look for the Ashen Knight? Blackened plate with seams that glow like banked coals, a horned helm, a scorched red cloak with a glowing hem flaring behind, and a broad sword carried ahead with a glowing groove down the blade. Entirely our own work. On a yes I draw the other three directions, then the walk and the two addons.",
+ "recommend": "Yes, as a direction. Weakest points: the gauntlet on the sword is small, so a new eye does not see at once whose hand holds the blade; the legs are dark and read as one mass; only one horn shows from this side. (Redrawn with the helm and cloak so his outline is his own: it now differs from every class outfit by 22% or more.)",
+ "old": [],
+ "new": [
+  "art/shop/out/ashen_knight/sheet.png"
+ ],
+ "pictures": []
 }
