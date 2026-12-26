@@ -298,3 +298,36 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 - The Iron Shade: "this can look a touch cooler. animate the lighting and the neck piece."
 - The Hornguard, human-sized soldier: "this needs a total rework. scrap everything we have and draw it fresh with a different concept."
 - What follows (my reading): a held thing must show the fist closed round it with the thing showing on both sides of the fist, in every view; a thing a figure carries (a box, a pack) sits in one fixed place on the body in all four views; a weapon head must be far wider than its haft or it reads as a shovel; a rider sits with hips on the saddle and head above the hips.
+
+## 2026-12-26 (afternoon): Jay's answers on the page
+
+Spells
+- [x] Approved: Rending Blow (second try), Tracker's Mark, Snare, Scatter Shot, Verdant Surge, Springtide, Sapdrain, Barkskin. Recoil Shot too: "if its just the arrow hes firing thats fine" (it is).
+- [ ] Thornfield: "better but still weak. make it look sharper (literally more pointy) and tighten up your recommendation."
+- [ ] Bramble Patch: "try your recommendation. im not a fan of how this looks currently. after seeing your improvement we will decide if we will go back to the original art that was made for it or keep what we have."
+- [ ] Heart of Cinders: "let it build to the point it explodes and give it a bit more of a pop for the explosion."
+- [ ] Eye of the Tempest: "instead of the purple clouds that look a little foreign, use tibias natural storm cloud for spells, make the lighting all match the same color from that storm cloud and i think this will probably be one of my favorite spells lol."
+- [ ] The rod's shot (moss clod): "this can still be misread as an arrow. lets make it like a poison cloud or something that is not arrow like."
+
+Floors 1 and 2
+- [x] Approved: Ironpurse with the battle axe (four views), the red dun pony.
+- [ ] Iron Shade: "the lighting moving around it is enough. you can make the neck be still. that looks strange. but if you could make the lightning around it orbit it, or move all around the body that would be cool."
+- [ ] Deep Sentinel: "on the west view and north view the arm looks broken. south view is the best."
+- [ ] Sunscale's body: "compar this body to similar dead tibia bodys. is it right? if so ll take it. but it kinda looks like it still standing, just compressed. not dead."
+- [ ] Vanguard on the pony, east and south: "worse. you slide him the wrong direction. examine the picture for correctness and that it matches the horse and rider on the tibia horse."
+- [ ] Star-metal weapons: "keep this page you have created as a back up. if i dont like anything else we will revert to this. but i think this idea could be improved upon. with each ascension level it should apply a "skin" to the weapon. similar to how when you upgrade a gun in call of duty black ops. still same shape, but looks way cooler. each upgrade of ascension level can be tied to a certain color scheme"
+
+Premium shop (rules for everything sold)
+- [ ] "all premium outfits are going to need live motion as well. something moving to captivate peoples attention." "the outfit should fit one of four categories. it makes the player feel tougher, cooler, a gag skin or funny, or pretty. but all premium skins should have something moving or flashing. lights that rise in brightness and fall, or physical motion for attracting attention."
+- [ ] Wings, all three: "its ok, id give it a 7/10. but i dont think i would pay for this or really think much of it if i saw a player with any of the wings that were presented. ... it just doesnt feel premium or special enough. it would be fine if it was in game cosmetic that could be earned"
+- [ ] Tack, all three: "all of the horses have the wrong throat. we need to delete this image so this doesnt happen again. these concepts are nice but need more detail. also it will require live motion for people to pay for it. a flag that waves off the purple horse, christmas lights that change color and flash, idk what can be done with the armor. maybe that ones good as is and will be a cheaper price."
+- [ ] Emberstag: "LOVE IT nice job. make its horns with small moving fire."
+- [ ] Trail of sparks: "looks like a mix of sparks and gold falling out of his pocket lol. it needs to be more flashy."
+- [ ] Trail of petals: "this is very close, can you make them look more like pedals? there should be a distinction between trails and footprints. if this is a trail it should look like some of them are coming from higher and falling down as well. (even though there will be a distinction, only one will be able to be equip at a time. make sure this is something players see and know when making purchases."
+- [ ] Level-up pillar: "the level pillar is super behind him. it also need to follow the angle of the player. it should start directly from the feet, cover the whole player for a brief second and then fade out in cool sparks."
+- [ ] Level-up coins: "weakkkk. MAKE IT RAINNN. players should feel rich when they get there level. the actual in game images of coins, we can experiment keeping it all gold, and making it multi color's between gold, plat, and crystal coins."
+- [ ] Petal finisher: "looks cool but i have to see something dying and then this happening to judge" (so every finisher is shown with a monster dying)
+- [ ] Snow aura: "good start, make it look more like snow flakes or snow crystals and clumps of snow like you have."
+- [ ] Gold aura: "try again on this, dont have words but it looks off."
+- [ ] Firefly aura: "this looks like bugs. i know they are fireflies but it doesnt give any wonderous feel. instead it makes me feel like my character is poisoned, sick, or stinks."
+- [ ] Ember aura: "needs to rise a little higher and the fire looks lame."

@@ -3,7 +3,7 @@
   "title": "Shop footstep trail: sparks (one short staged film and its frames)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this the sparks trail? Each step kicks up a small burst of gold sparks that scatter and go out behind the walker. Drawn from nothing; entirely ours. The moving picture is staged on plain grey with our Vanguard, not filmed in the game (no game client may be opened today); the strip beside it shows every frame.",
   "recommend": "Yes, as a direction. Before a final yes it should be filmed in the game, as you asked for spell looks. Weakest point: it is small; the sparks are two pixels each and gone within three steps.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/fx_trail_sparks/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "looks like a mix of sparks and gold falling out of his pocket lol. it needs to be more flashy.",
+    "date": "2026-12-26"
+  }
 }

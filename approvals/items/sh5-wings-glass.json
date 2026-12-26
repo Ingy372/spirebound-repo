@@ -3,12 +3,16 @@
   "title": "Shop wings: Glass wings (one drawing, facing east)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Are these the Glass wings? Four pale blue panes a side with white veins, like a dragonfly's, shown worn by the Vanguard. Drawn from nothing; entirely ours.",
   "recommend": "Yes, as a direction. On a yes I draw the other three directions and a slow beat of the wings, and fit them to every outfit. Weakest points: the game's pictures cannot be see-through, so the glass is solid pale blue and can read as ice or frost; the pointed panes look a little like leaves.",
   "old": [],
   "new": [
     "art/shop/out/wings_glass/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "same for all of the wings that are presented on the page (his answer on sh5-wings-raven: 7/10, not premium enough to pay for)",
+    "date": "2026-12-26"
+  }
 }

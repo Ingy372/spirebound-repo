@@ -3,7 +3,7 @@
   "title": "Shop footstep trail: petals (one short staged film and its frames)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this the petals trail? A pair of pink petals falls at each step and lies on the ground for three steps before fading. Drawn from nothing; entirely ours. The moving picture is staged on plain grey with our Vanguard, not filmed in the game (no game client may be opened today); the strip beside it shows every frame.",
   "recommend": "Yes, as a direction. Before a final yes it should be filmed in the game, as you asked for spell looks. Weakest point: lying flat, the petals read as pink flecks more than as petals.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/fx_trail_petals/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "this is very close, can you make them look more like pedals? there should be a distinction between trails and footprints. if this is a trail it should look like some of them are coming from higher and falling down as well. (even though there will be a distinction, only one will be able to be equip at a time. make sure this is something players see and know when making purchases.",
+    "date": "2026-12-26"
+  }
 }

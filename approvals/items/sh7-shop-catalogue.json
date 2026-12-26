@@ -3,7 +3,7 @@
   "title": "The Spire Shop's page on the website (everything it will sell, with prices)",
   "kind": "design",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "This is what the shop offers, all 161 items, read straight from the game. It is not on the public website: it appears by itself when you open the shop. Is the layout good, and is there anything you would take out or add?",
   "recommend": "Approve the layout. The pictures fill in as you approve the shop's artwork. The prices are the ones in the design you approved on 8 December; you set the final ones before launch. Weakest point: with every picture still missing it looks bare today.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/shop_sh7/shop_page_1.png",
     ".local/review/shop_sh7/shop_page_2.png",
     ".local/review/shop_sh7/shop_page_3.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve (looks great but it needs to be visually upgraded. the page should feel very interactive and alive, everything geared toward helping us make a sale. so i would like to see massive upgrades. i understand all the pictures are coming soon, thatll take time.)",
+    "date": "2026-12-26"
+  }
 }

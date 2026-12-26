@@ -3,12 +3,16 @@
   "title": "Star-metal weapons: what the twelve Floor 1 weapons turn into when they ascend",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Each pair is the weapon today, then the ascended one; the small pair is backpack size. Cool enough to chase? They are installed, but no player can ascend a weapon until Floor 2's boss, so changes are easy.",
   "recommend": "Keep them. The weakest is the axe: its change shows least at backpack size.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/items_wa9/wa9_for_jay.png"
-  ]
+  ],
+  "answer": {
+    "words": "keep this page you have created as a back up. if i dont like anything else we will revert to this. but i think this idea could be improved upon. with each ascension level it should apply a \"skin\" to the weapon. similar to how when you upgrade a gun in call of duty black ops. still same shape, but looks way cooler. each upgrade of ascension level can be tied to a certain color scheme",
+    "date": "2026-12-26"
+  }
 }

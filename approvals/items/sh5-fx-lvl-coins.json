@@ -3,7 +3,7 @@
   "title": "Shop level-up effect: a shower of coins (one short staged film and its frames)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this the shower of coins? On a level-up gold coins fall round the player, turning as they fall, bounce once and vanish. Drawn from nothing; entirely ours. The moving picture is staged on plain grey with our Vanguard, not filmed in the game (no game client may be opened today); the strip beside it shows every frame.",
   "recommend": "Yes, as a direction. Before a final yes it should be filmed in the game, as you asked for spell looks. Weakest point: edge-on coins are short gold bars for a frame, which may read as sparks rather than coins.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/fx_lvl_coins/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "weakkkk. MAKE IT RAINNN. players should feel rich when they get there level. the actual in game images of coins, we can experiment keeping it all gold, and making it multi color's between gold, plat, and crystal coins.",
+    "date": "2026-12-26"
+  }
 }
