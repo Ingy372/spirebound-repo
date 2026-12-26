@@ -329,16 +329,18 @@ SP3_MS = {"cinder_heart": 200, "star_bow": 100, "world_tree": 130, "peak_split":
 FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("winter_flake", 80), ("winter_gale", 90), ("winter_gale_b", 90),
          ("elder_tree", 110), ("elder_crown", 110), ("gold_leaves", 100), ("root_surge", 90),
          # Floor 1 samples still waiting: the rod's hit and Rending Blow (the approved ones are in paints.py HAND_ONLY)
-         ("reed_splash", 70), ("rending_tear", 70),
+         ("spore_burst", 80), ("rending_tear", 70),
          # the next samples (2026-12-26): four Ranger, two Arcanist, four Mystic
          ("recoil_blast", 70), ("snare_noose", 90), ("scatter_stick_a", 80), ("scatter_stick_b", 80), ("mark_ribbon", 100), ("cinder_heart", 140), ("cinder_burst", 80),
-         ("tempest_eye_00", 100), ("tempest_eye_01", 100), ("tempest_eye_10", 100), ("tempest_eye_11", 100), ("sap_draw", 80), ("spring_lap", 90), ("briar_a", 100), ("briar_b", 100), ("bark_plates", 100),
+         ("tempest_bolt", 70), ("sap_draw", 80), ("spring_lap", 90), ("briar_a", 100), ("briar_b", 100), ("briar_c", 100), ("bark_plates", 100),
          # the Mystic's second batch
-         ("thorn_tusks_a", 90), ("thorn_tusks_b", 90), ("vine_shoots", 90), ("mend_stitch", 100), ("fern_curl", 100)]
+         ("needle_thorns_a", 90), ("needle_thorns_b", 90), ("vine_shoots", 90), ("mend_stitch", 100), ("fern_curl", 100),
+         # Scatter Shot's rank 2 and rank 3 in the approved hand
+         ("scatter_more", 80), ("scatter_most", 80)]
 NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
                 ("thorn_dart", 106),
                 # Fable's rod sample (staging only until Jay's yes); 107, 109 to 111 and 113 are installed
-                ("moss_clod", 108)]                         # staged as nine pictures; art/effects/pack_missiles.py packs them
+                ("spore_puff", 108)]                         # staged as nine pictures; art/effects/pack_missiles.py packs them
 
 
 def _maker():

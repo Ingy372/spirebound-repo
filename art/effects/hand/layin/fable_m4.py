@@ -178,7 +178,7 @@ def fern_curl():
     save("fern_curl", "Verdant Surge on each person healed: a fiddlehead uncurls into one fern frond beside the feet (Fable)", FERN, F)
 
 
-ALL = {"thorn_tusks_a": lambda: thorn_tusks("thorn_tusks_a", 1), "thorn_tusks_b": lambda: thorn_tusks("thorn_tusks_b", 2),
+ALL = {  # thorn_tusks: sent back 2026-12-26, drawn again in fable_redo.py (needle_thorns)
        "vine_shoots": vine_shoots, "mend_stitch": mend_stitch, "fern_curl": fern_curl}
 
 if __name__ == "__main__":

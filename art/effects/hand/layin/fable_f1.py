@@ -477,7 +477,7 @@ def sunder_gather():
     save("sunder_gather", "Sundering Bolt on the caster: violet sparks snap in to a point at the chest (Fable)", {k: VIO[k] for k in "kmlw"}, F)
 
 
-ALL = {f.__name__: f for f in (hearth_sparks, moss_clod, warden_arrow, warden_bolt, warden_spear, hearth_pop, reed_splash, bolt_punch,
+ALL = {f.__name__: f for f in (hearth_sparks, warden_arrow, warden_bolt, warden_spear, hearth_pop, bolt_punch,  # the rod: fable_redo.py (spore_puff)
                                spear_dust, rending_tear, twin_thunk, sunder_bolt, sunder_break, sunder_gather)}
 
 if __name__ == "__main__":

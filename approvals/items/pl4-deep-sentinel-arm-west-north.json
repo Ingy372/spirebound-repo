@@ -1,0 +1,14 @@
+{
+  "id": "pl4-deep-sentinel-arm-west-north",
+  "title": "The Deep Sentinel: the arm drawn whole, facing west and north (four standing views)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Does the arm read now? Facing west and north it is drawn the way it hangs in the south view you liked: shoulder, upper arm, a bend at the elbow, forearm, then the fist round the pillar, with the pillar hanging down from the fist. Facing west the old raised arm, which bent back on itself, is gone. East and south are unchanged. Weak points: facing west the new arm is a little smoother than the rest of his stone, and the forearm is short because the fist covers it; facing north the pillar's top sits close against the forearm. Standing views only; the walk follows your yes.",
+  "recommend": "Approve if the arm reads as one arm at game size",
+  "old": [],
+  "new": [
+    ".local/review/pl4/deep_grasp/views.png"
+  ],
+  "pictures": []
+}

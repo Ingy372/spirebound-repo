@@ -161,7 +161,7 @@ def bark_plates():
     save("bark_plates", "Barkskin on each person shielded: three plates of bark clap on from the ground up, hold, flake away (Fable)", BARK, F)
 
 
-ALL = {"sap_draw": sap_draw, "spring_lap": spring_lap, "briar_a": lambda: briar("briar_a", 1), "briar_b": lambda: briar("briar_b", 2), "bark_plates": bark_plates}
+ALL = {"sap_draw": sap_draw, "spring_lap": spring_lap, "bark_plates": bark_plates}
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:

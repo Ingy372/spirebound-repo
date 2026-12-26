@@ -32,10 +32,18 @@ MARBLE = [(74, 64, 58), (124, 110, 98), (172, 158, 142), (208, 198, 182), (236, 
 # each way (butt side, broken side)
 HOLD = {
     "E": dict(fist=(47.4, 17.3), dir=(0.607, -0.794), run=(8, 15)),
-    "W": dict(fist=(43.4, 20.3), dir=(0.607, -0.794), run=(8, 15)),
-    "N": dict(fist=(16.4, 39.9), dir=(0.141, 0.990), run=(8, 15)),
+    "W": dict(fist=(24.5, 39.0), dir=(-0.42, 0.908), run=(6, 15)),
+    "N": dict(fist=(13.0, 41.0), dir=(-0.10, 0.995), run=(8, 15)),
     "S": dict(fist=(54.5, 39.3), dir=(0.400, 0.917), run=(8, 15)),
 }
+# West and north again (Jay, 2026-12-26: "on the west view and north view the arm looks broken. south view is the
+# best."): the arm is drawn whole, as it hangs in the south view: shoulder, upper arm, elbow, forearm, fist, each
+# (point, half-width). Facing west the old raised arm, which bent back down to the fist, is cut away (CUT).
+ARM = {
+    "W": [((29.5, 15.5), 5.2), ((35.0, 26.5), 4.2), ((26.0, 36.5), 3.6)],
+    "N": [((10.5, 20.5), 5.0), ((7.5, 31.0), 4.0), ((12.5, 39.5), 3.6)],
+}
+CUT = {"W": [(31, 0), (50, 0), (50, 30), (45, 28), (39, 22), (34, 15.5), (31, 12)]}
 OLD = {v: D.VIEWS[v]["pillar"] for v in D.VIEWS}
 
 
@@ -47,6 +55,33 @@ def sentinel(view):
         D.VIEWS[view]["pillar"] = OLD[view]
     H = HOLD[view]
     X, Y = grid()
+    if view in CUT:
+        m = Image.new("L", (64, 64), 0)
+        ImageDraw.Draw(m).polygon(CUT[view], fill=1)
+        gone = (np.array(m) > 0) & (a[..., 3] > 0)
+        a[gone] = 0
+        pd = np.pad(gone, 1)
+        scar = (pd[:-2, 1:-1] | pd[2:, 1:-1] | pd[1:-1, :-2] | pd[1:-1, 2:]) & (a[..., 3] > 0)
+        a[scar] = (*D.SLATE[0], 255)
+    if view in ARM:
+        pts = ARM[view]
+        dist = np.full((64, 64), 9.0)          # how far inside the arm (0 at its middle line, 1 at its edge)
+        for ((x0, y0), r0_), ((x1, y1), r1_) in zip(pts, pts[1:]):
+            L = max(1e-6, (x1 - x0) ** 2 + (y1 - y0) ** 2)
+            t = np.clip(((X - x0) * (x1 - x0) + (Y - y0) * (y1 - y0)) / L, 0, 1)
+            rr = r0_ + (r1_ - r0_) * t
+            dist = np.minimum(dist, np.hypot(X - (x0 + (x1 - x0) * t), Y - (y0 + (y1 - y0) * t)) / rr)
+        (ex, ey), er = pts[1]
+
+        def stone(x, y):
+            lit = 0.42 - (x - ex) * 0.05 - (y - ey) * 0.008         # lit from the upper left
+            lit += (0.24, -0.06, -0.2, 0.08)[((x * 3 + y * 2) // 5 + (y // 3)) % 4]   # the rock's slanting planes
+            if np.hypot(x + .5 - pts[0][0][0], y + .5 - pts[0][0][1]) < 2.6:
+                lit += 0.2                                          # the shoulder's cap
+            if abs(np.hypot(x + .5 - ex, y + .5 - ey) - er * 0.9) < 0.6 and y + .5 > ey - 1:
+                return D.SLATE[0]                                   # the crease under the elbow
+            return tone(D.SLATE, lit, 1, 6)
+        stamp(a, dist <= 1.0, stone)
     (fx, fy), (dx, dy), (r0, r1) = H["fist"], H["dir"], H["run"]
     s = (X - fx) * dx + (Y - fy) * dy
     q = -(X - fx) * dy + (Y - fy) * dx

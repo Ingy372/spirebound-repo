@@ -4,7 +4,7 @@
 -- Numbers: art/effects/hand/handfx.py FABLE (510 and up, in that order).
 do
 	local N = {}
-	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "reed_splash", "rending_tear", "recoil_blast", "snare_noose", "scatter_stick_a", "scatter_stick_b", "mark_ribbon", "cinder_heart", "cinder_burst", "tempest_eye_00", "tempest_eye_01", "tempest_eye_10", "tempest_eye_11", "sap_draw", "spring_lap", "briar_a", "briar_b", "bark_plates", "thorn_tusks_a", "thorn_tusks_b", "vine_shoots", "mend_stitch", "fern_curl" }) do
+	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "spore_burst", "rending_tear", "recoil_blast", "snare_noose", "scatter_stick_a", "scatter_stick_b", "mark_ribbon", "cinder_heart", "cinder_burst", "tempest_bolt", "sap_draw", "spring_lap", "briar_a", "briar_b", "briar_c", "bark_plates", "needle_thorns_a", "needle_thorns_b", "vine_shoots", "mend_stitch", "fern_curl", "scatter_more", "scatter_most" }) do
 		N[name] = 509 + i
 	end
 	local NONE = false
@@ -18,24 +18,28 @@ do
 		-- Snare: a rope noose jerks shut round the legs on a line to a stake
 		["Snare"] = { effect = N.snare_noose },
 		-- Scatter Shot: short arrows stand in the ground on each tile and shiver (two arrangements)
-		["Scatter Shot"] = { effects = { N.scatter_stick_a, N.scatter_stick_b } },
+		["Scatter Shot"] = { effects = { N.scatter_stick_a, N.scatter_stick_b }, evolve = { { impact2 = N.scatter_more }, { impact2 = N.scatter_most } } },
 		-- Tracker's Mark: a marking arrow with a long red ribbon streaming beside the quarry
 		["Tracker's Mark"] = { effect = N.mark_ribbon },
-		-- Arcanist. Heart of Cinders: a black coal beats over the target for the two seconds, then splits into standing fire
-		["Heart of Cinders"] = { warn = N.cinder_heart, effect = N.cinder_burst },
-		-- Eye of the Tempest: a wheeling wall of cloud with an eye opens over the area before the lightning falls
-		["Eye of the Tempest"] = { show = { { fx = N.tempest_eye_00, tiles = { { 0, 0 } } }, { fx = N.tempest_eye_01, tiles = { { 2, 0 } } }, { fx = N.tempest_eye_10, tiles = { { 0, 2 } } }, { fx = N.tempest_eye_11, tiles = { { 2, 2 } } } } },
+		-- Arcanist (second drawings, 2026-12-26). Heart of Cinders: an ember swells into a beating coal for the two seconds
+		-- of the charge until light breaks out of it, then a flash, a ball of fire and a ring thrown out. No fire missile
+		-- flies in at the end: the coal itself goes off.
+		["Heart of Cinders"] = { warn = N.cinder_heart, effect = N.cinder_burst, shoot = NONE },
+		-- Eye of the Tempest: the client's own storm cloud (effect 188, by number, nothing copied) nine times over the
+		-- area, from the middle outward, and our lightning in that cloud's white, cyan and blue. No violet anywhere.
+		["Eye of the Tempest"] = { cast = NONE, warn = NONE, effect = N.tempest_bolt, show = { { fx = CONST_ME_STORM, tiles = { { 1, 1 } } }, { fx = CONST_ME_STORM, ms = 120, tiles = { { -1, 1 }, { 3, 1 }, { 1, -1 }, { 1, 3 } } }, { fx = CONST_ME_STORM, ms = 240, tiles = { { -1, -1 }, { 3, -1 }, { -1, 3 }, { 3, 3 } } } } },
 		-- Mystic. Sapdrain: amber sap wells out of the target in beads and is drawn up and away
 		["Sapdrain"] = { effect = N.sap_draw },
 		-- Springtide (a buff, small): spring water wells round the feet of each person healed
 		["Springtide"] = { effect = N.spring_lap },
-		-- Bramble Patch: a low briar cane arches over each tile, hooked thorns and red hips (the second arrangement,
-		-- briar_b, is drawn and waits: the ground spells show one picture on every tile today)
-		["Bramble Patch"] = { effect = N.briar_a },
+		-- Bramble Patch (second drawing): a low thicket of briar on each tile, a loop of one second, three thickets laid
+		-- so that no tile has the same one beside it (needs `grounds` in runZone: a list read through tileLook)
+		["Bramble Patch"] = { effect = N.briar_a, grounds = { N.briar_a, N.briar_b, N.briar_c } },
 		-- Barkskin (a buff, small): plates of bark clap on at the sides from the ground up, hold, flake away
 		["Barkskin"] = { effect = N.bark_plates },
-		-- The Mystic's second batch. Thornfield: great hooked thorns drive up like tusks on each tile (two arrangements)
-		["Thornfield"] = { cast = NONE, effects = { N.thorn_tusks_a, N.thorn_tusks_b } },
+		-- The Mystic's second batch. Thornfield (second drawing): long needle thorns stab out of a knot of green vine
+		-- in a fan, white points, red roots (two arrangements); nothing is drawn where the Mystic stands
+		["Thornfield"] = { cast = NONE, effects = { N.needle_thorns_a, N.needle_thorns_b } },
 		-- Vinewall: bright green shoots and leaves burst out of the top and front of the game's own vine wall and are gone in a second
 		["Vinewall"] = { effect = N.vine_shoots },
 		-- Mass Mend (a buff, small): a needle of light draws three gold stitches across the chest

@@ -308,8 +308,7 @@ def tempest_eye():
 
 
 ALL = {"recoil_blast": recoil_blast, "snare_noose": snare_noose, "scatter_stick_a": lambda: scatter_stick("scatter_stick_a", 1),
-       "scatter_stick_b": lambda: scatter_stick("scatter_stick_b", 2), "mark_ribbon": mark_ribbon, "cinder_heart": cinder_heart,
-       "cinder_burst": cinder_burst, "tempest_eye": tempest_eye}
+       "scatter_stick_b": lambda: scatter_stick("scatter_stick_b", 2), "mark_ribbon": mark_ribbon}  # the two Arcanist looks were sent back and are drawn again in fable_redo.py
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:
