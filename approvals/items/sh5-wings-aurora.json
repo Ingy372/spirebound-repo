@@ -3,7 +3,7 @@
   "title": "Shop wings, one bolder pair: Aurora wings (staged loop)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "You gave the first three wings 7/10: 'it just doesnt feel premium or special enough.' Those three are kept as looks to be earned in the game. This is one new pair, far bolder, and I stop here for your answer before drawing a second: two raised wings of light, taller than the wearer, each an arm of white light with eight long blades. Colour runs through the blades without stopping (ice blue, violet, rose), the wings lift and settle and their blades spread and close, the tips flare, and motes of light fall away. Drawn from nothing; staged on grey behind our Vanguard, not filmed in the game. Would you pay for these?",
   "recommend": "Yes, as the direction for premium wings. Weakest points: the wings are wider than one tile, so in the game they overhang the tiles behind and above the wearer; and they are blades of light, not feathers, so they suit a mage better than a knight.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/wings_aurora/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "much better, they need to be at the players back at all times though. its slightly off. this color is what i was going for. lets cut the heavy sparkle fall, that will let player still get a trail or foot step path.",
+    "date": "2026-12-26"
+  }
 }

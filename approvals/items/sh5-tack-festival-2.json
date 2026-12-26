@@ -3,7 +3,7 @@
   "title": "Fell Pony tack: Midwinter lights that change colour and flash (east, short loop)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "The festival set redrawn as a midwinter set, on the pony with the approved throat: a red blanket with a white fur hem, a green collar with a gold bell, holly by the ear, and strings of fairy lights down the mane, along the back and in swags across the blanket. Every bulb steps through red, gold, green, blue and pink, and every third bulb in turn flares white. Is this the lights set?",
   "recommend": "Yes. Weakest point: each bulb is one pixel at game size, so the set reads as twinkling points more than as bulbs on a wire; larger bulbs would hide the blanket.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/tack_festival/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "yes!! give it a santa hat as well and make the eyes normal.",
+    "date": "2026-12-26"
+  }
 }

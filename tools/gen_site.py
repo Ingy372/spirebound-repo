@@ -860,6 +860,15 @@ def privacy() -> str:
 
 SHOP_SRC = ROOT / "website" / "shop"         # the shop page's own style, drawings and behaviour, put inside the page
 SHOP_LUA = "lib/spirebound/shop.lua"
+# (Jay, 2026-12-26: "some kinda if native tibia background to it as well") our own map as the game shows it, made by
+# tools/shop_backdrop.py; the pictures hold Tibia's tiles, so they live under .local/ and the page does without them
+SHOP_WORLD = ROOT / ".local" / "shop_backdrop"
+SHOP_PLACES = (("square", "Hearthgate square"), ("temple", "The temple"), ("pond", "The pond"), ("copse", "Wolf Copse"))
+
+
+def shop_places() -> list[tuple[str, str]]:
+    return [(i, n) for i, n in SHOP_PLACES if (SHOP_WORLD / f"{i}.webp").exists()]
+
 # A trail falls through the air, footprints lie on the ground, and only one of the two is worn at a time (Jay,
 # 2026-12-26). The shop's list calls all of them trails, so the prints are named here.
 FOOTPRINTS = {"trail_frost", "trail_ink"}
@@ -980,6 +989,9 @@ def shop(d: dict | None = None) -> str:
     data = {"enabled": d["enabled"], "rate": rate, "back": hours, "packs": d["packs"], "groups": {c["id"]: c["name"] for c in groups}, "items": things,
             "bundle": {k: bundle[k] for k in ("id", "price", "of")} if bundle else None}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    places = "".join(f'<button type="button" class="chip" data-place="{i}" aria-pressed="false">{e(n)}</button>' for i, n in shop_places())
+    places = (f'<div class="places" id="places" role="group" aria-label="Where the climber stands">{places}'
+              '<button type="button" class="chip" data-place="" aria-pressed="false">Tower room</button></div>') if places else ""
     caps = "".join(f'<button type="button" class="chip" data-cap="{n}" aria-pressed="false">Up to {n:,}</button>' for n in (300, 600, 1500))
     return f"""<section class="hero" aria-labelledby="hero-h"><div class="sky"><canvas id="scene" aria-hidden="true"></canvas></div>
 <div class="wrap"><h1 id="hero-h">Be seen on the climb.</h1>
@@ -990,7 +1002,7 @@ def shop(d: dict | None = None) -> str:
 <li><b>Yours to give</b>Most looks can be bought for a friend, with a note.</li><li><b>{hours} hours to change your mind</b>An unopened look goes back for its coins.</li></ul></div>
 <section class="part needs-js" id="fitting" aria-labelledby="fit-h"><div class="wrap"><div class="intro"><h2 id="fit-h">The fitting room</h2><p class="mute">Put a whole look together and see what it comes to. The climber is a stand-in drawn by this page; the finished game art is on its way.</p></div>
 <div class="fitting"><div class="mirror"><div class="hold"><canvas id="stage" role="img" aria-label="A climber wearing the pieces you picked. The list beside it names them."></canvas></div>
-<div class="knobs"><span id="addons" style="display:contents"><button type="button" class="chip" id="a1" aria-pressed="true">First addon</button><button type="button" class="chip" id="a2" aria-pressed="true">Second addon</button></span><button type="button" class="chip" id="build" aria-pressed="false">Long hair</button><button type="button" class="chip" id="surprise">Surprise me</button></div></div>
+{places}<div class="knobs"><span id="addons" style="display:contents"><button type="button" class="chip" id="a1" aria-pressed="true">First addon</button><button type="button" class="chip" id="a2" aria-pressed="true">Second addon</button></span><button type="button" class="chip" id="build" aria-pressed="false">Long hair</button><button type="button" class="chip" id="surprise">Surprise me</button></div></div>
 <div class="closet"><div class="tabs" id="slots" role="tablist" aria-label="What to try on"></div><div id="racks" role="tabpanel"></div>
 <ul id="wearing" aria-label="Wearing now"></ul>
 <div class="till"><span id="total" aria-live="polite"></span><button type="button" class="link" id="strip">Take it all off</button><button type="button" class="btn" id="keep-look">Add look to wish list</button></div></div></div></div></section>
@@ -1023,17 +1035,18 @@ def shop(d: dict | None = None) -> str:
 def shop_page(title: str, body: str) -> str:
     """The shop has its own full-width frame. Its style and scripts are inside the page: nothing is fetched."""
     src = {n: (SHOP_SRC / n).read_text(encoding="utf8") for n in ("shop.css", "art.js", "shop.js")}
+    lived = '<body class="lived"><div id="world" aria-hidden="true"><i></i></div>' if (SHOP_WORLD / "town.webp").exists() else "<body>"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0822">
 <title>{e(title)} - {SITE}</title><link rel="icon" href="data:,"><style>
 {src["shop.css"]}</style></head>
-<body><a class="skip" href="#shelves">Skip to the shelves</a>
+{lived}<a class="skip" href="#shelves">Skip to the shelves</a>
 <header class="bar"><div class="wrap"><a class="logo" href="index.html">SPIREBOUND</a><nav aria-label="Site"><a href="index.html">Home</a><a href="floors.html">The tower</a><a class="needs-js" href="#fitting">Fitting room</a><a href="#shelves">Shelves</a><a href="#coins">Coins</a></nav>
 <button type="button" class="tool needs-js" id="motion" aria-pressed="false"><span aria-hidden="true">&#10023;</span><span class="t">Motion on</span></button>
 <button type="button" class="tool needs-js" id="wish-open"><span class="h" aria-hidden="true">&#9829;</span><span>Wish list</span><span id="wish-n">0</span></button></div></header>
 <main>{body}</main>
 <footer><div class="wrap"><p><a href="index.html">Home</a><a href="join.html">Join the tower</a><a href="rules.html">Rules</a><a href="terms.html">Terms of service</a><a href="privacy.html">Privacy</a></p>
-<p>{SITE} is a fan-made Open Tibia project. Never pay-to-win. Every picture on this page is our own.</p></div></footer>
+<p>{SITE} is a fan-made Open Tibia project. Never pay-to-win. Everything sold here is our own drawing.</p></div></footer>
 <script>
 {src["art.js"]}
 {src["shop.js"]}</script></body></html>
@@ -1085,6 +1098,10 @@ def build(out: Path, with_shop: bool = False) -> list[str]:
         img.mkdir(exist_ok=True)
         for f in (IMG / "shop").iterdir():
             (img / f"shop_{f.name}").write_bytes(f.read_bytes())
+    if "shop.html" in PAGES and SHOP_WORLD.is_dir():
+        img.mkdir(exist_ok=True)
+        for f in SHOP_WORLD.glob("*.webp"):
+            (img / f"world_{f.name}").write_bytes(f.read_bytes())
     wiki, wsrc = out / "wiki", ROOT / "website" / "public" / "wiki"   # the wiki (tools/gen_wiki.py) comes along
     if wsrc.is_dir() and wiki.resolve() != wsrc.resolve():
         import shutil

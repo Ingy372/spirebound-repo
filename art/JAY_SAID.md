@@ -342,3 +342,11 @@ Walks and once-a-season monsters (same afternoon)
 - [ ] Thimble: "make thimbles hat on its head. also more detail. it looks drawn kinda."
 - [ ] Mattock: "not bad but needs to be detailed more. having a hard time telling which way its head is facing and what the pack is."
 - [ ] The Glass Fox: "doesnt match the rest of the game. i love the idea though."
+
+Six answers, 26 December, about 16:00
+- [x] Weapon skins (Hearthguard Sword row), direction loved, one change: "loving it up to the last upgrade, ascension 4. i feel like that is much more basic look than the rest. it either needs to be upgrade or set it as the tier 1 upgrade." (Lead's call between his two: Crownfire becomes level 1, then Verdigris, Cinderseam, Stormvein last.)
+- [ ] Mass Mend: "it should at least do something health related. a big green health mark pops up or something along those lines."
+- [x] Shop page: "WOW yes, i love this concept. ... as we put live character art in, it should look much better. we should also do some kinda if native tibia background to it as well."
+- [ ] Aurora wings: "much better, they need to be at the players back at all times though. its slightly off. this color is what i was going for. lets cut the heavy sparkle fall, that will let player still get a trail or foot step path." (So no wing, aura or outfit sheds things over the ground a trail uses.)
+- [ ] Midwinter pony lights: "yes!! give it a santa hat as well and make the eyes normal."
+- [ ] War barding: "turn down the shine. the effect should only happen like once ever 15-20 seconds maybe."

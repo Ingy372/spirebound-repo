@@ -1,0 +1,16 @@
+{
+  "id": "sh7-shop-world",
+  "title": "The shop page with our own town behind it",
+  "kind": "design",
+  "date": "2026-12-26",
+  "status": "fyi",
+  "ask": "You asked for a native Tibia background. Hearthgate at night, from our real map with its lamps lit, now drifts slowly behind the whole page, and in the fitting room the climber can stand in Hearthgate square, the temple, by the pond or in Wolf Copse. The place pictures are made of Tibia's tiles; nothing for sale is.",
+  "recommend": "",
+  "old": [],
+  "new": [
+    ".local/review/shop_page/world_1_fitting.png",
+    ".local/review/shop_page/world_2_shelves.png",
+    ".local/review/shop_page/world_3_phone.png"
+  ],
+  "pictures": []
+}

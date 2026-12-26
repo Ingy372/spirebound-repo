@@ -3,12 +3,16 @@
   "title": "Weapon skins: the Hearthguard Sword today, then ascension 1 to 4",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Your skin idea on one weapon. The outline is the same pixel for pixel in all five; the whole surface changes and each level has its own two colours: 1 Verdigris (old bronze and sea-green, water-grain bands), 2 Cinderseam (charcoal with glowing molten cracks), 3 Stormvein (deep indigo with a forked bolt down the blade), 4 Crownfire (crimson with gold stair chevrons climbing to the tip). The small squares are backpack size. Are these the right direction, and is each louder than the last? Weak points: Verdigris is the quietest and its bands are blurry at backpack size; Cinderseam is dark, so on a dark backpack slot mostly the crack shows; the hilts of 2 and 3 lose some shape. Star-metal is untouched and nothing is installed.",
   "recommend": "Take this direction; the other eleven Floor 1 weapons get the same four skins after your yes. Tell me any colour pair you would swap.",
   "old": [],
   "new": [
     ".local/review/asc_skins/row.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "loving it up to the last upgrade, ascension 4. i feel like that is much more basic look than the rest. it either needs to be upgrade or set it as the tier 1 upgrade.",
+    "date": "2026-12-26"
+  }
 }

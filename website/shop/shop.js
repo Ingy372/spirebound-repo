@@ -164,7 +164,11 @@
   /* ---------- the fitting room ---------- */
   const SLOTS = [['outfit', 'Outfit'], ['wings', 'Wings'], ['aura', 'Aura'], ['trail', 'Trail or footprints'], ['mount', 'Mount'], ['level', 'Level-up']];
   const worn = { outfit: null, wings: null, aura: null, trail: null, mount: null, level: null, a1: true, a2: true, f: false }; let tab = 'outfit';
-  const cv = $('#stage'), sx = cv.getContext('2d'); let sb, back;
+  const cv = $('#stage'), sx = cv.getContext('2d'); let sb, back, place = '';
+  function stand(id) { // where the climber stands: a real place of the map behind a clear canvas, or the drawn tower room
+    place = id; cv.parentNode.style.backgroundImage = id ? `url(img/world_${id}.webp)` : 'none'; $$('#places button').forEach(b => b.setAttribute('aria-pressed', b.dataset.place === id)); redraw(cv);
+  }
+  $$('#places button').forEach(b => b.onclick = () => stand(b.dataset.place));
   function backdrop(w, h, gy) { // a stone room, one arched window on the night
     const b = new Art.Buf(w, h), T = Art.tone, r = Art.rnd, mid = Math.round(w * .5);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const wall = y < gy - 12, d = Math.hypot((x - mid) / (w * .55), (y - gy + 20) / (h * .8)), k = Math.round((1.1 - Math.min(1.5, d * 1.35)) * 6) / 6; if (wall) { const j = y / 9 | 0, i = (x + (j & 1) * 9) / 18 | 0, e = y % 9 === 0 || (x + (j & 1) * 9) % 18 === 0; b.px(x, y, T('#4a4058', k * 1.7 - .5 + (e ? -.8 : (r(i * 7 + j * 31) - .5) * .5))); } else { const v = (y - gy + 12) / (h - gy + 12), p = Math.floor((x - mid) / (10 + v * 16) + 50); b.px(x, y, T('#7a5236', k * 1.6 - .7 + (p & 1 ? .25 : -.1) + (Math.abs((x - mid) / (10 + v * 16) + 50 - p) < .08 ? -1 : 0))); } }
@@ -178,12 +182,12 @@
   }
   function fit() { const r = cv.parentNode.getBoundingClientRect(), s = r.width > 480 ? 6 : 4, w = Math.max(80, Math.ceil(r.width / s)), h = Math.max(84, Math.ceil(r.height / s)); if (sb && sb.w === w && sb.h === h) return; cv.width = w; cv.height = h; sb = new Art.Buf(w, h); back = backdrop(w, h, h - 13); redraw(cv); }
   animate(cv, t => {
-    const g = sb, gy = g.h - 13, cx = Math.round(g.w / 2) + (worn.mount ? -Math.min(24, g.w * .17) : worn.trail ? 10 : 0); g.ox = g.oy = 0; g.d.set(back.img.data);
-    for (const x of back.lamps) Art.flame(g, x, gy - 52, t + x, 1.1);
+    const g = sb, gy = g.h - 13, cx = Math.round(g.w / 2) + (worn.mount ? -Math.min(24, g.w * .17) : worn.trail ? 10 : 0); g.ox = g.oy = 0; if (place) g.d.fill(0); else g.d.set(back.img.data);
+    if (!place) for (const x of back.lamps) Art.flame(g, x, gy - 52, t + x, 1.1);
     if (worn.mount) Art.mount(g, Math.round(g.w / 2) + Math.min(24, g.w * .2), gy - 5, worn.mount, t, 0);
     Art.look(g, cx, gy + 2, worn, t, worn.trail && !calm ? 1 : 0, 1); sx.putImageData(g.img, 0, 0);
   }, 20);
-  new ResizeObserver(fit).observe(cv.parentNode); fit();
+  new ResizeObserver(fit).observe(cv.parentNode); fit(); if ($('#places button')) stand($('#places button').dataset.place);
   function drawTabs() { const T = $('#slots'); T.textContent = ''; for (const [k, n] of SLOTS) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.id = 'tab-' + k; b.setAttribute('aria-controls', 'racks'); b.setAttribute('aria-selected', tab === k); b.tabIndex = tab === k ? 0 : -1; if (worn[k]) b.classList.add('worn'); b.onclick = () => { tab = k; dress(); $('#tab-' + k).focus({ preventScroll: true }); }; T.append(b); } }
   $('#slots').addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const k = SLOTS.findIndex(s => s[0] === tab); tab = SLOTS[(k + d + SLOTS.length) % SLOTS.length][0]; dress(); $('#tab-' + tab).focus(); });
   function rack(title, list, note) { const R = $('#racks'); if (title) { const h = el('div', 'rack-h'); h.append(el('b', '', title), el('span', '', note)); R.append(h); } const u = el('div', 'rack'); for (const i of list) { const b = el('button', 'peg'); b.type = 'button'; b.dataset.peg = i.id; b.setAttribute('aria-pressed', worn[tab] === i.id); b.append(picture(i, 6), el('span', '', i.name.replace(/ (outfit|mount|wings)$/, '').replace(/^(Aura|Trail) of (a )?/, '').replace(/^Level-up: (a )?/, '').replace(/^./, c => c.toUpperCase())), coins(i.price)); u.append(b); } R.append(u); }
