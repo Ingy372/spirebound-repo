@@ -371,7 +371,17 @@ def fill(room_oz: float, gold: int, share_h: float, have_h: int, have_m: int, oz
             best, lo = (bh, bm), k + 1
         else:
             hi = k - 1
-    return best
+    # (pre-check 2026-12-26) a poor tester whose mix was out of balance could not afford to put the whole mix right, so
+    # every size failed and it bought nothing: the Vanguard with 4 health and 5 mana potions and 151 gold. What is left
+    # of the room and the gold goes on the kind it is shortest of, one at a time, as a player spends his last coins
+    bh, bm = best
+    while True:
+        total = have_h + have_m + bh + bm + 1
+        kind = "h" if share_h * total - (have_h + bh) >= (1 - share_h) * total - (have_m + bm) else "m"
+        nh, nm = bh + (kind == "h"), bm + (kind == "m")
+        if nh * oz_h + nm * oz_m > room_oz + 1e-9 or nh * price_h + nm * price_m > gold:
+            return bh, bm
+        bh, bm = nh, nm
 
 
 def tier_level_needed(said: str) -> int | None:
@@ -2411,6 +2421,10 @@ def sharing_selftest() -> bool:
     if free_grounds([a, b], "mystic") != [b] or free_grounds([a, b], "arcanist") != [a, b] or free_grounds([a], "mystic") != [a]:
         bad.append("two testers would share a hunting ground")
     HUNTING.clear()
+    # a poor tester buys what it can: 2 health potions at 45 for 120 gold, 2 mana potions at 50 for 125; nothing for 30
+    if (fill(40, 120, 0.76, 4, 5, 2.7, 2.7, 45, 50) != (2, 0) or fill(40, 125, 0.05, 6, 4, 2.7, 2.7, 45, 50) != (0, 2)
+            or fill(40, 30, 0.76, 4, 5, 2.7, 2.7, 45, 50) != (0, 0)):
+        bad.append("a poor tester with an unbalanced mix buys no potions")
     if least_room(230, 200) != 130 or least_room(90, 180) != 60 or least_room(20, 200) != 20 or least_room(500, 200) != 200 or least_room(112, 89) != 42:
         bad.append("the least potions no longer leave room for loot")
     pilot = (ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
