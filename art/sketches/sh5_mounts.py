@@ -135,14 +135,48 @@ def edge(a, c=LINE):
     return a
 
 
-def legs(mo, mat, hoof, fore, hind, z, hoof_r, stagger=3.0):
+def gait(k, n=8, swing=15.0, bend=38.0):
+    """Walk frame k of n as a pose for legs(): a four-beat walk (near hind, near fore, far hind, far fore), each leg on
+    the ground for three fifths of the stride, then lifted and carried forward with its lower joints folded."""
+    out = {}
+    for (s, which), ph in (((1, "hind"), 0.0), ((1, "fore"), 0.25), ((-1, "hind"), 0.5), ((-1, "fore"), 0.75)):
+        u = (k / n + ph) % 1.0
+        if u < 0.6:
+            out[(s, which)] = (swing * (1 - 2 * u / 0.6), 0.0)
+        else:
+            v = (u - 0.6) / 0.4
+            out[(s, which)] = (swing * (2 * v - 1), bend * math.sin(math.pi * v))
+    return out
+
+
+def _posed(pts, a, b, line=19.0):
+    """Swing a leg forward by a degrees about the point where it crosses the belly line (so nothing above that line
+    moves), and fold its two lowest joints back by b degrees."""
+    (x0, y0), (x1, y1) = pts[0], pts[1]
+    t = (y0 - line) / (y0 - y1)
+    px, py = x0 + (x1 - x0) * t, line
+
+    def rot(q, c, g):
+        g = math.radians(g)
+        dx, dy = q[0] - c[0], q[1] - c[1]
+        return (c[0] + dx * math.cos(g) - dy * math.sin(g), c[1] + dx * math.sin(g) + dy * math.cos(g))
+
+    out = [pts[0]] + [rot(q, (px, py), a) for q in pts[1:]]
+    if b:
+        out = out[:2] + [rot(q, out[1], -b) for q in out[2:]]
+    return out
+
+
+def legs(mo, mat, hoof, fore, hind, z, hoof_r, stagger=3.0, pose=None):
     for s in (-1, 1):                                               # far side first, then near
         zz = s * z
         for (pts, radii), d in ((fore, stagger), (hind, -stagger)):          # the far pair stands a step apart, so all four show
             off = [(x + (d * (1 - i / (len(pts) - 1) * 0.0) if s < 0 else 0), y) for i, (x, y) in enumerate(pts)]
             off = [(x if i == 0 or s > 0 else x, y) for i, (x, y) in enumerate(off)]
+            if pose:
+                off = _posed(off, *pose[(s, "fore" if d > 0 else "hind")])
             mo.limb([(x, y, zz) for x, y in off], radii, mat)
-            mo.ball((off[-1][0] + 0.8, hoof_r - 0.4, zz), hoof_r, hoof)
+            mo.ball((off[-1][0] + 0.8, off[-1][1] - 2.5 + hoof_r - 0.4, zz), hoof_r, hoof)
 
 
 # ---------------------------------------------------------------------------------------------- the Emberstag
@@ -156,11 +190,12 @@ C_COAT, C_HORN, C_HOOF, C_TINE, C_FLAME, C_TAIL = 1, 2, 3, 4, 5, 6
 TAIL = [(40, 38, 50), (70, 66, 82), (110, 104, 120), (160, 152, 160), (206, 198, 196)]
 
 
-def emberstag(west=False):
+def emberstag(west=False, pose=None):
     mo = Model(oy=61, ox=31 if west else 33, k=0.8, mirror=west)
     legs(mo, C_COAT, C_HOOF,
          ([(10, 25), (10.8, 15), (10.4, 13.5), (11, 2.5)], [4.4, 2.5, 2.7, 1.8]),
-         ([(-13, 25), (-10.5, 16), (-13.8, 10), (-12.5, 2.5)], [5.6, 3.0, 2.4, 1.8]), 5.0, 2.2, stagger=4.0)
+         ([(-13, 25), (-10.5, 16), (-13.8, 10), (-12.5, 2.5)], [5.6, 3.0, 2.4, 1.8]), 5.0, 2.2, stagger=4.0, pose=pose)
+    emberstag.cut = mo.px((0, 19.0, 0))[1]                                                          # the belly line: the walk is locked above it
     mo.limb([(-13, 27.5, 0), (-2, 26.5, 0), (10, 28.5, 0)], [8.2, 7.4, 9.8], C_COAT)             # barrel and deep chest
     mo.ball((12, 30, 0), 8.2, C_COAT)                                                               # shoulder
     mo.limb([(-19.5, 31, 0), (-24.5, 35, 0)], [3.0, 1.5], C_TAIL)                                   # tail, carried up, pale beneath
@@ -372,6 +407,17 @@ def main():
             for v, im in (("W", w), ("S", f.transpose(1, 0, 2)), ("N", w.transpose(1, 0, 2))):
                 Image.fromarray(np.ascontiguousarray(im)).save(OUT / name / f"{v}_0.png")
             (OUT / name / "tips.json").write_text(json.dumps(tips))
+            # The walk, locked: above the belly line every frame IS the standing picture; only the legs are drawn per step.
+            cut = emberstag.cut
+            (OUT / name / "walk").mkdir(exist_ok=True)
+            (OUT / name / "cut.txt").write_text(str(cut))
+            for k in range(8):
+                for v, st, west in (("E", f, False), ("W", w, True)):
+                    step = fn(west=west, pose=gait(k))
+                    o = st.copy()
+                    o[cut + 1:] = step[cut + 1:]
+                    Image.fromarray(o).save(OUT / name / "walk" / f"{v}_{k + 1}.png")
+                    Image.fromarray(np.ascontiguousarray(o.transpose(1, 0, 2))).save(OUT / name / "walk" / f"{'S' if v == 'E' else 'N'}_{k + 1}.png")
         shopkit.sheet(f, title, OUT / name / "sheet.png")
         row.append(f)
         ys, xs = np.nonzero(f[..., 3])

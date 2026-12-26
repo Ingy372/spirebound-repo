@@ -37,9 +37,22 @@ def ramp(dark, mid, light, n=5):
     return out
 
 
+BARE_W = ROOT / "art" / "shop" / "base" / "fell_pony_bare_W_0.png"   # the approved west pony with its own saddle lifted off (its studio layers)
+
+
+def T(x, y):
+    """A place on the east pony's body -> the same place on the west pony's body (the west pony is its own drawing,
+    a little shorter and two rows lower; its head and neck are placed by hand, not by this)."""
+    return (round(60 - (x - 5) * 0.905), y + 2)
+
+
+def TP(poly):
+    return [T(x, y) for x, y in poly]
+
+
 class Pony:
-    def __init__(self):
-        self.a = np.array(Image.open(BARE).convert("RGBA"))
+    def __init__(self, west=False):
+        self.a = np.array(Image.open(BARE_W if west else BARE).convert("RGBA"))
         self.base = self.a.copy()
         lum = self.base[..., :3].astype(float) @ np.array([0.30, 0.59, 0.11])
         solid = self.base[..., 3] > 0
@@ -105,16 +118,16 @@ GOLD = ramp((120, 76, 10), (226, 170, 40), (255, 236, 150))
 SADDLE = [(15, 30), (31, 32), (32, 44), (27, 46), (16, 44)]
 
 
-def flag(p, f, x0=23, y0=30, top=7):
+def flag(p, f, x0=23, y0=30, top=7, back=-1):
     """A pennant on a pole behind the saddle, streaming back off the pony and waving: the wave runs along the cloth
     and grows toward the free end (frame f of 8)."""
     pix = {}
     purple = ramp((44, 14, 70), (116, 44, 160), (190, 120, 226))
     for y in range(top, y0 + 1):                                        # the pole, leaning a little back
-        x = x0 - (y0 - y) // 12
+        x = x0 + back * ((y0 - y) // 12)
         pix[(x, y)] = c("8a6a3a") if y > top + 1 else GOLD[4]
-    pix[(x0 - (y0 - top) // 12, top - 1)] = GOLD[4]
-    px = x0 - (y0 - top) // 12 - 1
+    pix[(x0 + back * ((y0 - top) // 12), top - 1)] = GOLD[4]
+    px = x0 + back * ((y0 - top) // 12) + back
     n = 15
     for k in range(n):                                                  # column k of the cloth, from the pole to the tail
         amp = 0.4 + 2.2 * k / n
@@ -126,8 +139,25 @@ def flag(p, f, x0=23, y0=30, top=7):
             crest = math.cos(2 * math.pi * (k / 9.0 - f / 8.0))         # light on the swell, shade in the fold
             tone = 3 if crest > 0.5 else (2 if crest > -0.3 else 1)
             col = GOLD[3 if tone > 1 else 2] if j in (0, h - 1) or (j == 3 and k < n - 5) else purple[tone]
-            pix[(px - k, top + 1 + dy + j)] = col
+            pix[(px + back * k, top + 1 + dy + j)] = col
     p.free(pix)
+
+
+HAND_E = (36, 34)      # the rider's one hand point facing east, as it falls on the pony (art/OUTFIT_RULES.md, "Reins belong to the mount")
+
+
+REINS = [True]         # only the east view has a hand point so far; the other three get reins when theirs is set
+
+
+def reins(p, bit, cols):
+    """Two straps from the bridle to the hand point, part of the tack: drawn over the pony, under the rider."""
+    if not REINS[0]:
+        return
+    n = max(abs(bit[0] - HAND_E[0]), abs(bit[1] - HAND_E[1]))
+    for dy, col in ((0, cols[0]), (1, cols[1])):
+        for k in range(n + 1):
+            x, y = round(HAND_E[0] + (bit[0] - HAND_E[0]) * k / n), round(HAND_E[1] + (bit[1] - HAND_E[1]) * k / n) + dy
+            p.a[y, x] = col
 
 
 def parade(f=0):
@@ -160,6 +190,7 @@ def parade(f=0):
     p.free({(49, 13): GOLD[3], (50, 13): GOLD[2], (49, 12): white[2], (50, 12): white[3], (49, 11): white[3], (50, 11): white[4],
             (48, 10): white[2], (49, 10): white[4], (50, 10): white[3], (47, 9): white[1], (48, 9): white[3], (49, 9): white[4],
             (46, 9 + sway): white[1], (47, 8 + sway): white[2], (48, 8): white[3], (45, 10 + sway): white[0], (46, 10 + sway): white[1]})
+    reins(p, (55, 26), (GOLD[3], purple[1]))
     flag(p, f % 8)
     return p.a
 
@@ -204,6 +235,7 @@ def barding(f=0):
         p.dot(x, y, GOLD[3], True)
     p.free({(52, 16): steel[4], (53, 15): steel[4], (54, 14): steel[3]})   # a short spike on the brow
     p.line([(33, 39), (37, 40)], blue[2])
+    reins(p, (56, 26), (blue[3], blue[0]))
     f %= 8
     if f < 5:                                                             # a glint that runs along the steel, then rests
         gx = 6 + f * 13
@@ -285,56 +317,256 @@ def festival(f=0):
             if p.a[y, x, 3] > 0:
                 bulb(p, x, y, i, f)
             i += 1
+    reins(p, (57, 26), (red[3], red[0]))
     tail = {(3, 40): red[2], (2, 41): red[3], (3, 41): white[3], (2, 42): white[4], (1, 43): red[3], (3, 43): white[3], (2, 44): red[2]}
     p.free(tail)                                                          # a red and white ribbon on the tail
     p.a[20:25, 51:57] = p.base[20:25, 51:57]                              # the eye is the approved pony's own, pixel for pixel (Jay: "make the eyes normal")
     return p.a
 
 
+# ---------------------------------------------------------------- the same three sets on the pony facing WEST
+def parade_w(f=0):
+    p = Pony(west=True)
+    purple = ramp((44, 14, 70), (116, 44, 160), (190, 120, 226))
+    cream = ramp((120, 100, 80), (226, 210, 180), (255, 250, 232))
+    m = p.cloth(TP([(13, 30), (31, 32), (33, 46), (27, 48), (14, 46)]), purple)
+    p.edge(m, GOLD[3], "blr")
+    for x in range(15, 33, 2):
+        p.dot(*T(x, 47 + (1 if 20 < x < 30 else 0)), GOLD[4], True); p.dot(*T(x, 48 + (1 if 20 < x < 30 else 0)), GOLD[2], True)
+    p.cloth(TP([(15, 34), (31, 36), (31, 38), (15, 36)]), cream)
+    for x in (17, 21, 25, 29):
+        p.dot(*T(x, 35 + (x - 15) // 8), GOLD[4], True)
+    for x, y in ((19, 40), (24, 41), (29, 42)):
+        cx, cy = T(x, y)
+        p.dot(cx, cy, GOLD[4], True); p.dot(cx - 1, cy, GOLD[2], True); p.dot(cx + 1, cy, GOLD[2], True); p.dot(cx, cy - 1, GOLD[3], True); p.dot(cx, cy + 1, GOLD[1], True)
+    m = p.cloth([(36, 39), (22, 43), (22, 47), (36, 44)], purple)        # breast collar, sloping down to the lowered chest
+    p.edge(m, GOLD[3], "tb")
+    for x, y in ((33, 41), (29, 43), (25, 44)):
+        p.dot(x, y, GOLD[4], True)
+    p.dot(28, 46, GOLD[4], True); p.dot(28, 47, GOLD[2], True)
+    p.line([T(13, 33), T(7, 38)], purple[2]); p.line([T(13, 34), T(7, 39)], GOLD[2])
+    p.line([(18, 28), (9, 33)], purple[3])                               # bridle: cheek strap, noseband, browband
+    p.line([(7, 31), (7, 36)], GOLD[3])
+    p.line([(6, 32), (6, 36)], GOLD[2])
+    p.line([(18, 27), (14, 29)], GOLD[4])
+    for x, y in ((22, 27), (25, 29), (28, 31), (31, 33)):                # gold rings plaited down the mane
+        p.dot(x, y, GOLD[4]); p.dot(x, y + 1, GOLD[2])
+    white = ramp((150, 150, 176), (226, 228, 240), (255, 255, 255))
+    sway = (0, 0, 1, 1, 1, 0, 0, 0)[f % 8]
+    plume = {(49, 13): GOLD[3], (50, 13): GOLD[2], (49, 12): white[2], (50, 12): white[3], (49, 11): white[3], (50, 11): white[4],
+             (48, 10): white[2], (49, 10): white[4], (50, 10): white[3], (47, 9): white[1], (48, 9): white[3], (49, 9): white[4],
+             (46, 9 + sway): white[1], (47, 8 + sway): white[2], (48, 8): white[3], (45, 10 + sway): white[0], (46, 10 + sway): white[1]}
+    p.free({(20 + (50 - x), y + 9): c_ for (x, y), c_ in plume.items()})  # the plume on the poll, nodding back
+    fx, fy = T(23, 30)
+    flag(p, f % 8, x0=fx, y0=fy, top=9, back=1)
+    return p.a
+
+
+def barding_w(f=0):
+    p = Pony(west=True)
+    steel = ramp((40, 46, 66), (126, 138, 164), (236, 242, 250))
+    blue = ramp((12, 22, 70), (40, 72, 170), (110, 150, 236))
+    dark = steel[0]
+    plates = np.zeros((64, 64), bool)
+    m = p.cloth(TP([(21, 30), (32, 32), (33, 46), (22, 46)]), blue)
+    p.edge(m, GOLD[3], "b")
+    for x, y in ((25, 37), (29, 38)):
+        cx, cy = T(x, y)
+        p.dot(cx, cy, GOLD[4], True); p.dot(cx, cy + 1, GOLD[3], True); p.dot(cx, cy + 2, GOLD[2], True); p.dot(cx - 1, cy + 2, GOLD[2], True); p.dot(cx + 1, cy + 2, GOLD[2], True)
+    m = p.cloth(TP([(5, 36), (13, 30), (21, 30), (22, 46), (8, 47)]) + [(61, 38)], steel)   # crupper plate over the quarters
+    plates |= m
+    p.edge(m, GOLD[2], "b"); p.edge(m, dark, "l")
+    p.line([T(10, 33), T(12, 46)], dark); p.line([T(16, 31), T(17, 46)], dark)
+    p.line([T(7, 41), T(21, 40)], dark)
+    for x, y in ((8, 39), (14, 37), (19, 35), (9, 44), (14, 44), (19, 43)):
+        p.dot(*T(x, y), steel[4], True)
+    m = p.cloth([(34, 38), (22, 37), (20, 49), (33, 49)], steel, lift=2)  # peytral on the chest
+    plates |= m
+    p.edge(m, dark, "r"); p.edge(m, GOLD[2], "b")
+    p.line([(33, 43), (21, 43)], dark)
+    for x, y in ((30, 40), (27, 40), (24, 40), (30, 46), (27, 46), (24, 46)):
+        p.dot(x, y, steel[4], True)
+    for x, y in ((27, 43), (26, 43), (27, 44), (26, 44)):
+        p.dot(x, y, blue[3], True)
+    p.dot(28, 43, GOLD[3], True); p.dot(25, 44, GOLD[3], True); p.dot(27, 42, GOLD[4], True); p.dot(26, 45, GOLD[2], True)
+    m = p.cloth([(21, 30), (27, 28), (34, 35), (33, 38), (23, 38)], steel, lift=2)   # neck plates, under the mane
+    plates |= m
+    p.edge(m, dark, "rb")
+    p.line([(22, 33), (32, 36)], dark)
+    for x, y in ((24, 32), (28, 34), (25, 36)):
+        p.dot(x, y, GOLD[3], True)
+    m = p.cloth([(17, 27), (11, 28), (3, 32), (4, 34), (10, 30), (17, 30)], steel, lift=2)   # the face plate
+    plates |= m
+    p.edge(m, dark, "b")
+    p.a[30:33, 9:13] = p.base[30:33, 9:13]                               # the eye shows in its cut-out
+    for x, y in ((15, 28), (7, 31)):
+        p.dot(x, y, GOLD[3], True)
+    p.free({(12, 26): steel[4], (11, 25): steel[4], (10, 24): steel[3]})   # a short spike on the brow
+    f %= 8
+    if f < 5:
+        gx = 62 - f * 11
+        for y, x in zip(*np.nonzero(plates & p.body)):
+            d = (x - (y - 30) * 0.6) - gx
+            cur = tuple(int(v) for v in p.a[y, x])
+            if cur in steel and -2 <= d <= 1:
+                p.a[y, x] = steel[min(steel.index(cur) + (2 if -1 <= d <= 0 else 1), len(steel) - 1)]
+    return p.a
+
+
+def festival_w(f=0):
+    p = Pony(west=True)
+    green = ramp((10, 60, 34), (40, 132, 70), (130, 210, 130))
+    red = ramp((90, 10, 16), (200, 36, 40), (255, 130, 110))
+    white = ramp((150, 150, 176), (226, 228, 240), (255, 255, 255))
+    wire = c("123a22")
+    m = p.cloth(TP([(14, 30), (31, 32), (32, 45), (27, 47), (15, 45)]), red)
+    p.edge(m, white[3], "b")
+    for y, x in zip(*np.nonzero(m)):
+        if m[y + 1, x] and not m[y + 2, x]:
+            p.a[y, x] = white[2]
+    p.cloth([(36, 40), (22, 44), (22, 46), (36, 42)], green)             # a green collar with a gold bell
+    p.dot(28, 45, GOLD[4], True); p.dot(28, 46, GOLD[3], True); p.dot(27, 46, GOLD[2], True)
+    p.line([(6, 32), (6, 35)], red[2])                                   # a red noseband, clear of the eye
+    hat = {}
+    for y, (x0, x1) in {15: (41, 45), 14: (40, 45), 13: (39, 44), 12: (38, 43), 11: (37, 41), 10: (36, 39)}.items():
+        for x in range(x0, x1 + 1):
+            hat[(x, y)] = red[4] if x == x0 else red[3] if x < x0 + 3 else red[2] if x < x1 else red[1]
+    for x in range(42, 46):
+        hat[(x, 16)] = white[4]
+    for x in range(41, 46):
+        hat[(x, 17)] = white[3] if x > 41 else white[2]
+    hat[(41, 16)] = white[3]
+    bob = (0, 0, 1, 1, 1, 0, 0, 0)[f % 8]
+    hat[(35, 11 + bob)] = red[2]; hat[(35, 10 + bob)] = red[3]
+    for dx, dy, t in ((0, 0, 4), (1, 0, 4), (2, 0, 3), (0, 1, 4), (1, 1, 3), (2, 1, 2), (0, 2, 3), (1, 2, 2), (2, 2, 2)):
+        hat[(32 + dx, 11 + bob + dy)] = white[t]
+    p.free({(19 + (45 - x), y + 8): c_ for (x, y), c_ in hat.items()})    # the santa hat behind the ear, flopping back
+
+    def swag(x0, y0, x1, y1, sag):
+        n = max(abs(x1 - x0), 1)
+        return [(round(x0 + (x1 - x0) * k / n), round(y0 + (y1 - y0) * k / n + sag * 4 * (k / n) * (1 - k / n))) for k in range(n + 1)]
+
+    a_, b_, c2, d_ = T(34, 32), T(24, 32), T(14, 32), T(7, 43)
+    runs = [swag(21, 28, 33, 35, 0), swag(*a_, *b_, 3), swag(*b_, *c2, 3), swag(c2[0] + 1, c2[1], d_[0], d_[1], 0),
+            swag(*T(31, 40), *T(23, 40), 3), swag(*T(23, 40), *T(15, 40), 3)]
+    i = 0
+    for pts in runs:
+        for x, y in pts:
+            if p.body[y, x]:
+                p.a[y, x] = wire
+        for x, y in pts[1::3]:
+            if p.a[y, x, 3] > 0:
+                bulb(p, x, y, i, f)
+            i += 1
+    p.free({(60, 42): red[2], (61, 43): red[3], (60, 43): white[3], (61, 44): white[4], (62, 45): red[3], (60, 45): white[3], (61, 46): red[2]})
+    p.a[30:33, 9:13] = p.base[30:33, 9:13]                               # the pony's own eye
+    return p.a
+
+
+WEST = {"parade": parade_w, "barding": barding_w, "festival": festival_w}
+
+
 SETS = {"parade": ("Parade tack, the flag flying", parade, 110), "barding": ("War barding, a glint now and then", barding, 110),
         "festival": ("Midwinter lights", festival, 160)}
 
-def walk_east(cut=48):
-    """The three tack sets on the WALKING pony, facing east, by the locked walk (art/workbench/lockwalk.py): everything
-    from the belly line up (the pony's head, neck and body with its tack and the tack's own motion) is the standing
-    picture moved as one piece; only the legs come from the pony's approved walk frames. The belly line is taken at
-    row 48, just under the lowest hem of any of the three."""
-    sys.path.insert(0, str(ROOT / "art" / "workbench"))
-    import lockwalk as LW
-    import motion as M
-    pony = ROOT / "art" / "output" / "fell_pony_c" / "frames"
-    out = []
-    for key, n in (("parade", 8), ("festival", 8), ("barding", 6)):
-        d = M.OUT / f"tack_{key}"
-        frames, moves = [], []
-        for k in range(8):
-            stand = np.array(Image.open(d / ("f_05.png" if key == "barding" else f"f_{k % n:02d}.png")).convert("RGBA"))   # the barding's glint rests while it walks
-            step = np.array(Image.open(pony / f"E_{k + 1}.png").convert("RGBA"))
-            bare = np.array(Image.open(BARE).convert("RGBA"))
-            dx, dy = LW.H.match(bare, step, LW.body_box(bare, 46))      # where the pony's body is in this step, read from the bare pony
-            o = step.copy()
-            o[:max(0, cut + dy + 1)] = 0
-            up = stand.copy()
-            up[cut + 1:] = 0
-            ys, xs = np.nonzero(up[..., 3])
-            ok = (ys + dy >= 0) & (ys + dy < 64) & (xs + dx >= 0) & (xs + dx < 64)
-            o[ys[ok] + dy, xs[ok] + dx] = up[ys[ok], xs[ok]]
-            frames.append(o)
-            moves.append((int(dx), int(dy)))
-        (d / "walk_E").mkdir(exist_ok=True)
-        for i, a in enumerate(frames):
-            Image.fromarray(a).save(d / "walk_E" / f"f_{i:02d}.png")
-        M.film(frames, d / "film_walk.png", 100, title=f"Fell Pony tack, walking east: {key}")
-        M.strip(frames, d / "sheet_walk.png", title=f"Fell Pony tack, walking east: {key}")
-        print(key, "walking east: the locked picture rides by", moves)
-        out.append(d)
+PONY = ROOT / "art" / "output" / "fell_pony_c" / "frames"
+CUT = {"E": 48, "W": 50}                                       # the belly line, just under the lowest hem
+
+
+def _png(path):
+    return np.array(Image.open(path).convert("RGBA"))
+
+
+def _fix(v, pic, tacked):
+    """South and north are east and west turned about the diagonal, but the approved pony's south and north carry a
+    few hand-set pixels of their own: keep those wherever the tack has not painted. pic is in the side-view's lay."""
+    side = "E" if v == "S" else "W"
+    own, turned = _png(PONY / f"{v}_0.png").transpose(1, 0, 2), _png(PONY / f"{side}_0.png")
+    diff = (own != turned).any(-1) & ~tacked
+    out = pic.copy()
+    out[diff] = own[diff]
     return out
 
 
+def stand(key, v, f):
+    """One standing frame of a tack set in any direction (frame f of its loop)."""
+    side = "E" if v in "ES" else "W"
+    REINS[0] = v == "E"
+    pic = (SETS[key][1] if side == "E" else WEST[key])(f)
+    REINS[0] = True
+    if v in "EW":
+        return pic
+    bare = _png(BARE if side == "E" else BARE_W)
+    return np.ascontiguousarray(_fix(v, pic, (pic != bare).any(-1)).transpose(1, 0, 2))
+
+
+def loop_frames(key):
+    return list(range(8)) if key != "barding" else [0, 1, 2, 3, 4, 7]
+
+
+def walk_frame(key, v, k, f):
+    """Walk frame k (1 to 8) of a tack set in direction v, by the locked walk: everything from the belly line up is the
+    standing picture (frame f of the tack's own loop) moved as one piece by whole pixels; only the legs come from the
+    pony's approved walk frame. South and north are built in the side view's lay and turned."""
+    import lockwalk as LW
+    side = "E" if v in "ES" else "W"
+    turn = v in "SN"
+    cut = CUT[side]
+    bare = _png(BARE if side == "E" else BARE_W)
+    up = stand(key, v, f)
+    step = _png(PONY / f"{v}_{k}.png")
+    if turn:
+        up, step = up.transpose(1, 0, 2), step.transpose(1, 0, 2)
+        bare = _fix(v, bare, np.zeros((64, 64), bool))
+    dx, dy = LW.H.match(bare, step, LW.body_box(bare, cut - 2))
+    o = step.copy()
+    o[:max(0, cut + dy + 1)] = 0
+    up = up.copy()
+    up[cut + 1:] = 0
+    ys, xs = np.nonzero(up[..., 3])
+    ok = (ys + dy >= 0) & (ys + dy < 64) & (xs + dx >= 0) & (xs + dx < 64)
+    o[ys[ok] + dy, xs[ok] + dx] = up[ys[ok], xs[ok]]
+    return np.ascontiguousarray(o.transpose(1, 0, 2) if turn else o), (int(dx), int(dy))
+
+
+def views():
+    """Every tack set in all four directions, standing and walking, with its own motion, plus the ghost check."""
+    sys.path.insert(0, str(ROOT / "art" / "workbench"))
+    import headsync as H
+    import motion as M
+    import types
+    good = True
+    for key in SETS:
+        d = M.OUT / f"tack_{key}"
+        lf = loop_frames(key)
+        rest = lf[-1] if key == "barding" else 0
+        for kind in ("stand", "walk"):
+            four = []
+            for i in range(len(lf) if kind == "stand" else 8):
+                row = np.zeros((64, 4 * 70, 4), np.uint8)
+                for j, v in enumerate("ESNW"):
+                    if kind == "stand":
+                        a = stand(key, v, lf[i])
+                    else:
+                        a, _ = walk_frame(key, v, i + 1, rest if key == "barding" else i)
+                    (d / v).mkdir(exist_ok=True)
+                    Image.fromarray(a).save(d / v / f"{kind}_{i:02d}.png")
+                    row[:, j * 70:j * 70 + 64] = a
+                four.append(row)
+            ms = ([110] * 5 + [4000] if key == "barding" else SETS[key][2]) if kind == "stand" else 100
+            M.film(four, d / f"film_four_{kind}.png", ms, z=3, title=f"Fell Pony tack, {SETS[key][0]}, {'standing' if kind == 'stand' else 'walking'}: east, south, north, west")
+            if kind == "walk":
+                M.strip(four, d / "sheet_four_walk.png", z=1, title=f"Fell Pony tack, {key}, walking: every frame")
+        frozen = types.SimpleNamespace(frames={v: [stand(key, v, rest)] + [walk_frame(key, v, k, rest)[0] for k in range(1, 9)] for v in "NESW"})
+        lines, ok = H.ghosts(frozen, {"E": CUT["E"], "S": CUT["E"], "W": CUT["W"], "N": CUT["W"]})   # with the tack's own motion held still,
+        print(key, *lines, sep="\n")                                                                # so only the lock is judged
+        good &= ok
+    return good
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] == ["walk"]:
-        walk_east()
-        sys.exit(0)
+    if sys.argv[1:] == ["views"]:
+        sys.exit(0 if views() else 1)
     import motion as M
     for key, (title, fn, ms) in SETS.items():
         if len(sys.argv) > 1 and key not in sys.argv[1:]:

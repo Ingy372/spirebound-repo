@@ -152,6 +152,39 @@ def emberstag_views():
     return d
 
 
+def emberstag_walk():
+    """The Emberstag walking in all four directions with its antlers alight. The walk is locked (art/CLAUDE.md): above
+    the belly line every frame is the standing picture, only the legs are drawn per step (a four-beat walk, built in
+    art/sketches/sh5_mounts.py). The ghost check is run on the frames before the fire is lit."""
+    import json, types
+    sys.path.insert(0, str(ROOT / "art" / "workbench"))
+    import headsync as H
+    src = ROOT / "art" / "shop" / "base" / "emberstag"
+    tips = json.loads((src / "tips.json").read_text())
+    cut = int((src / "cut.txt").read_text())
+    raw = {v: [np.array(Image.open(src / f"{v}_0.png").convert("RGBA"))] + [np.array(Image.open(src / "walk" / f"{v}_{k}.png").convert("RGBA")) for k in range(1, 9)] for v in "NESW"}
+    lines, ok = H.ghosts(types.SimpleNamespace(frames=raw), {v: cut for v in "NESW"})
+    print(*lines, sep="\n")
+    d = OUT / "emberstag"
+    four = []
+    for f in range(8):
+        row = np.zeros((64, 4 * 70, 4), np.uint8)
+        for i, v in enumerate("ESNW"):
+            a = raw[v][f + 1].copy()
+            if v == "E":
+                for x, y, s_ in TIPS:
+                    flame(a, x, y, f, s_, big=1 if s_ in (0, 1, 5) else 0)
+            else:
+                for s_, (x, y) in enumerate(tips[v]):
+                    flame(a, x, y - (1 if v == "W" else 0), f, s_, big=1 if s_ in (0, 4) else 0)
+            Image.fromarray(a).save(d / v / f"walk_{f:02d}.png")
+            row[:, i * 70:i * 70 + 64] = a
+        four.append(row)
+    film(four, d / "film_four_walk.png", 100, z=3, title="The Emberstag walking: east, south, north, west")
+    strip(four, d / "sheet_four_walk.png", z=1, title="The Emberstag walking: every frame")
+    return ok
+
+
 if __name__ == "__main__":
     for k in sys.argv[1:]:
         print(globals()[k]())

@@ -1,0 +1,17 @@
+{
+  "id": "sh5-tack-parade-views-walk",
+  "title": "Fell Pony tack, Parade tack: all four directions, standing and walking, with reins",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You approved this set facing east. Here it is from every side (east, south, north, west), standing and then walking. West is drawn on the pony's own west picture, not flipped; south and north are the side views turned on the diagonal, as the pony itself is built. In every walk the head, neck, body and tack are one locked picture and only the legs step; the ghost check passes in all four directions. New: reins from the bridle to the rider's hand point, facing east only for now (the other three get theirs when the rider's hand is set for those views). Entirely our own work. Good from every side?",
+  "recommend": "Yes. Weakest points: facing south and north anything that stands up from the back (flag, hat, plume) lies sideways with the pony; the reins facing east are one straight strap; and the hem rides stiffly because the body is locked.",
+  "old": [],
+  "new": [
+    "art/shop/out/tack_parade/film_four_stand.png"
+  ],
+  "pictures": [
+    "art/shop/out/tack_parade/film_four_walk.png",
+    "art/shop/out/tack_parade/sheet_four_walk.png"
+  ]
+}
