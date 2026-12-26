@@ -278,3 +278,8 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 - [x] Approved as one east picture each: Patrolman Teodric, the Iron Shade, the Drowned Warden with his anchor, the Deep Sentinel. Also the Keep Warden's walk, the Grey Foreman's views and walk, Duskfang without the box.
 - [ ] Ironpurse: "the ball and chain looks strange. he can have the strongbox secure on his back and maybe an axe or dagger instead to look tough." Rule: a weapon is something a player knows at a glance; a clever prop (a coin sack on a chain) reads as strange.
 - [ ] The Hornguard with shield, cloak and mace: "its to busy, i cant tell what im looking at." Rule: judge at game size first. One glance must say what he is: two main colours in large areas, one mark at most on a shield, the body and legs showing, a weapon held clear of the body.
+
+## 2026-12-26 (Ironpurse approved, the Hornguard sent back a third time)
+- Ironpurse with the strapped box and the axe: "approve pl4-ironpurse-axe-east".
+- The Hornguard, simple picture on the big base: "this is still weird and messy. i dont know what im looking at. i see the head, the body, a foot, and a shield. a disconnected arm thats maybe holding a mace? its messy."
+- What follows from it (the lead's reading, not Jay's words): before a figure goes to Jay, each part must be nameable at game size (head, two arms, two legs, shield, weapon in a hand), and a fresh helper who has never seen it is asked "what is this?". Scattered single pixels read as noise: a small figure is drawn in flat areas of two or three tones. The Hornguard became a human-sized garrison soldier, not a big figure.

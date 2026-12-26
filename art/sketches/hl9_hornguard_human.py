@@ -110,9 +110,89 @@ def guard():
     return a, w
 
 
+def flat(a, poly, ramp, tones, lit=(1, 1)):
+    """One part in two or three flat tones, lit from the upper left, with a dark line where it meets what is there."""
+    xs, ys = [q[0] for q in poly], [q[1] for q in poly]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    had = a[..., 3] > 0
+    ins = np.zeros((64, 64), bool)
+    for y in range(max(0, y0), min(64, y1 + 1)):
+        for x in range(max(0, x0), min(64, x1 + 1)):
+            if inside(poly, x + .5, y + .5):
+                ins[y, x] = True
+                t = (lit[0] * (x - x0) + lit[1] * (y - y0)) / max(1, lit[0] * (x1 - x0) + lit[1] * (y1 - y0))
+                a[y, x] = (*ramp[tones[min(len(tones) - 1, int(t * len(tones)))]], 255)
+    pd = np.pad(ins, 1)
+    near = pd[:-2, 1:-1] | pd[2:, 1:-1] | pd[1:-1, :-2] | pd[1:-1, 2:]
+    a[near & ~ins & had, :3] = LINE
+
+
+def guard2():
+    """The lead, 2026-12-26: helm, size and shield stay; the body behind the shield was noise and the mace sat by
+    his foot. So the body is drawn afresh in flat areas (one breastplate, one skirt, two legs with a gap, two
+    boots), the weapon arm is one bronze shape in front of the chest with the mace upright from its fist at helm
+    height, and the helm has a dark eye-slit pointing east."""
+    a, w = guard()
+    keep = np.zeros((64, 64), bool)
+    for y in range(64):
+        for x in range(64):
+            keep[y, x] = (y <= 41 and x <= 47 and x + y <= 86) or inside(SHIELD, x + .5, y + .5)
+    pd = np.pad(keep, 1)
+    keep |= (pd[:-2, 1:-1] | pd[2:, 1:-1] | pd[1:-1, :-2] | pd[1:-1, 2:]) & (np.arange(64)[:, None] <= 41)
+    a[~keep] = 0                                                           # the speckled body and the low mace: gone
+    for y in range(41, 64):
+        for x in range(29, 47):
+            if not inside(SHIELD, x + .5, y + .5):
+                a[y, x] = 0
+    for y in range(32, 40):                                                # the helm's face plate, plain bronze, on the east side
+        for x in range(41, 48):
+            if a[y, x, 3] and x + y <= 85 and x + y >= 74:
+                a[y, x, :3] = BRONZE[5 if y < 35 else 4]
+    a[35, 43:48] = (20, 10, 8, 255)                                        # a dark eye-slit, pointing east
+    a[36, 45:48] = (20, 10, 8, 255)
+    a[35, 46] = (255, 220, 130, 255)
+    flat(a, [(52, 53), (58, 52), (60, 58), (55, 60)], OXRED, (3, 2, 1))    # the far leg
+    flat(a, [(55, 59), (61, 57), (63, 61), (56, 63)], BRONZE, (2, 1, 0))   # its boot
+    flat(a, [(44, 55), (50, 54), (51, 60), (45, 61)], OXRED, (4, 3, 2))    # the near leg, a dark gap between the two
+    flat(a, [(43, 60), (52, 60), (53, 64), (43, 64)], BRONZE, (2, 1, 0))   # its boot
+    flat(a, [(43, 49), (58, 47), (60, 53), (44, 56)], OXRED, (4, 3, 2))    # one ox-red skirt
+    flat(a, [(45, 38), (54, 36), (58, 41), (58, 48), (46, 50), (43, 44)], BRONZE, (6, 5, 3))   # one breastplate
+    for x in range(45, 58):                                                # its belt
+        if a[49, x, 3]:
+            a[49, x, :3] = BRONZE[1]
+    flat(a, [(52, 38), (56, 37), (59, 42), (58, 46), (54, 46), (52, 42)], BRONZE, (6, 4, 2))   # the weapon arm: shoulder and elbow
+    flat(a, [(56, 41), (61, 39), (63, 42), (58, 45)], BRONZE, (5, 3))      # the forearm, forward
+    a[39:42, 60:63] = (*BRONZE[6], 255)                                    # the fist
+    a[41, 60:63, :3] = BRONZE[3]
+    for y in range(31, 39):                                                # the haft, upright from the fist
+        a[y, 61] = (*BRONZE[4], 255)
+        a[y, 60] = (*BRONZE[2], 255)
+    for y in range(24, 33):                                                # the mace's head, at helm height
+        for x in range(56, 64):
+            dd = ((x - 60.0) ** 2 + (y - 28.0) ** 2) ** 0.5
+            if dd <= 3.3:
+                a[y, x] = (*tone(IRON, 0.95 - dd / 6 - ((x - 60.0) + (y - 28.0)) / 10, 1, 5), 255)
+    for y in range(64):                                                    # the shield again, on top, with its dark edge
+        for x in range(64):
+            if inside(SHIELD, x + .5, y + .5):
+                continue
+            if a[y, x, 3] and any(inside(SHIELD, x + .5 + i, y + .5 + j) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                a[y, x, :3] = LINE
+    a[38:42, 59:63] = (232, 184, 142, 255)                                 # a bare fist round the haft, so the grip shows
+    a[41, 59:63, :3] = (176, 122, 92)
+    a[38:42, 58, :3] = LINE
+    a[34:37, 42:48] = (20, 10, 8, 255)                                     # the eye-slit again, on top of everything
+    a[35, 46] = (255, 220, 130, 255)
+    op = a[..., 3] > 0
+    pd = np.pad(op, 1)
+    near = pd[:-2, 1:-1] | pd[2:, 1:-1] | pd[1:-1, :-2] | pd[1:-1, 2:]
+    a[near & ~op] = (*LINE, 255)
+    return a, w
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    f, w = guard()
+    f, w = guard2()
     Image.fromarray(f).save(OUT / "E_0.png")
     im = Image.new("RGBA", (720, 450), (50, 50, 54, 255))
     d = ImageDraw.Draw(im)
