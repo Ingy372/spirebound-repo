@@ -324,7 +324,7 @@ h3{font-size:1rem;margin:18px 4px 8px;color:var(--dim);font-weight:600}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:640px){.pair{grid-template-columns:1fr}}
 figure{margin:0;background:#8a8a8a;border-radius:8px;overflow:hidden}
-figure img{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:zoom-in}
+figure img{display:block;margin:auto;max-width:100%;height:auto;cursor:zoom-in}
 figcaption{background:#2a2e38;color:var(--dim);font-size:.8rem;padding:4px 8px}
 .missing{padding:28px 10px;text-align:center;color:#222;font-size:.85rem;word-break:break-all}
 details{margin-top:6px}summary{cursor:pointer;color:var(--dim);font-size:.9rem}
@@ -340,6 +340,14 @@ code{background:#11131a;padding:1px 5px;border-radius:4px;font-size:.88em}
 
 JS = """
 (function(){
+ // (Jay, 2026-12-25: "some of the gif's are very low quality") a picture is shown at its own size or a whole number of
+ // times bigger, counted in the screen's own pixels: stretched to fit, its pixels came out uneven and the names in the
+ // films could not be read. One too wide for the page is shrunk smoothly; a click still shows it bigger.
+ function fit(i){var n=i.naturalWidth,d=window.devicePixelRatio||1,a=i.parentNode.clientWidth;if(!n||!a)return;
+  var k=Math.floor(a*d/n);i.style.imageRendering=k>=1?'pixelated':'auto';i.style.width=k>=1?(n*k/d)+'px':'100%';}
+ function all(){document.querySelectorAll('figure img').forEach(fit);}
+ document.addEventListener('load',function(e){if(e.target.tagName==='IMG'&&e.target.closest('figure'))fit(e.target);},true);
+ document.addEventListener('toggle',all,true);window.addEventListener('resize',all);window.addEventListener('load',all);
  var z=document.getElementById('zoom'),zi=z.querySelector('img'),bar=document.getElementById('zoombar'),scale=1;
  function show(src){zi.src=src;scale=1;zi.style.width='';z.className='on fit';bar.className='on';}
  function hide(){z.className='';bar.className='';zi.src='';}
