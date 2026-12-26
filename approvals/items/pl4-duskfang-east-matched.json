@@ -3,12 +3,16 @@
   "title": "Duskfang, east view only, rebuilt on the build of Tibia's war wolf",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "East only, beside Tibia's war wolf at game size and enlarged. The body, back line, low head, ear, eyes, muzzle, tail and where each leg leaves the body and lands were measured on the war wolf and matched. Ours differs on purpose in the dusk-blue coat, the raised hackles and the moon mark. Where it still departs: the rump is squarer, the muzzle a little heavier, the legs are plain pale with no fur streaks, and the coat is in bands where the war wolf's is streaked. Approve the build, or say which part is still off. No south view is drawn until this is approved; it will be this view turned, as Tibia does it.",
   "recommend": "Approve the build if the stance and head now read as the war wolf's; the coat detail can be tightened after.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/pl4/duskfang/duskfang_east_beside_war_wolf.png"
-  ]
+  ],
+  "answer": {
+    "words": "no, the feet are to round, the body is a weird shape, the head is getting better but it still is off. the tail looks like another leg",
+    "date": "2026-12-25"
+  }
 }

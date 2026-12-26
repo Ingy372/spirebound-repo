@@ -3,7 +3,7 @@
   "title": "The walk you liked, on the other three class looks",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "The Arcanist man, Mystic man and Vanguard woman still have the old walk, where the robes split open like trousers. New on the right: the same walk as the looks you have already seen, with the gentler arm swing. Standing pictures are unchanged. Approve?",
   "recommend": "Approve. Weakest: the arm still swings wider than it does today, and in two steps facing west a pixel or two of background shows beside the Vanguard's head. Judged from loops, not in the game. The addons and riding poses are matched after your yes, before anything is installed.",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/oa2/three_walks_1x.gif",
     ".local/review/oa2/three_walks_2x.gif"
-  ]
+  ],
+  "answer": {
+    "words": "the walk is approved for all but vanguard. the sword is point the wrong direction for the east walk. correct me if im wrong please, but shouldnt it be in front of him to match the other views?",
+    "date": "2026-12-25"
+  }
 }

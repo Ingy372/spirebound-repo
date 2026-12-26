@@ -3,7 +3,7 @@
   "title": "Sunscale walking",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "The four standing views are the ones you approved, unchanged. New: the walk. The wings lift and settle a beat behind the body and the tail's tip swings. Approve it for the game?",
   "recommend": "Approve. Weakest: it walks more calmly than Tibia's wyvern, whose whole body heaves; ours keeps its back fairly level.",
   "old": [],
@@ -13,5 +13,9 @@
   "pictures": [
     ".local/review/hl9/walk/page/sunscale/walk_1x.gif",
     ".local/review/hl9/walk/page/sunscale/walk_2x.gif"
-  ]
+  ],
+  "answer": {
+    "words": "approve hl9-sunscale-walk",
+    "date": "2026-12-25"
+  }
 }

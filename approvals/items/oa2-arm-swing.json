@@ -3,7 +3,7 @@
   "title": "The gentler arm swing on the Arcanist and Mystic",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "You asked for the arm swing on these two to be toned down a little. It was cut by about a third and has been in the game since 7 December, but nobody showed you the two side by side. Is it right now?",
   "recommend": "Yes: the hand reaches less far and the timing is the same.",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/oa2/arm_swing_1x.gif",
     ".local/review/oa2/arm_swing_2x.gif"
-  ]
+  ],
+  "answer": {
+    "words": "approve oa2-arm-swing",
+    "date": "2026-12-25"
+  }
 }

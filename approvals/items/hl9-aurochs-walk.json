@@ -3,7 +3,7 @@
   "title": "The Crowned Aurochs walking (Floor 2's boss)",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "The four standing views are the ones you approved, unchanged. New: the walk. Each leg steps in turn, the head nods and the tail sways. Approve it for the game?",
   "recommend": "Approve. Weakest: the legs are short and dark under the shag, so the far front leg only shows as a hoof under the chin.",
   "old": [],
@@ -13,5 +13,9 @@
   "pictures": [
     ".local/review/hl9/walk/page/crowned_aurochs/walk_1x.gif",
     ".local/review/hl9/walk/page/crowned_aurochs/walk_2x.gif"
-  ]
+  ],
+  "answer": {
+    "words": "approve hl9-aurochs-walk",
+    "date": "2026-12-25"
+  }
 }
