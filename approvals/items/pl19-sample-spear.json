@@ -1,0 +1,16 @@
+{
+  "id": "pl19-sample-spear",
+  "title": "What the thrown spear looks like (Trailwarden Spear): a sample, east only",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, facing east only; no other direction is drawn until you say yes. A character shoots a rat every two seconds, as a normal attack does: today's shot on the left, the new one on the right, then the new one in slow motion, then six stills. Drawn the size and shading of Tibia's own missiles. The weapon itself is not wired to it yet; a test command fires it. Not in the game. The spear flies straight: a long shaft with a green wrap and a pale leaf blade, and it lands in a kick of dust along the ground. Is this right for the spear?",
+  "recommend": "Weakest point: the dust puffs are rounder and softer than the rest and hide the rat for a moment.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/f1_samples/1 What the thrown spear looks like - today and new.webp",
+    ".local/review/f1_samples/2 What the thrown spear looks like - new, slow.webp",
+    ".local/review/f1_samples/3 What the thrown spear looks like - stills.png"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "pl19-sample-bow",
+  "title": "What the bow shoots (Trailwarden Bow): a sample, east only",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, facing east only; no other direction is drawn until you say yes. A character shoots a rat every two seconds, as a normal attack does: today's shot on the left, the new one on the right, then the new one in slow motion, then six stills. Drawn the size and shading of Tibia's own missiles. The weapon itself is not wired to it yet; a test command fires it. Not in the game. The bow shoots a pale arrow with a broad steel head and green fletching; it lands with the game's ordinary hit, as arrows do today. Is this right for the bow?",
+  "recommend": "Weakest point: it is close to Tibia's own arrow by design; the green fletching and broader head are what set it apart, and they are small.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/f1_samples/1 What the bow shoots - today and new.webp",
+    ".local/review/f1_samples/2 What the bow shoots - new, slow.webp",
+    ".local/review/f1_samples/3 What the bow shoots - stills.png"
+  ]
+}

@@ -484,6 +484,38 @@ function pilot.onSay(player, words, param)
 		end
 		play(math.max(1, math.floor(secs * 1000 / ms)))
 		player:sendTextMessage(MESSAGE_STATUS, "pilot: fx " .. id .. " on " .. n .. " tiles")
+	elseif cmd == "strike" then -- (weapon strike films, PL19) "/pilot strike missile hit [times] [monster]": a monster stands four
+		-- tiles east and does not walk; you face it and that missile flies to it every two seconds (a normal attack's
+		-- pace), with that hit effect where it lands. Shows a weapon's strike before any weapon is wired to it.
+		local mis, hit, times, name = rest:match("(%d+)%s+(%d+)%s*(%d*)%s*(.*)")
+		mis, hit, times = tonumber(mis), tonumber(hit), tonumber(times) or 3
+		if not mis then
+			player:sendTextMessage(MESSAGE_STATUS, "pilot: strike missile hit [times] [monster]")
+			return true
+		end
+		local here = player:getPosition()
+		local there = Position(here.x + 4, here.y, here.z)
+		local m = Tile(there) and Tile(there):getTopCreature() -- the one an earlier "/pilot strike 0 0 0" stood there stays
+		m = not m and Game.createMonster(name ~= "" and name or "Field Rat", there, false, true)
+		if m then
+			m:setMaxHealth(200000)
+			m:addHealth(200000)
+			m:changeSpeed(-m:getSpeed())
+		end
+		player:setDirection(DIRECTION_EAST)
+		local function shoot(left)
+			here:sendDistanceEffect(there, mis)
+			if hit > 0 then
+				there:sendMagicEffect(hit)
+			end
+			if left > 1 then
+				addEvent(shoot, 2000, left - 1)
+			end
+		end
+		if times > 0 then -- times 0: only the standing monster, for filming a spell's flight
+			addEvent(shoot, 600, times)
+		end
+		player:sendTextMessage(MESSAGE_STATUS, "pilot: strike " .. mis .. " " .. hit)
 	elseif cmd == "hp" then
 		-- (PvP tests) set your health, to test what saves you from a killing blow
 		local n = tonumber(rest:match("(%d+)")) or player:getMaxHealth()

@@ -1,0 +1,16 @@
+{
+  "id": "pl19-sample-wand",
+  "title": "What the wand shoots (Wand of Hearth Sparks): a sample, east only",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, facing east only; no other direction is drawn until you say yes. A character shoots a rat every two seconds, as a normal attack does: today's shot on the left, the new one on the right, then the new one in slow motion, then six stills. Drawn the size and shading of Tibia's own missiles. The weapon itself is not wired to it yet; a test command fires it. Not in the game. The wand throws a small hearth ember with three sparks tumbling behind it, and it lands in a small orange pop with gold sparks. Is this right for the wand?",
+  "recommend": "Weakest point: the three trailing sparks are tiny dots at game size. The pop on landing is a plain star.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/f1_samples/1 What the wand shoots - today and new.webp",
+    ".local/review/f1_samples/2 What the wand shoots - new, slow.webp",
+    ".local/review/f1_samples/3 What the wand shoots - stills.png"
+  ]
+}

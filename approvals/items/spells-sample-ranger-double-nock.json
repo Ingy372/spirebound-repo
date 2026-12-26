@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-ranger-double-nock",
+  "title": "Ranger sample: Double Nock",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2 so you can judge the hand before the rest of the class is drawn. The real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game. Two arrows (the bow's new arrow) fly one after the other, and two arrows stand side by side in the target and shiver, with feathers knocked loose, in place of the shared grey splat. The white puff you still see at the end is the game's own mark for a blocked weapon hit, not the spell. Is this the right direction for the Ranger?",
+  "recommend": "Weakest point: the two standing arrows are thin and cover the monster's name for a moment; the shiver is only a pixel or two.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/f1_samples/1 Double Nock (Ranger 7) - today and new.webp",
+    ".local/review/f1_samples/2 Double Nock (Ranger 7) - new, slow.webp",
+    ".local/review/f1_samples/3 Double Nock (Ranger 7) - stills.png"
+  ]
+}

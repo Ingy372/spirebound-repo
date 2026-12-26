@@ -1,0 +1,16 @@
+{
+  "id": "pl19-sample-rod",
+  "title": "What the rod shoots (Reedroot Rod): a sample, east only",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, facing east only; no other direction is drawn until you say yes. A character shoots a rat every two seconds, as a normal attack does: today's shot on the left, the new one on the right, then the new one in slow motion, then six stills. Drawn the size and shading of Tibia's own missiles. The weapon itself is not wired to it yet; a test command fires it. Not in the game. The rod throws a cut green reed with its root hairs trailing, and it lands in a splash of green drops and two root threads. Is this right for the rod?",
+  "recommend": "Weakest point: the reed is a plain green stick with a joint; the root hairs at its tail are small. The splash is modest.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/f1_samples/1 What the rod shoots - today and new.webp",
+    ".local/review/f1_samples/2 What the rod shoots - new, slow.webp",
+    ".local/review/f1_samples/3 What the rod shoots - stills.png"
+  ]
+}

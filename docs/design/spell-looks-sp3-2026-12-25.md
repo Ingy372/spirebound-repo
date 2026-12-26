@@ -93,3 +93,20 @@ Jay: Bloomburst "its still to simple ... give a quick area of green flowers foll
 | Worldroot | `root_clasp` on each person healed, one tile; no cast look, nothing on empty tiles |
 | Winter's Breath | One storm drawn 192 x 192 and cut into nine effects (`winter_storm_00` to `_22`) shown on the tiles (-2, 0, 2) x (-2, 0, 2) round the caster; no per-tile look |
 | Rejuvenate | The same moths, kept below the name |
+
+## Floor 1 samples (2026-12-25, Fable): the weapon strikes and one spell for each other class
+
+Jay: "knock out all of the remaining artwork for floor 1. remember, samples. once the sample is approved then we will draw all facing and everything else needed." Drawn in `art/effects/hand/layin/fable_f1.py`; staging pack only (effects 534 to 541, missiles 107 to 111 and 113); one approvals item each.
+
+| Sample | Missile (east only finished) | Hit |
+|---|---|---|
+| Wand of Hearth Sparks | `hearth_sparks` 107 | `hearth_pop` |
+| Reedroot Rod | `reed_dart` 108 | `reed_splash` |
+| Trailwarden Bow | `warden_arrow` 109 | the ordinary hit |
+| Trailwarden Crossbow | `warden_bolt` 110 | `bolt_punch` |
+| Trailwarden Spear | `warden_spear` 111 | `spear_dust` |
+| Rending Blow (Vanguard) | none | `rending_saw` (no steel arc, no stock blood) |
+| Double Nock (Ranger) | `warden_arrow`, once per hit | `twin_thunk`, once |
+| Sundering Bolt (Arcanist) | `sunder_bolt` 113 | `sunder_gather` on the caster, `sunder_break` on the target |
+
+The missiles are the size of Tibia's own (his note on the first roughs: "all of this looks like its from a totall different game"). The north-east picture of each is the east one turned by the script, only so the tool has it; every other direction waits for his yes. No weapon is wired: the films use the test command `/pilot strike missile hit [times] [monster]` (a monster stands four tiles east and does not walk; the missile flies to it every two seconds).

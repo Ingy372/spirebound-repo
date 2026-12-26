@@ -329,9 +329,15 @@ FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("leafwings", 100), ("winter_
          ("winter_gale_b", 90), ("elder_tree", 110), ("elder_crown", 110), ("gold_leaves", 100), ("root_surge", 90),
          # round 2 (after his notes on the first four): 520 and up
          ("green_bloom", 80), ("red_burst_a", 80), ("red_burst_b", 80), ("red_burst_c", 80), ("root_clasp", 80)] + [
-         (f"winter_storm_{r}{q}", 90) for r in range(3) for q in range(3)]
+         (f"winter_storm_{r}{q}", 90) for r in range(3) for q in range(3)] + [
+         # Floor 1 samples (weapon hits, and one spell each for Vanguard, Ranger, Arcanist): 534 and up
+         ("hearth_pop", 70), ("reed_splash", 70), ("bolt_punch", 70), ("spear_dust", 80), ("rending_saw", 70), ("twin_thunk", 80),
+         ("sunder_break", 80), ("sunder_gather", 70)]
 NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
-                ("thorn_dart", 106)]                       # staged as nine pictures; art/effects/pack_missiles.py packs them
+                ("thorn_dart", 106),
+                # Fable's Floor 1 samples, east only finished (staging only until Jay's yes)
+                ("hearth_sparks", 107), ("reed_dart", 108), ("warden_arrow", 109), ("warden_bolt", 110), ("warden_spear", 111),
+                ("sunder_bolt", 113)]                       # staged as nine pictures; art/effects/pack_missiles.py packs them
 
 
 def _maker():
