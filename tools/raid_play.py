@@ -944,6 +944,29 @@ def group_selftest() -> bool:
     if rp.ready_up("in the self-check, one hurt for good"):
         bad("ready_up passed a member who stayed hurt")
     fakes[5].st["health"] = 100
+    # the climb: one member needs a second walk on every level and all still arrive; one who never gets up stops it
+    def climber(f, misses):
+        left = {}
+
+        def play(steps, label, limit=900):
+            if "labyrinth " in label:
+                left[label] = left.get(label, misses) - 1
+                if left[label] < 0:
+                    f.st["z"] -= 1
+                return f.st
+            return Fake.play(f, steps, label, limit)
+        return play
+    for misses, want in ((1, True), (99, False)):
+        for i, f in enumerate(fakes):
+            f.st.update(x=t2[0], y=t2[1], z=7)
+            f.play = climber(f, misses if i == 1 else 0)
+        rp.gather = lambda point, label: True
+        if rp.labyrinth() != want or {f.st["z"] for i, f in enumerate(fakes) if i != 1} != {4 if want else 6}:
+            bad(f"the climb with a member missing {misses} walks: levels {[f.st['z'] for f in fakes]}, want {want}")
+    del rp.gather
+    for f in fakes:
+        del f.play
+        f.st.update(x=t2[0], y=t2[1], z=t2[2])
     fakes[3].st["shield"] = 0
     rp.ready = False
     rp.m["vanguard"].st["around"] = []

@@ -70,6 +70,7 @@ PARTIED = {3, 4, 5, 6, 7, 8, 9, 10}         # the client's party shields (gameli
 SHARED_ON = {5, 6, 7, 8}                    # shared experience on (7 and 8: on, but blinking while a member lags)
 
 
+CLIMB_TRIES = 4          # walks a member gets to the way up on each labyrinth level before the climb is given up
 REST_ROUNDS = 9          # ten-second rests a hurt party waits, twice over, before it counts as not ready (3 minutes)
 
 
@@ -348,10 +349,20 @@ class Party:
                 steps[-1]["arrive_within"] = 40     # the last teleport sets you down at the hall, 19 tiles off (run 4)
                 t.play(steps, f"party: labyrinth {point}")
             before = self.snapshot()
-            self.together(fn, point)
+            # (lead, 2026-12-25: a Vanguard and a Ranger ran out of walking time on the first level, the other six climbed on
+            # and met the Aurochs without them) whoever is still on this level walks again, and nobody climbs the next
+            # level until all are up
+            for _ in range(CLIMB_TRIES):
+                self.together(fn, point)
+                behind = [t.tag for t in self.members() if not t.st or t.st.get("z") != tp[2] - 1]
+                if not behind:
+                    break
             after = self.snapshot()
             self.note("labyrinth", step=point, z={k: (v["pos"] or (0, 0, 0))[2] for k, v in after.items()},
                       deaths={k: after[k]["died"] - before[k]["died"] for k in after})
+            if behind:
+                self.note("left_behind", step=point, who=behind)
+                return False
         return all(t.st and t.st.get("z") == 4 for t in self.members())
 
     MENTOR_GAP = 1.5     # FB10: above 1.5x the party's lowest level a member earns nothing while Mentor mode is on
@@ -625,7 +636,7 @@ def report(out: Path) -> list[str]:
         elif e["kind"] == "door":
             L.append(f"- At {e['boss']}'s door: " + (f"missing {e['missing']}; " if e["missing"] else "all there; ")
                      + f"tank health {e['tank_health']}.")
-        elif e["kind"] in ("not_formed", "not_ready", "no_hall", "trouble", "not_gathered"):
+        elif e["kind"] in ("left_behind", "not_formed", "not_ready", "no_hall", "trouble", "not_gathered"):
             L.append(f"- {e['kind']}: {json.dumps({k: v for k, v in e.items() if k not in ('t', 'kind')})}")
     return L
 
