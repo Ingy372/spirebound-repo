@@ -4,7 +4,7 @@
 -- Numbers: art/effects/hand/handfx.py FABLE (510 and up, in that order).
 do
 	local N = {}
-	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "spore_burst", "rending_tear", "recoil_blast", "snare_noose", "scatter_stick_a", "scatter_stick_b", "mark_ribbon", "cinder_heart", "cinder_burst", "tempest_bolt", "sap_draw", "spring_lap", "briar_a", "briar_b", "briar_c", "bark_plates", "needle_thorns_a", "needle_thorns_b", "vine_shoots", "mend_stitch", "fern_curl", "scatter_more", "scatter_most" }) do
+	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "spore_burst", "rending_tear", "recoil_blast", "snare_noose", "scatter_stick_a", "scatter_stick_b", "mark_ribbon", "cinder_heart", "cinder_burst", "tempest_bolt", "sap_draw", "spring_lap", "briar_a", "briar_b", "briar_c", "bark_plates", "needle_thorns_a", "needle_thorns_b", "vine_shoots", "mend_cross", "fern_curl", "scatter_more", "scatter_most" }) do
 		N[name] = 509 + i
 	end
 	local NONE = false
@@ -42,8 +42,8 @@ do
 		["Thornfield"] = { cast = NONE, effects = { N.needle_thorns_a, N.needle_thorns_b } },
 		-- Vinewall: bright green shoots and leaves burst out of the top and front of the game's own vine wall and are gone in a second
 		["Vinewall"] = { effect = N.vine_shoots },
-		-- Mass Mend (a buff, small): a needle of light draws three gold stitches across the chest
-		["Mass Mend"] = { effect = N.mend_stitch },
+		-- Mass Mend (a buff, small; second drawing): a bold green health cross pops up at the chest, lifts and breaks into sparks
+		["Mass Mend"] = { effect = N.mend_cross },
 		-- Verdant Surge (a buff, small): a fiddlehead uncurls into one fern frond beside the feet
 		["Verdant Surge"] = { cast = NONE, effect = N.fern_curl },
 	}

@@ -5,6 +5,8 @@
   Heart of Cinders  "let it build to the point it explodes and give it a bit more of a pop for the explosion."
   Eye of the Tempest "use tibias natural storm cloud for spells, make the lighting all match the same color from that
                     storm cloud"  (the cloud is the client's own effect, by number; only our lightning is drawn here)
+  Mass Mend         "it should at least do something health related. a big green health mark pops up or something
+                    along those lines."
   the rod's shot    "this can still be misread as an arrow. lets make it like a poison cloud or something that is not
                     arrow like."
 
@@ -354,6 +356,44 @@ def spore_burst():
     save("spore_burst", "where the Reedroot Rod's puff lands: a low green cloud swells, breaks into lumps and thins away (Fable)", GAS, F)
 
 
+# ------------------------------------------------------------------------------------------------ Mass Mend
+HEALTH = {"o": "0a3410", "d": "1c8a2c", "g": "34c844", "l": "90f070", "w": "f2ffd8", "y": "ffd848"}
+
+
+def mend_cross():
+    """Mass Mend, on each person healed (second drawing; Jay on the gold stitches: "it should at least do something
+    health related. a big green health mark pops up or something along those lines."). A bold green cross pops up at
+    the chest, swells past its size and settles, lifts a little and breaks into green sparks: half a second, one
+    tile, the face and the name never under it for more than a frame or two. Two gold glints are all that is left of
+    the stitches."""
+    F, x = [], 42
+    for i in range(6):
+        c, rng = C(), random.Random(3)
+        s = [.55, 1.18, 1, 1, .8, 0][i]                        # how big
+        y = [41, 39, 38, 35, 31, 27][i]                        # it lifts
+        if s:
+            a, w = 7.5 * s, 2.7 * s                            # half an arm's length, half its width
+            m = c.poly([(x - w, y - a), (x + w, y - a), (x + w, y - w), (x + a, y - w), (x + a, y + w), (x + w, y + w),
+                        (x + w, y + a), (x - w, y + a), (x - w, y + w), (x - a, y + w), (x - a, y - w), (x - w, y - w)])
+            c.lit(m, ["l", "g", "g", "g", "d"], "o", light=(-.6, -1))
+            if i in (1, 2, 3):                                 # the pale core, a cross inside the cross
+                c.flat((c.poly([(x - 1, y - a + 2), (x + 1, y - a + 2), (x + 1, y + a - 2), (x - 1, y + a - 2)])
+                        | c.poly([(x - a + 2, y - 1), (x + a - 2, y - 1), (x + a - 2, y + 1), (x - a + 2, y + 1)])) & m, "w")
+            if i == 1:                                         # the pop: four short rays off the corners
+                for q in range(4):
+                    ang = math.radians(45 + q * 90)
+                    r = c.stroke([(x + 9 * math.cos(ang), y - 9 * math.sin(ang)), (x + 13 * math.cos(ang), y - 13 * math.sin(ang))], 1.6, 1)
+                    c.line(r, "o"); c.flat(r, "l")
+            if i in (2, 3):
+                c.bit(x - a - 3, y - a + (i - 2) * 2, "y", "y", 1)
+                c.bit(x + a + 2, y + 2 - (i - 2) * 3, "y", "y", 1)
+        if i >= 3:                                             # it goes up in green sparks
+            for q in range([0, 0, 0, 4, 9, 7][i]):
+                c.bit(x + rng.uniform(-9, 9), y + rng.uniform(-9, 7) - (i - 3) * 2, "l" if q % 2 else "g", "d", 2 if q % 3 else 1)
+        F.append(c)
+    save("mend_cross", "Mass Mend on each person healed: a bold green health cross pops up at the chest, lifts and breaks into sparks (Fable)", HEALTH, F)
+
+
 # ------------------------------------------------------------------------------------------------ Scatter Shot's ranks
 # Scatter Shot's look was approved on 2026-12-26; these are its rank 2 and rank 3 in the same hand (the older rank
 # pictures were brown arrows leaning the other way). They play over the approved arrows on every tile.
@@ -395,7 +435,7 @@ def scatter_rank(name, spots, L, gold, about):
 ALL = {"needle_thorns_a": lambda: needle_thorns("needle_thorns_a", 1), "needle_thorns_b": lambda: needle_thorns("needle_thorns_b", 2),
        "briar_a": lambda: briar("briar_a"), "briar_b": lambda: briar("briar_b"), "briar_c": lambda: briar("briar_c"),
        "cinder_heart": cinder_heart, "cinder_burst": cinder_burst, "tempest_bolt": tempest_bolt,
-       "spore_puff": spore_puff, "spore_burst": spore_burst,
+       "spore_puff": spore_puff, "spore_burst": spore_burst, "mend_cross": mend_cross,
        "scatter_more": lambda: scatter_rank("scatter_more", [(41, 51, 4, 1.0), (57, 57, -6, 1.8)], 13, 0, "Scatter Shot at rank 2, over the approved arrows on each tile: two more arrows land a beat later (Fable)"),
        "scatter_most": lambda: scatter_rank("scatter_most", [(38, 48, 6, 1.0), (48, 59, -4, 1.5), (56, 49, 2, 2.0), (61, 58, -8, 2.5)], 17, 1, "Scatter Shot at rank 3, over the approved arrows on each tile: four longer arrows with gold feathers land in a run (Fable)")}
 

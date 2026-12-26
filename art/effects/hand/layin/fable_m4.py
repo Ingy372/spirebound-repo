@@ -179,7 +179,7 @@ def fern_curl():
 
 
 ALL = {  # thorn_tusks: sent back 2026-12-26, drawn again in fable_redo.py (needle_thorns)
-       "vine_shoots": vine_shoots, "mend_stitch": mend_stitch, "fern_curl": fern_curl}
+       "vine_shoots": vine_shoots, "fern_curl": fern_curl}  # Mass Mend: fable_redo.py (mend_cross)
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:
