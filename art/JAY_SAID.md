@@ -272,3 +272,9 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 - 2026-12-26, the Hornguard with shield and mace: "its to busy, i cant tell what im looking at." Rule: at game size a figure is read in one glance: one big shape, one weapon, two or three colours.
 - 2026-12-26, on monsters drawn over Tibia's figures (Q199): "im not stressing it. 99% of servers us full tibia stuff and have no issues. leave it as it is" They may be installed as drawn, no redraw before launch; their sheets stay in .local/creatures, never committed.
 - 2026-12-26, the Hornguard made simpler: "this is still weird and messy. i dont know what im looking at. i see the head, the body, a foot, and a shield. a disconnected arm thats maybe holding a mace? its messy." Rule: every arm joins a shoulder and ends in a hand, every weapon passes through a fist, both legs show. Take a base whose build already suits the figure and leave its anatomy alone; change only what it wears and carries.
+
+## 2026-12-25 (night), Floor 1's samples: Jay's answers
+
+- [x] Approved as one east picture each: Patrolman Teodric, the Iron Shade, the Drowned Warden with his anchor, the Deep Sentinel. Also the Keep Warden's walk, the Grey Foreman's views and walk, Duskfang without the box.
+- [ ] Ironpurse: "the ball and chain looks strange. he can have the strongbox secure on his back and maybe an axe or dagger instead to look tough." Rule: a weapon is something a player knows at a glance; a clever prop (a coin sack on a chain) reads as strange.
+- [ ] The Hornguard with shield, cloak and mace: "its to busy, i cant tell what im looking at." Rule: judge at game size first. One glance must say what he is: two main colours in large areas, one mark at most on a shield, the body and legs showing, a weapon held clear of the body.

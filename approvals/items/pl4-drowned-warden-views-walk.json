@@ -1,0 +1,16 @@
+{
+  "id": "pl4-drowned-warden-views-walk",
+  "title": "The Drowned Warden: all four views and the walk",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The Drowned Warden you approved, now facing north, south and west as well, and walking, eight steps each way. The anchor lies across his shoulders in every view, ring at one end and flukes at the other; the helm, the anchor and the weed move with him. The film shows all four directions at four times size and at game size. Approve to install him?",
+  "recommend": "Approve. Weakest points: facing north you see only the back of the helm; the plate still has no straps or seams; the rust spots and weed on the east picture moved a little from the sample so that they stay put through the walk. Seen on film, not in the game.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/drowned_walk/walk_4x.webp",
+    ".local/review/pl4/drowned_walk/walk_1x.webp",
+    ".local/review/pl4/drowned_walk/views.png"
+  ],
+  "pictures": []
+}

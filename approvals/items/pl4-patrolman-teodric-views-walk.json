@@ -1,0 +1,16 @@
+{
+  "id": "pl4-patrolman-teodric-views-walk",
+  "title": "Patrolman Teodric: all four views and the walk",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Patrolman Teodric you approved, now facing north, south and west as well, and walking, eight steps each way. Bandage, beard, sling and the broken halberd move with him; from behind you see the sling's strap across his back. The film shows all four directions at four times size and at game size. Approve to install him?",
+  "recommend": "Approve. Weakest points: he is small and busy, and the sling and bandage still run together at game size; the halberd swings beside him more than it bears his weight; his coat is plainer on the east picture than on the sample (162 pixels differ) so that it holds steady through the walk. Seen on film, not in the game.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/teodric_walk/walk_4x.webp",
+    ".local/review/pl4/teodric_walk/walk_1x.webp",
+    ".local/review/pl4/teodric_walk/views.png"
+  ],
+  "pictures": []
+}
