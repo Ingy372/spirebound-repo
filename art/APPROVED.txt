@@ -201,3 +201,12 @@ gloamthorn
 dimming_prism
 # Old Siltjaw in four views with its swaying reeds (Jay: approve pl4c-old-siltjaw-2; 2026-12-24)
 old_siltjaw
+# PL4 and HL9, six creatures in four views with their walks (Jay: approve pl4-ember-sprite-views-walk, approve
+#   pl4c-vault-rat-giant, approve hl9-sunscale-walk, approve hl9-mesa-wyrmling-views-walk, approve
+#   hl9-fell-wether-views-walk, approve hl9-aurochs-walk; 2026-12-25)
+ember_sprite
+vault_rat
+sunscale
+mesa_wyrmling
+fell_wether
+crowned_aurochs

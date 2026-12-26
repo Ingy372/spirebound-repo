@@ -46,6 +46,7 @@ def addons_of(base: str, tag: str = "a") -> list[str]:
 #              addon pixel lands on the head.
 # "frozen":    an approved addon whose render is older than today's base (the 2026-11 horn, grimoire and owl): its
 #              stored overlay is used as it is and never rebuilt from the render.
+# "cut_raw":   as keep_head, but the addon may lie over the head's edge (the owl on the shoulder): nothing is held back.
 # "hand":      a headpiece drawn by hand as text patterns (art/addons/<hand>/S.helm, E.helm, N.helm; west is east
 #              mirrored unless W.helm exists) and moved with the head in every frame ("shifts"); no render at all.
 HEAD = {"hair", "skin", "eye", "brow", "nose", "strand"}
@@ -87,7 +88,7 @@ def render_overlay(base: str, name: str, key: str):
     raw_p = OUT / base / "bench_base" / f"{key}.png"
     raw = _np(raw_p if raw_p.exists() else OUT / base / "frames" / f"{key}.png")
     m = (full != raw).any(-1) & (full[..., 3] > 0)
-    if key[0] != "N":
+    if key[0] != "N" and not CONF.get(name, {}).get("cut_raw"):
         m &= ~head_mask(base, key)[0]
     ov = np.zeros_like(full)
     ov[m] = full[m]
@@ -221,10 +222,10 @@ def main(base: str, tag: str = "a") -> None:
         if conf.get("frozen"):                       # stored overlay kept as it is: its render is older than the base
             print(f"addon_overlay: {name}: frozen, stored overlay kept")
             continue
-        if conf.get("keep_head"):
+        if conf.get("keep_head") or conf.get("cut_raw"):
             for f in sorted(bdir.glob("*.png")):
                 render_overlay(base, name, f.stem).save(OUT / name / "overlay" / f.name)
-            print(f"addon_overlay: {name}: cut against the base's raw render, head kept")
+            print(f"addon_overlay: {name}: cut against the base's raw render" + (", head kept" if conf.get("keep_head") else ""))
             continue
         lost = 0
         for f in sorted(bdir.glob("*.png")):

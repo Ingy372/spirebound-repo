@@ -5,7 +5,7 @@ local monster = {}
 monster.description = "the Crowned Aurochs"
 monster.experience = 14700
 monster.outfit = {
-	lookType = 15, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
+	lookType = 2370, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
 monster.health = 110000

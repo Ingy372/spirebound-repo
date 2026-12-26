@@ -1,0 +1,24 @@
+{
+ "name": "ember_sprite",
+ "studio": "pl4_ember_sprite",
+ "walk_frames": 8,
+ "order": [
+  "N",
+  "E",
+  "S",
+  "W"
+ ],
+ "shift": [
+  0,
+  0
+ ],
+ "auto_place": [
+  1,
+  1
+ ],
+ "parts": [
+  "none"
+ ],
+ "palette": "none",
+ "note": "PL4: east approved first; north, south, west and the hover approved with pl4-ember-sprite-views-walk (2026-12-25)"
+}

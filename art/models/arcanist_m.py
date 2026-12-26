@@ -24,7 +24,9 @@ HEAD_PARTS = ["skin", "hair", "strand", "eye", "brow", "nose"]
 LEG_PARTS = ["boot_a", "boot_b", "sole"]
 CHECK = {"size": (0.85, 1.45), "head": 0.08, "legs_side": 0.0, "legs_updown": 0.0, "eye": 1}
 SPEC = H.spec(robe=("robe", "trim", 0.105), torso_r=(0.104, 0.158, 0.186), arm_r=0.056, leg_r=0.046, shoulder_y=0.168,
-              stride=0.10, lift=0.045, bob=0.012, arm_swing=0.08, strands=(-1.3, -0.3, 0.8))
+              stride=0.13, stride_shift=0.05, lift=0.070, robe_follow=0.35, bob=0.046,
+              arm_swing=0.17, elbow_bend=0.034, sway=0.012,   # the walk (OA2): the approved Arcanist's, number for number
+              strands=(-1.3, -0.3, 0.8))
 V.SPEC = SPEC                            # the frozen base builds on this figure instead of its own
 
 

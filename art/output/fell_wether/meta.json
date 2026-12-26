@@ -1,0 +1,24 @@
+{
+ "name": "fell_wether",
+ "studio": "hl9_fell_wether",
+ "walk_frames": 8,
+ "order": [
+  "N",
+  "E",
+  "S",
+  "W"
+ ],
+ "shift": [
+  0,
+  0
+ ],
+ "auto_place": [
+  1,
+  1
+ ],
+ "parts": [
+  "none"
+ ],
+ "palette": "none",
+ "note": "HL9: east approved first; the other views and the walk approved with hl9-fell-wether-views-walk (2026-12-25)"
+}

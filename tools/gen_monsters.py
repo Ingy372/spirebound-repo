@@ -263,7 +263,7 @@ MONSTERS = {
                           attacks=[("melee", 0, -110)], armor=22, defense=20,
                           loot=[(GOLD, 100000, 70), (PLAT, 10000, 1), (3029, 2000, 1)], voices=["Skrrrk!"]),
     # ---------------------------------------------------------------- Underkeep Wings 2-6 (tuned to floors 2, 4, 6, 8, 10)
-    "Vault Rat": dict(desc="a vault rat", look=(56,), corpse=5964, hp=600, xp=320, speed=140, race="blood",
+    "Vault Rat": dict(desc="a vault rat", look=(2366,), corpse=5964, hp=600, xp=320, speed=140, race="blood",
                       attacks=[("melee", 0, -130)], armor=24, defense=22, loot=[(GOLD, 100000, 80), (PLAT, 20000, 1)]),
     "Chain Ghoul": dict(desc="a chain ghoul", look=(2355, 0, 0, 0, 0, 0), corpse=18074, hp=900, xp=470, speed=110, race="undead",
                         attacks=[("melee", 0, -170), ("physical", -60, -150, 3)], armor=30, defense=28,
@@ -316,7 +316,7 @@ MONSTERS = {
                      loot=[(GOLD, 100000, 100), (PLAT, 100000, 5), (3582, 100000, 5), (236, 50000, 2)],
                      voices=["HRRROOONK!"], events=["SpireMiniBossDeath", "SpireOneMechThink", "SpireOneMechDeath"]),
     # ---------------------------------------------------------------- spell summons (DESIGN.md 5.3b)
-    "Ember Sprite": dict(desc="an ember sprite", look=(49,), corpse=0, hp=300, xp=0, speed=150, race="fire",
+    "Ember Sprite": dict(desc="an ember sprite", look=(2365,), corpse=0, hp=300, xp=0, speed=150, race="fire",
                          attacks=[("melee", 0, -40), ("fire", -20, -60, 4)], armor=10, defense=10, summon=True,
                          loot=[], elements={"fire": 100, "ice": -20}),
     # Hidden mini-bosses (gear progression spec 4.8): each woken at a Floor 1 secret, each leaves a trophy once.
@@ -514,7 +514,7 @@ RANGED_WORDS = ("Archer", "Witch", "Wisp", "Imp", "Hag", "Wraith", "Shade", "Gho
 
 # Our own approved art (Jay, 2026-11-26: "nice. approved all art work"): replaces the placeholder look, keeps the corpse
 OWN_LOOKS = {"Hill Cutthroat": 2210, "Blight Wasp": 2302, "Ridge Cat": 2303, "Herd Bull": 2304, "Stonehide Bull": 2305,
-             "Horned Grazer": 2306, "Dust Strider": 2307}
+             "Horned Grazer": 2306, "Dust Strider": 2307, "Mesa Wyrmling": 2368}
 # ...and the corpse of the animal it was drawn as (Tibia corpse items until our own corpse art is approved)
 OWN_CORPSES = {"Hill Cutthroat": 18050, "Blight Wasp": 13983, "Ridge Cat": 5986, "Herd Bull": 17422, "Stonehide Bull": 17422,
                "Horned Grazer": 42230, "Dust Strider": 12329}

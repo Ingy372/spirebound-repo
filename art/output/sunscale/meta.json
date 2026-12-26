@@ -1,0 +1,24 @@
+{
+ "name": "sunscale",
+ "studio": "hl9_sunscale",
+ "walk_frames": 8,
+ "order": [
+  "N",
+  "E",
+  "S",
+  "W"
+ ],
+ "shift": [
+  0,
+  0
+ ],
+ "auto_place": [
+  1,
+  1
+ ],
+ "parts": [
+  "none"
+ ],
+ "palette": "none",
+ "note": "HL9: four views approved first; the walk approved with hl9-sunscale-walk (2026-12-25)"
+}

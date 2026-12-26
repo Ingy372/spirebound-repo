@@ -214,6 +214,7 @@
   ]
  },
  "ref": "outfit_136.png",
+ "diagonal_views": false,
  "canvas_offset": [
   0,
   0

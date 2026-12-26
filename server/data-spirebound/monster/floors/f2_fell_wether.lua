@@ -5,7 +5,7 @@ local monster = {}
 monster.description = "a fell wether"
 monster.experience = 15
 monster.outfit = {
-	lookType = 607, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
+	lookType = 2369, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
 monster.health = 150

@@ -38,7 +38,9 @@ BOSSES = {
     # round 4 (2026-12-08, the lead's call): a raid of about ten level-55s (Jay, Q78: floor bosses stay raids) deals about
     # 10 x 59 = 590 a second by tools/balance.py's model (4 + level); 140,000 took them about 4 minutes, the Axe-Lord's
     # raid of nine level-32s needs about 3 (60,000 / 324). 110,000 is about 3.1 minutes, as his. Experience at his rate.
+    # own look 2370 (drawn by hand; Jay, 2026-12-25: "approve hl9-aurochs-walk")
     "Crowned Aurochs": dict(hp=110000, xp=14700, speed=120, armor=40, defense=40, melee=-290, summons=[],
+                            look=(2370, 0, 0, 0, 0, 0),
                             change_target=(6000, 15), elements={"physical": 10},
                             voices=["The Crowned Aurochs lowers its great crowned head.", "MMMMRRROOOOO!"],
                             events=["SpireF2BossHurt", "SpireF2BossDeath"]),
@@ -109,7 +111,7 @@ ROAMERS = {
     # Sunscale: a golden wyrmling off the Roost that glides over the far grounds, breathes fire in a line and flies
     # off when hurt (it runs at a quarter of its health).
     "Sunscale": dict(id="sunscale", band=(48, 60), grounds=["f2_steppe", "f2_mesa", "f2_canyon"], desc="Sunscale",
-                     look=(129, 79, 79, 79, 79, 0), corpse=18050, hp=3800, xp_mult=0.4, speed=170, race="blood",
+                     look=(2367, 0, 0, 0, 0, 0), corpse=18050, hp=3800, xp_mult=0.4, speed=170, race="blood",
                      armor=26, defense=26, light=(5, 206), run=950, elements={"fire": 80, "ice": -15},
                      attacks=[("melee", 0, -120), ("fire", -80, -170, 4)],
                      voices=["Sunscale's wings flash gold.", "SKREEEEE!"], events=["SpireOneMechThink", "SpireOneMechDeath"], spell_chance=10,
@@ -124,13 +126,14 @@ ROAMERS = {
 # and the floor's twist goes one better: when one of a herd is hurt, the whole herd bolts at once
 # (scripts/spirebound/floor2_herds.lua, the event SpireHerdBolt). Small game's pay: a few percent of a Horned Grazer's
 # experience, food and feathers, no coins and no material, so a herd never becomes a farm; never a hunting task.
-# Looks: our approved Floor 1 small game and ram, borrowed until their own art (ART_REQUESTS.md). Claude's call, Jay can veto.
+# Looks: our approved Floor 1 small game, borrowed until their own art (ART_REQUESTS.md); the Fell Wether has its own
+# (2369, Jay, 2026-12-25). Claude's call, Jay can veto.
 HERD_XP_SHARE = 0.08            # a herd animal pays at most this share of a Horned Grazer's experience (balance.py --check)
 HERD_EVENT = "SpireHerdBolt"
 HERDS = {
     "Highland Roe": dict(desc="a highland roe", look=(2343, 0, 0, 0, 0, 0), corpse=4016, hp=110, xp=12, speed=190,
                          loot=[(3577, 40000, 2)], voices=[]),
-    "Fell Wether": dict(desc="a fell wether", look=(607,), corpse=5994, hp=150, xp=15, speed=150,
+    "Fell Wether": dict(desc="a fell wether", look=(2369,), corpse=5994, hp=150, xp=15, speed=150,
                         loot=[(3577, 50000, 3), (3582, 8000, 1)], voices=["Baaah.", "Mehhh."]),
     "Heath Grouse": dict(desc="a heath grouse", look=(2344, 0, 0, 0, 0, 0), corpse=4330, hp=55, xp=6, speed=170,
                          loot=[(3606, 25000, 1), (5890, 40000, 2)], voices=["Go-bak, go-bak, go-bak!"]),
