@@ -302,10 +302,10 @@ Nothing new is needed. Every gap found today is already a task.
 | Mounts | 7 | 0 (the Dun Fell Pony is in the game but was never approved, Jay 2026-12-23: "the fell pony was never approved. i dont like the neck/head area still.") | 3 (the Hart, the steer, the Grazer: east frames approved, the rest local only, Q165) | 2 (Grulla, Red Dun) | 1 (the Crowned Calf) | HL9, HL10 |
 | Riders | 8 | 0 | 4 (Vanguard and Ranger, passed by the lead) | | 4 robed | HL17, HL18 |
 | Hired companions | 3 | 0 (Jay approved the design only) | | | 3 | AI6 |
-| Bosses, Floors 1 and 2 | 14 | 12 (the Vault Warden since 2026-12-26: look 2371, in the repository, not yet in the client or live) | 1 (the Crowned Aurochs) | | 1 (Drowned Warden: four views and walk on the page) | HL9, PL4 |
+| Bosses, Floors 1 and 2 | 14 | 14 (the Vault Warden, look 2371, and the Drowned Warden, look 2375, since 2026-12-26: in the repository, pictures in the local pack) | | | | HL9, PL4 |
 | Azhrakkar (Floor 10) | 3 | the old blue look | | | 3 (the red and black redesign, swing, sweep) | QA25 |
 | Money monsters | 4 looks, 15 banner renders | 4 looks | | | 15 renders | N6 |
-| Creatures, Floor 1 (79 files) | 79 | 67 (counted by `tools/art_ledger.py` 2026-12-26, with the four local looks) | | | 7 in Tibia looks, 5 cousins | PL4 |
+| Creatures, Floor 1 (79 files) | 79 | 69 (counted by `tools/art_ledger.py` 2026-12-26, with the six local looks) | | | 5 in Tibia looks (Deep Sentinel, Iron Shade, Ironpurse; Mirror Image and the Twin Fang Warden are Floor 8's), 5 cousins | PL4 |
 | Creatures, Floor 2 (23 files) | 23 | 8 | (the Aurochs, above) | | 8 in Tibia looks, 7 cousins | HL9 |
 | Once-a-season monsters | 6 | 0 | | | 6 | AI2i2 |
 | Ascended weapon icons | 12 | 0 | | | 12 | WA9 |

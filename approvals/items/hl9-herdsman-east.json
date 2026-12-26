@@ -1,0 +1,14 @@
+{
+  "id": "hl9-herdsman-east",
+  "title": "The Hornguard, drawn fresh: the skull-masked herdsman, facing east (one picture)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the Hornguard? Nothing of the old one is kept. He is a herdsman of the labyrinth: a bleached bull's skull with two horns is his mask and the one bright shape on him, over a shaggy dark-brown hide mantle, with bare forearms, plain legs and a long glaive held upright in both fists. Player-sized. Weakest points: a fresh helper who had never seen him named a horned skull-headed figure holding a long spear in two hands with two legs, but was unsure which way he faces and where the arms join the body; the glaive reads as a spear; the skull's muzzle is short because the upper arm crosses it. Only this one picture exists; the other views and the walk follow your yes.",
+  "recommend": "Approve the idea if he reads at a glance; say what to change otherwise",
+  "old": [],
+  "new": [
+    ".local/review/hl9/herdsman/sheet.png"
+  ],
+  "pictures": []
+}

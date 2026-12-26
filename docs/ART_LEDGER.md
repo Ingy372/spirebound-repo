@@ -41,6 +41,10 @@ Why the total is larger than the road table's "about 380": that total was added 
 ## Art waiting on the approvals page
 
 - The Vanguard on the pony, facing east and south, sat properly (one picture)
+- The Hornguard, drawn fresh: the skull-masked herdsman, facing east (one picture)
+- The Deep Sentinel: the pillar grasped in his fist (four standing views)
+- The Iron Shade: lightning and collar fire animated (films, standing and walking)
+- Ironpurse: two-handed battle axe, strongbox fixed on his back (four standing views)
 
 ## Who still wears a placeholder (the lists PL4 and PL5 work from)
 
