@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-trail-petals-3",
+  "title": "Trail: petals, lower and about half as many (staged)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Your words: 'pedals are falling from to high. also the trail is to thick. it should be calmed down just a bit.' They now let go between knee and waist, and there are about half as many. Entirely our own work. Calm enough?",
+  "recommend": "Yes. Weakest point: starting so low, most of them are already on the ground, so there is little fluttering left to see.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx3_trail_petals/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx3_trail_petals/sheet.png"
+  ]
+}

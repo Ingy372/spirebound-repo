@@ -1,0 +1,16 @@
+{
+  "id": "sh5-emberstag-coat",
+  "title": "Shop mount: the Emberstag with more coat detail (east, antlers alight)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Your words: 'the deer looks cool but can be detailed more.' The coat now has seven tone steps where it had six: a dark stripe down the spine, a paler throat and belly as a deer has, the round of the haunch and shoulder picked out, and cinders smouldering in the flank. The antlers burn as before. Entirely our own work. Enough detail to go on to its other views?",
+  "recommend": "Yes. Weakest point: the coat is very dark, so the new steps are quiet at game size; the cinders are what you will notice first.",
+  "old": [],
+  "new": [
+    "art/shop/out/emberstag/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/emberstag/sheet.png"
+  ]
+}

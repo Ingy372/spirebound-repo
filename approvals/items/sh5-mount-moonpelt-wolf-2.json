@@ -1,0 +1,14 @@
+{
+  "id": "sh5-mount-moonpelt-wolf-2",
+  "title": "Shop mount: the Moonpelt Wolf, hind legs rebuilt (east)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Your words: 'check the back legs on the wolf, it looks off to me.' The hind leg is rebuilt the way a wolf's is: a broad thigh sloping forward, the hock high and well back, a straight foot under it; and the two hind legs now stand a step apart, where before they bunched under the rump. Entirely our own work. Do the back legs look right now?",
+  "recommend": "Better, and I would like your eye. Weakest point: all four legs are still short and heavy for a wolf, and the far hind foot comes forward under the belly, which can read as a step being taken.",
+  "old": [],
+  "new": [
+    "art/shop/out/moonpelt_wolf/sheet.png"
+  ],
+  "pictures": []
+}

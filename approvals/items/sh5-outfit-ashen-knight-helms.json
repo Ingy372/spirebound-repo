@@ -1,0 +1,14 @@
+{
+  "id": "sh5-outfit-ashen-knight-helms",
+  "title": "Shop outfit: the Ashen Knight, three helmets to point at (east)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Your words: 'loving everything except the helmet? i dont have words why, it just throws the outfit off for me.' Same outfit, three small helmet choices: 1 a closed knight's helm with a glowing slit, 2 an open helm with his face, 3 a hood of charred mail. Standing pictures only; the coals will breathe as before on the one you pick. Entirely our own work. Which one?",
+  "recommend": "1, the closed helm: the glowing slit ties the head to the burning seams of the armour. Weakest point: all three heads are drawn by hand over the old one and are simple; the one you pick gets a proper pass (the hood most of all, its weave is rough).",
+  "old": [],
+  "new": [
+    "art/shop/out/ashen_knight_helms/choices.png"
+  ],
+  "pictures": []
+}

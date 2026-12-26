@@ -1,0 +1,85 @@
+{
+ "about": "Shop pieces laid out for filming in the game; nothing here is installed",
+ "pieces": [
+  {
+   "name": "fin_petals",
+   "kind": "effect",
+   "frames": 8,
+   "size": [
+    96,
+    96
+   ],
+   "ms": 110,
+   "where": "on the tile of a monster as it dies"
+  },
+  {
+   "name": "fin_glass",
+   "kind": "effect",
+   "frames": 8,
+   "size": [
+    96,
+    96
+   ],
+   "ms": 110,
+   "where": "on the tile of a monster as it dies"
+  },
+  {
+   "name": "fin_bolt",
+   "kind": "effect",
+   "frames": 8,
+   "size": [
+    96,
+    96
+   ],
+   "ms": 110,
+   "where": "on the tile of a monster as it dies"
+  },
+  {
+   "name": "aura_snow",
+   "kind": "aura",
+   "frames": 16,
+   "size": [
+    96,
+    96
+   ],
+   "ms": 110,
+   "where": "worn by a standing character; 96 x 96, the wearer's tile in the middle"
+  },
+  {
+   "name": "tack_barding",
+   "kind": "mount idle",
+   "frames": 6,
+   "size": [
+    64,
+    64
+   ],
+   "ms": [
+    [
+     110,
+     110
+    ],
+    [
+     110,
+     110
+    ],
+    [
+     110,
+     110
+    ],
+    [
+     110,
+     110
+    ],
+    [
+     110,
+     110
+    ],
+    [
+     15000,
+     20000
+    ]
+   ],
+   "where": "the Fell Pony standing in its war barding"
+  }
+ ]
+}

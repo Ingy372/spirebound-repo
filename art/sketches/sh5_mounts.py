@@ -141,7 +141,7 @@ def legs(mo, mat, hoof, fore, hind, z, hoof_r, stagger=3.0):
 
 
 # ---------------------------------------------------------------------------------------------- the Emberstag
-COAT = [(10, 9, 14), (20, 18, 26), (32, 30, 42), (48, 46, 62), (68, 66, 84), (94, 92, 112)]
+COAT = [(10, 9, 14), (20, 18, 27), (33, 30, 44), (50, 46, 66), (72, 67, 92), (98, 92, 122), (128, 122, 152)]   # seven steps (Jay: "can be detailed more")
 HORN = [(34, 22, 18), (62, 42, 30), (96, 68, 48), (134, 100, 70)]
 CRIM = [(60, 10, 14), (104, 18, 20), (150, 32, 26), (196, 58, 36)]
 GOLD = [(140, 96, 26), (214, 164, 56), (250, 222, 120)]
@@ -184,7 +184,7 @@ def emberstag():
     def flame(t, l):
         return FIRE[4 if t < 0.3 else 3 if t < 0.6 else 2 if t < 0.85 else 1]
 
-    a = shade(mo, {C_COAT: COAT, C_HORN: HORN, C_HOOF: HOOF, C_TAIL: TAIL}, {C_TINE: tine, C_FLAME: flame}, floor=0.2)
+    a = shade(mo, {C_COAT: COAT, C_HORN: HORN, C_HOOF: HOOF, C_TAIL: TAIL}, {C_TINE: tine, C_FLAME: flame}, floor=0.14, gamma=0.8)
     X, Y, Z = mo.world()
     coat = mo.M == C_COAT
     hem = 23.6 + 1.6 * np.abs(np.sin((X + 9.5) * math.pi / 4.3))                                    # a scalloped hem
@@ -200,6 +200,36 @@ def emberstag():
     for dx, dy in ((0, -2), (0, -1), (-1, 0), (0, 0), (1, 0), (-1, 1), (0, 1), (1, 1)):             # a stitched gold flame
         if cloth[cy + dy, cx + dx]:
             a[cy + dy, cx + dx, :3] = GOLD[2 if dy < 1 else 1]
+    # Coat detail in tone steps (Jay, 2026-12-26: "the deer looks cool but can be detailed more"): a dark stripe down the
+    # spine, a paler throat, belly and inner haunch as a deer has, the round of the haunch and shoulder picked out, a
+    # short mane of darker locks down the back of the neck, and cinders smouldering in the flank.
+    def step(y, x, d):
+        c = tuple(int(v) for v in a[y, x, :3])
+        if c in COAT:
+            a[y, x, :3] = COAT[max(0, min(len(COAT) - 1, COAT.index(c) + d))]
+    body = coat & ~cloth
+    for y, x in zip(*np.nonzero(body)):
+        up = mo.NRM[y, x, 1]
+        if up > 0.8 and Y[y, x] > 30 and X[y, x] < 12:
+            step(y, x, -1)                                                                          # the spine
+        elif up < -0.05 and Y[y, x] > 17:
+            step(y, x, 1)                                                                           # belly, throat and under the tail
+        if X[y, x] > 19 and Y[y, x] < 51.5 and Y[y, x] > 44 and Z[y, x] > 0:
+            step(y, x, 1)                                                                           # a pale throat patch
+        hx, hy = X[y, x] + 13, Y[y, x] - 26                                                         # the round of the haunch
+        if 5.2 < math.hypot(hx, hy * 1.1) < 6.4 and hx < 3 and Z[y, x] > 3:
+            step(y, x, -1)
+        elif math.hypot(hx + 1.2, hy - 1.5) < 3.2 and Z[y, x] > 3:
+            step(y, x, 1)
+        sx, sy = X[y, x] - 11.5, Y[y, x] - 28                                                       # and of the shoulder
+        if 5.6 < math.hypot(sx, sy) < 6.6 and sx < 2 and sy < 3 and Z[y, x] > 3:
+            step(y, x, -1)
+        if 11 < X[y, x] < 19 and Y[y, x] > 36 and mo.NRM[y, x, 0] < -0.35 and (int(Y[y, x] * 1.0) % 3 == 0):
+            step(y, x, -2)                                                                          # the mane's locks down the back of the neck
+    for (wx, wy) in ((-15.5, 29.5), (-11.5, 24.5), (-16.5, 24), (-13.5, 20.5), (5.5, 24.5), (8.5, 21.5), (13.5, 25.5), (15, 36.5), (-12.5, 30.5)):
+        cxx, cyy = mo.px((wx, wy, 7.5))
+        if 0 <= cyy < N and body[cyy, cxx] and tuple(a[cyy, cxx, :3]) != LINE:
+            a[cyy, cxx, :3] = FIRE[1] if (int(wx * 2) % 3 == 0) else FIRE[0]                         # cinders in the coat
     a = contours(a, mo, keep=(C_TINE, C_FLAME))
     fl = np.argwhere(np.isin(mo.M, (C_TINE, C_FLAME)) & (mo.T > 0.5))                               # ember light falling on head and shoulders
     for y, x in zip(*np.nonzero(coat & ~cloth)):
@@ -207,7 +237,7 @@ def emberstag():
         if d < 11 and mo.NRM[y, x, 1] > 0.25 and tuple(a[y, x, :3]) != LINE:
             k = (1 - d / 11) * min(1.0, mo.NRM[y, x, 1] + 0.3)
             step = 1 if k > 0.55 else 0
-            base = np.array(COAT[min(5, COAT.index(tuple(int(v) for v in a[y, x, :3])) + step)]) if tuple(int(v) for v in a[y, x, :3]) in COAT else a[y, x, :3].astype(int)
+            base = np.array(COAT[min(len(COAT) - 1, COAT.index(tuple(int(v) for v in a[y, x, :3])) + step)]) if tuple(int(v) for v in a[y, x, :3]) in COAT else a[y, x, :3].astype(int)
             a[y, x, :3] = np.clip(base + np.array((70, 14, -26)) * (0.45 if k < 0.3 else 0.75 if k < 0.6 else 1.0), 0, 255)
     ex, ey = mo.px((25.5, 53.8, 3.8))
     a[ey, ex:ex + 2, :3] = FIRE[3]                                                                  # an ember eye
@@ -247,9 +277,9 @@ def moonpelt():
     rng = np.random.default_rng(7)
     mo = Model(oy=60, ox=29, k=0.95, lift=3.5)
     fore = ([(9, 24), (10, 13), (10.5, 3)], [4.2, 2.6, 2.2])
-    hind = ([(-12, 24), (-7.5, 15.5), (-13.5, 9.5), (-11.5, 3)], [6.0, 3.0, 2.2, 2.1])           # a bent hock
+    hind = ([(-13, 25), (-8.0, 17.0), (-17.5, 11.5), (-14.5, 3)], [6.6, 4.4, 2.7, 2.2])          # a wolf's hind leg: a broad thigh sloping forward to the stifle, the hock high and well back, a long straight foot under it (Jay, 2026-12-26: "check the back legs on the wolf")
     for sd in (-1, 1):                                                                             # far pair first, a step apart
-        for (pts, radii), d in ((fore, 4.5), (hind, -4.5)):
+        for (pts, radii), d in ((fore, 4.5), (hind, 6.5)):                                        # the far hind stands a step ahead, so the two no longer bunch under the rump
             off = [(x + (d if sd < 0 else 0), y) for x, y in pts]
             mo.limb([(x, y, sd * 5.6) for x, y in off], radii, W_PELT)
             mo.limb([(off[-1][0] - 0.5, 2.2, sd * 5.6), (off[-1][0] + 3.2, 1.8, sd * 5.6)], [2.5, 2.1], W_PAW)   # a paw, toes forward

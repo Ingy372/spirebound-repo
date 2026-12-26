@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-lvl-rain-mix-2",
+  "title": "Level-up: it rains gold, platinum and crystal, coins redrawn closer to the game's (staged)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Your words: 'loving it. use the image of real in game currency instead of drawn coins. or make the drawn coins look as close to the in game currency as possible.' We took your second way, because nothing we sell may hold a Tibia picture. The coins are redrawn as round coins seen from above with a thick edge, a ring struck in the face and the game's gold, platinum and crystal colours. The all-gold version is dropped; this mixed one is the one. Entirely our own work. Close enough to the real coins?",
+  "recommend": "Yes. Weakest point: the platinum and crystal coins are close to each other in tone when they lie in the heap.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx2_lvl_rain_mix/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx2_lvl_rain_mix/sheet.png"
+  ]
+}

@@ -73,10 +73,112 @@ def ashen_knight():
     return M.write("ashen_knight_live", frames, "The Ashen Knight (tougher): coals that breathe", 120)
 
 
+K_ = (24, 18, 20, 255)
+ASH = [(214, 218, 234, 255), (160, 166, 192, 255), (108, 112, 142, 255), (64, 66, 92, 255), (38, 38, 56, 255)]
+CHAR = [(120, 116, 124, 255), (84, 80, 90, 255), (56, 52, 62, 255), (36, 32, 40, 255), (22, 20, 26, 255)]
+
+
+def ashen_helm(base, kind):
+    """The Ashen Knight with one of three helmets drawn by hand over the same body (Jay, 2026-12-26: "loving everything
+    except the helmet"): "closed" a knight's great helm with a glowing slit, "open" an open helm with his face,
+    "hood" a hood of charred mail."""
+    a = base.copy()
+    for y in range(18, 43):                                       # the old helm, horns, face and crest come off
+        for x in range(24, 43):
+            if (x <= 38 and y <= 42) or y <= 34:
+                a[y, x] = (0, 0, 0, 0)
+    cx, cy, r = 33.5, 36.5, 5.6
+    ramp = CHAR if kind == "hood" else ASH
+    inside = set()
+    for y in range(28, 44):
+        for x in range(26, 41):
+            if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                inside.add((x, y))
+    if kind == "hood":                                            # the hood runs to a soft point at the back and a drape on the neck
+        inside |= {(27, 34), (27, 35), (26, 35), (28, 42), (29, 42), (29, 43), (30, 43), (31, 43), (32, 43)}
+    for x, y in inside:
+        t = ((x - cx) + (y - cy)) / (2 * r)                       # lit from the upper left
+        i = 0 if t < -0.55 else 1 if t < -0.2 else 2 if t < 0.2 else 3 if t < 0.55 else 4
+        if kind == "hood" and (x + 2 * y) % 3 == 0 and i < 4:         # mail: a broken weave
+            i += 1
+        a[y, x] = ramp[i]
+    if kind == "closed":
+        for x, y in ((29, 36), (30, 36), (31, 36), (32, 36), (33, 36), (34, 36), (35, 36)):   # the ridge along the crown
+            a[y, x] = ASH[0] if x < 33 else ASH[1]
+        for x, y in ((36, 33), (36, 34), (37, 35), (37, 36), (37, 37), (37, 38), (36, 39), (36, 40)):   # the eye slit, lit from within
+            a[y, x] = (255, 150, 40, 255)
+        for x, y in ((37, 36), (37, 37)):
+            a[y, x] = (255, 236, 150, 255)
+        for x, y in ((35, 33), (35, 34), (36, 35), (36, 36), (36, 37), (36, 38), (35, 39), (35, 40)):   # the slit's dark lip
+            a[y, x] = ASH[4]
+        for x, y in ((38, 38), (38, 39), (37, 40), (37, 41)):     # breath holes
+            a[y, x] = K_ if (x + y) % 2 else ASH[3]
+    else:
+        S = {"l": (246, 208, 168, 255), "m": (222, 170, 128, 255), "s": (170, 112, 84, 255), "d": (96, 58, 44, 255), "k": K_,
+             "e": (255, 170, 50, 255), "u": (60, 36, 34, 255), "v": (92, 52, 44, 255)}
+        if kind == "open":
+            rows = {33: "  ml ", 34: " mllm", 35: "mlllm", 36: "mlddm", 37: "mlklls", 38: "mlllms", 39: "mmllms", 40: " smdd", 41: "  ss "}
+            x0 = 34
+            for x, y in ((33, 32), (34, 32), (35, 31), (33, 33), (33, 41), (34, 42), (33, 40)):   # the helm's brow and cheek guard frame the face
+                a[y, x] = ASH[0] if y < 36 else ASH[2]
+            for x, y in ((30, 36), (31, 36), (32, 36), (29, 36)):
+                a[y, x] = ASH[0]
+        else:                                                     # a face deep in the hood's shadow, one ember eye
+            rows = {34: " uvv ", 35: "uvvvu", 36: "uvuuv", 37: "uvevv", 38: "uvvvu", 39: "uuvvu", 40: " uuu "}
+            x0 = 34
+            for x, y in ((33, 31), (35, 32), (37, 34), (38, 37), (37, 41), (32, 42), (29, 33), (28, 38)):   # coals caught in the mail
+                if (x, y) in inside:
+                    a[y, x] = (214, 96, 30, 255)
+        for y, row in rows.items():
+            for i, c in enumerate(row):
+                if c != " ":
+                    a[y, x0 + i] = S[c]
+    solid = a[..., 3] > 0                                         # a dark line round the new head where it meets the air
+    for x, y in list(inside):
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            xx, yy = x + dx, y + dy
+            if not solid[yy, xx]:
+                a[yy, xx] = K_
+    return a
+
+
+def ashen_helms():
+    from PIL import Image, ImageDraw
+    base = load("ashen_knight")
+    z = 5
+    names = [("closed", "1. Closed helm, glowing slit"), ("open", "2. Open helm, his face"), ("hood", "3. Hood of charred mail")]
+    sh = Image.new("RGBA", (12 + 3 * (64 + 64 * z + 24), 30 + 64 * z + 12), M.PANEL)
+    d = ImageDraw.Draw(sh)
+    out = M.OUT / "ashen_knight_helms"
+    out.mkdir(parents=True, exist_ok=True)
+    for i, (k, title) in enumerate(names):
+        a = ashen_helm(base, k)
+        im = Image.new("RGBA", (64, 64), M.GREY)
+        im.alpha_composite(Image.fromarray(a))
+        Image.fromarray(a).save(out / f"{k}.png")
+        x = 12 + i * (64 + 64 * z + 24)
+        d.text((x, 8), title + "  - game size, then large", fill=(235, 235, 235, 255))
+        sh.paste(im, (x, 30))
+        sh.paste(im.resize((64 * z, 64 * z), Image.NEAREST), (x + 70, 30))
+    sh.save(out / "choices.png")
+    return out
+
+
 def sway(base, mask, f, amp, along, wave=6.0, axis="y", anchor=None):
     """Move part of the outfit itself: the pixels in mask ride a wave that grows with their distance from where the
     part is fixed (anchor, measured along x or y), so a plume, a scarf or a cape hem swings and the rest stands."""
     a = base.copy()
+    # The part's own dark outline moves with it (Jay, 2026-12-26: "im seeing an outline of where the feather and cape
+    # are suppose to be"): a dark pixel touching the part, and touching nothing else of the figure but dark or empty,
+    # belongs to the part. The rest pose is erased before the moved one is drawn.
+    solid = base[..., 3] > 0
+    isdark = solid & (base[..., :3].astype(int).sum(axis=2) < 150)
+    other = solid & ~isdark & ~mask
+    def grow(m):
+        g = m.copy()
+        g[1:] |= m[:-1]; g[:-1] |= m[1:]; g[:, 1:] |= m[:, :-1]; g[:, :-1] |= m[:, 1:]
+        return g
+    mask = mask | (isdark & grow(mask) & ~grow(other))
     ys, xs = np.nonzero(mask)
     dark = (24, 18, 20, 255)
     a[mask] = (0, 0, 0, 0)
@@ -148,8 +250,31 @@ def frostpelt_hunter():
     return M.write("frostpelt_hunter_live", frames, "The Frostpelt Hunter (tougher): a white wolf's head for a hood, icy light in the fur", 130)
 
 
+def duelist_face(a):
+    """The Duelist's face by hand, the way Tibia draws a man facing east at this size (Jay, 2026-12-26: "does the face
+    look tibian?"): a small light skin patch at the front of the head, one dark eye pixel low and forward under a brow,
+    a lit nose, a shaded jaw, and the hat's shadow over the back of it. Looked at beside Tibia's citizen and nobleman."""
+    S = {"l": (246, 208, 168, 255), "m": (222, 170, 128, 255), "s": (170, 112, 84, 255), "d": (96, 58, 44, 255),
+         "k": (24, 18, 20, 255), "h": (70, 44, 30, 255), "H": (104, 68, 42, 255)}
+    rows = {33: "  hHHm   ",
+            34: " hHmllm  ",
+            35: "hHmlllms ",
+            36: "hHmllddms",
+            37: "hHmllklls",
+            38: "hHmlllmls",
+            39: " hmmllmms",
+            40: " hsmmmdds",
+            41: "  hssssd "}
+    for y, row in rows.items():
+        for i, c in enumerate(row):
+            x = 30 + i
+            if c != " " and a[y, x, 3] > 0:
+                a[y, x] = S[c]
+    return a
+
+
 def gilded_duelist():
-    base = load("gilded_duelist")
+    base = duelist_face(load("gilded_duelist"))
     r, g, b = (base[..., i].astype(int) for i in range(3))
     yy, xx = np.indices(base.shape[:2])
     red = (base[..., 3] > 0) & (r > 90) & (g < 130) & (b < 140) & (r - g > 50)
@@ -235,7 +360,7 @@ def starweaver():
     return M.write("starweaver_live", frames, "The Starweaver (pretty): stars that light in turn", 140)
 
 
-ALL = {"ashen_knight": ashen_knight, "frostpelt_hunter": frostpelt_hunter, "gilded_duelist": gilded_duelist, "starweaver": starweaver, "snowman_suit": snowman_suit}
+ALL = {"ashen_knight": ashen_knight, "frostpelt_hunter": frostpelt_hunter, "gilded_duelist": gilded_duelist, "starweaver": starweaver, "snowman_suit": snowman_suit, "ashen_helms": ashen_helms}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or list(ALL)):

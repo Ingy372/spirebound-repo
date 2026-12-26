@@ -23,7 +23,7 @@ import motion as M  # noqa: E402
 
 VAN = ROOT / "art" / "output" / "vanguard" / "frames"
 pal = F.pal
-GOLD = pal("6e4006 c88c14 f6c432 ffec8c ffffff")
+GOLD = pal("4a2800 b87408 f4b818 ffe468 fffbd0")
 PLAT = pal("46506a 96a2b8 ced6e6 f0f4fa ffffff")
 CRYS = pal("145082 3caadc 82dcfa d2f8ff ffffff")
 LIGHT = pal("a87a20 f0c850 ffe894 fff8d8 ffffff")
@@ -64,21 +64,32 @@ def star(lay, x, y, size, p):
 
 
 def coin(lay, x, y, turn, p):
-    """A coin 6 px across with a dark rim, lit from the upper left; turn 0 = its face, 1 = three-quarters, 2 = its edge."""
+    """One coin, drawn to read as the game's own money beside it (Jay, 2026-12-26: "make the drawn coins look as close
+    to the in game currency as possible") yet ours pixel for pixel: a round coin seen from above and a little from the
+    front, so its face is a wide oval with the thick edge showing below it, a dark line round it, lit from the upper
+    left, a ring struck in its face. turn 0 = lying, 1 = tumbling three-quarters on, 2 = edge on."""
     x, y = int(round(x)), int(round(y))
-    rx = (2.6, 1.7, 0.8)[turn]
-    for dy in range(-3, 4):
-        for dx in range(-3, 4):
-            e = (dx / (rx + 0.5)) ** 2 + (dy / 3.1) ** 2
-            if e <= 1.18:
-                inner = (dx / max(rx - 0.4, 0.5)) ** 2 + (dy / 2.2) ** 2 <= 1.15
-                if not inner:
-                    lay.px(x + dx, y + dy, p[0])
-                else:
-                    d = dx + dy
-                    lay.px(x + dx, y + dy, p[4] if (dx, dy) in ((-1, -1), (0, -2)) and turn == 0 else p[3] if d < 0 else p[2] if d < 2 else p[1])
-    if turn == 0:
-        lay.px(x, y, p[1]); lay.px(x + 1, y, p[3])              # the stamp on its face
+    rx, ry = ((3.4, 2.6), (2.3, 2.9), (1.0, 3.0))[turn]
+    face, body = set(), set()
+    for dy in range(-4, 5):
+        for dx in range(-4, 5):
+            if (dx / (rx + 0.35)) ** 2 + (dy / (ry + 0.35)) ** 2 <= 1.0:
+                face.add((dx, dy))
+    edge = {(dx, dy + 1) for (dx, dy) in face} - face if turn == 0 else set()
+    body = face | edge
+    for (dx, dy) in body:
+        for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (dx + ox, dy + oy) not in body:
+                lay.px(x + dx + ox, y + dy + oy, p[0])
+    for (dx, dy) in edge:
+        lay.px(x + dx, y + dy, p[1])
+    for (dx, dy) in face:
+        d = dx * 0.7 + dy
+        ring = turn == 0 and abs((dx / 2.0) ** 2 + (dy / 1.4) ** 2 - 1.0) < 0.38
+        c = p[4] if d < -2.2 and dx < 1 else p[3] if d < -0.4 else p[2] if d < 1.6 else p[1]
+        if ring:
+            c = p[1] if d < 0.6 else p[3]
+        lay.px(x + dx, y + dy, c)
 
 
 # ---------------------------------------------------------------- level-up: coins raining
@@ -485,7 +496,6 @@ def finisher(key, n=8):
 
 
 FX = {
-    "lvl_rain_gold": ("Level-up: it rains gold", lvl_rain_gold),
     "lvl_rain_mix": ("Level-up: it rains gold, platinum and crystal", lvl_rain_mix),
     "lvl_pillar": ("Level-up: a pillar of light", lvl_pillar),
     "aura_snow": ("Aura: falling snow", aura_snow),
