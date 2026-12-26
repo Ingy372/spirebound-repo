@@ -1,0 +1,14 @@
+{
+  "id": "sh5-tack-barding",
+  "title": "Shop tack for the Fell Pony: War barding (one drawing, facing east)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the War barding? Riveted steel plates over the quarters, chest and neck, a steel face plate with gold studs, and a blue saddle cloth with a gold hem. Painted over our own hand-drawn pony; nothing of Tibia's.",
+  "recommend": "Yes, as a direction. On a yes I carry it to the other three directions and the walk. This is the strongest of the three at game size. Weakest point: the neck plates are a narrow strip between the mane and the chest plate, so they read as one bright band, not as separate plates.",
+  "old": [],
+  "new": [
+    "art/shop/out/tack_barding/sheet.png"
+  ],
+  "pictures": []
+}
