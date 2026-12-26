@@ -1,0 +1,15 @@
+{
+  "id": "hl10-red-dun-pony-views-walk-2",
+  "title": "The red dun pony's walk: one locked body, and the north view's neck mended",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Same new way as the hart: head, neck, back, saddle cloth and rump are the standing picture moved as one piece, only the legs are drawn per frame, so the neck cannot move against the body. The 'gap' in the neck facing north (and west) was the mane's end tuft drawn in pure black, which read as a hole; it is now the coat's dark red-brown. Does it walk right, and is the neck whole? Weak points: stiffer, the head no longer nods; a small step where a moving leg meets the body in a few frames.",
+  "recommend": "Approve if nothing looks broken",
+  "old": [],
+  "new": [
+    ".local/review/hl10/lock/red_dun/walk_2x.gif",
+    ".local/review/hl10/lock/red_dun/sheet.png"
+  ],
+  "pictures": []
+}

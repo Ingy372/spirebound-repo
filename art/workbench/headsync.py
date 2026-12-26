@@ -14,6 +14,7 @@ beside the Tibia base, and FAILS a view where
   * any opaque pixel touches the edge of the frame in any frame, unless the base itself fills the whole frame.
 It measures by fitting a box, so it is good to about a pixel: read the table, and look at the strip as well.
 
+  python art/workbench/headsync.py ghost <ours> E=46 W=46 [N=.. S=..]   # the ghost check (see ghosts())
   python art/workbench/headsync.py check <ours> <base>      # specs as construct.py takes them, or dir:<frames folder>
   python art/workbench/headsync.py selftest                 # a planted still head and a planted edge pixel must fail
 `construct.py motion` prints the same lines after its own. Pictures hold Tibia sprites and stay under .local/.
@@ -120,7 +121,7 @@ def gap(p):
     return max(abs(p[0]), abs(p[1]))
 
 
-def check(ours, base, views=DIRS):
+def check(ours, base, views=DIRS, locked=()):
     """-> (lines, ok)"""
     lines = [f"Head and body in the walk: {ours.label} beside {getattr(base, 'label', 'the base')}",
              "  per frame, in pixels from the standing frame (x right, y down): head, shoulders, and how far they part"]
@@ -148,7 +149,10 @@ def check(ours, base, views=DIRS):
         lines.append(f"  the head moves against the shoulders in {ours_n} frames (base {base_n}), at most {ours_max} px (base {base_max})")
         if slide:
             why.append(f"the shoulders do not follow the base's in frames {slide}")
-        if ours_n > base_n + 1 or ours_max > base_max:
+        if v in locked:
+            lines.append("  locked walk: above the legs every frame is the standing picture (ghost check), so head and "
+                         "shoulders cannot part; the fitted boxes above also catch the legs and are not judged")
+        elif ours_n > base_n + 1 or ours_max > base_max:
             why.append("the head has a rhythm of its own against the shoulders")
         full = sb is not None and all(len(sb["edge"]) == len(base.frames[v]) for _ in (0,)) and False
         edge = so["edge"]
@@ -167,6 +171,51 @@ def check(ours, base, views=DIRS):
         if why:
             ok = False
     lines.append("RESULT: " + ("PASS" if ok else "FAIL"))
+    return lines, ok
+
+
+def ghosts(ours, cuts):
+    """The ghost check (Jay, 2026-12-26, on the Chime Hart: "im getting another deer popping up in the last fram of
+    some of the walks"): a new front had been laid over the old one without clearing it, so a second nose, bell and
+    back line stood beside the first. In every walk frame the standing picture above the belly line is found where
+    it fits best; any opaque pixel above that line that the standing picture does not cover there, and any place
+    where the frame's pixel is not the standing picture's, is a finding. cuts: {view: belly line} (a row for east
+    and west; a column for north and south, which are the side view turned about the diagonal)."""
+    lines, ok = [], True
+    for v in DIRS:
+        if v not in cuts or v not in ours.frames:
+            continue
+        turn = v in "SN"
+        fs = [f.transpose(1, 0, 2) if turn else f for f in ours.frames[v]]
+        stand, cut = fs[0], cuts[v]
+        op = stand[..., 3] > 0
+        op[cut + 1:] = False
+        ys, xs = np.nonzero(op)
+        w = xs.max() - xs.min()
+        x0, x1 = xs.min() + int(w * 0.25), xs.max() - int(w * 0.25)
+        yy = np.nonzero(op[:, x0:x1 + 1].any(1))[0]
+        box = [int(x0), int(max(yy.min(), cut - 16)), int(x1), int(cut)]
+        bad = []
+        for k in range(1, len(fs)):
+            dx, dy = match(stand, fs[k], box)
+            want = np.zeros_like(stand)
+            sy, sx = np.nonzero(op)
+            keep = (sy + dy >= 0) & (sy + dy < 64) & (sx + dx >= 0) & (sx + dx < 64)
+            want[sy[keep] + dy, sx[keep] + dx] = stand[sy[keep], sx[keep]]
+            above = np.zeros((64, 64), bool)
+            above[:max(0, cut + dy + 1)] = True
+            got = fs[k]
+            extra = above & (got[..., 3] > 0) & (want[..., 3] == 0)
+            other = above & (want[..., 3] > 0) & ((got[..., 3] == 0) | (np.abs(got[..., :3].astype(int) - want[..., :3].astype(int)).sum(-1) > 40))
+            n = int(extra.sum() + other.sum())
+            if n:
+                bad.append((k, int(extra.sum()), int(other.sum())))
+        if bad:
+            ok = False
+            lines.append(f"  FAIL facing {v}: " + "; ".join(f"frame {k}: {e} px of something else above the legs, {c} px not the standing picture's" for k, e, c in bad))
+        else:
+            lines.append(f"  pass facing {v}: above the legs every walk frame is the standing picture and nothing else")
+    lines.append("GHOSTS: " + ("none" if ok else "FOUND"))
     return lines, ok
 
 
@@ -207,8 +256,18 @@ def selftest():
 def main(argv):
     if argv[:1] == ["selftest"]:
         return 0 if selftest() else 1
+    if argv[:1] == ["ghost"] and len(argv) >= 3:
+        lines, ok = ghosts(load(argv[1]), {c.split("=")[0]: int(c.split("=")[1]) for c in argv[2:]})
+        print("\n".join(lines))
+        return 0 if ok else 1
     if argv[:1] == ["check"] and len(argv) >= 2:
-        lines, ok = check(load(argv[1]), load(argv[2]) if len(argv) > 2 else None)
+        ours = load(argv[1])
+        locked = ()
+        if "--locked" in argv:                             # --locked E=45 W=45 ...: views proven locked by the ghost check
+            cuts = {c.split("=")[0]: int(c.split("=")[1]) for c in argv[argv.index("--locked") + 1:]}
+            locked = tuple(v for v in cuts if ghosts(ours, {v: cuts[v]})[1])
+            argv = argv[:argv.index("--locked")]
+        lines, ok = check(ours, load(argv[2]) if len(argv) > 2 else None, locked=locked)
         print("\n".join(lines))
         return 0 if ok else 1
     print(__doc__)

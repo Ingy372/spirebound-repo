@@ -1,0 +1,15 @@
+{
+  "id": "hl10-grulla-pony-views-walk-2",
+  "title": "The grulla pony's walk: one locked body",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The same fix as the red dun: body, neck and head are one locked picture, only the legs move; the dark tuft on the neck mended the same way. Good? Weak points: the same as the red dun; the grulla is dark, so its legs merge a little.",
+  "recommend": "Approve if nothing looks broken",
+  "old": [],
+  "new": [
+    ".local/review/hl10/lock/grulla/walk_2x.gif",
+    ".local/review/hl10/lock/grulla/sheet.png"
+  ],
+  "pictures": []
+}

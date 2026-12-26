@@ -52,7 +52,7 @@ def sheet(fr, title, beside, path):
         big = small = ImageFont.load_default()
     n = len(fr["E"])
     rows = 4 if n > 1 else 0
-    im = Image.new("RGBA", (max(20 + 9 * 132, 640), 300 + rows * 150), DARK)
+    im = Image.new("RGBA", (max(20 + 9 * 148, 640), 300 + rows * 150), DARK)
     d = ImageDraw.Draw(im)
     d.text((20, 10), f"{title} at game size (as on your screen): north, east, south, west", fill="white", font=big)
     for i, v in enumerate(VIEWS):
@@ -69,16 +69,17 @@ def sheet(fr, title, beside, path):
         y = 298 + j * 150
         d.text((20, y - 16), f"walk {v} at twice game size: standing, then frames 1 to {n - 1}", fill=(220, 220, 220), font=small)
         for k, f in enumerate(fr[v]):
-            im.alpha_composite(cell(f, 2), (20 + k * 132, y))
+            im.alpha_composite(cell(f, 2), (20 + k * 148, y))
     im.convert("RGB").save(path)
 
 
 def gif(fr, z, ms, path):
     out = []
     for k in range(1, len(fr["E"])):
-        c = Image.new("RGBA", (4 * 64 * z, 64 * z), GREY)
+        gap = 16 * z                                                  # plain grey between directions: a neighbour's hoof
+        c = Image.new("RGBA", (4 * 64 * z + 5 * gap, 64 * z + 2 * gap), GREY)   # at a cell's edge read as a second animal
         for i, v in enumerate(VIEWS):
-            c.alpha_composite(cell(fr[v][k], z, grid=False), (i * 64 * z, 0))
+            c.alpha_composite(cell(fr[v][k], z, grid=False), (gap + i * (64 * z + gap), gap))
         out.append(c.convert("RGB").quantize(255, dither=Image.Dither.NONE))
     out[0].save(path, save_all=True, append_images=out[1:], duration=ms, loop=0, disposal=1)
 

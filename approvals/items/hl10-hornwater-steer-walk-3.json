@@ -1,0 +1,15 @@
+{
+  "id": "hl10-hornwater-steer-walk-3",
+  "title": "The Hornwater Steer's walk: one locked body",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The twitch at the neck and body line is gone by construction: hump, neck, head, horns and collar are the standing picture moved as one piece; only the legs and the tail tip below the belly are drawn per frame. The whole animal sits one pixel in from the frame edge, nose whole. Does it walk right? Weak points: stiffer; the tail root no longer swings.",
+  "recommend": "Approve if nothing looks broken",
+  "old": [],
+  "new": [
+    ".local/review/hl10/lock/hornwater_steer/walk_2x.gif",
+    ".local/review/hl10/lock/hornwater_steer/sheet.png"
+  ],
+  "pictures": []
+}
