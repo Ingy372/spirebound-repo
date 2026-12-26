@@ -1,0 +1,16 @@
+{
+  "id": "sh5-outfit-gilded-duelist-live",
+  "title": "Shop outfit, COOLER: the Gilded Duelist with steel and gold that flash (east, short loop)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Group: cooler. Light runs up the rapier and flares in a star at its point; the gold on shoulder, belt and coat hem catches the light one piece after another; the ribbon on his queue lifts. The figure is the drawing already on your page, untouched; only the motion is new. One direction, as asked. On a yes the motion is carried into the other three views and the walk. Is this the motion for the Duelist?",
+  "recommend": "Yes, as a direction. Weakest point: flashes only, nothing swings; a coat tail that moves would need the walk frames.",
+  "old": [],
+  "new": [
+    "art/shop/out/gilded_duelist_live/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/gilded_duelist_live/sheet.png"
+  ]
+}
