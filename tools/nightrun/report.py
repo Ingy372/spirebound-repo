@@ -270,6 +270,59 @@ def potion_rows(summary) -> list:
             "|---|---|---|---|---|---|---|---|---|"] + rows
 
 
+# Jay, 2026-12-26 (Q200: "Yes, use that split"): gold kept after supplies, as a share of the Vanguard's
+SPLIT = {"vanguard": 100, "ranger": 70, "arcanist": 30, "mystic": 30}
+BANDS = ((1, 19), (20, 34), (35, 999))
+
+
+def split_table(summary, laps, logs) -> list:
+    """Pure: gold kept and experience per hunting hour by class and level band, beside Jay's split. logs: tag -> the
+    client's log text (arrows bought, gold dropped and picked up)."""
+    rows, pick = [], []
+    for lo, hi in BANDS:
+        got = {}
+        for tag, s in summary.items():
+            mine = [x for x in laps if x.get("tester") == tag and lo <= (x.get("level") or 0) <= hi]
+            hours = sum(x.get("secs") or 0 for x in mine) / 3600
+            trips = [t for t in s.get("trips") or [] if lo <= (t.get("level") or 0) <= hi]
+            if hours >= 0.25 and trips:
+                got[tag] = dict(h=hours, earned=sum(t.get("earned") or 0 for t in trips) / hours,
+                                drunk=sum(t.get("value") or 0 for t in trips) / hours,
+                                xp=sum(x.get("xp") or 0 for x in mine) / hours)
+        base = got.get("vanguard")
+        for tag, g in got.items():
+            keep = g["earned"] - g["drunk"]
+            share = f"{100 * keep / (base['earned'] - base['drunk']):.0f}%" if base and base["earned"] > base["drunk"] else "-"
+            faster = f"{100 * g['xp'] / base['xp'] - 100:+.0f}%" if base and base["xp"] else "-"
+            rows.append(f"| {CLASS_NAME.get(tag, tag)} | {lo}-{hi if hi < 999 else ''} | {g['h']:.1f} | {g['earned']:,.0f} | "
+                        f"{g['drunk']:,.0f} | {keep:+,.0f} | {share} | {SPLIT.get(tag, '-')}% | {faster} |")
+    for tag, text in logs.items():
+        dropped = sum(int(x) for x in re.findall(r"\|(\d+) gold coins?\}", text))
+        took = sum(int(x) for x in re.findall(r"You (?:only )?looted (?:the complete )?(\d+) (?:gold|of the dropped gold)", text))
+        arrows = sum(int(n) * int(e) for n, e in re.findall(r"trade: bought (\d+) (?:\w+ )?arrows? at (\d+) each", text))
+        if dropped:
+            pick.append(f"- {CLASS_NAME.get(tag, tag)}: {dropped:,} gold dropped, {took:,} picked up"
+                        + (f"; {arrows:,} gold spent on arrows (not in the table)" if arrows else "") + ".")
+    if not rows and not pick:
+        return []
+    out = ["", "## Gold kept by class, against Jay's split (Q200)", "",
+           "Per hour of hunting: loot sold and gold picked up, less the potions drunk. The share is of the Vanguard's in the "
+           "same level band, over whatever grounds each hunted; Jay's split is for the same ground, alone."]
+    if rows:
+        out += ["", "| Class | Levels | Hours hunted | Earned/h | Potions/h | Kept/h | Share | Target | Experience against the Vanguard |",
+                "|---|---|---|---|---|---|---|---|---|"] + rows
+    return out + ([""] + pick if pick else [])
+
+
+def client_logs(run: Path, summary) -> dict:
+    out = {}
+    for tag in summary:
+        f = run / f"client_{tag}.txt"
+        if f.exists():
+            out[tag] = f.read_text(encoding="utf-8", errors="replace")
+    return out
+
+
 def write(run: Path) -> Path:
     import coverage as CV
     meta, summary, troubles, laps, tot, ranked, listed = build(run)
@@ -340,6 +393,7 @@ def write(run: Path) -> Path:
                      + (", ".join(f"{n} {c}" for c, n in cast[:4] if c) or "nothing")
                      + (f"; owned but never cast: {', '.join(never)}" if never else ""))
             L.append(f"  - lowest frames per second {s.get('fpsMin')}, samples under two thirds of the cap: {s.get('lowFps') or 0}")
+    L += split_table(summary, laps, client_logs(run, summary))
     L += potion_rows(summary)
     # troubles
     L += ["", "## Trouble list (worst first)", ""]

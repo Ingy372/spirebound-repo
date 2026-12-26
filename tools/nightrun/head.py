@@ -1690,7 +1690,7 @@ class Tester:
             self.play(steps, f"{g['title']} {kind}")
             self.vines(p, steps, f"{g['title']} {kind}")
             self.heard_log()
-            # (run of 24 December: with a full bag the Vanguard picked up 4,876 of the 28,765 gold that dropped) a full
+            # (run of 24 December: with a full bag the Vanguard picked up 9,151 of the 28,765 gold that dropped) a full
             # stack of gold becomes one platinum coin between fights, which makes room for the next hundred
             if count(self.st, 3031) >= 100 and self.st.get("died", 0) == st.get("died", 0):
                 self.change_gold()
