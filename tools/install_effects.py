@@ -274,6 +274,35 @@ def new_looks() -> list:
     return sorted((c for c in creature_manifest() if c.get("new_look")), key=lambda c: c["new_look"])
 
 
+LOCAL_LOOKS = ROOT / "art" / "creatures" / "local_looks.json"
+
+
+def stand_ins() -> list:
+    """the local-only creatures (art/creatures/local_looks.json) whose picture this PC does not have: the client gets
+    their number as a copy of their stand_in look, so a monster the server sends is never invisible"""
+    have = {c["new_look"] for c in new_looks()}
+    out = []
+    for c in json.loads(LOCAL_LOOKS.read_text(encoding="utf-8"))["looks"]:
+        if not isinstance(c.get("stand_in"), int):
+            sys.exit(f"install_effects: {c['name']} ({c['new_look']}) has no stand_in look in art/creatures/local_looks.json")
+        if c["new_look"] not in have:
+            out.append(c)
+    return sorted(out, key=lambda c: c["new_look"])
+
+
+def outfit_table(data: bytes) -> dict:
+    """look number -> its outfit entry in an appearances file"""
+    return {next(x for n, w, x, _ in top_fields(v) if n == 1): v for num, wt, v, _ in top_fields(data) if num == 2}
+
+
+def outfit_copy(look: dict, table: dict) -> bytes:
+    """the entry of the stand_in look under this creature's own number"""
+    src = table.get(look["stand_in"])
+    if src is None:
+        sys.exit(f"install_effects: the stand_in look {look['stand_in']} of {look['name']} ({look['new_look']}) is not in the client")
+    return b"".join(field(1, look["new_look"]) if num == 1 else raw for num, wt, v, raw in top_fields(src))
+
+
 def strip_outfits(data: bytes, ids: set[int]) -> bytes:
     """the appearances file without any outfit entry (field 2) whose id is one of ours"""
     out = bytearray()
@@ -473,8 +502,10 @@ def install_client(client: Path) -> None:
     people = new_looks()
     data = strip_effects((things / original).read_bytes(), ids)
     check_missile_ids(data, mm)
-    data = strip_outfits(data, {c["new_look"] for c in people})
-    check_new_ids(data, people)
+    missing = stand_ins()                 # local-only creatures without their picture here
+    numbered = sorted(people + missing, key=lambda c: c["new_look"])
+    data = strip_outfits(data, {c["new_look"] for c in numbered})
+    check_new_ids(data, numbered)
     if creature_first or item_sprite or item_anim:   # our approved creatures in place of the placeholder looks
         out = bytearray()
         for num, wt, v, raw in top_fields(data):
@@ -492,8 +523,12 @@ def install_client(client: Path) -> None:
             else:
                 out += raw
         data = bytes(out)
-    for c in people:                              # our NPCs and outfits: new look numbers (roadmap 6.5)
-        data += field(2, new_outfit(c, people_first[c["new_look"]]))
+    entries = {c["new_look"]: new_outfit(c, people_first[c["new_look"]]) for c in people}
+    if missing:
+        table = {**outfit_table(data), **entries}
+        entries.update({c["new_look"]: outfit_copy(c, table) for c in missing})
+    for look in sorted(entries):                  # our NPCs and outfits: new look numbers (roadmap 6.5), in rising order
+        data += field(2, entries[look])
     for e in m["effects"]:
         data += field(3, effect_message(e, first))
     for mis in mm["missiles"]:
@@ -506,6 +541,9 @@ def install_client(client: Path) -> None:
     state_path.write_text(json.dumps(state, indent=1))
     if mm["missiles"]:
         print(f"install_effects: {len(mm['missiles'])} missile(s) of our own: " + ", ".join(f"{x['id']} {x['name']}" for x in mm["missiles"]))
+    if missing:
+        print("install_effects: no local picture, drawn as a stand-in: "
+              + ", ".join(f"{c['name']} {c['new_look']} as look {c['stand_in']}" for c in missing))
     print(f"install_effects: {len(ids)} spell effects and {len(m['sheets'])} sprite sheets installed in the client "
           f"(sprites {first}-{sid - 1}); creatures: {', '.join(c['name'] for c in creature_manifest() if not c.get('new_look') and not c.get('items')) or 'none'}; corpses: {', '.join(c['name'] for c in creature_manifest() if c.get('items')) or 'none'}; "
           f"people with their own look: {', '.join(str(c['name']) + ' ' + str(c['new_look']) for c in people) or 'none'}")
@@ -581,6 +619,13 @@ def check_client(client: Path) -> None:
         sprites = [x4 for n, w, x, _ in top_fields(v) if n == 2
                    for n3, w3, i3, _ in top_fields(x) if n3 == 3 for n4, w4, x4, _ in top_fields(i3) if n4 == 5]
         assert all(lo <= s <= hi for s in sprites), f"{c['name']}: sprites outside our sheets"
+    missing = stand_ins()
+    for c in missing:
+        assert outfits.get(c["new_look"]) == outfit_copy(c, outfits), \
+            f"{c['name']}: look {c['new_look']} is not a copy of its stand-in, look {c['stand_in']}"
+    alone = {c["new_look"] for c in missing}
+    local = "; ".join(f"{c['name']} {c['new_look']} " + (f"as its stand-in, look {c['stand_in']}" if c["new_look"] in alone
+                      else "in its own picture") for c in json.loads(LOCAL_LOOKS.read_text(encoding="utf-8"))["looks"])
     objects = {next(x for n, w, x, _ in top_fields(v) if n == 1): v for num, wt, v, raw in top_fields(data) if num == 1}
     for c in creature_manifest():
         for item in c.get("items", {}):
@@ -602,6 +647,7 @@ def check_client(client: Path) -> None:
     print(f"install_effects check: {len(ours)} sheets decode like the client does; {len(m['effects'])} effects present; "
           f"{len(mm['missiles'])} missile(s) of our own; "
           f"{len(new_looks())} people with their own look")
+    print(f"install_effects check, local-only creatures: {local or 'none'}")
 
 
 # ---------------------------------------------------------------- server
