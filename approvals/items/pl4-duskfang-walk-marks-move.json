@@ -1,0 +1,20 @@
+{
+  "id": "pl4-duskfang-walk-marks-move",
+  "title": "Duskfang's walk: the moon mark and the hackles now move with him",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "answered",
+  "ask": "You were right: the moon mark and the spines sat still while he walked. Now the mark rides on the shoulder (it shifts 2 to 3 pixels over the stride, in every direction) and the hackles sway down his back as he steps. The four standing views are unchanged. The film shows all four directions at four times size and at game size. Approve to install him?",
+  "recommend": "Approve. Weakest: the body under them is the war wolf's own stride, which bobs only a pixel, so the movement of the marks is small at game size. Seen on film, not in the game.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/duskfang/wolf/walk_4x.webp",
+    ".local/review/pl4/duskfang/wolf/walk_1x.webp",
+    ".local/review/pl4/duskfang/wolf/views.png"
+  ],
+  "pictures": [],
+  "answer": {
+    "words": "there is a weird white box thats covering east and wests face and neck area. other than that beautiful. this is one of our better looking monsters.",
+    "date": "2026-12-25"
+  }
+}

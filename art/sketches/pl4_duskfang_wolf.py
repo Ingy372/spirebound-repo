@@ -38,8 +38,39 @@ def wolf(view="E", step=0):
 SPINE = {"S": ([(46, 12), (44, 20), (42, 28), (42, 36), (43, 42)], (37, 33)), "N": ([(41, 18), (40, 26), (40, 34), (42, 42), (45, 50)], (44, 21))}
 
 
-def along(view, w):
+SHOULDER = {"E": (33, 43), "W": (33, 43), "S": (39, 35), "N": (46, 23)}      # W is worked turned round, so it shares E's
+POS = {}                                                                      # where the moon mark went, for the proof
+
+
+def _gray(w):
+    return np.where(w[..., 3] > 0, w[..., :3].astype(float).mean(2), -40.0)
+
+
+def ride(view, step, w):
+    """How far this step's shoulder has moved from where it stands (the fur under the mark, found again by matching),
+    and the stride's own swing: the marks and hackles ride on the body (Jay, 2026-12-25: "the C on the wolf is still
+    and doesnt move, same for the spines")."""
+    if step == 0:
+        return 0, 0, 0.0
+    g0 = _gray(wolf(view, 0))
+    if view == "W":
+        g0 = g0[:, ::-1]
+    g, (cx, cy) = _gray(w), SHOULDER[view]
+    if view == "W":
+        cx -= 2
+    best = None
+    for dy in range(-3, 4):
+        for dx in range(-3, 4):
+            e = float(((g0[cy - 7:cy + 8, cx - 7:cx + 8] - g[cy - 7 + dy:cy + 8 + dy, cx - 7 + dx:cx + 8 + dx]) ** 2).mean()) + 0.5 * (abs(dx) + abs(dy))
+            if best is None or e < best[0]:
+                best = (e, dx, dy)
+    return best[1], best[2], 2 * np.pi * (step - 1) / 8
+
+
+def along(view, w, step=0):
     """The north and south frames: the same coat, the saddle and hackles laid down the spine."""
+    ox, oy, ph = ride(view, step, w)
+    sway = (lambda t: int(round(np.sin(ph - t * 1.3)))) if step else (lambda t: 0)
     a = w.copy()
     op = w[..., 3] > 0
     l = np.array([[lum(w[y, x]) for x in range(64)] for y in range(64)])
@@ -47,10 +78,13 @@ def along(view, w):
     fur = op & ~line
     lo, hi = np.percentile(l[fur], 3), np.percentile(l[fur], 97)
     pts, mark = SPINE[view]
+    mark = (mark[0] + ox + sway(0), mark[1] + oy + (int(round(1.2 * np.sin(ph))) if step else 0))   # the shoulder blade slides with the stride
+    POS[view, step] = mark
     spine = []
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         n = max(abs(x1 - x0), abs(y1 - y0))
         spine += [(round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)) for i in range(n)]
+    spine = [(x + ox + sway(i / len(spine) * 4), y + oy) for i, (x, y) in enumerate(spine)]              # the spine bends as he walks
     for y, x in zip(*np.nonzero(fur)):
         k = int(round(min(1.0, max(0.0, (l[y, x] - lo) / (hi - lo))) * (len(COAT) - 1)))
         d = min(abs(x - sx) + abs(y - sy) * .4 for sx, sy in spine)
@@ -72,14 +106,18 @@ def along(view, w):
 
 def duskfang(view="E", step=0):
     if view in "NS":
-        return along(view, wolf(view, step))
+        return along(view, wolf(view, step), step)
     if view == "W":                                                # the west frame is the east one turned round
-        f = _east(wolf("W", step)[:, ::-1].copy(), -2)
+        f = _east(wolf("W", step)[:, ::-1].copy(), -2, "W", step)
         return f[:, ::-1].copy()
-    return _east(wolf("E", step), 0)
+    return _east(wolf("E", step), 0, "E", step)
 
 
-def _east(w, dx):
+def _east(w, dx, view="E", step=0):
+    ox, oy, ph = ride(view, step, w)
+    st = int(round(1.4 * np.sin(ph))) if step else 0               # the shoulder blade slides fore and aft with the near foreleg
+    mx, my = 31 + dx + ox + st, 41 + oy
+    POS[view, step] = (63 - mx - 3, my) if view == "W" else (mx, my)
     a = w.copy()
     op = w[..., 3] > 0
     l = np.array([[lum(w[y, x]) for x in range(64)] for y in range(64)])
@@ -94,7 +132,7 @@ def _east(w, dx):
         X = x - dx
         under = (46 <= X <= 58 and 46 <= y <= 50) or (38 <= X <= 46 and 48 <= y <= 51)      # the jaw and the throat: pale
         saddle = 18 <= X <= 44 and y - top[x] <= 4                  # a dark saddle from neck to loin, under the hackles
-        mark = 29 <= X <= 37 and 39 <= y <= 47                      # and dark fur behind the moon mark
+        mark = mx - 2 <= x <= mx + 6 and my - 2 <= y <= my + 6                      # and dark fur behind the moon mark
         a[y, x, :3] = PALE[min(5, 2 + k // 2)] if under else COAT[max(0, k - 2) if saddle or mark else k]
     a[line, :3] = LINE
     for y, x in zip(*np.nonzero(op & (w[..., 0] > 200) & (w[..., 2] < 90))):     # the eyes, lit violet
@@ -107,8 +145,8 @@ def _east(w, dx):
             if x > 0:
                 a[y, x - 1] = (*COAT[2 if y % 3 else 3], 255)
     # the hackles, neck to loin, pale at the tips
-    ridge(a, [(q + dx, h) for q, h in ((24, 2), (28, 3), (32, 3), (36, 4), (40, 3))], (COAT[6], COAT[4], COAT[1]), 0.5, box=(14 + dx, 26, 44 + dx, 42), tip=PALE[4])
-    patch(a, 31 + dx, 41, CRESCENT, {"M": MOON[1], "m": MOON[0]})
+    ridge(a, [(q + dx + ox + (int(round(np.sin(ph - j * 1.1))) if step else 0), h + (1 if step and np.sin(ph - j * 1.1) > .5 else 0)) for j, (q, h) in enumerate(((24, 2), (28, 3), (32, 3), (36, 4), (40, 3)))], (COAT[6], COAT[4], COAT[1]), 0.5, box=(14 + dx, 26, 44 + dx, 42), tip=PALE[4])
+    patch(a, mx, my, CRESCENT, {"M": MOON[1], "m": MOON[0]})
     return edge(a)
 
 
@@ -163,14 +201,17 @@ def views():
         for i in range(1, 9):
             im.alpha_composite(cell(fr[v, i], 1), (20 + (i - 1) * 70, 434 + r * 68))
     im.convert("RGB").save(OUT / "views.png")
-    for z in (1, 3):
+    for z in (1, 4):
         fs = []
         for i in range(1, 9):
             c = Image.new("RGBA", (4 * 64 * z, 64 * z), (128, 128, 128, 255))
             for j, v in enumerate("NESW"):
                 c.alpha_composite(cell(fr[v, i], z), (j * 64 * z, 0))
             fs.append(c.convert("RGB"))
-        fs[0].save(OUT / f"walk_{z}x.gif", save_all=True, append_images=fs[1:], duration=110, loop=0)
+        import clearfilm
+        clearfilm.save([np.array(q) for q in fs * 3], str(OUT / f"walk_{z}x.webp"), 110)
+    for v in "NESW":
+        print(v, "moon mark over the 8 steps:", [POS[v, i] for i in range(1, 9)], "standing", POS[v, 0])
     print(OUT / "views.png")
 
 

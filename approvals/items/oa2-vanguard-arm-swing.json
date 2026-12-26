@@ -1,0 +1,20 @@
+{
+  "id": "oa2-vanguard-arm-swing",
+  "title": "The Vanguard's walk: more arm swing facing east, a touch less facing south",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "answered",
+  "ask": "The sword's place facing east is kept. Facing east the whole sword arm now swings with the legs about as far as in the other views (the sword tip travelled 2 pixels, now 5). Facing south the swing is eased by about a third. North and west are untouched. The film shows all four directions, man above and woman below, at four times size and at game size. Approve?",
+  "recommend": "Approve. Weakest: facing east the swing is forward and back along the blade, so it reads as a push more than a pump. Seen on film, not in the game.",
+  "old": [],
+  "new": [
+    ".local/review/oa2/swing/walk_4x.webp",
+    ".local/review/oa2/swing/walk_1x.webp",
+    ".local/review/oa2/swing/steps.png"
+  ],
+  "pictures": [],
+  "answer": {
+    "words": "approve oa2-vanguard-arm-swing",
+    "date": "2026-12-25"
+  }
+}

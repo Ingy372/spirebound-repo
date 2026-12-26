@@ -1,0 +1,18 @@
+{
+  "id": "pl4-grey-foreman-two-ideas",
+  "title": "The Grey Foreman: two ideas, pick one",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "answered",
+  "ask": "The stone golem is dropped. He is a dead quarry boss again: a man-shaped worker, grey, with a lamp helmet and a pick. Both ideas stand on a Tibia figure that already grips a long tool in both fists, so the pick's haft truly passes through his hands. A is a burly ganger with bare dead-grey arms, the pick upright in front of him. B is a gaunt overseer in a ragged dust coat, carrying the pick slanted like a staff. Each is shown facing east, then south, game size first. A or B (or neither)?",
+  "recommend": "A: the pick stands upright in front of him facing east, which is what you asked for earlier, and he reads clearest at game size. Weakest points of both: they are dark and busy at game size; facing south A carries the pick level across his front with its head to the side; B's coat is rough. Standing only, not in the game.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/foreman_ideas/sheet.png"
+  ],
+  "pictures": [],
+  "answer": {
+    "words": "approve pl4-grey-foreman-two-ideas",
+    "date": "2026-12-25"
+  }
+}

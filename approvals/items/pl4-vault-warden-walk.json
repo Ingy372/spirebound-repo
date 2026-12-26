@@ -1,0 +1,16 @@
+{
+  "id": "pl4-vault-warden-walk",
+  "title": "The Vault Warden's walk",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "open",
+  "ask": "You approved the Vault Warden standing. Here is his walk, eight steps in each direction, made on the same Tibia warrior. The keyhole, the vault door, the key and the cape all ride on his body as he steps (checked frame by frame, after your note on Duskfang's mark). The film shows all four directions at four times size and at game size. Approve to install him?",
+  "recommend": "Approve. Weakest: the stride is the Tibia warrior's own, in which the legs move and the upper body bobs only a pixel, so he walks stiffly, like a heavy guard. Seen on film, not in the game.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/vault_giant/walk_4x.webp",
+    ".local/review/pl4/vault_giant/walk_1x.webp",
+    ".local/review/pl4/vault_giant/steps.png"
+  ],
+  "pictures": []
+}

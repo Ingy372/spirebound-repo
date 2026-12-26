@@ -42,9 +42,63 @@ PLAN = {
 }
 
 
-def base(view):
+def base(view, step=0):
     import construct as C
-    return np.array(C.tibia_look(BASE).frames[view][0]).copy()
+    return np.array(C.tibia_look(BASE).frames[view][step]).copy()
+
+
+def _gray(w):
+    g = np.full((96, 96), -40.0)
+    g[16:80, 16:80] = np.where(w[..., 3] > 0, w[..., :3].astype(float).mean(2), -40.0)
+    return g
+
+
+def ride(g0, g, c, reach=8, half=8):
+    """Where the piece of the standing frame round `c` has gone in this step (found again by matching), so that
+    everything we add rides on the body through the walk (Jay on Duskfang: "the C on the wolf is still")."""
+    cx, cy = int(round(c[0])) + 16, int(round(c[1])) + 16
+    ref = g0[cy - half:cy + half + 1, cx - half:cx + half + 1]
+    best = None
+    for dy in range(-reach, reach + 1):
+        for dx in range(-reach, reach + 1):
+            e = float(((ref - g[cy - half + dy:cy + half + 1 + dy, cx - half + dx:cx + half + 1 + dx]) ** 2).mean()) + 3.0 * (abs(dx) + abs(dy))
+            if best is None or e < best[0]:
+                best = (e, dx, dy)
+    return best[1], best[2]
+
+
+POS = {}
+
+
+def plan(view, step):
+    P = dict(PLAN[view])
+    if step == 0:
+        POS[view, 0] = P["key"] or (P["cape"][0] if P["cape"] else None)
+        return P
+    g0, g = _gray(base(view, 0)), _gray(base(view, step))
+    boxes, offs = [], []
+    for x0, y0, x1, y1 in P["gold"]:
+        dx, dy = ride(g0, g, ((x0 + x1) / 2, (y0 + y1) / 2))
+        offs.append((dx, dy))
+        boxes.append((x0 + dx - 1, y0 + dy - 1, x1 + dx + 1, y1 + dy + 1))
+    P["gold"] = boxes
+    if P.get("teeth"):
+        (x0, y0, x1, y1), side = P["teeth"]
+        dx, dy = offs[0]
+        P["teeth"] = ((x0 + dx, y0 + dy, x1 + dx, y1 + dy), side)
+    if P["key"]:
+        dx, dy = ride(g0, g, (P["key"][0], P["key"][1] + 3), 5)
+        P["key"] = (P["key"][0] + dx, P["key"][1] + dy)
+    if P["door"]:
+        c, rad, front = P["door"]
+        dx, dy = ride(g0, g, c, 6)
+        P["door"] = ((c[0] + dx, c[1] + dy), rad, front)
+    if P["cape"]:
+        cx, cy = np.mean([q[0] for q in P["cape"]]), np.mean([q[1] for q in P["cape"]])
+        dx, dy = ride(g0, g, (cx, cy), 5, 10)
+        P["cape"] = [(x + dx, y + dy) for x, y in P["cape"]]
+    POS[view, step] = P["key"] or P["cape"][0]
+    return P
 
 
 def inside(poly, x, y):
@@ -81,13 +135,14 @@ def door(a, c, r, front):
                 a[y, x] = (*tone(PLATE, lit, 1, 4), 255)
     if front:
         for dx, dy in ((0, 0), (-1, 0), (0, -1), (-1, -1)):
-            a[cy + dy, cx + dx] = (*GOLDR[5 if dx + dy < 0 else 3], 255)
+            if 0 <= cy + dy < 64 and 0 <= cx + dx < 64:
+                a[cy + dy, cx + dx] = (*GOLDR[5 if dx + dy < 0 else 3], 255)
 
 
-def warden(view):
-    w = base(view)
+def warden(view, step=0):
+    w = base(view, step)
     a = w.copy()
-    P = PLAN[view]
+    P = plan(view, step)
     op = w[..., 3] > 0
     kind = np.zeros((64, 64), "U1")
     lum = np.zeros((64, 64))
@@ -137,7 +192,7 @@ def warden(view):
         kx, ky = P["key"]                                             # the keyhole: a lit round over a lit slot, in a dark plate
         for dy, row in enumerate([".ooo.", "oGHGo", "oGHGo", ".oGo.", ".oGo.", ".oGo.", "..o.."]):
             for dx, ch in enumerate(row):
-                if ch != "." and a[ky + dy, kx - 2 + dx, 3]:
+                if ch != "." and 0 <= ky + dy < 64 and 0 <= kx - 2 + dx < 64 and a[ky + dy, kx - 2 + dx, 3]:
                     a[ky + dy, kx - 2 + dx, :3] = {"o": PLATE[0], "G": GLOWC[0], "H": GLOWC[1]}[ch]
     if P.get("teeth"):                                                # the key's bit: dark slots cut into the gold head
         (x0, y0, x1, y1), side = P["teeth"]
@@ -180,5 +235,32 @@ def main():
     print(OUT / "sheet.png")
 
 
+def walk():
+    import clearfilm
+    d0 = OUT / "frames"
+    d0.mkdir(parents=True, exist_ok=True)
+    fr = {(v, i): warden(v, i) for v in "NESW" for i in range(9)}
+    for (v, i), f in fr.items():
+        Image.fromarray(f).save(d0 / f"{v}_{i}.png")
+    for z in (1, 4):
+        pics = []
+        for i in list(range(1, 9)) * 3:
+            c = Image.new("RGBA", (4 * 64 * z, 64 * z), (128, 128, 128, 255))
+            for j, v in enumerate("NESW"):
+                c.alpha_composite(cell(fr[v, i], z), (j * 64 * z, 0))
+            pics.append(np.array(c.convert("RGB")))
+        clearfilm.save(pics, str(OUT / f"walk_{z}x.webp"), 110)
+    im = Image.new("RGBA", (8 * 68 + 12, 4 * 68 + 24), (50, 50, 54, 255))
+    ImageDraw.Draw(im).text((6, 4), "GAME SIZE: the eight steps, north, east, south, west", fill="white", font=font(12))
+    for r_, v in enumerate("NESW"):
+        for i in range(1, 9):
+            im.alpha_composite(cell(fr[v, i], 1), (6 + (i - 1) * 68, 22 + r_ * 68))
+    im.convert("RGB").save(OUT / "steps.png")
+    for v in "NESW":
+        print(v, "keyhole (north: cape corner) over the 8 steps:", [POS[v, i] for i in range(1, 9)], "standing", POS[v, 0])
+
+
 if __name__ == "__main__":
     main()
+    if "walk" in sys.argv:
+        walk()
