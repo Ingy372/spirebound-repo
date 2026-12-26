@@ -86,5 +86,20 @@ def main():
         print(OUT / f"{name}.png", f.shape)
 
 
+def full(name):
+    """After Jay's yes to the east picture: the same coat on every direction and every walk frame of the pony."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        import construct as C
+        look = C.load_look("ours:fell_pony_c")
+    out = OUT / name / "frames"
+    out.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for d, frames in look.frames.items():
+        for k, f in enumerate(frames):
+            Image.fromarray(coat(np.array(f), name)).save(out / f"{d}_{k}.png")
+            n += 1
+    print(out, n, "frames")
+
+
 if __name__ == "__main__":
-    main()
+    full(sys.argv[2]) if sys.argv[1:2] == ["full"] else main()

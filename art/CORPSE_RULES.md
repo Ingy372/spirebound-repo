@@ -36,6 +36,10 @@ example, would need their own corpse art drawn." So the order is:
 - **C1 Never the living sprite turned over.** Jay rejected the first draft for exactly that ("it looks like you just
   rotated the living body and slightly recolor'd"). A corpse is a new pose of the same creature, in the same
   camera view and at the same size as the living sprite, usually facing left.
+  Nor the living sprite pressed flat (Jay, 2026-12-26, on Sunscale's first body: "it kinda looks like it still
+  standing, just compressed. not dead."): legs under the body read as standing. A big beast lies over on its side or
+  back with the belly showing and the legs loose in the air, as Tibia's dead dragons do; ask a fresh helper what
+  state it is in before it goes on the page (`art/sketches/hl9_sunscale_dead.py`).
 - **C2 Animals slump.** The chest and belly sink to the ground, the legs buckle under and splay out, the head drops
   to the ground with the mouth open, the tail lies limp. People collapse onto their knees and hands, head down.
   (`mode="slump"` in `art/pipeline/corpse_kit.py` does the animal pose, for a future animal with no Tibia match.)

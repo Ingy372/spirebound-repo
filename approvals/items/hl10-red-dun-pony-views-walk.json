@@ -1,0 +1,15 @@
+{
+  "id": "hl10-red-dun-pony-views-walk",
+  "title": "The Red Dun Fell Pony: the other three directions and the walk",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You approved the red dun facing east; this is the same coat on the pony's north, south and west views and on every walk frame. The animal, its tack and its walk are the approved Fell Pony's, only the coat changes. Weak points: the dark points on the lower legs are placed by height, so facing north and south they fall a little unevenly; the pony's own south view is drawn on the slant, unchanged. Ready to go into the game on your yes.",
+  "recommend": "Approve, then it is installed as the second coat",
+  "old": [],
+  "new": [
+    ".local/review/hl10/coats/red_dun/sheet.png",
+    ".local/review/hl10/coats/red_dun/walk_2x.gif"
+  ],
+  "pictures": []
+}
