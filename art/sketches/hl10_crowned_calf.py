@@ -35,13 +35,47 @@ def calf():
     pd = np.pad(op, 1)
     edge = op & ~(pd[:-2, 1:-1] & pd[2:, 1:-1] & pd[1:-1, :-2] & pd[1:-1, 2:])
     a[edge & (lum > 70), :3] = LINE                                  # the outline made whole again
-    flat(a, [(27, 41), (37, 39), (39, 49), (29, 51)], CLOTH, (2, 1, 0))   # a saddle cloth
-    for (x0, y0), (x1, y1) in (((27, 41), (37, 39)), ((37, 39), (39, 49)), ((39, 49), (29, 51)), ((29, 51), (27, 41))):
+    # Jay, 2026-12-26: "the fluffy spikes on its back make it look unridable. im sure that will be going through
+    # the player when mounted." So the back is cut smooth and low from the rump to the withers, with a clear place
+    # for the saddle; the wool stays on the neck, the chest and the rump's side.
+    back = lambda x: 37.0 - (x - 20) * 0.19                           # the back line, rump (left) to withers
+    wool = [tuple(int(v) for v in a[y, x, :3]) for y in range(36, 44) for x in range(22, 42) if a[y, x, 3] and lum[y, x] > 110]
+    wool.sort(key=sum)
+    lit, mid = wool[int(len(wool) * 0.8)], wool[int(len(wool) * 0.4)]
+    for x in range(19, 43):
+        yb = int(round(back(x)))
+        a[:yb, x] = 0
+        if a[yb + 1, x, 3] or a[yb + 2, x, 3]:
+            a[yb, x] = (*LINE, 255)
+            a[yb + 1, x] = (*(lit if x % 5 else mid), 255)             # a smooth lit top to the back
+            a[yb + 2, x] = (*(mid if (x + 1) % 4 else lit), 255)
+    for x in range(43, 50):                                           # the neck wool kept, but no taller than the rider's knee
+        col = np.nonzero(a[:27, x, 3])[0]
+        if len(col):
+            a[:27, x] = 0
+            a[27, x] = (*LINE, 255)
+    for y in range(20, 34):                                           # the cut end of the neck wool closed
+        if a[y, 43, 3] and not a[y, 42, 3]:
+            a[y, 43, :3] = LINE
+    # the saddle: a blue cloth hanging from the back, gold edged, and a leather seat on top with a cantle and pommel
+    top = [(30, int(round(back(30))) + 1), (41, int(round(back(41))) + 1)]
+    cloth = [top[0], top[1], (43, 47), (32, 49)]
+    flat(a, cloth, CLOTH, (2, 1, 0))
+    for (x0, y0), (x1, y1) in zip(cloth, cloth[1:] + cloth[:1]):
         n = max(abs(x1 - x0), abs(y1 - y0))
         for i in range(n + 1):
             a[round(y0 + (y1 - y0) * i / n), round(x0 + (x1 - x0) * i / n), :3] = GOLD[1]
-    a[44:47, 33, :3] = GOLD[2]
-    a[45, 32:35, :3] = GOLD[2]
+    a[41:44, 37, :3] = GOLD[2]
+    a[42, 36:39, :3] = GOLD[2]
+    LEATH = [(70, 40, 22), (116, 70, 38), (160, 104, 60)]
+    for x in range(31, 41):
+        yb = int(round(back(x)))
+        rise = 2 if x in (31, 40) else 1 if x in (32, 39) else 0      # cantle behind, pommel in front
+        for y in range(yb - 1 - rise, yb + 2):
+            a[y, x] = (*LEATH[2 if y == yb - 1 - rise else 1 if y <= yb else 0], 255)
+        a[yb - 2 - rise, x] = (*LINE, 255)
+    a[int(round(back(30))) - 1:int(round(back(30))) + 2, 30] = (*LINE, 255)
+    a[int(round(back(41))) - 1:int(round(back(41))) + 2, 41] = (*LINE, 255)
     a[47, 56] = (250, 210, 60, 255)                                  # its eye
     return a, np.array(big)
 
@@ -60,6 +94,17 @@ def main():
     im.alpha_composite(cell(big, 1), (86, 58))
     d.text((330, 40), "enlarged", fill="white", font=font(12))
     im.alpha_composite(cell(f, 6), (230, 58))
+    # with a rider, as the client draws them: the Vanguard, seated as on the pony (his hips over the saddle)
+    import contextlib, io
+    with contextlib.redirect_stdout(io.StringIO()):
+        import stage as St
+        rider = np.array(St.load_rider("ours:vanguard").frames["E"][0])
+    both = Image.new("RGBA", (72, 72), (128, 128, 128, 255))
+    both.alpha_composite(Image.fromarray(f), (8, 8))
+    both.alpha_composite(Image.fromarray(rider), (4, 6))               # 4 px back toward the tail, 2 px up: hips on the saddle
+    d.text((16, 150), "with a rider", fill="white", font=font(12))
+    im.alpha_composite(both.crop((8, 8, 72, 72)), (16, 168))
+    im.alpha_composite(both.crop((8, 8, 72, 72)).resize((192, 192), Image.NEAREST), (16, 244))
     im.convert("RGB").save(OUT / "sheet.png")
     print(OUT / "sheet.png")
 
