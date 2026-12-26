@@ -1420,8 +1420,9 @@ def p_junk():
 
 def p_heal_marks():
     """Rule 3: hunting, it heals by spell under 90% and drinks a health potion only under 65%
-    (Jay, 2026-12-26)."""
-    how = prepare("Vanguard", level=24, add=SUPPLIED, clear_loot=True, room=5000, real=True, fight=True)
+    (Jay, 2026-12-26). It starts at 62% health, between the old marks and the new: on 2026-12-26 its hired companions
+    took every hit, it never fell under 90%, and the proof failed with nothing measured."""
+    how = prepare("Vanguard", level=24, add=SUPPLIED, clear_loot=True, room=5000, real=True, fight=True, health=0.62)
     p = Proof("heal_marks", "Vanguard")
     try:
         p.start()
@@ -1430,7 +1431,7 @@ def p_heal_marks():
         heals = [int(m.group(1)) for x in L for m in [re.search(r"heal at (\d+)% health", x)] if m]
         pots = [int(m.group(1)) for x in L for m in [re.search(r"health (\d+)%: drinking a potion", x)] if m]
         heals = [h for h in heals if h is not None]
-        ok = bool(heals) and max(heals) < 90 and all(h < 65 for h in pots)
+        ok = bool(heals) and bool(pots) and max(heals) < 90 and all(h < 65 for h in pots)
         return ok, (f"heal spells cast at health {sorted(heals)[:6]}...{sorted(heals)[-3:] if heals else ''} ({len(heals)}); "
                     f"health potions at {sorted(pots)[-5:]} ({len(pots)}) [{how}]"), p
     finally:
