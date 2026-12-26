@@ -1,0 +1,14 @@
+{
+  "id": "ai2-thimble-mattock-3",
+  "title": "Thimble and Mattock, third pass",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Thimble (left): each quill now has its own dark line under it and a lit tip, and the pixels under her mouth and nose are gone. Mattock (right): he now carries his mattock strapped across the pack (pick and blade in steel), and his grey coat has short grizzled strokes. Game size first, then enlarged. Good now? Weak points: Thimble's quills are still short and many, more a bristle coat than long spines; Mattock is small, so the tool and pack crowd his back and the fur strokes barely show at game size.",
+  "recommend": "Approve both, or say which to redo",
+  "old": [],
+  "new": [
+    ".local/review/season2/thimble_mattock_3.png"
+  ],
+  "pictures": []
+}

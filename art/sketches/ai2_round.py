@@ -58,14 +58,16 @@ class Fig:
     """lean: Tibia's figures are seen from above and in front, so a standing figure leans along the diagonal, head
     to the upper left and feet to the lower right; ours stood bolt upright, which alone made them look like another
     game beside Tibia's. Every polygon and pixel is turned by `lean` degrees about `about` as it is laid."""
-    def __init__(self, lean=0.0, about=(47.0, 40.0), size=1.0, move=(0.0, 0.0)):
-        self.lean, self.about, self.size, self.move = np.radians(lean), about, size, move
+    def __init__(self, lean=0.0, about=(47.0, 40.0), size=1.0, move=(0.0, 0.0), flip=False):
+        self.lean, self.about, self.size, self.move, self.flip = np.radians(lean), about, size, move, flip
         self._init()
 
     def turn(self, pts):
         c, s_ = np.cos(self.lean) * self.size, np.sin(self.lean) * self.size
         cx, cy = self.about
         mx, my = self.move
+        if self.flip:                                      # the upright drawing mirrored first, then leaned the same way
+            pts = [(2 * cx - x, y) for x, y in pts]
         return [(cx + mx + (x - cx) * c + (y - cy) * s_, cy + my - (x - cx) * s_ + (y - cy) * c) for x, y in pts]
 
     def _init(self):
@@ -115,7 +117,8 @@ class Fig:
         c, s_ = np.cos(self.lean) / self.size, np.sin(self.lean) / self.size
         cx, cy = self.about
         dx, dy = X - cx - self.move[0], Y - cy - self.move[1]
-        return cx + dx * c - dy * s_, cy + dx * s_ + dy * c
+        ux = cx + dx * c - dy * s_
+        return (2 * cx - ux if self.flip else ux), cy + dx * s_ + dy * c
 
     def px(self, pts, col):
         """small flat marks (eyes, pane bars), each upright pixel laid as a leaning square"""
@@ -166,19 +169,34 @@ class Fig:
         return a
 
 
-def watchman():
+def watchman(view="E", step=0):
+    """view: E as approved. W is the same drawing mirrored before it leans. S is E with the face square to us;
+    N is W from behind, the face closed by the helm's neck guard. step 1..8: he has no feet, so he drifts: the
+    whole figure rises and sinks a pixel and the rags of the hem swing."""
+    import math
+    ph = step / 8.0 * 2 * math.pi
+    bob = (0, 0, 1, 1, 1, 1, 0, 0)[step - 1] if step else 0
+    sw = math.sin(ph) * 1.6 if step else 0.0
+    return _watchman(view, bob, sw)
+
+
+def _watchman(view, bob, sw):
     """A ghost guard still on his last watch. Jay likes the design "a lot": a clear hat brim over a black face with
     two eyes, a ragged cloak with no feet, a lantern, a halberd. Clean shapes first, then the round shading; he leans
     a little, as the game's figures do, and stays inside the frame."""
-    f = Fig(lean=17, about=(46.0, 40.0), size=0.9, move=(-4.0, -1.0))
+    flip = view in "WN"
+    f = Fig(lean=17, about=(46.0, 40.0), size=0.9, move=((0.0 if flip else -4.0), (-4.0 if flip else -1.0) + bob), flip=flip)
     folds = lambda x, y: 0.06 * np.sin(x * 1.1) + 0.04 * np.sin(x * 0.5 - 1.0)       # the cloak's hanging folds
     cloak = lambda x, y: folds(x, y) - np.clip((y - 50) / 14.0, 0, 1) * 0.25         # thinner toward the hem
     f.put([(56.5, 8), (59.5, 8), (59.5, 63), (56.5, 63)], SPEC, round_=1.6, base=0.42)            # the halberd's shaft
-    f.put([(36, 40), (44, 35), (52, 35), (56, 41), (56, 52), (55, 61), (52, 53), (49.5, 63), (47, 53), (43.5, 62), (41, 53), (38, 59), (35, 47)],
+    f.put([(36, 40), (44, 35), (52, 35), (56, 41), (56, 52), (55 + sw, 61), (52, 53), (49.5 + sw, 63), (47, 53), (43.5 + sw, 62), (41, 53), (38 + sw, 59), (35, 47)],
           SPEC, round_=1.3, base=0.36, tex=cloak, hi=0.72)                           # the cloak, its hem in rags
     f.put([(46.5 + 7 * np.cos(t), 37.5 + 3.4 * np.sin(t)) for t in np.linspace(0, 6.283, 24)], SPEC,
           round_=1.0, base=0.52, hi=0.8)                                             # the shoulders, seen from above
-    f.flat([(40, 27), (52, 27), (53, 33), (49, 37), (43, 37), (39, 33)], DARK[0])    # the black face
+    if view == "N":
+        f.put([(40, 27), (52, 27), (53, 33), (49, 37), (43, 37), (39, 33)], SPEC, round_=1.2, base=0.34)   # the neck guard, from behind
+    else:
+        f.flat([(40, 27), (52, 27), (53, 33), (49, 37), (43, 37), (39, 33)], DARK[0])    # the black face
     f.put([(41, 24), (46, 17), (51, 20), (53, 26), (45, 25)], SPEC, round_=1.6, base=0.6)         # the kettle helm's dome
     f.put([(34, 29), (45, 23), (57, 25), (57, 29), (45, 28), (36, 32)], SPEC, round_=0.9, base=0.74)   # its wide brim
     f.put([(36, 40), (41, 39), (41, 49), (36, 50)], SPEC, round_=1.5, base=0.4, tex=folds)        # the arm that hangs
@@ -192,6 +210,7 @@ def watchman():
     # the lantern hangs plumb from the hand, drawn pixel by pixel so it can be named at game size: a cap, an iron
     # frame, two panes of cold light and a little glow round it
     hx, hy = (int(round(v)) for v in f.turn([(38.5, 52.5)])[0])
+    hx = max(5, min(59, hx))
     K, D, M, L, W = (10, 12, 18), IRON[1], IRON[3], SPEC[4], SPEC[5]
     rows = ["..KKKK..",
             ".KMMMMK.",
@@ -208,7 +227,7 @@ def watchman():
         for c, ch in enumerate(row):
             if ch != ".":
                 a[hy + r, hx - 4 + c] = (*{"K": K, "D": D, "M": M, "L": L, "W": W}[ch], 255)
-    for ex in (45.6, 50.2):                                                           # two cold eyes, laid last
+    for ex in {"E": (45.6, 50.2), "W": (45.6, 50.2), "S": (43.2, 48.6), "N": ()}[view]:   # two cold eyes, laid last
         x, y = f.turn([(ex, 31.2)])[0]
         a[int(y):int(y) + 2, int(x):int(x) + 2] = (*SPEC[5], 255)
     return a
@@ -290,7 +309,8 @@ def thimble():
     great hedgehog, the thimble worn on top of her head as a crown, real spines laid in rows that overlap like
     thatch, each with a pale tip, and a proper face: snout, wet nose, eye with a glint, ear, whiskers."""
     f = Fig()
-    f.put(ell(34, 48, 16, 10), SPINE, round_=1.3, base=0.16, tex=grain(1.9))          # the body under the spines
+    f.seam = 0.3                                                                     # a dark line under every quill
+    f.put(ell(34, 48, 16, 10), SPINE, round_=1.3, base=0.1, tex=grain(1.9))          # the body under the spines
     for fx in (26, 42):                                                              # feet
         f.put(ell(fx, 58, 3.5, 2.2), FACE, round_=1.0, base=0.45)
     rows = [(37, 15.5, 10.5), (40, 12.0, 7.5), (44, 7.5, 4.0)]
@@ -301,8 +321,8 @@ def thimble():
             bx, by = 33 + rx * np.cos(t) * 1.12, cy + 6 - ry * np.sin(t)
             dx, dy = -0.72 + 0.25 * np.cos(t), -0.70                                 # they lie back, up and to the left
             L = 8.0 - r * 0.8
-            f.put([(bx - 1.6, by + 1.0), (bx + 1.6, by + 0.5), (bx + dx * L, by + dy * L)], SPINE,
-                  round_=0.9, base=0.42 + 0.1 * r + 0.08 * (k % 2), shadow=True)
+            f.put([(bx - 1.9, by + 1.2), (bx + 1.9, by + 0.6), (bx + dx * L, by + dy * L)], SPINE,
+                  round_=0.6, base=0.5 + 0.1 * r + 0.1 * (k % 2), shadow=True)
             tx, ty = int(round(bx + dx * L)), int(round(by + dy * L))
             if 0 <= tx < 64 and 0 <= ty < 64:
                 f.px([(tx, ty)], SPINE[5])                                           # the pale tip
@@ -319,9 +339,7 @@ def thimble():
         a[y, x, :3] = STEEL[1]                                                       # the thimble's dimples
     a[47, 52, :3] = (255, 255, 255)                                                  # the glint in her eye
     a[52, 62, :3] = (70, 70, 80)
-    for x, y in ((58, 54), (56, 55), (59, 55)):                                      # whiskers
-        if a[y, x, 3] == 0 or True:
-            a[y, x] = (*FACE[4], 255)
+    # (Jay, 2026-12-26: "remove the pixels under the mouth/nose": the whiskers are gone)
     return a
 
 
@@ -352,7 +370,19 @@ def mattock():
     f.flat([(42.5, 43), (47, 42), (57, 46.6), (60, 49.2), (56, 48.8), (47, 45.8), (43, 46.5)], BLACK[0])   # the stripe through the eye
     f.put(ell(44.5, 41.5, 2.3, 2.2), BLACK, round_=1.0, base=0.5)                    # the ear, white rimmed
     f.flat([(61, 48.5), (63.6, 48.5), (63.6, 51.5), (61, 51.5)], BLACK[0])           # the nose
+    f.put([(15.5, 47.5), (17.5, 46), (40.5, 27), (39, 25.5)], HIDE, round_=0.8, base=0.75)      # his mattock, strapped across the pack
+    f.put([(36, 24), (39, 22), (45, 27), (46, 31), (43, 29), (39, 26)], STEEL, round_=0.8, base=0.6)   # its pick
+    f.put([(36, 24), (39, 26), (36, 29), (33, 30), (34, 27)], STEEL, round_=0.8, base=0.5)       # its flat blade
+    body_id = None
     a = f.finish()
+    fur = (np.all(a[..., :3] == np.array(fine(FUR)[5], np.uint8), -1) | (f.part == 6)) & (f.part == 6)
+    hsh = (X * 7 + Y * 13 + (X * Y) % 5) % 9
+    for y, x in zip(*np.nonzero(f.part == 6)):                                       # grizzled fur: short strokes lying back
+        if hsh[y, x] == 0 and x > 1 and f.part[y, x - 1] == 6:
+            a[y, x, :3] = FUR[5]
+            a[y, x - 1, :3] = FUR[4]
+        elif hsh[y, x] == 4:
+            a[y, x, :3] = FUR[1]
     a[45, 51, :3] = (255, 255, 255)                                                  # the eye's glint inside the stripe
     a[40, 44, :3] = PALE[3]
     a[40, 45, :3] = PALE[3]
@@ -365,11 +395,22 @@ def mattock():
     return a
 
 
-def cairn():
+def cairn(view="E", step=0):
+    """view as for the Watchman (W mirrored before it leans, S the face square to us, N from behind, no face).
+    step 1..8: the two foot stones and leg stones step in turn, the stack above them rocks a pixel."""
+    import math
+    ph = step / 8.0 * 2 * math.pi
+    return _cairn(view, (math.sin(ph) * 2.5, max(0.0, math.cos(ph)) * 2.0, -math.sin(ph) * 2.5, max(0.0, -math.cos(ph)) * 2.0,
+                         (0, -1, 0, 0, 0, -1, 0, 0)[step - 1]) if step else (0, 0, 0, 0, 0))
+
+
+def _cairn(view, mv):
     """The Walking Cairn (Jay: "looks ok but looks like its from a different game"): a cairn that got up and
     walked. Separate weathered stones stacked with weight, each its own lump with its own tilt, dark gaps between
     them, chips out of their edges and moss on the tops; two ember eyes. It leans as the game's figures do."""
-    f = Fig(lean=15, about=(44.0, 40.0), size=0.94, move=(-1.0, 0.0))
+    flip = view in "WN"
+    nx, nl, fx, fl, bob = mv
+    f = Fig(lean=15, about=(44.0, 40.0), size=0.94, move=((-5.0 if flip else -1.0), 0.0), flip=flip)
     f.seam = 0.22
     st = lambda k: grain(1.6 + 0.37 * k, 0.07)
     stones = [  # (polygon, base light) from the ground up, the far side first
@@ -388,6 +429,8 @@ def cairn():
         ([(42, 2), (47, 1.5), (49.5, 5), (47, 7.5), (42, 7.5), (40, 5)], 0.66),      # the little top stone
     ]
     for k, (pts, base) in enumerate(stones):
+        dx, dy = ((fx, -fl), (nx, -nl), (fx * 0.5, -fl * 0.5), (nx * 0.5, -nl * 0.5))[k] if k < 4 else (0, bob)
+        pts = [(x + dx, min(63.0, y + dy)) for x, y in pts]
         f.put(pts, STONE, round_=1.5, base=base, tex=st(k), hi=0.92)
     a = f.finish()
     rng = np.random.RandomState(7)
@@ -413,7 +456,11 @@ def cairn():
             a[y, x, :3] = STONE[1]
             if x + 1 < 64 and part[y, x + 1] == k:
                 a[y, x + 1, :3] = STONE[5]
-    bx, by = (int(round(v)) for v in f.turn([(45.5, 10.5)])[0])
+    bx, by = (int(round(v)) for v in f.turn([(45.5 if view in "EW" else 41.5, 10.5 + bob)])[0])
+    if flip:
+        bx -= 7
+    if view == "N":
+        return a
     a[by, bx - 1:bx + 9, :3] = (26, 24, 26)                                          # a dark brow crack: the face looks east
     a[by + 1:by + 4, bx:bx + 8, :3] = STONE[1]                                       # the shadowed hollow under it
     for ex in (bx + 1, bx + 5):                                                      # two ember eyes

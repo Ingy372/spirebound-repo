@@ -1,0 +1,14 @@
+{
+  "id": "ai2-glass-fox-east-3",
+  "title": "The Glass Fox, started again from Tibia's angle",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The old one was a smooth side view. This is a new drawing built as Tibia builds its wolf: seen from above and in front, the back a lighter plane of its own, far legs showing beside the near ones, sitting against the lower right of its tile. The glass is a few hard flat facets a tone apart with white cut edges, a dark outline, and the warm light seen through the flank. Ours left, Tibia's wolf and fox beside it for the angle. Does it belong now? Weak points: a fresh pair of eyes called it an icy fox but said the head is small and runs into the neck; the facets are flat with no texture, which is the glass but is also plainer than Tibia's fur; the inner light is only a few pixels.",
+  "recommend": "Approve the direction, then I refine the head",
+  "old": [],
+  "new": [
+    ".local/review/season2/glass_fox/angle.png"
+  ],
+  "pictures": []
+}
