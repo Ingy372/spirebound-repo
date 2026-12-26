@@ -3,12 +3,16 @@
   "title": "The Grey Foreman, redrawn: faces east, one pick, no spear",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "You were right on both counts: the dark pole was the old warden's spear left in, and his face pointed the wrong way. He is no longer built on that warden. He now stands on Tibia's stone golem, in our granite colour, with his iron lamp helmet (peak and lamp on the side he faces), one lit eye on that side, and one pickaxe held upright in the hand he reaches out ahead of him. East and south, game size first. Approve, or say what is off.",
   "recommend": "Approve. Weakest points: he is larger than before (a full boss size, like the stone golem); under the helmet the body is plainly the stone golem's, so a Tibia veteran will know the build; facing south the pick is long. Standing only, not in the game.",
   "old": [],
   "new": [
     ".local/review/pl4/foreman_pick/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "the pick doesnt look like it belongs in his hands. wrong concept for the wrong monster.",
+    "date": "2026-12-25"
+  }
 }
