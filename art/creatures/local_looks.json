@@ -24,6 +24,18 @@
    "new_look": 2374,
    "monster": "The Grey Foreman",
    "stand_in": 2335
+  },
+  {
+   "name": "drowned_warden",
+   "new_look": 2375,
+   "monster": "Drowned Warden",
+   "stand_in": 131
+  },
+  {
+   "name": "patrolman_teodric",
+   "new_look": 2376,
+   "monster": "Patrolman Teodric",
+   "stand_in": 134
   }
  ]
 }

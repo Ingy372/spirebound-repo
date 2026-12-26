@@ -56,9 +56,11 @@ REASONS = {
     "House set": "the road table counted 12 objects by eye; the house set file holds 13 objects (47 pieces)",
     "Creatures, Floor 2": "the Crowned Aurochs, Sunscale, the Mesa Wyrmling and the Fell Wether went into the game in "
                           "their own looks on 2026-12-25; the road table is older (and its own row adds up to 24, not 23)",
-    "Bosses, Floors 1 and 2": "the Crowned Aurochs went into the game in its own look on 2026-12-25; the road table is older",
-    "Creatures, Floor 1": "since the road table, Floor 1's cousins and four creatures drawn on Tibia figures (the Vault Warden, "
-                          "Keep Warden, Duskfang and the Grey Foreman, art/creatures/local_looks.json) took looks of their own",
+    "Bosses, Floors 1 and 2": "the Crowned Aurochs went into the game in its own look on 2026-12-25, the Vault Warden and the "
+                              "Drowned Warden took theirs on 2026-12-26; the road table is older",
+    "Creatures, Floor 1": "since the road table, Floor 1's cousins and six creatures drawn on Tibia figures (the Vault Warden, "
+                          "Keep Warden, Duskfang, the Grey Foreman, the Drowned Warden and Patrolman Teodric, "
+                          "art/creatures/local_looks.json) took looks of their own",
     "Addons": "art/APPROVED.txt still lists both Arcanist addons from the first round; the road table counted the "
               "Arcanist's sash, sent back for more detail, as sketched (its redraw is on the approvals page)",
     "Class looks": "the road table's 'waiting' 1 is the Arcanist's arm swing, a walk not a look: the tool counts looks",

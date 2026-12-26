@@ -5,7 +5,7 @@ local monster = {}
 monster.description = "Patrolman Teodric"
 monster.experience = 0
 monster.outfit = {
-	lookType = 134, lookHead = 95, lookBody = 94, lookLegs = 94, lookFeet = 95, lookAddons = 0, lookMount = 0,
+	lookType = 2376, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
 monster.health = 900

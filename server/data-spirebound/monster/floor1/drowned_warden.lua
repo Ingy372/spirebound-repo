@@ -5,7 +5,7 @@ local monster = {}
 monster.description = "the Drowned Warden"
 monster.experience = 1500
 monster.outfit = {
-	lookType = 131, lookHead = 86, lookBody = 86, lookLegs = 86, lookFeet = 86, lookAddons = 0, lookMount = 0,
+	lookType = 2375, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
 monster.health = 3200

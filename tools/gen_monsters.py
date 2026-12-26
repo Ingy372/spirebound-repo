@@ -329,7 +329,7 @@ MONSTERS = {
                          attacks=[("melee", 0, -120, None, "poison")], armor=22, defense=22,
                          loot=[(GOLD, 100000, 100), (PLAT, 100000, 6), (5879, 100000, 3), (236, 50000, 2)],
                          voices=["Sssssleep in the thorns."], elements={"earth": 100, "fire": -15}, events=["SpireMiniBossDeath", "SpireOneMechThink", "SpireOneMechDeath"]),
-    "Drowned Warden": dict(desc="the Drowned Warden", look=(131, 86, 86, 86, 86, 0), corpse=18074, hp=3200, xp=1500, speed=85,
+    "Drowned Warden": dict(desc="the Drowned Warden", look=(2375, 0, 0, 0, 0, 0), corpse=18074, hp=3200, xp=1500, speed=85,
                            race="undead", attacks=[("melee", 0, -190)], armor=35, defense=35,
                            loot=[(GOLD, 100000, 100), (PLAT, 100000, 10), (3352, 30000, 1), (239, 50000, 2)],
                            voices=["The well keeps what it takes."], elements={"physical": 10, "holy": -20}, events=["SpireMiniBossDeath", "SpireOneMechThink", "SpireOneMechDeath"]),
@@ -351,7 +351,7 @@ MONSTERS = {
     "Hired Striker": dict(desc="a hired striker", look=(2217, 0, 0, 0, 0, 0), corpse=0, hp=100, xp=0, speed=220,
                           race="blood", attacks=[("melee", 0, 0)], armor=14, defense=14, summon=True, loot=[]),
     # P9b: the Lost Patrol's survivor while he walks home with you (scripts/spirebound/escort.lua); dressed like the watch
-    "Patrolman Teodric": dict(desc="Patrolman Teodric", look=(134, 95, 94, 94, 95, 0), corpse=0, hp=900, xp=0, speed=230,
+    "Patrolman Teodric": dict(desc="Patrolman Teodric", look=(2376, 0, 0, 0, 0, 0), corpse=0, hp=900, xp=0, speed=230,
                               race="blood", attacks=[("melee", 0, -20)], armor=25, defense=25, summon=True, loot=[]),
 }
 
