@@ -488,16 +488,37 @@ def _fix(v, pic, tacked):
     return out
 
 
+# The rider's hand point in each view (art/OUTFIT_RULES.md; west, south and north are provisional until his riding
+# views are drawn: the Floors 1 and 2 session corrects them there and the reins follow), and where each set's bridle
+# gives the reins off.
+HANDS = {"E": HAND_E, "W": (27, 32), "S": (37, 31), "N": (37, 22)}
+BITS = {"parade": {"W": (8, 35), "S": (26, 55), "N": (35, 8)}, "festival": {"W": (7, 35), "S": (26, 57), "N": (35, 7)},
+        "barding": {"W": (6, 34), "S": (26, 56), "N": (34, 6)}}
+REIN_COLS = {"parade": (GOLD[3], ramp((44, 14, 70), (116, 44, 160), (190, 120, 226))[1]),
+             "festival": (ramp((90, 10, 16), (200, 36, 40), (255, 130, 110))[3], ramp((90, 10, 16), (200, 36, 40), (255, 130, 110))[0]),
+             "barding": (ramp((12, 22, 70), (40, 72, 170), (110, 150, 236))[3], ramp((12, 22, 70), (40, 72, 170), (110, 150, 236))[0])}
+
+
 def stand(key, v, f):
     """One standing frame of a tack set in any direction (frame f of its loop)."""
     side = "E" if v in "ES" else "W"
     REINS[0] = v == "E"
     pic = (SETS[key][1] if side == "E" else WEST[key])(f)
     REINS[0] = True
-    if v in "EW":
+    if v == "E":
         return pic
-    bare = _png(BARE if side == "E" else BARE_W)
-    return np.ascontiguousarray(_fix(v, pic, (pic != bare).any(-1)).transpose(1, 0, 2))
+    if v in "SN":
+        bare = _png(BARE if side == "E" else BARE_W)
+        pic = np.ascontiguousarray(_fix(v, pic, (pic != bare).any(-1)).transpose(1, 0, 2))
+    hand, bit = HANDS[v], BITS[key][v]                               # the reins of this view, drawn after the turn
+    n = max(abs(bit[0] - hand[0]), abs(bit[1] - hand[1]))
+    for d, col in ((0, REIN_COLS[key][0]), (1, REIN_COLS[key][1])):
+        for k in range(n + 1):
+            x, y = round(hand[0] + (bit[0] - hand[0]) * k / n), round(hand[1] + (bit[1] - hand[1]) * k / n)
+            x, y = (x + d, y) if v in "SN" else (x, y + d)           # the second strap beside the first
+            if pic[y, x, 3] > 0 or v == "W":
+                pic[y, x] = col
+    return pic
 
 
 def loop_frames(key):
