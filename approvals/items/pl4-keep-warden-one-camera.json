@@ -3,12 +3,16 @@
   "title": "The Keep Warden, redrawn without the lean back",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "All four views now share one camera like Tibia's figures, with his weight forward and his feet planted. The mace is still straight up and down. Approve?",
   "recommend": "Approve, if you pick A on the Vault Warden. Weakest: from the side his portcullis is narrow and its bars are hard to make out at game size, and facing you it hides his left leg. Standing frames only, not seen in the game yet.",
   "old": [],
   "new": [
     ".local/review/pl4/onecam/keep_sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "no. modeling goes to a session of fable.",
+    "date": "2026-12-25"
+  }
 }

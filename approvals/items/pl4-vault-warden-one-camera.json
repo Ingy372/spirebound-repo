@@ -3,12 +3,16 @@
   "title": "The Vault Warden, redrawn: which camera?",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "You said he leaned back, and his key was behind him facing south. Both are fixed. A tilts to the upper left in every view, the way all of Tibia's figures do. B is the same warden standing straight. A or B? Your pick also decides the other wardens and the Hornguard.",
   "recommend": "A, because it matches Tibia's own monsters around him. Weakest: facing west in A he bends far forward, and facing east the key stands close to the shield. Standing frames only, not seen in the game yet.",
   "old": [],
   "new": [
     ".local/review/pl4/onecam/vault_sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "no. modeling goes to a session of fable.",
+    "date": "2026-12-25"
+  }
 }

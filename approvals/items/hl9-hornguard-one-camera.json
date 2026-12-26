@@ -3,12 +3,16 @@
   "title": "The Hornguard facing east, redrawn without the lean back",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "Same single picture as before, with his weight forward, longer legs and two separate boots. Approve, and may Opus draw more first pictures?",
   "recommend": "Approve, if you pick A on the Vault Warden. Weakest: the mace head sits close to his visor, and the red tabard is mostly hidden by his arm. He is still about twice the size of a Tibia knight; say if a common guard should be smaller. Not seen in the game yet.",
   "old": [],
   "new": [
     ".local/review/pl4/onecam/hornguard_sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "no. modeling goes to a session of fable.",
+    "date": "2026-12-25"
+  }
 }
