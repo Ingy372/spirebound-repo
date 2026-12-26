@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-arcanist-heart-of-cinders",
+  "title": "Arcanist sample: Heart of Cinders",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. The red splash on the ground is the rat's own blood, not the spell. A black coal with glowing cracks beats over the target for the two seconds of the charge, then splits open into standing fire. Is this the right direction?",
+  "recommend": "Weakest point: the coal is small and dark and sits on the monster's name; the final fire is close to today's.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Heart of Cinders (Arcanist) - today and new.webp",
+    ".local/review/s2_samples/2 Heart of Cinders (Arcanist) - new, slow.webp",
+    ".local/review/s2_samples/3 Heart of Cinders (Arcanist) - stills.png"
+  ]
+}

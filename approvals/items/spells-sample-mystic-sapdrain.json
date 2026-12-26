@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-mystic-sapdrain",
+  "title": "Mystic sample: Sapdrain",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. The red splash on the ground is the rat's own blood, not the spell. Amber beads of sap well out of the target and are drawn up and away. Is this the right direction?",
+  "recommend": "Weakest point: small and quick; the beads rise straight up, they do not travel back to the Mystic.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Sapdrain (Mystic 11) - today and new.webp",
+    ".local/review/s2_samples/2 Sapdrain (Mystic 11) - new, slow.webp",
+    ".local/review/s2_samples/3 Sapdrain (Mystic 11) - stills.png"
+  ]
+}

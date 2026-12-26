@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-mystic-mass-mend",
+  "title": "Mystic sample: Mass Mend",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. The red splash on the ground is the rat's own blood, not the spell. A buff, kept small and on the person: three gold stitches are drawn across the chest and pulled tight. Is this the right direction?",
+  "recommend": "Weakest point: very small; at real speed it is a gold zigzag for half a second.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Mass Mend (Mystic 36) - today and new.webp",
+    ".local/review/s2_samples/2 Mass Mend (Mystic 36) - new, slow.webp",
+    ".local/review/s2_samples/3 Mass Mend (Mystic 36) - stills.png"
+  ]
+}

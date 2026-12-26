@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-mystic-verdant-surge",
+  "title": "Mystic sample: Verdant Surge",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. The red splash on the ground is the rat's own blood, not the spell. A buff, kept small and on the person: one fern frond uncurls at the feet. Is this the right direction?",
+  "recommend": "Weakest point: the smallest of the set; it sits at the Mystic's side and could be missed in a fight.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Verdant Surge (Mystic 10) - today and new.webp",
+    ".local/review/s2_samples/2 Verdant Surge (Mystic 10) - new, slow.webp",
+    ".local/review/s2_samples/3 Verdant Surge (Mystic 10) - stills.png"
+  ]
+}

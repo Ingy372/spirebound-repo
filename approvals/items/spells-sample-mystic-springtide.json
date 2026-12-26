@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-mystic-springtide",
+  "title": "Mystic sample: Springtide",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. The red splash on the ground is the rat's own blood, not the spell. A buff, kept small and on the person: spring water wells up round the feet and settles into a ring. Is this the right direction?",
+  "recommend": "Weakest point: for about a quarter of a second the water stands as high as the waist and covers the lower body.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Springtide (Mystic 17) - today and new.webp",
+    ".local/review/s2_samples/2 Springtide (Mystic 17) - new, slow.webp",
+    ".local/review/s2_samples/3 Springtide (Mystic 17) - stills.png"
+  ]
+}

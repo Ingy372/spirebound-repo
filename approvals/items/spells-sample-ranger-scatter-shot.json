@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-ranger-scatter-shot",
+  "title": "Ranger sample: Scatter Shot",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. The red splash on the ground is the rat's own blood, not the spell. Short arrows land standing in the ground on every tile of the fan, shiver, and fall over, in two arrangements so the tiles do not match. Is this the right direction?",
+  "recommend": "Weakest point: many thin arrows over a wide fan look busy, and today's green whirl still plays on the Ranger.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Scatter Shot (Ranger 16) - today and new.webp",
+    ".local/review/s2_samples/2 Scatter Shot (Ranger 16) - new, slow.webp",
+    ".local/review/s2_samples/3 Scatter Shot (Ranger 16) - stills.png"
+  ]
+}

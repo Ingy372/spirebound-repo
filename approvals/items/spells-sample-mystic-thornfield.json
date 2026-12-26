@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-mystic-thornfield",
+  "title": "Mystic sample: Thornfield",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. The red splash on the ground is the rat's own blood, not the spell. Great hooked thorns drive up out of the ground like tusks on every tile, in two arrangements, then sink back. Is this the right direction?",
+  "recommend": "Weakest point: all brown, no second colour; the thorns nearest the Mystic cover the figure for a moment.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Thornfield (Mystic 54) - today and new.webp",
+    ".local/review/s2_samples/2 Thornfield (Mystic 54) - new, slow.webp",
+    ".local/review/s2_samples/3 Thornfield (Mystic 54) - stills.png"
+  ]
+}

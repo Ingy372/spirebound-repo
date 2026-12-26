@@ -1,0 +1,16 @@
+{
+  "id": "pl19-sample-rod-moss-clod",
+  "title": "Rod sample, second try: what the rod shoots",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. The red splash on the ground is the rat's own blood, not the spell. You said of the reed: 'almost seen as an arrow. it needs to be something else.' The rod now throws a round clod of wet moss and root with two drops trailing behind it, and it bursts in a green splash. East only. Does this read as something a rod would throw?",
+  "recommend": "Weakest point: it is small and fast, so in flight it is a green blob more than a clod; the splash is the stronger half.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 What the rod shoots - today and new.webp",
+    ".local/review/s2_samples/2 What the rod shoots - new, slow.webp",
+    ".local/review/s2_samples/3 What the rod shoots - stills.png"
+  ]
+}

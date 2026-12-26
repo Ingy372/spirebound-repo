@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-ranger-snare",
+  "title": "Ranger sample: Snare",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. The red splash on the ground is the rat's own blood, not the spell. A rope noose jerks shut round the legs on a line to a stake, in place of the shared roots. Is this the right direction?",
+  "recommend": "Weakest point: the pale rope sits over the red target square and the blood, so the loop is hard to read at real speed; the slow film shows it.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Snare (Ranger 14) - today and new.webp",
+    ".local/review/s2_samples/2 Snare (Ranger 14) - new, slow.webp",
+    ".local/review/s2_samples/3 Snare (Ranger 14) - stills.png"
+  ]
+}

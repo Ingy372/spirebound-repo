@@ -4,14 +4,14 @@
 -- Numbers: art/effects/hand/handfx.py FABLE (510 and up, in that order).
 do
 	local N = {}
-	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "reed_splash", "rending_saw", "recoil_blast", "snare_noose", "scatter_stick_a", "scatter_stick_b", "mark_ribbon", "cinder_heart", "cinder_burst", "tempest_eye_00", "tempest_eye_01", "tempest_eye_10", "tempest_eye_11", "sap_draw", "spring_lap", "briar_a", "briar_b", "bark_plates", "thorn_tusks_a", "thorn_tusks_b", "wattle_wall", "mend_stitch", "fern_curl" }) do
+	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "reed_splash", "rending_tear", "recoil_blast", "snare_noose", "scatter_stick_a", "scatter_stick_b", "mark_ribbon", "cinder_heart", "cinder_burst", "tempest_eye_00", "tempest_eye_01", "tempest_eye_10", "tempest_eye_11", "sap_draw", "spring_lap", "briar_a", "briar_b", "bark_plates", "thorn_tusks_a", "thorn_tusks_b", "wattle_wall", "mend_stitch", "fern_curl" }) do
 		N[name] = 509 + i
 	end
 	local NONE = false
 	local LOOKS = {
 		-- Floor 1 sample still waiting (the approved looks are in the real table since 2026-12-26)
 		-- Rending Blow: a serrated edge dragged across the target and a ragged wound that drips; no steel arc, no stock blood
-		["Rending Blow"] = { effect = N.rending_saw, impact2 = NONE },
+		["Rending Blow"] = { effect = N.rending_tear, impact2 = NONE },
 		-- The next samples (2026-12-26), one item each on the approvals page
 		-- Ranger. Recoil Shot: a hard white knock and tongues of driven air thrown outward
 		["Recoil Shot"] = { effect = N.recoil_blast },

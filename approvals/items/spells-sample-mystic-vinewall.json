@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-mystic-vinewall",
+  "title": "Mystic sample: Vinewall",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. The red splash on the ground is the rat's own blood, not the spell. Stakes punch up and green withies weave between them into a hurdle where the wall rises. Is this the right direction?",
+  "recommend": "Weakest point, and a big one: the game puts its own dark vine wall on the same tiles at the same moment and it hides almost all of my drawing; only the stake tops show. This needs either the wall itself redrawn or the look played a beat before the wall appears.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Vinewall (Mystic 34) - today and new.webp",
+    ".local/review/s2_samples/2 Vinewall (Mystic 34) - new, slow.webp",
+    ".local/review/s2_samples/3 Vinewall (Mystic 34) - stills.png"
+  ]
+}

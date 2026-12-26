@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-arcanist-eye-of-the-tempest",
+  "title": "Arcanist sample: Eye of the Tempest",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. The red splash on the ground is the rat's own blood, not the spell. A wheeling wall of violet cloud with an open eye forms over the target before the lightning falls. Is this the right direction?",
+  "recommend": "Weakest points: the cloud covers about two and a half tiles while the spell strikes a far wider area, so it looks small for a final spell; today's ground sparks and lightning still play around it and are busy.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Eye of the Tempest (Arcanist) - today and new.webp",
+    ".local/review/s2_samples/2 Eye of the Tempest (Arcanist) - new, slow.webp",
+    ".local/review/s2_samples/3 Eye of the Tempest (Arcanist) - stills.png"
+  ]
+}

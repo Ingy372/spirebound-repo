@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-mystic-bramble-patch",
+  "title": "Mystic sample: Bramble Patch",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. The red splash on the ground is the rat's own blood, not the spell. A low briar cane arches over each tile with hooked thorns and red hips, for as long as the patch lasts. Is this the right direction?",
+  "recommend": "Weakest point: every tile shows the same cane, so the patch looks like a printed pattern (a second arrangement is drawn but the game shows one picture on ground spells today).",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Bramble Patch (Mystic 25) - today and new.webp",
+    ".local/review/s2_samples/2 Bramble Patch (Mystic 25) - new, slow.webp",
+    ".local/review/s2_samples/3 Bramble Patch (Mystic 25) - stills.png"
+  ]
+}

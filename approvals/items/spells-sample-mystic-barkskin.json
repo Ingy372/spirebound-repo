@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-mystic-barkskin",
+  "title": "Mystic sample: Barkskin",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. The red splash on the ground is the rat's own blood, not the spell. A buff, kept small and on the person: plates of bark clap on at the sides from the ground up, hold, and flake away. Is this the right direction?",
+  "recommend": "Weakest point: the plates are small brown blocks and a green leaf burst from today's look still plays under them.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Barkskin (Mystic 32) - today and new.webp",
+    ".local/review/s2_samples/2 Barkskin (Mystic 32) - new, slow.webp",
+    ".local/review/s2_samples/3 Barkskin (Mystic 32) - stills.png"
+  ]
+}

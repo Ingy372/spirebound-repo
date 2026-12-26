@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-ranger-trackers-mark",
+  "title": "Ranger sample: Tracker's Mark",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. The red splash on the ground is the rat's own blood, not the spell. A marking arrow stands beside the quarry with a long red ribbon streaming from it. Is this the right direction?",
+  "recommend": "Weakest points: the ribbon lasts about a second while the mark lasts fifteen, so it does not show who is marked afterwards; red ribbon over red blood.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Trackers Mark (Ranger 22) - today and new.webp",
+    ".local/review/s2_samples/2 Trackers Mark (Ranger 22) - new, slow.webp",
+    ".local/review/s2_samples/3 Trackers Mark (Ranger 22) - stills.png"
+  ]
+}

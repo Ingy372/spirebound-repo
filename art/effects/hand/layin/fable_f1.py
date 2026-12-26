@@ -267,50 +267,78 @@ def spear_dust():
 
 
 # ------------------------------------------------------------------------------------------------ Rending Blow
-def rending_saw():
-    """Vanguard, Rending Blow: a serrated edge is dragged down across the target and the wound it leaves hangs open
-    and drips. Not an arc: the teeth are the picture."""
-    F, pal = [], {"o": "161c2a", "k": "46526c", "m": "8e9cb8", "w": "eef4ff", "d": "5a0a10", "r": "c41e24", "p": "ff6a50"}
-    # the rent: three ragged, uneven tears from upper left to lower right of the figure
-    rents = [[(33, 31), (37, 36), (39, 35), (44, 43), (47, 42), (52, 50)], [(41, 29), (45, 35), (47, 34), (52, 41)], [(31, 40), (35, 45), (37, 44), (42, 52)]]
-    for i in range(9):
+def rending_tear():
+    """Vanguard, Rending Blow (second drawing, 2026-12-26; Jay on the first: "it almost looks like a crown is being
+    dropped on the target"). Nothing shaped like an object comes down: one ragged tear opens across the target the way
+    the blow travels (from the Vanguard's side, through the body), thin where it starts and widest in the middle; a
+    short burst is thrown out on the far side; the wound hangs open a moment and drips."""
+    F, pal = [], {"o": "2a0408", "d": "5a0a10", "r": "c41e24", "p": "ff6a50", "f": "ffc8a8", "y": "ffe9a0"}
+    A, B = (22, 28), (52, 47)
+    L = math.hypot(B[0] - A[0], B[1] - A[1])
+    ux, uy = (B[0] - A[0]) / L, (B[1] - A[1]) / L
+    nx, ny = -uy, ux                                            # towards the lower lip
+    N, r0 = 16, random.Random(31)
+    up = [r0.uniform(.4, 1.45) for _ in range(N + 1)]           # torn, uneven lips: no two steps alike
+    lo = [r0.uniform(.4, 1.45) for _ in range(N + 1)]
+
+    def lips(p, ws, W=4.4):
+        U, D = [], []
+        for k in range(N + 1):
+            s = k / N * p
+            prof = math.sin(math.pi * (k / N) ** 1.25) ** .75   # thin at the start, widest a little past the middle
+            x, y = A[0] + ux * L * s, A[1] + uy * L * s
+            U.append((x - nx * W * ws * prof * up[k], y - ny * W * ws * prof * up[k]))
+            D.append((x + nx * W * ws * prof * lo[k], y + ny * W * ws * prof * lo[k]))
+        return U, D
+
+    for i in range(11):
         c, rng = C(), random.Random(12)
-        cut = [0, .35, .7, 1, 1, 1, 1, .7, .3][i]
-        if cut:                                             # the wound: dark, opening wider, then closing to drips
-            for k, pts in enumerate(rents):
-                n = max(2, int(round(len(pts) * min(1, cut * (1.15 - k * .1)))))
-                wide = [0, 1.6, 2, 2.6, 3, 2.8, 2.4, 2, 1.6][i] * (1 - k * .12)
-                m = c.stroke(pts[:n], wide, 1.4)
-                c.line(m, "d"); c.flat(m, "r")
-                if 3 <= i <= 5:
-                    c.flat(c.stroke(pts[:n], 1.2, 1) & m, "p")
-        if i <= 3:                                          # the serrated edge, dragged down and right, steel teeth leading
-            t = [.0, .33, .66, 1][i]
-            bx, by = 26 + 26 * t, 22 + 26 * t
-            a = math.radians(-40)
-            ux, uy = math.cos(a), -math.sin(a)                  # along the edge
-            vx, vy = uy, -ux                                    # the way the teeth point (down and left of travel)
-            L, body = 30, []
-            for q in range(5):                                  # four long fangs, raked back
-                s0, s1 = -L / 2 + q * L / 4, -L / 2 + (q + .25) * L / 4
-                body += [(bx + ux * s0, by + uy * s0), (bx + ux * s1 - vx * 9, by + uy * s1 - vy * 9)]
-            body += [(bx + ux * (L / 2 + 5) + vx * 1.5, by + uy * (L / 2 + 5) + vy * 1.5), (bx + ux * L / 2 + vx * 3.5, by + uy * L / 2 + vy * 3.5), (bx - ux * L / 2 + vx * 3.5, by - uy * L / 2 + vy * 3.5)]
-            m = c.poly(body)
-            c.lit(m, ["w", "w", "m", "m", "k"], "o", light=(-.3, -1))
-            if i >= 1:                                          # first blood off the teeth
-                for q in range(3):
-                    c.bit(bx - 8 + q * 7 + rng.uniform(-2, 2), by + 9 + rng.uniform(0, 4), "r", "d", 2)
-        if i >= 4:                                          # it drips: drops fall off the rents
-            for q in range(6 if i < 7 else 3):
-                x = 33 + q * 4 + rng.uniform(-1.5, 1.5)
-                y = 40 + q * 2.2 + (i - 4) * rng.uniform(2.5, 4.5)
-                if y < 60:
-                    if i <= 6 and q % 2 == 0:
-                        c.lit(tear(c, x, y, 4, 2.6, 270), ["p", "r", "d"], "d")
+        p = [.34, .68, 1, 1, 1, 1, 1, 1, 1, 0, 0][i]
+        ws = [.4, .75, 1.05, 1.15, 1.1, 1.05, 1, .8, .45, 0, 0][i]
+        if p:
+            U, D = lips(p, ws)
+            m = c.poly(U + D[::-1])
+            c.line(m, "o"); c.flat(m, "r")
+            if ws >= .7:                                        # the depth of it, and the lit upper lip
+                U2, D2 = lips(p, ws * .66)
+                c.flat(c.poly(U2 + D2[::-1]) & m, "d")
+                U3, D3 = lips(p, ws * .3)
+                c.flat(c.poly(U3 + D3[::-1]) & m, "o")
+                c.flat(c.stroke(U[2:-2], 1.1, 1.1) & m, "p")
+            if 2 <= i <= 4:                                     # two strands still holding across the gap, then gone
+                for k in ((5, 11) if i < 4 else (11,)):
+                    c.flat(c.stroke([U[k], D[k + 1]], 1, 1) & m, "p" if i == 2 else "r")
+            if i <= 1:                                          # the point of the blow, leading the tear
+                tx, ty = A[0] + ux * L * p, A[1] + uy * L * p
+                c.lit(c.star(tx + 1, ty + 1, 5 - i, 1.8, 4, 30), ["y", "f", "p"], "o")
+        if 2 <= i <= 5:                                         # the burst thrown out past the far end
+            t = i - 2
+            if t == 0:
+                c.lit(c.poly([(B[0] - 2, B[1] - 4), (B[0] + 9, B[1] + 1), (B[0] + 4, B[1] + 3), (B[0] + 8, B[1] + 8), (B[0] + 1, B[1] + 5), (B[0] - 4, B[1] + 3)]), ["p", "r", "r", "d"], "o")
+            for q in range([6, 8, 7, 4][t]):
+                ang = math.atan2(uy, ux) + (q / [6, 8, 7, 4][t] - .5) * 1.7 + rng.uniform(-.12, .12)
+                d = (5 + 2.6 * t) * rng.uniform(.75, 1.15)
+                x, y = B[0] + d * math.cos(ang), B[1] + d * math.sin(ang) + t * t * .5
+                if x < 62 and y < 61:
+                    if t <= 2 and q % 2 == 0:
+                        c.lit(tear(c, x, y, 4.5, 2.6, math.degrees(-ang) + 180), ["p", "r", "d"], "o")
                     else:
-                        c.bit(x, y, "r", "d", 2)
+                        c.bit(x, y, "r" if t < 3 else "d", "d" if t < 2 else None, 2)
+        if i >= 4:                                              # it drips off the lower lip
+            for q, k in enumerate((4, 7, 10, 13)):
+                start = 4 + q % 2 + (q == 3)
+                if i < start:
+                    continue
+                s = k / N
+                x = A[0] + ux * L * s + nx * 3
+                y = A[1] + uy * L * s + ny * 3 + 2 + (i - start) * (2.6 + .5 * q)
+                if y < 61:
+                    if i - start <= 3 and i <= 8:
+                        c.lit(tear(c, x, y, 4, 2.4, 270), ["p", "r", "d"], "o")
+                    else:
+                        c.bit(x, y, "r", "d" if i <= 9 else None, 2)
         F.append(c)
-    save("rending_saw", "Rending Blow: a serrated edge dragged across the target, and a ragged wound that hangs open and drips (Fable)", pal, F)
+    save("rending_tear", "Rending Blow: one ragged tear opens across the target the way the blow travels, a burst is thrown out the far side, and the wound hangs open and drips (Fable)", pal, F)
 
 
 # ------------------------------------------------------------------------------------------------ Double Nock
@@ -450,7 +478,7 @@ def sunder_gather():
 
 
 ALL = {f.__name__: f for f in (hearth_sparks, moss_clod, warden_arrow, warden_bolt, warden_spear, hearth_pop, reed_splash, bolt_punch,
-                               spear_dust, rending_saw, twin_thunk, sunder_bolt, sunder_break, sunder_gather)}
+                               spear_dust, rending_tear, twin_thunk, sunder_bolt, sunder_break, sunder_gather)}
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:
