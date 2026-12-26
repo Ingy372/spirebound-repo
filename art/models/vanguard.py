@@ -74,8 +74,22 @@ def _shield_hand(sh, a, walking):
     return sh + Vector((0.115 + 0.012 * math.sin(a + math.pi), 0.045, -0.250 + 0.008 * abs(math.sin(a))))   # rocks a pixel, never travels
 
 
+# Facing east the sword is held out ahead (Jay, 2026-12-25: "shouldnt it be in front of him to match the other views?").
+# The one pose of the other views points it forward, out and up, and this camera turns that into a stub down the thigh.
+EAST_HAND = (0.125, 0.010, -0.115)
+EAST_BLADE = (1.0, 0.12, 0.30)
+
+
+def _east():
+    import rig
+    return getattr(rig, "VIEW", None) == "E"
+
+
 def _sword_hand(sh, a, walking):
-    swing = 0.07 * math.sin(a) if walking else 0.0      # the sword rocks with the step, kept on the hand's path (OA2)
+    if _east():
+        return sh + Vector(EAST_HAND) + (Vector((0.060 * math.sin(a) - 0.050, 0.0, 0.012 * abs(math.sin(a)))) if walking else Vector())
+    import rig
+    swing = (0.047 if getattr(rig, "VIEW", None) == "S" else 0.07) * math.sin(a) if walking else 0.0      # the sword rocks with the step, kept on the hand's path (OA2)
     return sh + Vector((swing + 0.040, -0.040, -0.315 + (0.012 * abs(math.sin(a)) if walking else 0.0)))
 
 
@@ -114,7 +128,7 @@ def pose(m, t):
         o.location = centre + Vector((0, dy, 0.02 if name == "boss" else 0.0))
     # longsword in the right hand, angled forward and out so it never lies along the body's lean
     hand = p["hand_r"]
-    fwd = Vector((0.62, -0.55, 0.56)).normalized()
+    fwd = Vector(EAST_BLADE if _east() else (0.62, -0.55, 0.56)).normalized()
     side = fwd.cross(Vector((0, 0, 1))).normalized()
     m.put_segment("grip", hand - fwd * 0.050, hand + fwd * 0.040, 0.015)
     m.objects["pommel"].location = hand - fwd * 0.062

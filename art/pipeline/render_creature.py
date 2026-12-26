@@ -80,6 +80,7 @@ def main():
         if only and d != only:
             continue
         rig.set_direction(facing, d, getattr(creature, "LEAN", 0.0))
+        rig.VIEW = d                                   # a model may hold a thing differently in one view (the Vanguard's sword)
         for f, t in enumerate(frames):
             creature.pose(model, t)
             bpy.context.view_layer.update()

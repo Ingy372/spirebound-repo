@@ -25,7 +25,8 @@ HEAD_PARTS = ["skin", "hair", "strand", "eye", "brow", "nose"]
 LEG_PARTS = ["leg_a", "leg_b", "boot_a", "boot_b", "knee"]
 CHECK = {"size": (0.85, 1.45), "head": 0.08, "legs_side": 0.05, "eye": 1}
 SPEC = H.spec(torso_r=(0.098, 0.146, 0.182), arm_r=0.045, leg_r=0.049, shoulder_y=0.154,
-              stride=0.12, lift=0.055, bob=0.018, strands=(-1.2, -0.2, 0.9))
+              stride=0.18, stride_shift=0.06, lift=0.065, bob=0.042, arm_swing=0.22, elbow_bend=0.05, sway=0.012,   # the walk (OA2): the approved Vanguard's
+              strands=(-1.2, -0.2, 0.9))
 V.SPEC = SPEC                            # the frozen base builds on this figure instead of its own
 
 
