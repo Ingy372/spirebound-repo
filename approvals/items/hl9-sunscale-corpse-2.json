@@ -3,12 +3,16 @@
   "title": "Sunscale's body, drawn again: dead on its back (one picture)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "You were right, the first one was the living figure pressed flat. I compared it with Tibia's dead dragon, dragon lord and wyvern: each lies over with the belly showing, the legs loose in the air, the head stretched out on the ground and the wings flat beneath. This is a new drawing of our Sunscale in that state: on its back on the slant, pale belly up, four limp legs in the air, the head on the ground with the jaw open and a dead eye, one wing spread flat beneath it and the other crumpled under the rump, the tail limp, a pool under the neck. Does it read as dead? Weak points: a fresh helper shown it with no hint said 'resting, slumped or lying down, not standing' but could not tell the legs from horns or find the head; at game size the head is small; the crumpled wing is only a few pixels by the rump. One picture; decay stages follow your yes.",
   "recommend": "Take it if it reads as a dead Sunscale where he fell",
   "old": [],
   "new": [
     ".local/review/hl9/sunscale_corpse/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "lmfaoo. not quite. again look at a tibian dead body, a hydra, hell hound, or dragon. make the corpse look similar. it will need multi frames for it rotting away as well.",
+    "date": "2026-12-26"
+  }
 }

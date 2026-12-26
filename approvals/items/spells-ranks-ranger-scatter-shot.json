@@ -3,7 +3,7 @@
   "title": "Ranger: Scatter Shot at rank 2 and rank 3",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "By Claude Fable 5.2, filmed in the real game. You approved Scatter Shot's new arrows; it is the only one of the nine approved spells that has ranks, and its old rank pictures were brown arrows leaning the other way, so I drew rank 2 and rank 3 in the approved style. In each film the approved rank 1 is on the left and the rank on the right. Rank 2: two more arrows land on every tile a beat later. Rank 3: four longer arrows with gold feathers land in a run. Not in the game until you say yes. Do the ranks grow enough?",
   "recommend": "Weakest point: rank 2 is a small step up from rank 1; rank 3's gold feathers are the only new colour.",
   "old": [],
@@ -14,5 +14,9 @@
     ".local/review/s2_samples/1 Scatter Shot rank 3 (Ranger 16) - today and new.webp",
     ".local/review/s2_samples/2 Scatter Shot rank 3 (Ranger 16) - new, slow.webp",
     ".local/review/s2_samples/3 Scatter Shot rank 3 (Ranger 16) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

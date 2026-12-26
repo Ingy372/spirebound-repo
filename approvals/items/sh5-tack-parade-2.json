@@ -3,7 +3,7 @@
   "title": "Fell Pony tack: Parade, with a flag that waves (east, short loop)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "The purple set again, on the pony with the approved throat. More detail: a longer caparison with a gold hem and fringe, a row of gold diamonds, gold rings down the mane, a gold-edged breast collar with a drop. Motion: a purple and gold pennant on a pole behind the saddle streams back and waves, and the plume nods. Is this the Parade set?",
   "recommend": "Yes, as the dearest of the three. Weakest point: the flag is small (15 pixels long) so that it stays inside the pony's own tile; it can be longer if it may overhang the tile behind.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/tack_parade/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

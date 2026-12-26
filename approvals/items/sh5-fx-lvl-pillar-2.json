@@ -3,7 +3,7 @@
   "title": "Level-up: the pillar of light, from the feet and over the player (staged film)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "You said the pillar was 'super behind him', must 'follow the angle of the player', 'start directly from the feet, cover the whole player for a brief second and then fade out in cool sparks.' It now bursts at the feet, climbs up the player's own lean in front of him until he is wholly covered for about a quarter of a second, then breaks into gold and pale-blue twinkles that drift on upward and go out. Staged on grey, not filmed in the game. Is this the pillar?",
   "recommend": "Yes, as a direction. Weakest point: while it covers the player the column is a plain bright shape with a rippling edge and no detail inside it.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/fx2_lvl_pillar/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "to aggressive and not \"magnificent\" enough. i wouldnt pay for that.",
+    "date": "2026-12-26"
+  }
 }

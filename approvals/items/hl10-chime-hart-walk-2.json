@@ -3,7 +3,7 @@
   "title": "The Chime Hart's walk again: head, neck and chest riding the shoulders",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "The fault, measured: facing west (and north) the whole front of the hart swung up to 4 pixels forward and back while the body under it stayed put. Now head, antlers, collar and chest sit on the shoulders in every frame; the standing pictures are the approved ones, untouched. Does the walk still look broken? Weak points: facing east the first step still has the head 1 to 2 pixels off the shoulders (the check still fails that one frame; the hart fills the whole 64 pixel frame there, as its Tibia base does, so there is no room to lift it); the walk is stiffer, the head no longer nods; this hart fills the frame edge to edge in the leap, exactly as the Tibia base does, so the edge rule cannot be met for it without shrinking the approved animal.",
   "recommend": "Approve if it no longer looks broken",
   "old": [],
@@ -11,5 +11,9 @@
     ".local/review/hl10/ride/chime_hart/walk_2x.gif",
     ".local/review/hl10/ride/chime_hart/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "i sent a pic, im getting another deer popping up in the last fram of some of the walks. i can see it in your cut up images of the walk.",
+    "date": "2026-12-26"
+  }
 }

@@ -3,12 +3,16 @@
   "title": "The Walking Cairn as separate stacked stones",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Thirteen separate weathered stones stacked with dark gaps between them, moss on the tops, chips in the edges, two ember eyes under a brow crack so you can see where it looks; it leans a little as the game's figures do. A fresh helper named a moss-grown stone golem. Does it belong now? Weak points: the helper could not tell which way it faced before I added the brow and larger eyes, and that has not been re-read; the far arm is hard to see; the moss is speckled.",
   "recommend": "Approve if it fits the game",
   "old": [],
   "new": [
     ".local/review/season2/walking_cairn/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

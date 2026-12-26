@@ -3,7 +3,7 @@
   "title": "Shop outfit, TOUGHER: the Ashen Knight with coals that breathe (east, short loop)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Group: tougher. The glowing seams, sword groove and cloak hem now swell from banked red to white-hot and sink again, with the heat running along them; the crest of the helm burns with a small live flame; sparks lift off the cloak's hem. The figure is the drawing already on your page, untouched; only the motion is new. One direction, as asked. On a yes the motion is carried into the other three views and the walk. Is this the motion for the Ashen Knight?",
   "recommend": "Yes. Weakest point: the breathing glow is a change of colour on thin seams, so at game size the flame on the helm does most of the work.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/ashen_knight_live/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "loving everything except the helmet? i dont have words why, it just throws the outfit off for me.",
+    "date": "2026-12-26"
+  }
 }

@@ -3,7 +3,7 @@
   "title": "Aura: a ring of fire with embers climbing high (staged loop)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "You said: 'needs to rise a little higher and the fire looks lame.' The wearer now stands in a ring of small live flames (white-hot foot, yellow heart, red tongue, each flickering on its own beat), and embers climb from it to well above the head, cooling from yellow to dark red as they go. Staged on grey with our Vanguard, not filmed in the game. Is this the fire?",
   "recommend": "Yes, as a direction. Weakest point: the flames behind the wearer are hidden by the body, so the ring shows mostly at the feet and in front.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/fx2_aura_embers/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "coolish, but not enough to charge money.",
+    "date": "2026-12-26"
+  }
 }

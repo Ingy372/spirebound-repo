@@ -1,16 +1,20 @@
 {
- "id": "sh5-fx-lvl-rain-mix",
- "title": "Level-up: it rains gold, platinum and crystal (mixed version; staged film)",
- "kind": "art",
- "date": "2026-12-26",
- "status": "open",
- "ask": "The same rain with the three coins mixed: about half gold, a third platinum and a sixth crystal. The coins are our own drawings, in this picture and in the game: nothing we sell may hold a Tibia picture, so the rain cannot use the game's Tibia coin images. Ours are drawn to read as the same gold, platinum and crystal coins. Is this the one?",
- "recommend": "Yes, this one over all-gold. Weakest point: at game size the platinum coins are pale against a light floor, and the crystal ones read as blue gems more than coins.",
- "old": [],
- "new": [
-  "art/shop/out/fx2_lvl_rain_mix/film.png"
- ],
- "pictures": [
-  "art/shop/out/fx2_lvl_rain_mix/sheet.png"
- ]
+  "id": "sh5-fx-lvl-rain-mix",
+  "title": "Level-up: it rains gold, platinum and crystal (mixed version; staged film)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "answered",
+  "ask": "The same rain with the three coins mixed: about half gold, a third platinum and a sixth crystal. The coins are our own drawings, in this picture and in the game: nothing we sell may hold a Tibia picture, so the rain cannot use the game's Tibia coin images. Ours are drawn to read as the same gold, platinum and crystal coins. Is this the one?",
+  "recommend": "Yes, this one over all-gold. Weakest point: at game size the platinum coins are pale against a light floor, and the crystal ones read as blue gems more than coins.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx2_lvl_rain_mix/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx2_lvl_rain_mix/sheet.png"
+  ],
+  "answer": {
+    "words": "loving it. use the image of real in game currency instead of drawn coins. or make the drawn coins look as close to the in game currency as possible.",
+    "date": "2026-12-26"
+  }
 }

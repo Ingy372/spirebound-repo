@@ -3,12 +3,16 @@
   "title": "The Glass Fox, shaded the way the game shades",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Same fox, same outline. The flat checker facets, the black line and the square lamp are gone: the body is round blue glass in many small steps, brighter along the back, with a warm light glowing out from inside the chest, and a deep blue outline. A fresh helper named it a frost fox at game size. Does it match the game now? Weak points: it is still seen from the side, as the first drawing was; an earlier try with the glow higher was read as a saddle pad, so I moved the glow down into the chest and have not had that re-read; the shards on its back are small.",
   "recommend": "Approve if it fits the game",
   "old": [],
   "new": [
     ".local/review/season2/glass_fox/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "still looks like something from a different game.",
+    "date": "2026-12-26"
+  }
 }

@@ -3,7 +3,7 @@
   "title": "The Hornwater Steer's walk again: nose whole, head riding the shoulders",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Two faults fixed. The nose: the whole animal is moved one pixel in from the frame edge, so the muzzle is whole in every frame of every direction (it keeps its place under the rider). The rhythm: I measured it, and his head was moving against his own shoulders in 7 frames of 8, a pixel this way and that; now head, horns, collar and chest ride the shoulders frame by frame and only the legs and tail move on their own. Does the walk still look broken? Weak points: the walk is stiffer for it, the head no longer nods; facing east the hump is a little more pointed in the first two steps than in the rest. The standing pictures are the ones you approved, unchanged.",
   "recommend": "Approve if it no longer looks broken",
   "old": [],
@@ -11,5 +11,9 @@
     ".local/review/hl10/ride/hornwater_steer/walk_2x.gif",
     ".local/review/hl10/ride/hornwater_steer/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "there is still something happening at the neck/body line. its twitching or doing weird.",
+    "date": "2026-12-26"
+  }
 }

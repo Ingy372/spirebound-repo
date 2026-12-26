@@ -3,7 +3,7 @@
   "title": "Fell Pony tack: Midwinter lights, with a santa hat and the pony's own eyes (east, short loop)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Your words: 'yes!! give it a santa hat as well and make the eyes normal.' The hat sits by the ears, red with white trim, and its bobble bounces. The eye is the approved pony's own, copied pixel for pixel; the halter that crossed it is gone and the holly gave its place to the hat. Entirely our own work. Good to go?",
   "recommend": "Yes. Weakest point: at game size the hat is about six pixels tall, so it reads as a red cap with a white bobble more than a full santa hat.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/tack_festival/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

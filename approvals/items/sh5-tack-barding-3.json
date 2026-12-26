@@ -3,7 +3,7 @@
   "title": "Fell Pony tack: War barding, a soft glint once every 15 to 20 seconds (east)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Your words: 'turn down the shine. the effect should only happen like once ever 15-20 seconds maybe.' The glint is now narrow and only a tone or two brighter than the steel, never white. IN THIS PICTURE it comes round every 4 seconds so you need not wait; in the game the armour stands still for 15 to 20 seconds (a different wait each time) between glints. Entirely our own work. Is the shine right now?",
   "recommend": "Yes. Weakest point: it is now so quiet that at game size you may miss it; if so I would brighten it one step, not make it more frequent.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/tack_barding/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

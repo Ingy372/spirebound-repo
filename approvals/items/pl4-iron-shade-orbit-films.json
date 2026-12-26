@@ -3,7 +3,7 @@
   "title": "The Iron Shade: the collar still, the lightning circling him (films, standing and walking)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this it? The fire in the collar no longer moves. The lightning now orbits him: one crackling arc goes round his chest and a second round his thighs the other way, each passing in front of him on the near side and behind him on the far side, with a white head and a violet tail. First film: standing still. Second: walking. The last picture is the eight standing frames. Weak points: the two rings are level while he leans, so they do not follow his slant; behind him an arc only shows where it sticks out past his body, so on the far side it is short; at game size the arcs are thin, a few pixels. As before, the game shows a monster's standing picture as one still frame today, so the standing animation needs a change to our installer; the walking one can go in as it is.",
   "recommend": "Approve the look",
   "old": [],
@@ -13,5 +13,9 @@
     ".local/review/pl4/shade_spark/stand_1x.webp",
     ".local/review/pl4/shade_spark/frames.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

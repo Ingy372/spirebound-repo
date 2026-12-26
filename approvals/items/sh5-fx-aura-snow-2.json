@@ -3,7 +3,7 @@
   "title": "Aura: falling snow, with real flakes (staged loop)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "You said: 'good start, make it look more like snow flakes or snow crystals and clumps of snow like you have.' Now three kinds of snow drift down round the wearer and sway: six-armed crystals, small cross flakes and soft clumps, with clumps lying round the feet that glint now and then. Nothing crosses the face. Staged on grey with our Vanguard, not filmed in the game. Is this the snow?",
   "recommend": "Yes. Weakest point: the six-armed crystals are 7 pixels across, the largest a flake can be before it stops reading as snow; from far off they read as bright stars.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/fx2_aura_snow/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "i would have to see it in game. it looks like its to big and needs to be condensed more around the player",
+    "date": "2026-12-26"
+  }
 }

@@ -3,7 +3,7 @@
   "title": "Trail: falling petals (staged loop, player walking)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "You said: 'very close, can you make them look more like pedals? ... some of them are coming from higher and falling down as well.' Each petal is now a notched tear with a pale tip and a dark stem end, turning as it falls; they start from waist height up to well above the head, rock from side to side on the way down, and lie a moment on the ground behind the walker. This is a TRAIL (falls through the air), not footprints (lie on the ground); the frost prints shown earlier are footprints. Only one of the two kinds can be worn at once, and the shop will say so. Staged on grey with our Vanguard, not filmed in the game. Are these petals?",
   "recommend": "Yes. Weakest point: at game size a turning petal seen edge-on is three pixels and reads as a pink fleck.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/fx2_trail_petals/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "pedals are falling from to high. also the trail is to thick. it should be calmed down just a bit.",
+    "date": "2026-12-26"
+  }
 }

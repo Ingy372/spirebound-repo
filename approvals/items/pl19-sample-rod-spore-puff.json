@@ -3,7 +3,7 @@
   "title": "What the rod shoots, third try: a puff of green gas",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. You said: 'this can still be misread as an arrow. lets make it like a poison cloud or something that is not arrow like.' The rod now throws a round puff of green marsh gas with no front, no back and no trail, the same picture in every direction, and it lands as a low green cloud that breaks into lumps and thins away. In this test the cloud opens a moment before the puff arrives; with a real rod it opens when the puff lands. Can this still be read as an arrow?",
   "recommend": "Weakest point: green on green grass, so in flight it is a small bright ball; its scalloped rim can look a little like a flower.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 What the rod shoots - today and new.webp",
     ".local/review/s2_samples/2 What the rod shoots - new, slow.webp",
     ".local/review/s2_samples/3 What the rod shoots - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "much better!! now refine it and make it look a little nicer.",
+    "date": "2026-12-26"
+  }
 }

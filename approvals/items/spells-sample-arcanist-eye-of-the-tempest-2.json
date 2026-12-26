@@ -3,7 +3,7 @@
   "title": "Arcanist sample: Eye of the Tempest, second try",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. You said: 'instead of the purple clouds that look a little foreign, use tibias natural storm cloud for spells, make the lighting all match the same color from that storm cloud'. The violet cloud, the violet ground sparks and the violet lightning are all gone. Tibia's own storm cloud now gathers nine times over the area from the middle outward, and our lightning falls on every struck tile in that cloud's own white, pale cyan and blue. Is this the storm you meant?",
   "recommend": "Weakest point: the spell strikes one tile further out than the clouds reach, so the outermost bolts fall from open sky; the film's frame cuts off the right-hand edge of the storm.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Eye of the Tempest (Arcanist) - today and new.webp",
     ".local/review/s2_samples/2 Eye of the Tempest (Arcanist) - new, slow.webp",
     ".local/review/s2_samples/3 Eye of the Tempest (Arcanist) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "make the lightning last a little longer and its good to go. i love the visuals.",
+    "date": "2026-12-26"
+  }
 }

@@ -3,12 +3,16 @@
   "title": "The four ascension skins on all twelve Floor 1 weapons",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Twelve rows (the sword first), five columns: today, then ascension 1 Crownfire, 2 Verdigris, 3 Cinderseam, 4 Stormvein (Crownfire moved to the first level, as you asked). In each cell the weapon is shown at backpack size on a dark and a pale slot, then enlarged. Every weapon keeps its outline pixel for pixel; the pattern runs along each weapon's own shape (round a bow's curve, up a staff). The sword's four are the ones you saw, untouched. Are these good to go on all twelve? Weak points: on the rods and wands Verdigris is mostly bronze with little green; Cinderseam's black hafts sink into a dark backpack slot; Stormvein is busy on the small heads (mace, rod); bow strings take the skin's colour too; Stormvein was not given extra punch beyond a lit butt on the eleven new ones.",
   "recommend": "Approve the set, or name the weapons to redo",
   "old": [],
   "new": [
     ".local/review/asc_skins/all.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "do one more pass and try to refine detail a bit more. with some of the color schemes its hard to track what the weapon is.",
+    "date": "2026-12-26"
+  }
 }

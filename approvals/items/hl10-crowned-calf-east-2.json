@@ -3,12 +3,16 @@
   "title": "The Crowned Calf with a smooth back and a saddle, shown with a rider",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "The wool spikes on its back are gone: the back is cut smooth and low from rump to withers, with a leather seat (cantle and pommel) on a blue cloth; the wool stays on the neck, chest and rump, and the neck wool is no taller than the rider's knee. Lower left shows the Vanguard on it as the game draws them: nothing goes through him. Rideable now? Weak points: the calf is small, so the rider covers most of its body and his head hangs past its rump; the back's new top edge is plainer than the old wool; one picture facing east, the other views and walk follow your yes.",
   "recommend": "Approve if it reads as a mount you can sit on",
   "old": [],
   "new": [
     ".local/review/hl10/calf/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "the mount looks right, the person riding does not again. if i guessed its the angle it was drawn at? make sure all rules were followed.",
+    "date": "2026-12-26"
+  }
 }

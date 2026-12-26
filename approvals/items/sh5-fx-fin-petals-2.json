@@ -3,7 +3,7 @@
   "title": "Finisher: a bloom of petals, on a boar dying (staged film)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "You said: 'looks cool but i have to see something dying and then this happening to judge.' Shown as you asked, on something dying: our own boar stands, takes the killing blow (the white flash), and the finisher plays where it stood while the body goes. Staged on grey, not filmed in the game; in the game the monster's body stays on the ground under it. A pink flower opens on the kill, holds, and its petals fly apart. Is this the petal finisher?",
   "recommend": "Yes. Weakest point: the bloom is about a third of the boar's size; it can open wider if you want the kill to feel bigger.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/fx2_fin_petals/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "for the finishers, having a hard time wrapping my head around it. please add the bloom of petals in game and show me it on an actual monster in game",
+    "date": "2026-12-26"
+  }
 }

@@ -3,7 +3,7 @@
   "title": "Ironpurse walking with the battle axe (films, four directions)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "You approved the four standing views; this is the same Ironpurse walking. Both fists stay on the haft and the strongbox stays in its place on his back in every step: the axe and box ride on his body and do not slide. Weak points: the axe is held still across the body while he walks, it does not swing; facing north the hands are hidden behind him as in the standing view. Ready to go into the game on your yes.",
   "recommend": "Approve, then it is installed",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/pl4/purse_axe_walk/walk_1x.webp",
     ".local/review/pl4/purse_axe_walk/views.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

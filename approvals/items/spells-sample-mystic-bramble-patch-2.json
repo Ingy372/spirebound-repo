@@ -3,7 +3,7 @@
   "title": "Mystic sample: Bramble Patch, second try (beside the original)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. You said: 'try your recommendation. im not a fan of how this looks currently. after seeing your improvement we will decide if we will go back to the original art that was made for it or keep what we have.' The original is on the left of the film, the new one on the right. Now three different low thickets of briar, laid so no tile has the same one beside or below it, each with pale hooked thorns, leaves and red hips, swaying for as long as the patch lasts instead of whipping up again every half second. Keep the new thicket, or go back to the original on the left?",
   "recommend": "Weakest point: it is dense, so with nine tiles the patch reads as a berry hedge more than thorns; the thicket is simply there from the first moment, it does not grow in or wither.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Bramble Patch (Mystic 25) - today and new.webp",
     ".local/review/s2_samples/2 Bramble Patch (Mystic 25) - new, slow.webp",
     ".local/review/s2_samples/3 Bramble Patch (Mystic 25) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }
