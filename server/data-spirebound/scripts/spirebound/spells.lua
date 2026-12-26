@@ -1379,17 +1379,21 @@ local function runZone(player, row, combat, tiles)
 	local vis = looks(row, player)
 	local pid = player:getId()
 	-- a hand-drawn ground (a loop of one second) is shown once a second by the damage tick, never between ticks
-	local ground = SpireFxNext.ON and row.ground
-	if ground then
-		vis = setmetatable({ effect = ground }, { __index = vis })
+	-- (row.ground: one loop on every tile; row.grounds: a list, each tile's loop chosen once by its place on the map)
+	local ground = false
+	local visAt = {}
+	for i, pos in ipairs(tiles) do
+		local loop = SpireSpells.groundLook(row, pos, SpireFxNext.ON)
+		visAt[i] = loop and setmetatable({ effect = loop }, { __index = vis }) or vis
+		ground = ground or loop ~= nil
 	end
 	for tick = 0, row.duration - 1 do
 		later(tick * 1000, pid, function(caster)
-			for _, pos in ipairs(tiles) do
+			for i, pos in ipairs(tiles) do
 				if combat then
-					hitTile(caster, row, combat, pos, 1, vis, pos)
+					hitTile(caster, row, combat, pos, 1, visAt[i], pos)
 				else
-					fx(pos, vis.effect)
+					fx(pos, visAt[i].effect)
 				end
 				if row.slowZone then
 					local tile = Tile(pos)

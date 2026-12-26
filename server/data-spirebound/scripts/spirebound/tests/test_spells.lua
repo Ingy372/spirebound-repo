@@ -629,6 +629,23 @@ SpireTest.add("spells: Elemental Chaos deals the old total in three equal parts 
 	SpireTest.eq(not SpireSpells.quietClash, true, "clashes are on again after a cast")
 end)
 
+SpireTest.add("spells: a zone's ground loops, one for every tile or a list laid so neighbours differ", function()
+	local many = { grounds = { 901, 902, 903 }, ground = 900 }
+	for x = 1000, 1004 do
+		for y = 1000, 1004 do
+			local here = SpireSpells.groundLook(many, { x = x, y = y }, true)
+			SpireTest.eq(here ~= SpireSpells.groundLook(many, { x = x + 1, y = y }, true) and here ~= SpireSpells.groundLook(many, { x = x, y = y + 1 }, true), true, "neighbouring tiles wear different loops")
+		end
+	end
+	SpireTest.eq(SpireSpells.groundLook({ ground = 900 }, { x = 1000, y = 1000 }, true), 900, "a row with only ground wears it on every tile")
+	SpireTest.eq(SpireSpells.groundLook({ ground = 900 }, { x = 1003, y = 1001 }, true), 900, "a row with only ground wears it on every tile")
+	SpireTest.eq(SpireSpells.groundLook({}, { x = 1000, y = 1000 }, true), nil, "a row with neither keeps its ordinary effect")
+	SpireTest.eq(SpireSpells.groundLook(many, { x = 1000, y = 1000 }, false), nil, "no loop while the hand-drawn looks are switched off")
+	for _, r in ipairs(SpireSpells.list) do
+		SpireTest.eq(r.grounds, nil, r.name .. " has no list of ground loops until Jay's yes")
+	end
+end)
+
 SpireTest.add("spells: a lightning spell never warns with fire", function()
 	for _, r in ipairs(SpireSpells.list) do
 		if r.element == COMBAT_ENERGYDAMAGE then

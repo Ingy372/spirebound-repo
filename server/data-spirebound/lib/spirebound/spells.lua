@@ -526,6 +526,19 @@ function SpireSpells.tileLook(list, dx, dy)
 	return list[(dx + 2 * dy) % #list + 1]
 end
 
+-- Pure: the hand-drawn ground loop a zone shows on one tile (nil: the row's ordinary effect). `grounds` is a list of
+-- loops laid by the tile's place on the map, so that with three no tile has its own loop beside or below it;
+-- `ground` is one loop for every tile. `on` is SpireFxNext.ON.
+function SpireSpells.groundLook(row, pos, on)
+	if not on then
+		return nil
+	end
+	if row.grounds then
+		return SpireSpells.tileLook(row.grounds, pos.x, pos.y)
+	end
+	return row.ground or nil
+end
+
 -- Pure: part k of n of a whole number; the parts always add up to the whole.
 function SpireSpells.share(total, k, n)
 	return math.floor(total * k / n) - math.floor(total * (k - 1) / n)
