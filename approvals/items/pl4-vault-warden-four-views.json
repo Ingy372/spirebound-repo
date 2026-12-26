@@ -3,12 +3,16 @@
   "title": "The Vault Warden: all four standing views",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "East is the frame you approved, unchanged. New: north, south and west, standing only; the walk is made after your yes. Approve?",
   "recommend": "Approve. Weakest: the back is mostly one large red cape, and the round door hides much of his left side facing you.",
   "old": [],
   "new": [
     ".local/review/pl4/walk/page/vault_warden/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "maybe. it needs editing. for some reason, the hornguard, the drowned warden, vault warden, and keep warden all have a heavy lean back on the east and west frames. there is also two more issues. the camera angle (unless it was taken at that angle on purpose) and the fact the the south drawing has the weapons behind the monster instead of in front. doesnt seem to be the case with the keep warden.",
+    "date": "2026-12-25"
+  }
 }
