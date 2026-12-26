@@ -1,0 +1,16 @@
+{
+  "id": "hl18-all-classes-on-the-pony",
+  "title": "The Dun Fell Pony with every class riding it",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The pony has the throat you approved on 23 December. All four classes sit on it here, facing every way: game size, the walk, then enlarged. Approve the riders, or name the ones to change? The Vanguard and Ranger already ride like this in the game; the Arcanist and Mystic here are the redrawn seated ones, not in the game yet.",
+  "recommend": "Approve the Arcanist and Mystic: they now sit upright. Weakest: the Vanguard and Ranger lean back more than the two casters when facing east, and the Vanguard still holds his sword the old way while riding. The women's looks use the same poses and are not shown. Drawn on the test stage, not filmed in the game.",
+  "old": [],
+  "new": [
+    ".local/review/hl18/final/game_size.png",
+    ".local/review/hl18/final/walk_2x.webp",
+    ".local/review/hl18/final/enlarged.png"
+  ],
+  "pictures": []
+}
