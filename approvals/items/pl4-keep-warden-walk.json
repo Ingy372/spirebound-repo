@@ -3,7 +3,7 @@
   "title": "The Keep Warden's walk",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "The Keep Warden you approved, walking: eight steps in each direction, at four times size and at game size. His look is unchanged (the standing picture is the same, pixel for pixel). Approve to install him?",
   "recommend": "Approve. He carries nothing of ours that could slide: the whole figure moves as one. Still as before: no portcullis shield, and the tusks on the face facing east. Seen on film, not in the game.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/pl4/guards/keep/walk_1x.webp",
     ".local/review/pl4/guards/keep/steps.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve pl4-keep-warden-walk",
+    "date": "2026-12-26"
+  }
 }

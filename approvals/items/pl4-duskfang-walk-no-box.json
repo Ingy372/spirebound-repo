@@ -3,7 +3,7 @@
   "title": "Duskfang's walk: the white box on his face and neck is gone",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "You were right: facing east and west a pale block sat over his jaw and neck. It was meant as a pale chin but was laid on as a square. It is gone; only a thin paler line follows the edge of his lower jaw now. Nothing else changed: the moon mark and hackles still ride with him. Approve to install him?",
   "recommend": "Approve. Seen on film and enlarged stills, not in the game.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/pl4/duskfang/wolf/walk_1x.webp",
     ".local/review/pl4/duskfang/wolf/views.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve pl4-duskfang-walk-no-box",
+    "date": "2026-12-26"
+  }
 }

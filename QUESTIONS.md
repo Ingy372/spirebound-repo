@@ -8,17 +8,19 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
-### Q198. The Crowned Aurochs falls too fast for Floor 2's final boss (2026-12-26, roadmap PL2)
-Tonight the self-playing testers fought him as he is posted: one party of eight at level 55. They won in 3.2 minutes and nobody died. The Axe-Lord on Floor 1 takes a party of eight 5.5 minutes and killed one of them, so Floor 2's boss is easier than Floor 1's.
-- **Recommendation:** raise his health from 110,000 to 180,000, which should make the fight a little over 5 minutes; his hits stay as they are. The testers fight him again before it goes into the game. Nothing is changed yet.
-
 ### Q199. Monsters drawn over Tibia's figures: may they go into the game? (2026-12-26, roadmap PL4, HL9)
-The way of drawing you liked for the Vault Warden stands each monster on one of Tibia's own figures. That fixed the lean and the odd camera, but it means part of the picture is still Tibia's: about 98% of the Vault Warden's pixels fall inside the Tibia figure's outline. It covers the Vault Warden, Keep Warden, Duskfang, the Grey Foreman, the Drowned Warden, the Hornguard and the four new samples (Deep Sentinel, Iron Shade, Ironpurse, Patrolman Teodric). In Q165 you allowed the mounts made this way for playtests on your PC only.
-- **Recommendation:** the same rule as the mounts: in the game on your PC for playtests, never saved to GitHub and never in a client given to the public. Before launch each one is redrawn fully as our own, keeping the pose and design you approved. Until then other PCs, Absol's too, keep the look each monster has today.
-- **Other way:** stop using Tibia figures now and redraw them as our own before any of them go in. Safer for launch, slower, and it uses more of your usage now.
+Tibia's artwork belongs to the company that makes Tibia. For the newest monsters, Fable took one of Tibia's monsters as a base and drew ours on top, like tracing over a picture. That is why the poses look right now. But some of Tibia's picture is still in there, so in a public game its owner could object.
+It covers the Vault Warden, Keep Warden, Duskfang, the Grey Foreman, the Drowned Warden, the Deep Sentinel, the Iron Shade, Ironpurse, Patrolman Teodric and the Hornguard. The mounts made the same way are allowed on your PC only (Q165).
+- **Recommendation:** put them in the game on your PC now so you can play with them. Before launch, each one is redrawn so nothing of Tibia's is left, keeping the look you approved.
+- **Other way:** redraw them all now, before any go in. Slower, and it uses more of your usage now.
 - **Until you answer:** none of them is installed and none of their pictures is saved to GitHub.
 
 ## Answered
+
+### Q198. The Crowned Aurochs falls too fast for Floor 2's final boss (2026-12-26, roadmap PL2)
+Tonight the self-playing testers fought him as he is posted: one party of eight at level 55. They won in 3.2 minutes and nobody died. The Axe-Lord on Floor 1 takes a party of eight 5.5 minutes and killed one of them, so Floor 2's boss is easier than Floor 1's.
+- **Recommendation:** raise his health from 110,000 to 180,000, which should make the fight a little over 5 minutes; his hits stay as they are. The testers fight him again before it goes into the game. Nothing is changed yet.
+- **Jay's answer (2026-12-26):** "Q198: yes". The health change is made and he is fought again by eight once the long levelling test has finished with the PC.
 
 ### Q197. May the Opus art session draw first pictures too, or do those wait for a Fable session? (2026-12-25, roadmap PL4, HL9, HL10)
 On 2026-12-08 you said the first picture of any creature you judge by eye is drawn by a Fable session ("Yes, move to Fable"). The art session running now is Opus. Until you answer it keeps your rule: it makes walks, other views and installs for creatures whose first picture you have approved. The two Hornguards, three mounts and the once-a-season monsters wait, because each still needs a first picture.

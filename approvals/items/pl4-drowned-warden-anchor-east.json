@@ -3,12 +3,16 @@
   "title": "The Drowned Warden, one picture facing east: the anchor is back",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "Not a recolour this time. He carries THE ANCHOR across his shoulders, both fists round its shank: the ring at the top end, the crown and two flukes at the bottom. A closed great helm with water lit behind the slit, plate gone sea-green with rust blooming on it, weed hanging from the helm, the shank and the flukes. No horns, no tusks, no fur cloak. One picture, game size first. Approve this, or say what is off; the other views come only after your yes.",
   "recommend": "Approve. Weakest points: the belly and legs under the plate colour are still the build of the Tibia giant he stands on; the plate has no seams or straps yet, only colour and rust; the weed is thin at game size.",
   "old": [],
   "new": [
     ".local/review/pl4/drowned_east/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve pl4-drowned-warden-anchor-east",
+    "date": "2026-12-26"
+  }
 }

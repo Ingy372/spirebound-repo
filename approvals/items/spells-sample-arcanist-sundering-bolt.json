@@ -3,7 +3,7 @@
   "title": "Arcanist sample: Sundering Bolt",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "A sample by Claude Fable 5.2 so you can judge the hand before the rest of the class is drawn. The real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game. You said it 'has no spell animation'. Now violet sparks snap in to a point at the caster's chest, a jagged wedge of violet lightning flies, and where it lands a shell of violet glass round the target is split down the middle by a white crack and its two halves fall apart and shatter (the spell strips protection). The bolt is seen twice because the spell sends it twice today. Is this the right direction for the Arcanist?",
   "recommend": "Weakest point: the two glass halves are simple shapes and tip over stiffly; the sparks on the caster are small.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/f1_samples/1 Sundering Bolt (Arcanist) - today and new.webp",
     ".local/review/f1_samples/2 Sundering Bolt (Arcanist) - new, slow.webp",
     ".local/review/f1_samples/3 Sundering Bolt (Arcanist) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve spells-sample-arcanist-sundering-bolt",
+    "date": "2026-12-26"
+  }
 }

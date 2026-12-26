@@ -3,7 +3,7 @@
   "title": "The Grey Foreman (idea A): all four views and the walk",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "Going on with A, the burly ganger. Here he is facing north and west as well, and walking, eight steps each way. He is also cleaned up from the first sheet: fewer shades, pale dead skin against plain dark cloth, so he reads better at game size. The pick stays in his fists through the walk. The film shows all four directions at four times size and at game size. Approve to install him?",
   "recommend": "Approve. Weakest: facing north the lamp cannot be seen (it is on the front of the helmet); facing west the pick stands close above his head. Seen on film, not in the game. If you meant B, say so.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/pl4/foreman_ideas/A/walk_1x.webp",
     ".local/review/pl4/foreman_ideas/A/views.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve pl4-grey-foreman-a-views-walk",
+    "date": "2026-12-26"
+  }
 }

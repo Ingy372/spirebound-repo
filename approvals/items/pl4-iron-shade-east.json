@@ -3,12 +3,16 @@
   "title": "The Iron Shade, one picture facing east",
   "kind": "art",
   "date": "2026-12-25",
-  "status": "open",
+  "status": "answered",
   "ask": "Your pick A: empty black armour with nobody inside. The helm floats a hand above the collar on violet fire, a violet eye-slit looking east, lightning jumping between the gauntlets. Approve this, or say what is off; the other views come only after your yes.",
   "recommend": "Approve. Weakest points: the helm is large for the body; the body below is dark and its plates are hard to tell apart at game size; the lightning is one fixed arc until he is animated.",
   "old": [],
   "new": [
     ".local/review/pl4/samples/shade/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve pl4-iron-shade-east",
+    "date": "2026-12-26"
+  }
 }
