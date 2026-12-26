@@ -1,0 +1,14 @@
+{
+  "id": "pl4-keep-warden-four-views",
+  "title": "The Keep Warden: all four standing views",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "open",
+  "ask": "East is the frame you approved, unchanged. New: north, south and west, standing only; the walk is made after your yes. Judged from sheets, not yet seen in the game. Approve?",
+  "recommend": "Approve. Weakest: facing you, the gate hides his left arm; from behind, the gate is a dark block with little to see on it.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/walk/page/keep_warden/sheet.png"
+  ],
+  "pictures": []
+}

@@ -1,0 +1,14 @@
+{
+  "id": "pl4-drowned-warden-four-views",
+  "title": "The Drowned Warden: all four standing views",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "open",
+  "ask": "East is the frame you approved, unchanged. New: north, south and west, standing only; the walk is made after your yes. Judged from sheets, not yet seen in the game. Approve?",
+  "recommend": "Approve. Weakest: his plate is dark, so its detail is faint at game size; the anchor stands straight in these two views but leans facing east and west.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/walk/page/drowned_warden/sheet.png"
+  ],
+  "pictures": []
+}
