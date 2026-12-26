@@ -67,7 +67,23 @@
   },
   {
    "file": "sheet_16.bmp.lzma",
-   "count": 15
+   "count": 36
+  },
+  {
+   "file": "sheet_17.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_18.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_19.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_20.bmp.lzma",
+   "count": 3
   }
  ],
  "effects": [
@@ -1326,6 +1342,258 @@
     0,
     63,
     64
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "scatter_stick_a",
+   "id": 476,
+   "first": 591,
+   "frames": 8,
+   "ms": 80,
+   "box": [
+    27,
+    34,
+    28,
+    27
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "scatter_stick_b",
+   "id": 477,
+   "first": 599,
+   "frames": 8,
+   "ms": 80,
+   "box": [
+    26,
+    39,
+    36,
+    23
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "scatter_more",
+   "id": 478,
+   "first": 607,
+   "frames": 9,
+   "ms": 80,
+   "box": [
+    29,
+    34,
+    34,
+    27
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "scatter_most",
+   "id": 479,
+   "first": 616,
+   "frames": 9,
+   "ms": 80,
+   "box": [
+    25,
+    26,
+    39,
+    38
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "vine_shoots",
+   "id": 480,
+   "first": 625,
+   "frames": 10,
+   "ms": 90,
+   "box": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "needle_thorns_a",
+   "id": 481,
+   "first": 635,
+   "frames": 9,
+   "ms": 90,
+   "box": [
+    24,
+    21,
+    40,
+    42
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "needle_thorns_b",
+   "id": 482,
+   "first": 644,
+   "frames": 9,
+   "ms": 90,
+   "box": [
+    28,
+    19,
+    36,
+    44
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "mend_cross",
+   "id": 483,
+   "first": 653,
+   "frames": 6,
+   "ms": 90,
+   "box": [
+    31,
+    15,
+    22,
+    35
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "briar_a",
+   "id": 484,
+   "first": 659,
+   "frames": 10,
+   "ms": 100,
+   "box": [
+    31,
+    40,
+    33,
+    24
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "briar_b",
+   "id": 485,
+   "first": 669,
+   "frames": 10,
+   "ms": 100,
+   "box": [
+    32,
+    36,
+    32,
+    28
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "briar_c",
+   "id": 486,
+   "first": 679,
+   "frames": 10,
+   "ms": 100,
+   "box": [
+    32,
+    39,
+    32,
+    25
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "cinder_heart",
+   "id": 487,
+   "first": 689,
+   "frames": 14,
+   "ms": 155,
+   "box": [
+    22,
+    12,
+    42,
+    48
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "cinder_burst",
+   "id": 488,
+   "first": 703,
+   "frames": 11,
+   "ms": 80,
+   "box": [
+    20,
+    5,
+    44,
+    56
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "tempest_bolt",
+   "id": 489,
+   "first": 714,
+   "frames": 9,
+   "ms": 80,
+   "box": [
+    30,
+    0,
+    32,
+    63
    ],
    "light": [
     2,

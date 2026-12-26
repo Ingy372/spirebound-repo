@@ -641,9 +641,13 @@ SpireTest.add("spells: a zone's ground loops, one for every tile or a list laid 
 	SpireTest.eq(SpireSpells.groundLook({ ground = 900 }, { x = 1003, y = 1001 }, true), 900, "a row with only ground wears it on every tile")
 	SpireTest.eq(SpireSpells.groundLook({}, { x = 1000, y = 1000 }, true), nil, "a row with neither keeps its ordinary effect")
 	SpireTest.eq(SpireSpells.groundLook(many, { x = 1000, y = 1000 }, false), nil, "no loop while the hand-drawn looks are switched off")
+	local patch = SpireSpells.byName and SpireSpells.byName["Bramble Patch"]
 	for _, r in ipairs(SpireSpells.list) do
-		SpireTest.eq(r.grounds, nil, r.name .. " has no list of ground loops until Jay's yes")
+		if r.name == "Bramble Patch" then
+			patch = r
+		end
 	end
+	SpireTest.eq(#patch.grounds, 3, "Bramble Patch has three thickets, so no tile wears its neighbour's")
 end)
 
 SpireTest.add("spells: a lightning spell never warns with fire", function()

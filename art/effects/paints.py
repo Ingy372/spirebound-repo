@@ -534,6 +534,22 @@ HAND_ONLY = [
     ("winter_storm_20", 473, 14, 90, False),
     ("winter_storm_21", 474, 14, 90, False),
     ("winter_storm_22", 475, 14, 90, False),
+    # Fable's second approved batch (Jay, 2026-12-26, 18:05): Scatter Shot and its ranks, Vinewall, Thornfield, Mass Mend,
+    # Bramble Patch (three thickets), Heart of Cinders (the charge and the burst) and Eye of the Tempest's lightning
+    ("scatter_stick_a", 476, 8, 80, False),
+    ("scatter_stick_b", 477, 8, 80, False),
+    ("scatter_more", 478, 9, 80, False),
+    ("scatter_most", 479, 9, 80, False),
+    ("vine_shoots", 480, 10, 90, False),
+    ("needle_thorns_a", 481, 9, 90, False),
+    ("needle_thorns_b", 482, 9, 90, False),
+    ("mend_cross", 483, 6, 90, False),
+    ("briar_a", 484, 10, 100, False),
+    ("briar_b", 485, 10, 100, False),
+    ("briar_c", 486, 10, 100, False),
+    ("cinder_heart", 487, 14, 155, False),
+    ("cinder_burst", 488, 11, 80, False),
+    ("tempest_bolt", 489, 9, 80, False),
 ]
 
 PAINTERS = {name: globals()[name] for name, *_ in EFFECTS}

@@ -302,6 +302,9 @@ def tempest_bolt():
             for q in range([0, 0, 0, 0, 7, 5, 3][i]):
                 c.bit(gx + rng.uniform(-13, 13), gy + rng.uniform(-9, 6), "t" if q % 2 else "B", "b", 2 if q % 3 else 1)
         F.append(c)
+    # Jay, 2026-12-26: "make the lightning last a little longer and its good to go." It strikes twice down the same
+    # channel before it breaks up: nine frames of 80 ms (0.72 s) where there were seven of 70 (0.49 s).
+    F = [F[k] for k in (0, 1, 2, 3, 2, 3, 4, 5, 6)]
     save("tempest_bolt", "Eye of the Tempest on each tile it strikes: a forked bolt in the storm cloud's own white, cyan and blue (Fable)", SKY, F)
 
 
@@ -310,17 +313,48 @@ GAS = {"o": "0e2408", "D": "2a6a1a", "g": "4ea82c", "l": "9ae048", "p": "e4ffa8"
 
 
 def spore_puff():
-    """What the Reedroot Rod shoots (third drawing): a round puff of green marsh gas. Nothing long, nothing trailing,
-    no front and no back: the same picture in every direction, so it can never be read as an arrow."""
-    p = {}
-    for yy in range(32):
-        for xx in range(32):
-            dx, dy = xx - 15.5, yy - 15.5
-            r, a = math.hypot(dx, dy), math.atan2(dy, dx)
-            R = 7.2 + .7 * math.cos(8 * a)                    # eight soft lobes round the rim
-            if r < R:
-                p[(xx, yy)] = "p" if r < 1.6 else "l" if r < 4.2 else "g" if r < R - 1.5 else "D"
-    missile("spore_puff", "what the Reedroot Rod shoots: a round puff of green marsh gas, the same in every direction (Fable)", GAS, p, ne_pix=p)
+    """What the Reedroot Rod shoots (fourth drawing; Jay on the third: "much better!! now refine it and make it look a
+    little nicer."). The same round green cloud, better made: soft lobes round a full middle, a light crown and a dark
+    underside whichever way it flies, and three loose spores left behind it. Every direction is drawn, none is a
+    turned copy, so the light always falls from above; the lobes sit a step further round in each direction."""
+    from fable_f1 import outline
+    dirs = {"e": 0, "ne": 45, "n": 90, "nw": 135, "w": 180, "sw": 225, "s": 270, "se": 315, "c": None}
+    frames = []
+    for name, deg in dirs.items():
+        t = math.radians(deg or 0)
+        ux, uy = (math.cos(t), -math.sin(t)) if deg is not None else (0, 0)   # the way it flies, on the picture
+        cx, cy = 15.5 + ux * 2.5, 15.5 + uy * 2.5
+        rim = []
+        for k in range(6):                                     # six soft lobes round a full middle, a step round per direction
+            a2 = t * .5 + math.tau * k / 6
+            rim.append((cx + 4.5 * math.cos(a2), cy - 4.5 * math.sin(a2), 2.7 + .5 * (k % 2)))
+        g = np.full((32, 32), ".", dtype="<U1")
+        up = {"D": "g", "g": "l", "l": "p"}
+        for yy in range(32):
+            for xx in range(32):
+                inside = math.hypot(xx - cx, yy - cy) <= 5.4
+                lobe = [(lx, ly, r) for lx, ly, r in rim if math.hypot(xx - lx, yy - ly) <= r]
+                if not inside and not lobe:
+                    continue
+                v = (yy - cy) / 7.5 + .25 * (xx - cx) / 7.5      # the light falls from above, whichever way it flies
+                tone = "l" if v < -.3 else "g" if v < .3 else "D"
+                if any((yy - ly) / r < -.35 for lx, ly, r in lobe) and tone != "l":
+                    tone = up[tone]                            # each lobe's own lit crown
+                if math.hypot(xx - (cx - 1.5), (yy - (cy - 3.2)) * 1.4) <= 2.0:
+                    tone = "p"                                 # the crown of the whole cloud
+                g[yy, xx] = tone
+        for k, (back, side) in enumerate(((9.5, 1.5), (12.5, -2.0), (15.0, .8))):     # loose spores behind it
+            sx, sy = cx - ux * back + (-uy) * side, cy - uy * back + ux * side
+            ix, iy = int(round(sx)), int(round(sy))
+            if 1 <= ix < 30 and 1 <= iy < 30 and deg is not None:
+                g[iy, ix] = "l"
+                if k == 0:
+                    g[iy + 1, ix] = "g"; g[iy, ix + 1] = "g"; g[iy + 1, ix + 1] = "D"
+        c = C()
+        c.g[32:, 32:] = outline(g)
+        frames.append(c)
+    save("spore_puff", "what the Reedroot Rod shoots: a round cloud of green marsh gas in soft lobes, light on top, dark beneath, three spores behind it (Fable)",
+         GAS, frames, mark="missile " + " ".join(dirs))
 
 
 def spore_burst():
@@ -331,8 +365,8 @@ def spore_burst():
     lumps = [(rng0.uniform(0, TAU), rng0.uniform(.3, 1), rng0.uniform(.75, 1.2)) for _ in range(9)]
     for i in range(8):
         c, rng = C(), random.Random(2)
-        spread = [3, 7, 10, 12, 14, 15, 16, 17][i]
-        size = [4, 6, 7, 6.5, 5.5, 4.5, 3.2, 2][i]
+        spread = [2, 5, 7, 8.5, 10, 11, 12, 12.5][i]            # a small puff (Jay: "a small puff where it lands")
+        size = [3.5, 5, 5.6, 5.2, 4.4, 3.6, 2.8, 2][i]
         keep = [9, 9, 9, 9, 7, 6, 4, 2][i]
         blobs = [(x + spread * d * math.cos(a), y + spread * d * .7 * math.sin(a) - max(0, i - 3) * 2.2, size * s) for a, d, s in lumps[:keep]]
         if i <= 3:
@@ -351,7 +385,7 @@ def spore_burst():
                 if i <= 2 and k % 2 == 0:
                     c.flat(c.oval(bx - s * .35, by - s * .45, 1, 1) & mass, "p")
         for q in range([0, 3, 4, 5, 5, 4, 3, 2][i]):            # motes lifting out of it
-            c.bit(x + rng.uniform(-14, 14), y - 6 - rng.uniform(0, 10) - i * 1.5, "l", "g", 1 if q % 2 else 2)
+            c.bit(x + rng.uniform(-10, 10), y - 5 - rng.uniform(0, 8) - i * 1.5, "l", "g", 1 if q % 2 else 2)
         F.append(c)
     save("spore_burst", "where the Reedroot Rod's puff lands: a low green cloud swells, breaks into lumps and thins away (Fable)", GAS, F)
 

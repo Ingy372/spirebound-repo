@@ -331,12 +331,12 @@ FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("winter_flake", 80), ("winte
          # Floor 1 samples still waiting: the rod's hit and Rending Blow (the approved ones are in paints.py HAND_ONLY)
          ("spore_burst", 80), ("rending_tear", 70),
          # the next samples (2026-12-26): four Ranger, two Arcanist, four Mystic
-         ("recoil_blast", 70), ("snare_noose", 90), ("scatter_stick_a", 80), ("scatter_stick_b", 80), ("mark_ribbon", 100), ("cinder_heart", 150), ("cinder_burst", 80),
-         ("tempest_bolt", 70), ("sap_draw", 80), ("spring_lap", 90), ("briar_a", 100), ("briar_b", 100), ("briar_c", 100), ("bark_plates", 100),
+         ("recoil_blast", 70), ("snare_noose", 90), ("mark_ribbon", 100), 
+         ("sap_draw", 80), ("spring_lap", 90), ("bark_plates", 100),
          # the Mystic's second batch
-         ("needle_thorns_a", 90), ("needle_thorns_b", 90), ("vine_shoots", 90), ("mend_cross", 90), ("fern_curl", 100),
-         # Scatter Shot's rank 2 and rank 3 in the approved hand
-         ("scatter_more", 80), ("scatter_most", 80)]
+         ("fern_curl", 100),
+         # the next samples (2026-12-26 evening): attacks big, heals small with the green health sign
+         ("shield_slam", 80), ("second_breath", 80), ("field_bandage", 90), ("cinder_pop", 80), ("mend_spark", 80), ("hail_shards", 80), ("dew_cross", 90)]
 NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
                 ("thorn_dart", 106),
                 # Fable's rod sample (staging only until Jay's yes); 107, 109 to 111 and 113 are installed
