@@ -1,0 +1,21 @@
+{
+  "id": "spells-sample-four",
+  "title": "Four new spell looks to judge before the rest: three Vanguard strikes and one Arcanist fire",
+  "kind": "art",
+  "date": "2026-12-25",
+  "status": "open",
+  "ask": "You asked for a sample before all the spell work. Drawn by Claude Opus 5.6. Each film is the real game: today's look on the left, the new one on the right. Game size comes first, then the same films twice as big. Rending Blow is three ragged red tears that run. Bloodoath Strike is two crossed cuts with the blood drawn up out of them. Sunder is a breastplate splitting in two. Heart of Cinders is a heart of coal that beats, then bursts into a fireball. The grey swirl left over after a strike is the ordinary weapon hit, not the spell. Is this good enough for the rest of the spells, or should Fable draw them? None of this is in the game.",
+  "recommend": "The three strikes no longer look alike, which was your complaint. Weakest points: Sunder's breastplate is the weakest of the four, big, pale and a little cartoonish, and it hides the monster for a moment; the heart is a plain valentine shape until it bursts; Rending Blow's tears look more like solid red shapes than cuts.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/spells_sample/Rending Blow (Vanguard 9) - game size.gif",
+    ".local/review/spells_sample/Bloodoath Strike (Vanguard 26) - game size.gif",
+    ".local/review/spells_sample/Sunder (Vanguard 38) - game size.gif",
+    ".local/review/spells_sample/Heart of Cinders (Arcanist) - game size.gif",
+    ".local/review/spells_sample/Rending Blow (Vanguard 9) - twice game size.gif",
+    ".local/review/spells_sample/Bloodoath Strike (Vanguard 26) - twice game size.gif",
+    ".local/review/spells_sample/Sunder (Vanguard 38) - twice game size.gif",
+    ".local/review/spells_sample/Heart of Cinders (Arcanist) - twice game size.gif"
+  ]
+}
