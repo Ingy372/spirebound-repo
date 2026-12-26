@@ -4,8 +4,8 @@
   "kind": "art",
   "date": "2026-12-25",
   "status": "open",
-  "ask": "You were right: facing east the sword pointed down along his leg. Now the man and the woman hold it out ahead, pointing east, standing and walking. Nothing else in the frames changed. Approve?",
-  "recommend": "Approve. Weakest: the blade crosses in front of the forward knee on two steps of the walk, and at game size it is a thin bright line. Seen on sheets and loops, not in the game yet.",
+  "ask": "You were right: facing east the sword pointed down along his leg. Redrawn by Fable: the man and the woman now hold it out in front at the waist, pointing east and clear of the legs, standing and on every walk step. Nothing else in the frames changed. Approve?",
+  "recommend": "Approve. Weakest: the blade lies across the front of the tabard, so the gold trim behind it is partly hidden. Seen on sheets and loops, not in the game yet.",
   "old": [],
   "new": [
     ".local/review/oa2/sword/sheet.png",

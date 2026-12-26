@@ -21,23 +21,29 @@ from onecam import Fig, Stack, place, slant  # noqa: E402
 OUT = P.ROOT / ".local" / "review" / "pl4" / "onecam"
 TORSO = Stack([(23, -1, 7, 9), (30, 0.6, 7.6, 10), (38, 2.4, 8, 12), (43, 3.4, 5.6, 9)])
 FAULD = Stack([(15, 0, 9, 11.4), (20, -0.6, 8.2, 10.4), (25, -0.8, 7, 9)])
+# standing tall (Fable, 2026-12-25): the chest over the hips, not carried forward; only the camera slants him
+TALL = Stack([(23, -.4, 7, 9), (30, 0, 7.6, 10), (38, .5, 8, 12), (43, .8, 5.6, 9)])
 
 
-def man(g, plate, boot=None, leg=None, lo=1.0, hi=5.4, head=(7.5, 0, 50), rh=(14, -13, 27), lh=(12, 14, 27), torso=None, fauld=None, sleeve=None, pauld=None, hand=None, trim=GOLD, knee=None):
+def man(g, plate, boot=None, leg=None, lo=1.0, hi=5.4, head=(7.5, 0, 50), rh=(14, -13, 27), lh=(12, 14, 27), torso=None, fauld=None, sleeve=None, pauld=None, hand=None, trim=GOLD, knee=None, tall=False):
     """The build all four share: knees bent and feet planted apart, chest carried forward over the toes, head forward of it."""
     boot, leg, sleeve, pauld, hand = boot or plate, leg or plate, sleeve or plate, pauld or plate, hand or plate
-    for n, s, f in ((("r", -6.6, 2.4), ("l", 6.6, -2.4)) if g.v != "E" else (("r", -6.8, -4), ("l", 6.8, 5.4))):
+    feet = (("r", -6.6, 2.4), ("l", 6.6, -2.4)) if g.v != "E" else (("r", -6.8, -4), ("l", 6.8, 5.4))
+    if tall:                                                   # legs straight under the hips, feet a little apart
+        feet = (("r", -5.8, 1.0), ("l", 5.8, -1.0)) if g.v not in "EW" else (("r", -5.8, -2.2), ("l", 5.8, 2.6))
+    kf = (.8, 2.2) if tall else (3, 4.6)
+    for n, s, f in feet:
         sg = 1 if s > 0 else -1
-        g.limb(f"leg_{n}", [(-1, s * .8, 23), (f + 3, s * 1.05, 13), (f, s * 1.1, 4)], (8.4, 6.8), leg, lo=lo * .9, hi=hi * .92)
-        g.ball(f"knee_{n}", (f + 4.6, s * 1.05, 12.6), 3.0, knee or plate, bias=1, lo=lo + 1, hi=hi + .6, r=2)
+        g.limb(f"leg_{n}", [(-1 + tall, s * .8, 23), (f + kf[0], s * 1.05, 13), (f, s * 1.1, 4)], (8.4, 6.8), leg, lo=lo * .9, hi=hi * .92)
+        g.ball(f"knee_{n}", (f + kf[1], s * 1.05, 12.6), 3.0, knee or plate, bias=1, lo=lo + 1, hi=hi + .6, r=2)
         g.hull(f"boot_{n}", [(f + a, s * 1.1 + b + sg * a * .12, u) for a, w, u in ((-4, 3, 0), (-3.6, 2.8, 5), (2, 3.6, 5), (7, 3.6, 0), (6.4, 3.0, 2.6), (9, 2, 0)) for b in (-w, w)],
                boot, bias=-3, lo=lo + .6, hi=hi + .8, r=2)
         if g.v in "SE":
             g.line([(f + a, s * 1.1 + b, 5) for a, b in ((2.4, -3.8), (4.4, -2), (4.8, 0), (4.4, 2), (2.4, 3.8))], trim, 5, [f"boot_{n}", f"leg_{n}"])
     g.stack("fauld", fauld or FAULD, plate, lo=lo, hi=hi - .4, r=2)
-    g.stack("torso", torso or TORSO, plate, lo=lo, hi=hi, r=3)
+    g.stack("torso", torso or (TALL if tall else TORSO), plate, lo=lo, hi=hi, r=3)
     for n, s, h in (("r", -1, rh), ("l", 1, lh)):
-        sh = (3.4, s * 12.6, 40.5)
+        sh = (.8 if tall else 3.4, s * 12.6, 40.5)
         el = ((sh[0] + h[0]) / 2 - 3.4, (sh[1] + h[1]) / 2 + s * 3.2, min(31, (sh[2] + h[2]) / 2 - 3))
         g.limb(f"arm_{n}", [sh, el, h], (7, 5.6), sleeve, lo=lo + .2, hi=hi, bias=1)
         g.ball(f"hand_{n}", h, 3.1, hand, bias=6, lo=lo + 1.6, hi=hi + 1.2, r=2)
@@ -50,9 +56,9 @@ def helm(h, r=8.6, up=8.4, down=8.2, flat=0.8):
     return Stack([(u - down, f - 1, r * .74, r * .74, s), (u - down + 3, f - .4, r * .96, r * .96, s), (u, f, r, r, s), (u + up * .55, f, r * .93, r * .93, s), (u + up, f - .4, r * flat, r * flat, s)])
 
 
-def trims(g, rmp, tone, plate):
+def trims(g, rmp, tone, plate, f=3.4):
     for n, s in (("r", -1), ("l", 1)):
-        st = Stack([(37, 3.4, 5.2, 4.8, s * 13.4), (42, 3.4, 5.8, 5.4, s * 13.4), (47, 3.4, 1, 1, s * 13.4)])
+        st = Stack([(37, f, 5.2, 4.8, s * 13.4), (42, f, 5.8, 5.4, s * 13.4), (47, f, 1, 1, s * 13.4)])
         g.band(st, 39, rmp, tone, [f"pauldron_{n}"])
         g.band(st, 43.4, None, -1.6, [f"pauldron_{n}"])
 
@@ -73,11 +79,15 @@ def upright_from(g, hand, dx=0.0, dy=0.0):
     return x + dx, y + dy
 
 
-def vault(v, kx=0.32):
+def vault(v, kx=0.32, tall=False):
     """The door bearer: black plate, the keyhole helm, the vault door on his left arm, the key sword upright in his right."""
     g = Fig(v, 1.0, kx, TURN.get(v, 0))
     rh, lh = {"S": (15, -20, 27), "W": (24, -13, 24), "E": (22, -15, 27), "N": (13, -17, 28)}[v], {"E": (17, 15, 28), "W": (10, 15, 27)}.get(v, (12, 13, 28))
-    h = man(g, IRON, lo=1.1, hi=5.6, rh=rh, lh=lh)
+    if tall:        # facing east the key is in the near hand and the door on the far arm behind him; facing west the door is in front
+        rh = {"S": (11, -19, 28), "W": (17, -12, 27), "E": (18, -15, 28), "N": (9, -17, 28)}[v]
+        lh = {"E": (5, 14, 28), "W": (8, 15, 27)}.get(v, (9, 13, 28))
+    h = man(g, IRON, lo=1.1, hi=5.6, rh=rh, lh=lh, tall=tall, head=(2.4, 0, 50) if tall else (7.5, 0, 50))
+    TS = TALL if tall else TORSO
     # the cape, hung from the shoulders behind him
     top = [(-1.6, s, 42) for s in (-10, -5, 0, 5, 10)]
     hem = [(-9 - (i % 2) * .6, s, 7 + (i % 2) * 3.4) for i, s in enumerate((15, 11.4, 7.6, 3.8, 0, -3.8, -7.6, -11.4, -15))]
@@ -100,11 +110,13 @@ def vault(v, kx=0.32):
     g.seam(st, 180, h[2] - 7, h[2] + 4, None, -1.4, ["helm"])
     g.band(FAULD, 16.2, GOLD, 4.4, ["fauld"])
     g.band(FAULD, 20.4, None, -1.4, ["fauld"])
-    g.seam(TORSO, 0, 25, 41, None, 1.2, ["torso"])
-    g.band(TORSO, 31, None, -1.2, ["torso"])
-    trims(g, GOLD, 4.8, IRON)
+    g.seam(TS, 0, 25, 41, None, 1.2, ["torso"])
+    g.band(TS, 31, None, -1.2, ["torso"])
+    trims(g, GOLD, 4.8, IRON, .8 if tall else 3.4)
     # the vault's round door
     c, nn = {"E": (27, 15, 27), "W": (15, 17, 26)}.get(v, (18, 13, 27)), {"E": (1, .22, .16), "W": (1, .55, .1)}.get(v, (1, 0, .16))
+    if tall:
+        c, nn = {"E": (4, 17, 27), "W": (7, 17.5, 26)}.get(v, (13, 13, 27)), {"E": (.45, 1, .12), "W": (.3, 1, .12)}.get(v, (1, 0, .16))
     face = [g.disc(c, nn, 10.6, t) for t in (-1.6, 1.4)]
     front = g.faces(nn)
     g.hull("door_rim", face[0] + face[1], BRASS, bias=5, lo=1.6, hi=6.4, r=2)
@@ -302,7 +314,8 @@ def hornguard(v="E", kx=0.32):
     return g
 
 
-FIGS = {"vault": vault, "keep": keep, "drowned": drowned, "hornguard": hornguard}
+FIGS = {"vault": vault, "keep": keep, "drowned": drowned, "hornguard": hornguard,
+        "vault_tall": lambda v, kx=0.32: vault(v, kx, tall=True)}
 
 SLANT = {}
 
