@@ -91,6 +91,7 @@ def spell_rows():
         r = {"name": field(line, "name"), "words": field(line, "words"), "kind": field(line, "kind"),
              "mana": int(field(line, "mana", r"(\d+)") or 0), "cd": float(field(line, "cd", r"([\d.]+)") or 0),
              "element": ELEMENT.get(field(line, "element", r"COMBAT_([A-Z]+)DAMAGE") or "", None),
+             "elements": [ELEMENT[e] for e in re.findall(r"COMBAT_([A-Z]+)DAMAGE", field(line, "elements", r"\{([^}]*)\}") or "")],
              "lostArt": field(line, "lostArt", r"(\d+)"), "style": field(line, "style", r"(\d+)"), "riders": [t for k, t in RIDERS if re.search(r"\b" + k + r" = ", line)]}
         voc = re.search(r'\bvoc = ("all"|\{[^}]*\})', line).group(1)
         r["voc"] = [1, 2, 3, 4] if voc == '"all"' else [VOC[v] for v in re.findall(r"[AMRV]", voc)]
@@ -152,7 +153,8 @@ def spellinfo():
         vocs = sorted(r["voc"]) + [v + 4 for v in sorted(r["voc"])]
         desc = WHAT.get(r["kind"], "A spell")
         if r["element"] and r["kind"] in ("attack_target", "attack_area", "zone"):
-            desc += f" with {r['element']}"
+            many = r["elements"]                         # SP3: Elemental Chaos deals an equal share in each
+            desc += f" with {', '.join(many[:-1])} and {many[-1]}, a third in each" if len(many) == 3 else f" with {r['element']}"
         if r["riders"]:
             desc += "; " + ", ".join(r["riders"])
         desc += "."

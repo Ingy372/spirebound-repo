@@ -82,6 +82,8 @@ def effect_message(e: dict, first_sprite: int | None) -> bytes:
     """One Appearance (an effect). first_sprite None = id only (the server needs nothing else)."""
     level, color = e["light"]
     flags = field(23, field(1, level) + field(2, color)) if level else b""
+    if e.get("top"):                                        # drawn over what is already on the tile. Without it the
+        flags += field(39, 1)                               # client lays a new effect under the engine's own hit mark
     if first_sprite is None:
         return field(1, e["id"]) + field(3, flags)
     anim = field(2, 0) + field(4, 1) + field(5, 1)                      # not synchronised, plays once

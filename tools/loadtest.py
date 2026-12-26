@@ -583,6 +583,10 @@ REVIEW_CASES = [
     dict(name="SP2 Vanguard: Crescent Cut comes at 12 and cuts the three squares in front", voc=4, level=11, stay=4,
          logins=_sp2([("set", "front"), ("say", "crescent cut"), ("level", 12), ("say", "crescent cut")]),
          check=_sp2_check([dict(hit=0), dict(hit=3, lasthit=0)], "refused at 11; at 12 three of the four rats, not the one behind")),
+    # SP3 (2026-12-25): Worldfire became Elemental Chaos; three hits a creature must add up to the one it dealt
+    dict(name="SP3 Arcanist: Elemental Chaos hits the whole cluster, for 800 mana", voc=1, level=300, stay=4,
+         logins=_sp2([("set", "cluster"), ("say", "worldfire", 4), ("set", "cluster"), ("say", "elemental chaos", 4)]),
+         check=_sp2_check([dict(hit=(0, 1), spent=(0, 30)), dict(hit=6, spent=(800, 830))], "the old words cast nothing (the wand alone touches one rat); the new ones hit all six")),
     dict(name="SP2 Vanguard: Whirlwind comes at 18 (33 before)", voc=4, level=17, stay=4,
          logins=_sp2([("set", "ring"), ("say", "whirlwind"), ("level", 18), ("say", "whirlwind")]),
          check=_sp2_check([dict(hit=0), dict(hit=8, lasthit=0)], "refused at 17; at 18 the eight rats around, not the one two steps off")),

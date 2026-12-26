@@ -315,6 +315,15 @@ STAGE = ROOT / ".local" / "staging" / "fx_hand"
 # The passed hand-only effects have their rows in art/effects/paints.py HAND_ONLY.
 NEW = [("ember_hit", 451, 8, 80, False), ("violet_hit", 452, 6, 80, False), ("frost_hit", 453, 7, 80, False),
        ("arrow_hit", 454, 6, 80, False)]                    # the class basics' hits (2026-12-24): staged for filming only
+# SP3 (2026-12-25), 455 and up in this order: every spell a look of its own; art/effects/looks_sp3.lua puts them on spells
+SP3 = ["bash_star", "rend_claws", "hammer_fall", "gold_crescent", "dust_devil", "chain_yank", "dust_rush", "blood_cross",
+       "iron_plates", "armour_break", "spike_guard", "stone_heave", "war_horn", "breath_rise", "war_shout", "war_shout_red",
+       "cinder_heart", "cinder_burst", "sunder_rift", "cinder_rock", "sky_rock", "fire_wash", "chaos_fire", "chaos_ice",
+       "chaos_bolt", "chaos_cast", "chaos_core", "twin_shafts", "volley_hit", "scatter_shafts", "recoil_blast", "hunter_mark",
+       "glance_hit", "mercy_feather", "pin_shaft", "lance_wake", "true_eye", "far_shot", "squall_arrow", "net_fall",
+       "star_bow", "star_fall", "root_snare", "caltrops", "wind_swirl_green", "peak_split", "world_tree", "root_flower",
+       "violet_glow", "shield_wall", "stone_keep", "crossed_swords", "red_axe", "red_verdict", "thunder_maul"]
+SP3_MS = {"cinder_heart": 200, "star_bow": 100, "world_tree": 130, "peak_split": 95, "root_flower": 110, "war_horn": 110}
 NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
                 ("thorn_dart", 106)]                       # staged as nine pictures; art/effects/pack_missiles.py packs them
 
@@ -352,7 +361,8 @@ def build(out_dir, game_dir, new=False):
     """Every effect in paints.EFFECTS from its letters: frame PNGs in out_dir/<name>/, then the maker's own packing.
     new: the not-yet-installed effects too (staging only)."""
     make_fx, paints = _maker()
-    table = list(paints.EFFECTS) + list(paints.HAND_ONLY) + (NEW if new else [])
+    sp3 = [(n, 455 + i, len(load(n)[1]), SP3_MS.get(n, 90), False) for i, n in enumerate(SP3)]
+    table = list(paints.EFFECTS) + list(paints.HAND_ONLY) + (NEW + sp3 if new else [])
     for name, eid, n, ms, _ in table:
         if marks(name)[0] == "missile":
             raise SystemExit(f"{name}: a missile cannot stand in for effect {eid}")
@@ -386,6 +396,13 @@ def build(out_dir, game_dir, new=False):
     finally:
         make_fx.OUT, make_fx.GAME, paints.EFFECTS = keep
         make_fx.PACK_ALL_HAND = False
+    if new:                                                 # staged: every one of ours drawn over the engine's hit mark
+        import json
+        p = game_dir / "effects.json"
+        m = json.loads(p.read_text())
+        for e in m["effects"]:
+            e["top"] = True
+        p.write_text(json.dumps(m, indent=1))
     if new:                                                 # the missiles: nine directions each, as pictures only
         for name, mid in NEW_MISSILES:
             d = out_dir.parent / "missiles" / f"{mid}_{name}"

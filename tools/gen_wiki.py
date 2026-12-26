@@ -1150,6 +1150,9 @@ class Wiki:
                 return (num(s.get("style"), 0), lv)
             for s in sorted(mine, key=order):
                 el = ELEMENT.get(str(s.get("element", "")).replace("COMBAT_", "").replace("DAMAGE", ""), "")
+                many = [ELEMENT.get(str(x).replace("COMBAT_", "").replace("DAMAGE", ""), "") for x in L.array(s.get("elements"))]
+                if many:                    # SP3: a spell of several elements deals an equal share in each
+                    el = ", ".join(many[:-1]) + " and " + many[-1]
                 kind = SPELL_KIND.get(s.get("kind"), str(s.get("kind", "")).replace("_", " ").capitalize())
                 unlock = self.spell_unlock(s, voc)
                 later = []                  # SP2: what a spell learns, becomes or grows into

@@ -26,6 +26,13 @@
 --   untilLevel / becomes   the spell stops at that level, replaced by the named one
 --   big      true: a big moment of its class (the unlock gets one more beat)
 --   ranks    true: a signature spell that grows by being cast; "ward": a mana shield that does (lib/spirebound/spell_ranks.lua)
+-- SP3 (2026-12-25): looks of their own
+--   elements { type, type, ... }: every hit is dealt in these elements, an equal share each (Elemental Chaos); `effects`
+--            and `warns` list one look per element, dealt out over the tiles in turn
+--   lead     the tile look starts this many ms before the hit, so a falling thing lands as the damage does (needs delay)
+--   hitOnce  a spell of several hits shows its look on the first only (the drawing holds them all)
+--   show     { { fx =, at = "caster" | "centre", ms =, area = } ... }: further looks played once per cast; area = the
+--            shape of tiles round that spot it stands on
 --   retired  "Other Spell": folded into that spell; the row stays in the list so the ids after it do not move
 
 SpireSpells = {}
@@ -220,7 +227,9 @@ SpireSpells.list = {
 	{ name = "Arc Cataclysm", words = "arc cataclysm", voc = { A }, level = 130, mana = 500, cd = 12, kind = "attack_area", area = "bigbeam", element = COMBAT_ENERGYDAMAGE, min = 2.4, max = 3.6, base = 20, cast = SpireFx.VIOLET_BOLT, effect = SpireFx.VIOLET_BOLT, anim = "sweep", step = 60 },
 	{ name = "Storm Lash", words = "storm lash", voc = { A }, level = 160, mana = 350, cd = 16, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 2.0, max = 3.0, base = 20, chain = { jumps = 6, range = 4, falloff = 1.0 }, shoot = CONST_ANI_ENERGYBALL, effect = SpireFx.VIOLET_BOLT },
 	{ name = "Stormheart", words = "stormheart", voc = { A }, level = 230, mana = 400, cd = 180, kind = "form", duration = 15, buff = "magic", amount = 15, aura = CONST_ME_PURPLEENERGY, pulse = { kind = "strike", count = 2, radius = 4, element = COMBAT_ENERGYDAMAGE, min = 0.9, max = 1.4, effect = SpireFx.VIOLET_BOLT }, cast = SpireFx.VIOLET_BOLT },
-	{ name = "Worldfire", words = "worldfire", voc = { A }, level = 300, mana = 800, cd = 45, kind = "attack_area", area = "target3", element = COMBAT_FIREDAMAGE, min = 3.4, max = 5.2, base = 40, delay = 1000, warn = SpireFx.EMBER_SIGIL, anim = "rain", cast = CONST_ME_EXPLOSIONAREA, effect = SpireFx.METEOR },
+	-- Jay, 2026-12-25: "i think worldfire should be replaced with elemental chaos, and have fire, ice, and lighting going off in one
+	-- spell": the same row (its id), mana, reach and total damage, a third in each element
+	{ name = "Elemental Chaos", words = "elemental chaos", voc = { A }, level = 300, mana = 800, cd = 45, kind = "attack_area", area = "target3", element = COMBAT_FIREDAMAGE, elements = { COMBAT_FIREDAMAGE, COMBAT_ICEDAMAGE, COMBAT_ENERGYDAMAGE }, min = 3.4, max = 5.2, base = 40, delay = 1000, warns = { SpireFx.EMBER_SIGIL, SpireFx.FROST_SIGIL, SpireFxNext.STATIC_GROUND }, anim = "rain", cast = CONST_ME_EXPLOSIONAREA, effect = SpireFx.EMBER_PILLAR, effects = { SpireFx.EMBER_PILLAR, SpireFx.ICE_SPIRES, SpireFx.VIOLET_BOLT } },
 	{ name = "Meteor Rain", words = "meteor rain", voc = { A }, level = 120, mana = 600, cd = 40, kind = "attack_area", area = "target2", element = COMBAT_FIREDAMAGE, min = 3.2, max = 5.0, base = 30, shoot = CONST_ANI_FIRE, cast = CONST_ME_EXPLOSIONAREA, effect = SpireFx.METEOR, lostArt = 5, anim = "rain", delay = 900, warn = SpireFx.EMBER_SIGIL },
 	{ name = "Mirror Image", words = "mirror image", voc = { A }, level = 250, mana = 300, cd = 60, kind = "decoy", monster = "Mirror Image", duration = 5, effect = CONST_ME_PURPLETELEPORT, lostArt = 8 },
 
@@ -287,7 +296,7 @@ SpireSpells.list = {
 	{ name = "Wayfarer's Stride", words = "wayfarers stride", voc = { R }, level = 1, style = 3, final = "pathfinder", mana = 250, cd = 30, kind = "party_haste", speed = 0.6, duration = 12, radius = 5, dodge = { pct = 15, duration = 6 }, cast = CONST_ME_WHIRLWIND_BLOW_WHITE, effect = CONST_ME_GREEN_RINGS },
 	{ name = "Heart of Cinders", words = "heart of cinders", voc = { A }, level = 1, style = 3, final = "cinderheart", mana = 600, cd = 20, kind = "attack_target", element = COMBAT_FIREDAMAGE, min = 6.0, max = 8.4, base = 60, range = 7, charge = 2000, warn = SpireFx.EMBER_SIGIL, shoot = CONST_ANI_FIRE, cast = SpireFx.FIRE_LICK, effect = SpireFx.EMBER_PILLAR },
 	{ name = "Ashen Path", words = "ashen path", voc = { A }, level = 1, style = 3, final = "ashwalker", mana = 300, cd = 14, kind = "trail_dash", tiles = 5, duration = 6, element = COMBAT_FIREDAMAGE, min = 0.8, max = 1.2, base = 10, cast = CONST_ME_ORANGETELEPORT, effect = SpireFx.EMBER_PILLAR },
-	{ name = "Eye of the Tempest", words = "eye of the tempest", voc = { A }, level = 1, style = 3, final = "tempest", mana = 600, cd = 20, kind = "attack_area", area = "target3", element = COMBAT_ENERGYDAMAGE, min = 3.0, max = 4.4, base = 30, delay = 900, warn = SpireFx.EMBER_SIGIL, anim = "rain", cast = CONST_ME_PURPLEENERGY, effect = SpireFx.VIOLET_BOLT },
+	{ name = "Eye of the Tempest", words = "eye of the tempest", voc = { A }, level = 1, style = 3, final = "tempest", mana = 600, cd = 20, kind = "attack_area", area = "target3", element = COMBAT_ENERGYDAMAGE, min = 3.0, max = 4.4, base = 30, delay = 900, warn = SpireFxNext.STATIC_GROUND, anim = "rain", cast = CONST_ME_PURPLEENERGY, effect = SpireFx.VIOLET_BOLT },
 	{ name = "Sundering Bolt", words = "sundering bolt", voc = { A }, level = 1, style = 3, final = "spellbreaker", mana = 400, cd = 14, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 3.0, max = 4.4, base = 20, vuln = { pct = 20, duration = 8, jumps = true }, slow = true, drainMana = 0.5, shoot = CONST_ANI_ENERGYBALL, effect = SpireFx.VOID_PULL },
 	{ name = "Second Dawn", words = "second dawn", voc = { M }, level = 1, style = 3, final = "dawnmender", mana = 700, cd = 60, kind = "heal_party", min = 3.4, max = 4.8, base = 80, radius = 6, ward = { pct = 10, duration = 10 }, might = { pct = 10, duration = 10 }, cast = SpireFx.BLOOM, effect = SpireFx.BLOOM },
 	{ name = "Verdant Lash", words = "verdant lash", voc = { M }, level = 1, style = 3, final = "briarmender", mana = 350, cd = 10, kind = "attack_target", element = COMBAT_EARTHDAMAGE, min = 2.4, max = 3.4, base = 20, range = 6, healAlly = 0.6, shoot = CONST_ANI_EARTH, cast = CONST_ME_GREEN_RINGS, effect = SpireFx.LEAF_WARD },
@@ -484,6 +493,16 @@ function SpireSpells.visuals(row, level, rank)
 		end
 	end
 	return v
+end
+
+-- Pure: a spell of several elements (row.elements). The look for a tile: neighbours never share one.
+function SpireSpells.tileLook(list, dx, dy)
+	return list[(dx + 2 * dy) % #list + 1]
+end
+
+-- Pure: part k of n of a whole number; the parts always add up to the whole.
+function SpireSpells.share(total, k, n)
+	return math.floor(total * k / n) - math.floor(total * (k - 1) / n)
 end
 
 -- Pure: extra damage share from a row's execute / opener riders, for a target at this health share (0..1)

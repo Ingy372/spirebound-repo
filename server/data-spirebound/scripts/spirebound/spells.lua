@@ -54,6 +54,25 @@ local function fxAfter(pos, effect, ms)
 	end
 end
 
+-- SP3: a spell's further looks (row.show), each once per cast: on the caster's tile or the struck one, or on a shape of
+-- tiles round it
+local function showMore(row, origin, centre)
+	for _, s in ipairs(row.show or {}) do
+		local at = s.at == "caster" and origin or centre
+		for _, t in ipairs(s.area and SpireSpells.areaOffsets(s.area, 0) or { { dx = 0, dy = 0 } }) do
+			local pos = Position(at.x + t.dx, at.y + t.dy, at.z)
+			local tile = Tile(pos)
+			if tile and tile:getGround() and not tile:hasProperty(CONST_PROP_BLOCKPROJECTILE) then
+				if (s.ms or 0) > 0 then
+					fxAfter(pos, s.fx, s.ms)
+				else
+					fx(pos, s.fx)
+				end
+			end
+		end
+	end
+end
+
 local function shootFx(from, to, anim)
 	if anim and from ~= to then
 		from:sendDistanceEffect(to, anim)
@@ -782,6 +801,34 @@ local function makeCombat(row, tag)
 	return combat
 end
 
+-- A spell of several elements (row.elements, SP3) carries one Combat for each.
+local function makeCombats(row, tag)
+	if not row.elements then
+		return makeCombat(row, tag)
+	end
+	local list = {}
+	for k, element in ipairs(row.elements) do
+		list[k] = makeCombat({ element = element }, tag .. "e" .. k)
+	end
+	return list
+end
+
+-- Deal mn..mx to the variant. In several elements: an equal share in each, together the whole. Only the first may set
+-- off or leave an elemental clash mark: the later ones would clash with it and add damage nobody asked for.
+local function strike(player, row, combat, variant, mn, mx)
+	if not row.elements then
+		cast.mn, cast.mx = mn, mx
+		combat:execute(player, variant)
+		return
+	end
+	for k, one in ipairs(combat) do
+		cast.mn, cast.mx = SpireSpells.share(mn, k, #combat), SpireSpells.share(mx, k, #combat)
+		SpireSpells.quietClash = k > 1
+		one:execute(player, variant)
+	end
+	SpireSpells.quietClash = false
+end
+
 -- Bosses cannot be dragged or thrown around (the monster generator marks them as "pushes creatures")
 local function movable(c)
 	return c and c:isMonster() and not c:getType():canPushCreatures()
@@ -988,9 +1035,8 @@ local function hitCreature(player, row, combat, target, mult, vis, from)
 	local tid, tpos = target:getId(), target:getPosition()
 	local before = target:getHealth()
 	local mn, mx = formula(row, player)
-	cast.mn, cast.mx = math.floor(mn * mult), math.floor(mx * mult)
 	SpireClash.burst[tid] = nil
-	combat:execute(player, Variant(tid))
+	strike(player, row, combat, Variant(tid), math.floor(mn * mult), math.floor(mx * mult))
 	fx(tpos, vis.effect)
 	-- a hit that set off an elemental clash shows the clash burst and no second hit look (Jay, 2026-12-23, on Volt
 	-- Strike landing on a burning monster: "the blue throws it off and makes it hard to tell whats happening")
@@ -1027,13 +1073,13 @@ local function hitTile(player, row, combat, pos, mult, vis, from)
 		SpireSpells.burnVines(pos) -- fire burns the Mystic's vine walls (DESIGN 6.7)
 	end
 	local mn, mx = formula(row, player)
-	cast.mn, cast.mx = math.floor(mn * mult), math.floor(mx * mult)
+	mn, mx = math.floor(mn * mult), math.floor(mx * mult)
 	if blocked then
 		for _, s in ipairs(seen) do
-			combat:execute(player, Variant(s.id))
+			strike(player, row, combat, Variant(s.id), mn, mx)
 		end
 	else
-		combat:execute(player, Variant(pos))
+		strike(player, row, combat, Variant(pos), mn, mx)
 	end
 	fx(pos, vis.effect)
 	local total = 0
@@ -1079,6 +1125,15 @@ local function castArea(player, row, combat, var)
 	local vis = looks(row, player)
 	local stages, step = SpireSpells.stages(row, dir, math.random)
 	local delay = row.delay or 0
+	showMore(row, origin, centre)
+	local lead = delay > 0 and math.min(row.lead or 0, delay) or 0
+	-- the look of one tile: its own element's in a spell of several; nothing at the hit when it started before it
+	local function tileVis(t)
+		if not row.effects and lead == 0 then
+			return vis
+		end
+		return setmetatable({ effect = lead == 0 and SpireSpells.tileLook(row.effects, t.dx, t.dy) or 0 }, { __index = vis })
+	end
 	if row.skyshot then -- the shot goes up and comes down later
 		shootFx(origin, Position(origin.x - 2, origin.y - 6, origin.z), row.skyshot)
 	elseif delay == 0 then
@@ -1098,13 +1153,13 @@ local function castArea(player, row, combat, var)
 		end
 		shootFx(origin, far, row.lance)
 	end
-	if row.warn then -- warnAt: the mark starts this late, so that it ends as the hit lands
+	if row.warn or row.warns then -- warnAt: the mark starts this late, so that it ends as the hit lands
 		later(row.warnAt or 0, player:getId(), function()
 			for _, stage in ipairs(stages) do
 				for _, t in ipairs(stage) do
 					local pos = Position(centre.x + t.dx, centre.y + t.dy, centre.z)
 					if Tile(pos) and from:isSightClear(pos) then
-						fx(pos, row.warn)
+						fx(pos, row.warns and SpireSpells.tileLook(row.warns, t.dx, t.dy) or row.warn)
 					end
 				end
 			end
@@ -1167,6 +1222,17 @@ local function castArea(player, row, combat, var)
 		end)
 	end
 	for i, stage in ipairs(stages) do
+		if lead > 0 then
+			later(delay + (i - 1) * step - lead, pid, function()
+				for _, t in ipairs(stage) do
+					local pos = Position(centre.x + t.dx, centre.y + t.dy, centre.z)
+					local tile = Tile(pos)
+					if tile and tile:getGround() and not tile:hasProperty(CONST_PROP_BLOCKPROJECTILE) and from:isSightClear(pos) then
+						fx(pos, row.effects and SpireSpells.tileLook(row.effects, t.dx, t.dy) or vis.effect)
+					end
+				end
+			end)
+		end
 		later(delay + (i - 1) * step, pid, function(caster)
 			for _, t in ipairs(stage) do
 				local pos = Position(centre.x + t.dx, centre.y + t.dy, centre.z)
@@ -1174,7 +1240,7 @@ local function castArea(player, row, combat, var)
 					shootFx(Position(pos.x - 3, pos.y - 5, pos.z), pos, row.shoot)
 				end
 				SpireSpells.areaNow = true -- ST1: area spells count as "area" for the style passives (Cinderheart, Deadeye)
-				hitTile(caster, row, combat, pos, 1, vis, from)
+				hitTile(caster, row, combat, pos, 1, tileVis(t), from)
 				SpireSpells.areaNow = false
 				if vis.impact2 and row.rankAt == "tiles" then
 					local tile = Tile(pos)
@@ -1245,6 +1311,7 @@ local function castTarget(player, row, combat, var)
 		end
 	end
 	local lastPos = target:getPosition()
+	showMore(row, player:getPosition(), lastPos)
 	if row.charge then -- ST1 Heart of Cinders: a warning sigil, then the hit lands
 		fx(target:getPosition(), row.warn or CONST_ME_FIREAREA)
 		later(row.charge, pid, function(caster)
@@ -1257,6 +1324,7 @@ local function castTarget(player, row, combat, var)
 		return true
 	end
 	hitCreature(player, row, combat, target, mult, vis)
+	local visNext = row.hitOnce and setmetatable({ effect = 0 }, { __index = vis }) or vis
 	for h = 2, row.hits or 1 do
 		local last = row.finale and h == row.hits -- SP2 Comet, Spike: the last hit is the heavy one
 		later((h - 1) * (row.hitGap or 150), pid, function(caster)
@@ -1270,7 +1338,7 @@ local function castTarget(player, row, combat, var)
 					hitCreature(caster, row, combat, t, mult * row.finale.mult, { effect = row.finale.effect or vis.effect, impact2 = vis.impact2 })
 				else
 					shootFx(caster:getPosition(), t:getPosition(), vis.shoot)
-					hitCreature(caster, row, combat, t, mult, vis)
+					hitCreature(caster, row, combat, t, mult, visNext)
 				end
 			end
 		end)
@@ -1741,7 +1809,7 @@ for i, row0 in ipairs(SpireSpells.list) do
 	local row = row0
 	local spell = Spell("instant")
 	local isAttack = row.kind == "attack_target" or row.kind == "attack_area"
-	local combat = isAttack and makeCombat(row, i) or nil
+	local combat = isAttack and makeCombats(row, i) or nil
 	if not isAttack and row.element then -- zones, trails and blooms deal their damage through a Combat too
 		zoneCombat[row] = makeCombat(row, i)
 	end
@@ -1789,6 +1857,7 @@ for i, row0 in ipairs(SpireSpells.list) do
 		if row.kind ~= "trail_dash" then
 			fx(player:getPosition(), vis.cast)
 		end
+		showMore(row, player:getPosition(), player:getPosition())
 		return KINDS[row.kind](row, player, var)
 	end
 	function spell.onCastSpell(creature, var)
@@ -1959,7 +2028,7 @@ function buffs.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 		end
 	end
 	-- Elemental Clash: spells (and weapon arts) from players on monsters
-	if origin == ORIGIN_SPELL and attacker and attacker:isPlayer() and creature:isMonster() then
+	if origin == ORIGIN_SPELL and not SpireSpells.quietClash and attacker and attacker:isPlayer() and creature:isMonster() then
 		local st = SpireClash.state[cid]
 		local bonus, newMark, name = SpireClash.resolve(st and st.untilTime >= now and st.el or nil, CLASH_ELEMENT[primaryType])
 		if bonus > 0 then

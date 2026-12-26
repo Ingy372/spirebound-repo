@@ -209,3 +209,12 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 - [ ] On the weapon strike roughs: "all of this looks like its from a totall different game. im also not sure what im looking at for half of this? are these spell animations?"
 - Rule (the lead's reading): a spell look, missile or weapon strike never goes to Jay as a still strip. It is filmed in the game (a character casting or shooting at a monster) beside today's look for the same spell, with one plain line saying what it is.
 - Rule (the lead's reading): missiles and hits are drawn to Tibia's measured manner (`art/effects/hand/TIBIA_MANNER.md`): Tibia's size on the tile, a one-pixel line in the colour's own darkest tone, five or six tones from a lit point, 6 to 8 frames that grow, let go and break up.
+
+## 2026-12-25, every spell filmed in the game: Jay's answers (SP3)
+
+- [ ] Vanguard: "i am not satisfied with what im seeing down to lvl 49 for the vanguard. all of his spells are either a puff, a shield rising and popping, a gray slash or a red and gray slash. it doesnt have to be insane graphics, but mix it up so every strike isnt the same as the last one."
+- [ ] Ranger: "same issue with ranger. a majority of its spells are a gray splatter showing something hit, but so far like 6-7 spells are share the same grey splat. all of the light spells and spells with green effects looks cool."
+- [ ] Arcanist: "eye of the tempest is weird. it starts with fire indicators and then lighting hits. heart of cinders fire animation looks off. like its from another game. sundering bolt has no spell animation. for casters this shouldnt happen. searing brand is broken, spell is going off. skybrands rocks falling looks like something from a different game to a degree. it can use work. it looks better on meteor rain, but i would still like the rocks worked on."
+- [ ] All classes: "the last spell any class unlocks should be the coolest looking visually. i think worldfire should be replaced with elemental chaos, and have fire, ice, and lighting going off in one spell."
+- Mystic: "i dont see a list of the mystics spells" (to be filmed).
+- Rules (the session's reading): two different strikes of one class never share a look; ranks of one spell may. A warning is in the element of what lands. A caster's spell always shows something on the caster and on the target. Before blaming a drawing, check that the game shows it: the grey splat was the engine's hit mark lying over ours.

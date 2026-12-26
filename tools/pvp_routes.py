@@ -74,7 +74,7 @@ SCENARIOS = {
  "1_arcanist": (target_route("Spell Vanguard", 120), attacker("Spell Arcanist", [
      "ember strike", "volt strike", "forked arc", ">fireburst wave", "ember barrage", ">arc beam", "emberfield",
      "searing brand", "gravity well", "stormcall", "skybrand", "inferno core", "cinder lance", "meteor rain",
-     ">arc cataclysm", "storm lash", "worldfire", *ADJ, cast("repulse", "repulse", target=False, note="Repulse must not move a player"), *BACK],
+     ">arc cataclysm", "storm lash", "elemental chaos", *ADJ, cast("repulse", "repulse", target=False, note="Repulse must not move a player"), *BACK],
      extra_end=[say("/pilot give 3147, 2"), cast("conjure barrier rune", "conjure_barrier", target=False),
                 {"do": "cast", "text": "turn", "dir": "south", "shots": [], "gap": 0.5, "name": "turn", "note": "face south"},
                 {"do": "rune", "id": 3180, "ahead": 2, "note": "Arcanist uses the barrier rune"}, {"do": "shot", "name": "pvpt_barrier_arcanist"}])),

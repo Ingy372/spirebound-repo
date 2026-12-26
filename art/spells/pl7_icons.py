@@ -327,11 +327,44 @@ def _():
 
 
 # ------------------------------------------------------------------------------------------------ sheets
-STOCK_NOW = {"crescent_cut": 24, "earthsplitter": 24, "tremor_stomp": 24, "lance_shot": 24, "cinder_burst": 43,
+STOCK_NOW = {"elemental_chaos": 48, "crescent_cut": 24, "earthsplitter": 24, "tremor_stomp": 24, "lance_shot": 24, "cinder_burst": 43,
              "static_field": 40, "springtide": 8}
-NEIGHBOURS = {"crescent_cut": (17, 18, 19), "earthsplitter": (24, 16, 34), "tremor_stomp": (23, 22, 24),
+NEIGHBOURS = {"elemental_chaos": (48, 49, 51), "crescent_cut": (17, 18, 19), "earthsplitter": (24, 16, 34), "tremor_stomp": (23, 22, 24),
               "lance_shot": (103, 105, 120), "cinder_burst": (25, 26, 43), "static_field": (39, 40, 50),
               "springtide": (8, 1, 31)}
+
+
+@icon("elemental_chaos")                                    # SP3, 2026-12-25: fire, ice and lightning in one swirl
+def _():
+    fire, ice, bolt = T((60, 6, 2), (196, 50, 8), (252, 150, 32)), T((6, 26, 74), (30, 112, 192), (150, 222, 250)), T((24, 6, 58), (98, 38, 190), (206, 160, 255))
+    v = field(fire, 21, arms=3, twist=3.0, rough=0.5, glow=0.5, vignette=0.4)
+    ic = Icon(v, fire, 21)
+    sides = [paint(v, t, 21) for t in (fire, ice, bolt)]
+    im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    for y in range(N):
+        for x in range(N):
+            r = math.hypot(x - 15.5, y - 15.5)
+            a = (math.degrees(math.atan2(y - 15.5, x - 15.5)) + 90 + r * 5) % 360
+            im.putpixel((x, y), tuple(int(c) for c in sides[int(a // 120)][y, x]) + (255,))
+    ic.layers.append(im)
+    # one white star where the three meet, its points long and short, outlined like the things on the game's icons
+    for rad, col in ((9.6, (255, 236, 150)), (6.6, (255, 255, 255))):
+        q = Image.new("L", (N * 6, N * 6), 0)
+        pts = []
+        for k in range(12):
+            d = (rad if k % 4 == 0 else rad * 0.72) if k % 2 == 0 else rad * 0.36
+            pts.append((96 + d * 6 * math.cos(math.radians(k * 30 - 90)), 96 + d * 6 * math.sin(math.radians(k * 30 - 90))))
+        ImageDraw.Draw(q).polygon(pts, fill=255)
+        m = np.asarray(q, float).reshape(N, 6, N, 6).mean(axis=(1, 3)) > 120
+        lay = np.zeros((N, N, 4), np.uint8)
+        if rad > 9:
+            e = np.pad(m, 1)
+            e = (e[:-2, 1:-1] | e[2:, 1:-1] | e[1:-1, :-2] | e[1:-1, 2:]) & ~m
+            lay[e] = OUTLINE + (255,)
+        lay[m] = col + (255,)
+        ic.layers.append(Image.fromarray(lay, "RGBA"))
+    ic.dots([(5, 9), (8, 25), (26, 8)], (255, 255, 255)).dots([(24, 25), (4, 18)], (190, 236, 255))
+    return ic.render()
 
 
 def stock(i):

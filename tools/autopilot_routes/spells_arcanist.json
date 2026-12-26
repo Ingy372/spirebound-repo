@@ -534,7 +534,7 @@
   },
   {
    "do": "cast",
-   "text": "worldfire",
+   "text": "elemental chaos",
    "target": true,
    "face": null,
    "shots": [
@@ -543,8 +543,8 @@
     1.6
    ],
    "gap": 2.4,
-   "name": "spell_worldfire",
-   "note": "Worldfire"
+   "name": "spell_elemental_chaos",
+   "note": "Elemental Chaos"
   },
   {
    "do": "wait",

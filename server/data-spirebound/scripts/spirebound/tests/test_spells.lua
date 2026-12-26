@@ -603,3 +603,36 @@ SpireTest.add("spells: Standard of Defiance shelters its party inside its radius
 	end
 	SpireBuffs.banners = keep
 end)
+
+-- SP3 (Jay, 2026-12-25): Elemental Chaos in Worldfire's place, "fire, ice, and lighting going off in one spell"
+SpireTest.add("spells: Elemental Chaos deals the old total in three equal parts and never clashes with itself", function()
+	local row, id
+	for i, r in ipairs(SpireSpells.list) do
+		if r.name == "Elemental Chaos" then
+			row, id = r, 300 + i
+		end
+		SpireTest.eq(r.name ~= "Worldfire", true, "Worldfire is gone")
+	end
+	SpireTest.eq(id, 394, "it kept Worldfire's number")
+	SpireTest.eq(row.level .. "/" .. row.mana .. "/" .. row.cd .. "/" .. row.area, "300/800/45/target3", "same level, mana, cooldown and reach")
+	SpireTest.eq(#row.elements .. "/" .. #row.effects .. "/" .. #row.warns, "3/3/3", "three elements, each with its look and its warning")
+	for total = 995, 1005 do
+		SpireTest.eq(SpireSpells.share(total, 1, 3) + SpireSpells.share(total, 2, 3) + SpireSpells.share(total, 3, 3), total, "the parts add up to " .. total)
+	end
+	local three = { "fire", "ice", "energy" }
+	for dx = -3, 3 do
+		for dy = -3, 3 do
+			local here = SpireSpells.tileLook(three, dx, dy)
+			SpireTest.eq(here ~= SpireSpells.tileLook(three, dx + 1, dy) and here ~= SpireSpells.tileLook(three, dx, dy + 1), true, "neighbouring tiles differ")
+		end
+	end
+	SpireTest.eq(not SpireSpells.quietClash, true, "clashes are on again after a cast")
+end)
+
+SpireTest.add("spells: a lightning spell never warns with fire", function()
+	for _, r in ipairs(SpireSpells.list) do
+		if r.element == COMBAT_ENERGYDAMAGE then
+			SpireTest.eq(r.warn ~= SpireFx.EMBER_SIGIL, true, r.name .. " does not warn with embers")
+		end
+	end
+end)

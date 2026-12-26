@@ -373,7 +373,8 @@ def size_window(width=1432, height=948, fps=60, tries=8):
 
 
 # ------------------------------------------------------------------------------------------- the pilot and the shots
-SHOTS = Path(__file__).resolve().parent / "fxcap_shots.json"
+import os  # noqa: E402
+SHOTS = Path(os.environ["FXCAP_SHOTS"]) if os.environ.get("FXCAP_SHOTS") else Path(__file__).resolve().parent / "fxcap_shots.json"
 TAG = "fx"
 CHARS = {"V": "Pilot Vanguard", "R": "Pilot Ranger", "A": "Pilot Arcanist", "M": "Pilot Mystic"}
 

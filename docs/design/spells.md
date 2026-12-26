@@ -273,7 +273,7 @@ unlocks continue to level 200+, and each vocation's curve has its own rhythm ins
 |---|---|---|---|
 | **Vanguard** | Slow burn. Few early spells, big gaps, defense first; the late game is where it shines. | 8 / 11 / 7 (+2 Lost Arts) | 33 (Whirlwind), 90 (Skyrend), 200 (Undying Oath), 300 (Mountainbreaker) |
 | **Ranger** | Steady. Something new every 2–8 levels from 8 to 65, then slower; kiting tools early. | 11 / 13 / 4 (+2) | 16 (Scatter Shot), 45 (Sunburst Volley), 80 (Dawnpiercer), 300 (Constellation) |
-| **Arcanist** | Front-loaded glass cannon. Most attacks by 30, then big jumps. | 11 / 11 / 5 (+2) | 18 (Fireburst Wave), 55 (Stormcall), 80 (Inferno Core), 100 (Cinder Lance), 300 (Worldfire) |
+| **Arcanist** | Front-loaded glass cannon. Most attacks by 30, then big jumps. | 11 / 11 / 5 (+2) | 18 (Fireburst Wave), 55 (Stormcall), 80 (Inferno Core), 100 (Cinder Lance), 300 (Elemental Chaos) |
 | **Mystic** | Healer's rhythm. Heals first, party tools in the 30s–60s, damage a step behind the Arcanist. | 11 / 13 / 5 (+2) | 16 (Mend Other), 36 (Mass Mend), 55 (Thornfield), 100 (Verdant Renewal), 300 (Worldroot) |
 
 Shared utilities still exist, but **each vocation learns them at its own level** (the Ranger finds people and runs
@@ -335,7 +335,7 @@ every vocation tools that change how a fight plays, and makes the big spells loo
 | Mechanic | What the player sees | Spells |
 |---|---|---|
 | Staged areas | Areas play out instead of popping at once: rings burst outward, waves and beams sweep away from you, Whirlwind goes round you, storms rain down tile by tile | Whirlwind, Scatter Shot, Fireburst Wave, Arc Beam, Stormcall, Inferno Core, Thornfield, Glacier Core... |
-| Telegraphed strikes | A glowing circle marks the ground, then the strike lands a second later | Meteor Rain, Skybrand, Worldfire, Falling Star, Constellation, Icefall |
+| Telegraphed strikes | A glowing circle marks the ground, then the strike lands a second later | Meteor Rain, Skybrand, Elemental Chaos, Falling Star, Constellation, Icefall |
 | Chains | The hit jumps from monster to monster | Forked Arc, Storm Lash, Ricochet, Linked Mend (heals) |
 | Volleys | Several shots in a row at one target | Double Nock, Rapid Volley, Ember Barrage, Hailshards |
 | Knock-back, pull, gather | Monsters are shoved away, dragged to you, or sucked together (bosses are too heavy) | Shield Bash, Recoil Shot, Repulse, Tidecrash, Scatterwind, Iron Reach, Gravity Well |
@@ -536,7 +536,7 @@ Numbers use the same notation as above. "Look" names our own effects (section 6)
 | 90 | Firewake | dash 4 tiles, leaving a burning trail | **fire column** |
 | 160 | Storm Lash | lightning that jumps to 6 more monsters without weakening | **lightning strike** |
 | 230 | Stormheart | form, 15 s: +15% magic, two lightning strikes a second | **lightning strike** |
-| 300 | Worldfire | meteors on a 37-tile area | **ember sigil**, **meteor** |
+| 300 | Elemental Chaos (Jay, 2026-12-25; it took Worldfire's place) | fire, ice and lightning together on a 37-tile area: the same total damage, a third in each element | **fire column**, **ice spires**, **lightning strike**, each with its own warning |
 
 **Mystic (+12)**
 
@@ -592,7 +592,7 @@ Preview of all of them: `art/effects/output/all_effects.png`.
 | light needles | Lightrain, Falling Star, Dawnstrider, Constellation | needles of daylight falling and flashing |
 | sun / ember / frost sigil | the warning circles of telegraphed strikes, Sanctified Ground | turning magic circles on the ground |
 | lightning strike | Stormcall, Arc Cataclysm, Storm Lash, Stormheart | violet lightning from above, two flickers |
-| meteor | Meteor Rain, Skybrand, Worldfire | a burning rock comes down, then the blast |
+| meteor | Meteor Rain, Skybrand | a burning rock comes down, then the blast |
 | fire column | Inferno Core, Emberfield, Firewake, Ember Strike (level 120 look) | a roaring column of flame |
 | thorn burst | Thornfield, Bramble Patch, Overgrowth | hooked thorns shooting out of torn earth |
 | leaf ward | Lifeward, Lifeseed | a leaf-green bubble with circling leaves |
