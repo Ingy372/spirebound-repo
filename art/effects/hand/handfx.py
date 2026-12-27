@@ -80,6 +80,8 @@ def marks(name):
             return "missile", line.split()[2:]
         if line.strip() == "# loop":
             return "loop", []
+        if line.strip() == "# picture":                     # another session's approved frames held as letters, pixel for pixel
+            return "picture", []
         if line.strip() == "# part":                        # one part of a look that another effect carries on
             return "part", []
     return "", []
@@ -155,6 +157,8 @@ def faults(name):
     pal, fs = load(name)
     px = [int((f[..., 3] > 0).sum()) for f in fs]
     bad = []
+    if marks(name)[0] == "picture":                       # not drawn in this manner: nothing to count
+        return px, bad
     if len(pal) > 9:
         bad.append(f"{len(pal)} colours (3 to 5 tones per colour, two colours at most)")
     kind = marks(name)[0]
@@ -328,18 +332,15 @@ SP3_MS = {"cinder_heart": 200, "star_bow": 100, "world_tree": 130, "peak_split":
 # Fable's drawings (2026-12-25; Jay: "a session of fable needs to do all artwork. spells included"), 660 and up (staging numbers; 510 to 559 until the installed looks reached them) in this
 # order; art/effects/looks_fable.lua puts them on spells. The SP3 list above was drawn by Opus and is not approved.
 FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("winter_flake", 80), ("winter_gale", 90), ("winter_gale_b", 90),
-         ("elder_tree", 110), ("elder_crown", 110), ("gold_leaves", 100), ("root_surge", 90), ("recoil_blast", 70),
-         ("rally_pennant", 90), ("mercy_seal", 80), ("volley_pins", 70), ("fork_strike", 70), ("fork_tine_e", 70),
-         ("fork_tine_ne", 70), ("fork_tine_n", 70), ("fork_tine_nw", 70), ("fork_tine_w", 70), ("fork_tine_sw", 70),
-         ("fork_tine_s", 70), ("fork_tine_se", 70), ("hawk_shove_e", 90), ("hawk_shove_ne", 90), ("hawk_shove_n", 90),
-         ("hawk_shove_nw", 90), ("hawk_shove_w", 90), ("hawk_shove_sw", 90), ("hawk_shove_s", 90), ("hawk_shove_se", 90)]
+         ("elder_tree", 110), ("elder_crown", 110), ("gold_leaves", 100), ("root_surge", 90), ("fork_strike", 70),
+         ("fork_tine_e", 70), ("fork_tine_ne", 70), ("fork_tine_n", 70), ("fork_tine_nw", 70), ("fork_tine_w", 70),
+         ("fork_tine_sw", 70), ("fork_tine_s", 70), ("fork_tine_se", 70), ("pin_stand", 100)]
 NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
                 ("thorn_dart", 106),
                 # 108 (the rod's thorn seed) and 114 (Shield Bash's shield) are installed since 2026-12-27
-                ("arc_dart", 115),
-                # the Ranger's arrow family (Jay, 2026-12-27: "a full arrow set"); 112 was the knocking bolt
-                ("recoil_arrow", 112), ("volley_arrow", 116), ("mercy_arrow", 117), ("snare_arrow", 118),
-                ("mark_arrow", 120), ("ricochet_arrow", 121), ("ricochet_arrow3", 122), ("pierce_arrow2", 123), ("pierce_arrow3", 124)]
+                ("arc_bolt", 115),
+                # the Ranger's arrow family is installed since 2026-12-27 (112, 116, 117, 120 to 124); Pinning Shot's waits
+                ("pin_arrow", 118)]
 
 
 def _maker():

@@ -120,6 +120,22 @@
   "tail_gust",
   "lance_wake",
   "hymn_notes",
-  "empower_flare"
+  "empower_flare",
+  "rally_pennant",
+  "hawk_shove_e",
+  "hawk_shove_ne",
+  "hawk_shove_n",
+  "hawk_shove_nw",
+  "hawk_shove_w",
+  "hawk_shove_sw",
+  "hawk_shove_s",
+  "hawk_shove_se",
+  "recoil_blast",
+  "mercy_seal",
+  "volley_pins",
+  "fin_bolt_a",
+  "fin_bolt_b",
+  "fin_bolt_c",
+  "fin_bolt_d"
  ]
 }

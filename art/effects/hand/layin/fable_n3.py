@@ -225,7 +225,7 @@ def hawk_feathers():
     save("hawk_feathers", "Hawk's Path: a burst of four barred hawk feathers that hang turning and drift down (Fable)", HAWK, F)
 
 
-ALL = {f.__name__: f for f in (shield_rush, shield_slam, recoil_bolt, arc_dart, blink_fold, hawk_feathers)}
+ALL = {f.__name__: f for f in (shield_rush, shield_slam, blink_fold, hawk_feathers)}
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:

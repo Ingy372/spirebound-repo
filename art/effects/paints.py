@@ -588,6 +588,25 @@ HAND_ONLY = [
     ("lance_wake", 520, 8, 70, False),
     ("hymn_notes", 521, 16, 100, False),
     ("empower_flare", 522, 16, 90, False),
+    # 523 to 538: Jay's "approve" of 2026-12-27, second set: Rally Cry's larger flag, Hawk's Retreat's wing-beat (one drawing
+    # for each of the eight ways), the hits of Recoil Shot, Mercy Shot and Rapid Volley, and the shop's lightning bolt
+    # finisher (four tile pieces)
+    ("rally_pennant", 523, 20, 90, False),
+    ("hawk_shove_e", 524, 8, 90, False),
+    ("hawk_shove_ne", 525, 8, 90, False),
+    ("hawk_shove_n", 526, 8, 90, False),
+    ("hawk_shove_nw", 527, 8, 90, False),
+    ("hawk_shove_w", 528, 8, 90, False),
+    ("hawk_shove_sw", 529, 8, 90, False),
+    ("hawk_shove_s", 530, 8, 90, False),
+    ("hawk_shove_se", 531, 8, 90, False),
+    ("recoil_blast", 532, 7, 70, False),
+    ("mercy_seal", 533, 9, 80, False),
+    ("volley_pins", 534, 12, 70, False),
+    ("fin_bolt_a", 535, 11, 100, False),
+    ("fin_bolt_b", 536, 11, 100, False),
+    ("fin_bolt_c", 537, 11, 100, False),
+    ("fin_bolt_d", 538, 11, 100, False),
 ]
 
 PAINTERS = {name: globals()[name] for name, *_ in EFFECTS}

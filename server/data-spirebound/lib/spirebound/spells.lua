@@ -163,6 +163,14 @@ SpireFx = {
 	LANCE_WAKE = 520, -- Lance Shot: a white slit torn across each tile the lance passes
 	HYMN_NOTES = 521, -- Battle Hymn (small): red notes rise beside the shoulder
 	EMPOWER_FLARE = 522, -- Arcane Empower (small): motes drawn into the hand, a flare that beats twice
+	-- 523 to 538: Jay's "approve" on 2026-12-27, second set
+	RALLY_PENNANT = 523, -- Rally Cry (small): a red pennant on a short pole, planted and flying
+	-- Hawk's Retreat: a wing-beat of five barred hawk feathers sweeping the way the Ranger goes, one drawing for each way
+	HAWK_SHOVE_E = 524, HAWK_SHOVE_NE = 525, HAWK_SHOVE_N = 526, HAWK_SHOVE_NW = 527, HAWK_SHOVE_W = 528, HAWK_SHOVE_SW = 529, HAWK_SHOVE_S = 530, HAWK_SHOVE_SE = 531,
+	RECOIL_BLAST = 532, -- Recoil Shot: a hard white knock and driven air
+	MERCY_SEAL = 533, -- Mercy Shot: a pale gold flash
+	VOLLEY_PINS = 534, -- Rapid Volley: five stings of steel light
+	FIN_BOLT_A = 535, FIN_BOLT_B = 536, FIN_BOLT_C = 537, FIN_BOLT_D = 538, -- the shop's lightning bolt finisher, four tile pieces (finisher.lua)
 }
 
 -- Hand-drawn looks Jay approved on 2026-12-23 (installed by art/effects/hand/handfx.py install). ON = false puts
@@ -183,7 +191,7 @@ SpireMissile = {
 	VIOLET_SPARK = 103, -- Volt Strike's spark (103, 105 and 106: Jay's yes to their films, 2026-12-25)
 	TRAIL_ARROW = 105, -- Piercing Shot's plain arrow with a short trail
 	THORN_DART = 106, -- Thorn Strike's bramble thorn
-	-- 107 to 113: Jay's yes on 2026-12-26 (112 is free)
+	-- 107 to 113: Jay's yes on 2026-12-26 (112 is Recoil Shot's arrow now)
 	HEARTH_SPARKS = 107, -- the Wand of Hearth Sparks (weapon_strikes.lua)
 	WARDEN_ARROW = 109, -- the Trailwarden Bow's plain arrow, and Double Nock
 	WARDEN_BOLT = 110, -- the Trailwarden Crossbow's plain bolt
@@ -192,6 +200,13 @@ SpireMissile = {
 	-- Jay's yes on 2026-12-27
 	THORN_SEED = 108, -- the Reedroot Rod's barbed thorn seed (weapon_strikes.lua)
 	SHIELD_RUSH = 114, -- Shield Bash: the shield itself, thrown forward
+	-- the Ranger's arrow family (Jay, 2026-12-27: "should be either a full arrow set or full bolt set"; "approve")
+	RECOIL_ARROW = 112, -- Recoil Shot: heavy, a wedge of iron for a head
+	VOLLEY_ARROW = 116, -- Rapid Volley: light and quick
+	MERCY_ARROW = 117, -- Mercy Shot: pale, a gold head
+	MARK_ARROW = 120, -- Tracker's Mark: red feathers and a ribbon
+	RICOCHET_ARROW = 121, RICOCHET_ARROW3 = 122, -- Ricochet: steel; gold-banded at rank 3
+	PIERCE_ARROW2 = 123, PIERCE_ARROW3 = 124, -- Piercing Shot's arrow at rank 2 (a steel head) and rank 3 (a gold one)
 }
 
 SpireSpells.list = {
@@ -210,7 +225,7 @@ SpireSpells.list = {
 	{ name = "Rending Blow", words = "rending blow", voc = { V }, level = 9, mana = 35, cd = 6, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.9, max = 1.6, range = 1, effect = SpireFx.RENDING_TEAR, dot = { type = CONDITION_BLEEDING, ticks = 5, interval = 2000, pct = 0.12 } },
 	-- Jay, 2026-12-24: "let rally cry be a buff and either exeta res or the spell 'challenge me'": Rally Cry challenges
 	-- nothing; the party within 4 tiles moves a quarter faster for 8 s and is freed from slows (numbers Claude's call)
-	{ name = "Rally Cry", words = "rally cry", voc = { V }, level = 15, mana = 40, cd = 25, kind = "party_haste", speed = 0.25, duration = 8, radius = 4, cast = CONST_ME_OUTBURST_YELLOW, effect = CONST_ME_SOUND_YELLOW },
+	{ name = "Rally Cry", words = "rally cry", voc = { V }, level = 15, mana = 40, cd = 25, kind = "party_haste", speed = 0.25, duration = 8, radius = 4, effect = SpireFx.RALLY_PENNANT },
 	-- PvP (DESIGN 6.7, Jay 2026-11-17): the Vanguard is the one class whose spells move players (pvpMove)
 	{ name = "Iron Reach", words = "iron reach", voc = { V }, level = 21, mana = 50, cd = 14, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.2, max = 0.4, range = 5, pull = true, pvpMove = true, shoot = CONST_ANI_WHIRLWINDCLUB, effect = SpireFx.GROUND_CRACK },
 	{ name = "Charge", words = "charge", voc = { V }, level = 23, mana = 70, cd = 12, kind = "dash", tiles = 3, cast = CONST_ME_BLOODYSTEPS, effect = SpireFx.GROUND_CRACK },
@@ -239,26 +254,26 @@ SpireSpells.list = {
 	{ name = "Unbroken Line", words = "unbroken line", voc = { V }, level = 250, mana = 400, cd = 90, kind = "dr_party", pct = 15, duration = 10, radius = 4, cast = SpireFx.OATH_HALO, effect = CONST_ME_BLOCKHIT, lostArt = 8 },
 
 	-- Ranger: daylight gold-white and forest green, arrows. Steady: something new every few levels, kiting tools early. -
-	{ name = "Piercing Shot", ranks = true, words = "piercing shot", voc = { R }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.8, max = 1.5, shoot = SpireMissile.TRAIL_ARROW, effect = SpireFx.ARROW_HIT, evolve = { { level = 50, shoot = CONST_ANI_CRYSTALLINEARROW, impact2 = SpireFx.PIERCE_BURST }, { level = 120, shoot = CONST_ANI_DIAMONDARROW, impact2 = SpireFx.PIERCE_BURST3 } }, gains = { { level = 18, name = "Ambush", text = "it hits half again as hard on a monster nothing has touched yet", set = { opener = { bonus = 0.5 } } } } },
+	{ name = "Piercing Shot", ranks = true, words = "piercing shot", voc = { R }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.8, max = 1.5, shoot = SpireMissile.TRAIL_ARROW, effect = SpireFx.ARROW_HIT, evolve = { { level = 50, shoot = SpireMissile.PIERCE_ARROW2, impact2 = SpireFx.PIERCE_BURST }, { level = 120, shoot = SpireMissile.PIERCE_ARROW3, impact2 = SpireFx.PIERCE_BURST3 } }, gains = { { level = 18, name = "Ambush", text = "it hits half again as hard on a monster nothing has touched yet", set = { opener = { bonus = 0.5 } } } } },
 	{ name = "Field Dressing", words = "field dressing", voc = { R }, level = 4, mana = 40, cd = 1, kind = "heal_target", min = 1.2, max = 1.9, base = 15, shoot = CONST_ANI_SMALLHOLY, effect = SpireFx.FIELD_BANDAGE },
 	{ name = "Double Nock", words = "double nock", voc = { R }, level = 7, mana = 25, cd = 4, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.5, max = 0.9, hits = 2, hitGap = 180, shoot = SpireMissile.WARDEN_ARROW, effect = SpireFx.TWIN_THUNK, hitOnce = true, untilLevel = 58, becomes = "Rapid Volley" },
 	{ name = "Keen Sight", words = "keen sight", voc = { R }, level = 13, mana = 40, cd = 10, kind = "reveal", radius = 6, cast = SpireFx.KEEN_EYE, effect = CONST_ME_MAGIC_BLUE },
 	{ name = "Scatter Shot", ranks = true, big = true, evolve = { { impact2 = SpireFx.SCATTER_MORE }, { impact2 = SpireFx.SCATTER_MOST } }, rankAt = "tiles", words = "scatter shot", voc = { R }, level = 16, mana = 45, cd = 4, kind = "attack_area", area = "wave", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.7, max = 1.3, cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_HITAREA_GREEN, effects = { SpireFx.SCATTER_STICK_A, SpireFx.SCATTER_STICK_B }, anim = "sweep", step = 70 },
-	{ name = "Recoil Shot", words = "recoil shot", voc = { R }, level = 11, mana = 40, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.7, max = 1.2, push = 2, shoot = CONST_ANI_BURSTARROW, effect = CONST_ME_BLOW_GREEN, gains = { { level = 52, name = "Hobble", text = "it also slows the monster for 4 seconds", set = { slow = { seconds = 4, strength = 0.4 } } } } },
+	{ name = "Recoil Shot", words = "recoil shot", voc = { R }, level = 11, mana = 40, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.7, max = 1.2, push = 2, shoot = SpireMissile.RECOIL_ARROW, effect = SpireFx.RECOIL_BLAST, gains = { { level = 52, name = "Hobble", text = "it also slows the monster for 4 seconds", set = { slow = { seconds = 4, strength = 0.4 } } } } },
 	{ name = "Pinning Shot", words = "pinning shot", voc = { R }, level = 14, mana = 60, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.2, max = 0.3, range = 7, root = 3, shoot = SpireMissile.TRAIL_ARROW, effect = SpireFx.ARROW_HIT },
 	{ name = "Ambush Shot", words = "ambush shot", voc = { R }, level = 22, mana = 40, cd = 8, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 1.0, max = 1.6, opener = { bonus = 0.6 }, shoot = CONST_ANI_ONYXARROW, effect = CONST_ME_CLAW_GREEN, retired = "Piercing Shot" },
-	{ name = "Hawk's Retreat", words = "hawks retreat", voc = { R }, level = 25, mana = 60, cd = 12, kind = "leap_away", tiles = 2, cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_POFF },
-	{ name = "Tracker's Mark", words = "trackers mark", voc = { R }, level = 22, mana = 60, cd = 15, kind = "mark", pct = 10, duration = 15, shoot = CONST_ANI_FLASHARROW, effect = SpireFx.MARK_RIBBON },
+	{ name = "Hawk's Retreat", words = "hawks retreat", voc = { R }, level = 25, mana = 60, cd = 12, kind = "leap_away", tiles = 2, shoves = { SpireFx.HAWK_SHOVE_NW, SpireFx.HAWK_SHOVE_N, SpireFx.HAWK_SHOVE_NE, SpireFx.HAWK_SHOVE_W, 0, SpireFx.HAWK_SHOVE_E, SpireFx.HAWK_SHOVE_SW, SpireFx.HAWK_SHOVE_S, SpireFx.HAWK_SHOVE_SE }, effect = SpireFx.HAWK_FEATHERS },
+	{ name = "Tracker's Mark", words = "trackers mark", voc = { R }, level = 22, mana = 60, cd = 15, kind = "mark", pct = 10, duration = 15, shoot = SpireMissile.MARK_ARROW, effect = SpireFx.MARK_RIBBON },
 	{ name = "Caltrops", words = "caltrops", voc = { R }, level = 27, mana = 60, cd = 16, kind = "zone", at = "self", area = "square1", duration = 8, slowZone = true, effect = SpireFx.CALTROPS_A, grounds = { SpireFx.CALTROPS_A, SpireFx.CALTROPS_B, SpireFx.CALTROPS_C }, bareCentre = true },
 	{ name = "Swift Foot", words = "swift foot", voc = { R }, level = 32, mana = 100, cd = 2, kind = "haste", speed = 0.7, duration = 22, effect = CONST_ME_WHIRLWIND_BLOW_GREEN },
 	{ name = "Breach Arrow", words = "breach arrow", voc = { R }, level = 34, mana = 50, cd = 8, kind = "breach", tiles = 6, shoot = SpireMissile.LANCE_ARROW, effect = SpireFx.LIGHT_NEEDLES },
-	{ name = "Ricochet", ranks = true, big = true, evolve = { { impact2 = SpireFx.GLANCE_SPARK }, { shoot = CONST_ANI_DIAMONDARROW, impact2 = SpireFx.GLANCE_SPARK3 } }, words = "ricochet", voc = { R }, level = 24, mana = 60, cd = 6, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.9, max = 1.4, chain = { jumps = 3, range = 3, falloff = 0.8 }, shoot = CONST_ANI_CRYSTALLINEARROW, effect = CONST_ME_HITAREA_GREEN },
+	{ name = "Ricochet", ranks = true, big = true, evolve = { { impact2 = SpireFx.GLANCE_SPARK }, { shoot = SpireMissile.RICOCHET_ARROW3, impact2 = SpireFx.GLANCE_SPARK3 } }, words = "ricochet", voc = { R }, level = 24, mana = 60, cd = 6, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.9, max = 1.4, chain = { jumps = 3, range = 3, falloff = 0.8 }, shoot = SpireMissile.RICOCHET_ARROW, effect = CONST_ME_HITAREA_GREEN },
 	{ name = "Radiant Shot", big = true, words = "radiant shot", voc = { R }, level = 30, mana = 70, cd = 4, kind = "attack_target", element = COMBAT_HOLYDAMAGE, scale = "distance", min = 1.1, max = 1.8, base = 10, shoot = CONST_ANI_SMALLHOLY, effect = SpireFx.LIGHT_NEEDLES },
-	{ name = "Mercy Shot", words = "mercy shot", voc = { R }, level = 36, mana = 60, cd = 8, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 1.0, max = 1.6, execute = { below = 0.3, bonus = 0.75 }, shoot = CONST_ANI_TARSALARROW, effect = CONST_ME_FATAL },
+	{ name = "Mercy Shot", words = "mercy shot", voc = { R }, level = 36, mana = 60, cd = 8, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 1.0, max = 1.6, execute = { below = 0.3, bonus = 0.75 }, shoot = SpireMissile.MERCY_ARROW, effect = SpireFx.MERCY_SEAL },
 	{ name = "Sunburst Volley", big = true, words = "sunburst volley", voc = { R }, level = 44, mana = 110, cd = 6, kind = "attack_area", area = "target1", element = COMBAT_HOLYDAMAGE, scale = "distance", min = 0.9, max = 1.5, shoot = CONST_ANI_HOLY, effect = SpireFx.LIGHT_NEEDLES, anim = "burst", step = 110 },
 	{ name = "Camouflage", words = "camouflage", voc = { R }, level = 41, mana = 120, cd = 30, kind = "invisible", duration = 10, effect = CONST_ME_GREENSMOKE },
 	{ name = "Eagle Eye", words = "eagle eye", voc = { R }, level = 55, mana = 180, cd = 60, kind = "party_buff", buff = "crit", amount = 10, duration = 120, effect = SpireFx.KEEN_EYE },
-	{ name = "Rapid Volley", words = "rapid volley", voc = { R }, level = 58, mana = 110, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.45, max = 0.7, hits = 5, hitGap = 140, shoot = CONST_ANI_SIMPLEARROW, effect = CONST_ME_HITAREA_GREEN },
+	{ name = "Rapid Volley", words = "rapid volley", voc = { R }, level = 58, mana = 110, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.45, max = 0.7, hits = 5, hitGap = 140, shoot = SpireMissile.VOLLEY_ARROW, effect = SpireFx.VOLLEY_PINS, hitOnce = true },
 	{ name = "Sanctified Ground", words = "sanctified ground", voc = { R }, level = 65, mana = 220, cd = 30, kind = "heal_zone", min = 0.6, max = 1.0, base = 20, radius = 2, duration = 6, cast = CONST_ME_DIVINE_DAZZLE, effect = SpireFx.SUN_SIGIL },
 	{ name = "Falling Star", words = "falling star", voc = { R }, level = 72, mana = 150, cd = 14, kind = "attack_area", area = "target1", element = COMBAT_HOLYDAMAGE, scale = "distance", min = 1.6, max = 2.5, base = 10, delay = 1200, warn = SpireFx.STAR_WARNING, warnAt = 480, skyshot = CONST_ANI_HOLY, anim = "burst", step = 90, cast = CONST_ME_DIVINE_DAZZLE, effect = SpireFx.LIGHT_NEEDLES },
 	{ name = "Dawnpiercer", words = "dawnpiercer", voc = { R }, level = 80, mana = 160, cd = 10, kind = "attack_area", area = "beam7", element = COMBAT_HOLYDAMAGE, scale = "distance", min = 1.5, max = 2.4, base = 10, cast = CONST_ME_DIVINE_DAZZLE, effect = SpireFx.LIGHT_NEEDLES, anim = "sweep", step = 40 },

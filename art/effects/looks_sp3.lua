@@ -50,7 +50,7 @@ do
 		["Rapid Volley"] = { effect = N.volley_hit, hitOnce = true },
 		["Scatter Shot"] = { effect = N.scatter_shafts },
 		["Recoil Shot"] = { effect = N.recoil_blast },
-		["Snare"] = { effect = N.root_snare },
+		-- Snare became Pinning Shot (Jay, 2026-12-27): its rooted snare is not worn any more
 		["Disengage"] = { cast = N.wind_swirl_green },
 		["Tracker's Mark"] = { effect = N.hunter_mark },
 		["Caltrops"] = { effect = N.caltrops },

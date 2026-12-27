@@ -13,6 +13,8 @@ SpireFinisher.LONGEST = 1000
 -- id -> { pieces = { top left, top right, bottom left, bottom right }, land = ms from the start until it strikes }
 -- (a picture of 96 pixels is sent as four pieces, each on its own tile). Filled as Jay's approved finishers are installed.
 SpireFinisher.LOOKS = SpireFinisher.LOOKS or {}
+-- The lightning bolt (the shop's "finisher_lightning"; Jay, 2026-12-27: "approve"): it strikes two tenths of a second in
+SpireFinisher.LOOKS.lightning = { pieces = { SpireFx.FIN_BOLT_A, SpireFx.FIN_BOLT_B, SpireFx.FIN_BOLT_C, SpireFx.FIN_BOLT_D }, land = 200 }
 
 -- Pure: how long the fall is held for a look
 function SpireFinisher.holdFor(look)

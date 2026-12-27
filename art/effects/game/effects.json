@@ -115,7 +115,23 @@
   },
   {
    "file": "sheet_28.bmp.lzma",
-   "count": 15
+   "count": 36
+  },
+  {
+   "file": "sheet_29.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_30.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_31.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_32.bmp.lzma",
+   "count": 27
   }
  ],
  "effects": [
@@ -2220,6 +2236,294 @@
     23,
     26,
     30
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "rally_pennant",
+   "id": 523,
+   "first": 1023,
+   "frames": 20,
+   "ms": 90,
+   "box": [
+    51,
+    29,
+    13,
+    29
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "hawk_shove_e",
+   "id": 524,
+   "first": 1043,
+   "frames": 8,
+   "ms": 90,
+   "box": [
+    31,
+    27,
+    33,
+    36
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "hawk_shove_ne",
+   "id": 525,
+   "first": 1051,
+   "frames": 8,
+   "ms": 90,
+   "box": [
+    32,
+    21,
+    32,
+    31
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "hawk_shove_n",
+   "id": 526,
+   "first": 1059,
+   "frames": 8,
+   "ms": 90,
+   "box": [
+    24,
+    18,
+    35,
+    35
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "hawk_shove_nw",
+   "id": 527,
+   "first": 1067,
+   "frames": 8,
+   "ms": 90,
+   "box": [
+    17,
+    20,
+    35,
+    32
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "hawk_shove_w",
+   "id": 528,
+   "first": 1075,
+   "frames": 8,
+   "ms": 90,
+   "box": [
+    16,
+    30,
+    37,
+    33
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "hawk_shove_sw",
+   "id": 529,
+   "first": 1083,
+   "frames": 8,
+   "ms": 90,
+   "box": [
+    18,
+    32,
+    34,
+    32
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "hawk_shove_s",
+   "id": 530,
+   "first": 1091,
+   "frames": 8,
+   "ms": 90,
+   "box": [
+    25,
+    31,
+    35,
+    33
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "hawk_shove_se",
+   "id": 531,
+   "first": 1099,
+   "frames": 8,
+   "ms": 90,
+   "box": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "recoil_blast",
+   "id": 532,
+   "first": 1107,
+   "frames": 7,
+   "ms": 70,
+   "box": [
+    23,
+    24,
+    41,
+    40
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "mercy_seal",
+   "id": 533,
+   "first": 1114,
+   "frames": 9,
+   "ms": 80,
+   "box": [
+    20,
+    19,
+    44,
+    40
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "volley_pins",
+   "id": 534,
+   "first": 1123,
+   "frames": 12,
+   "ms": 70,
+   "box": [
+    28,
+    25,
+    29,
+    31
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fin_bolt_a",
+   "id": 535,
+   "first": 1135,
+   "frames": 11,
+   "ms": 100,
+   "box": [
+    32,
+    22,
+    32,
+    42
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fin_bolt_b",
+   "id": 536,
+   "first": 1146,
+   "frames": 11,
+   "ms": 100,
+   "box": [
+    32,
+    53,
+    2,
+    1
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fin_bolt_c",
+   "id": 537,
+   "first": 1157,
+   "frames": 11,
+   "ms": 100,
+   "box": [
+    33,
+    32,
+    31,
+    2
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fin_bolt_d",
+   "id": 538,
+   "first": 1168,
+   "frames": 11,
+   "ms": 100,
+   "box": [
+    32,
+    33,
+    2,
+    2
    ],
    "light": [
     2,
