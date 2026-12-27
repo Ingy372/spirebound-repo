@@ -84,6 +84,15 @@ def main():
         man.append({"name": name, "kind": kind, "frames": len(frames), "size": list(Image.open(d / "frame_00.png").size), "ms": ms, "where": note})
         if kind == "effect":
             man[-1]["pieces"] = split(name, d)
+        if name == "aura_snow":                                   # all its snow lies inside the wearer's own 64 x 64 cell (canvas 16..79),
+            pd = STAGE / "aura_snow_one"                          # so in the game it is ONE effect on the wearer's tile: no split needed
+            pd.mkdir(parents=True)
+            for f in sorted(d.glob("frame_*.png")):
+                im = Image.open(f).convert("RGBA")
+                if im.getbbox() and not (im.getbbox()[0] >= 16 and im.getbbox()[1] >= 16 and im.getbbox()[2] <= 80 and im.getbbox()[3] <= 80):
+                    raise SystemExit("aura_snow: snow outside the wearer's cell; it would need splitting")
+                im.crop((16, 16, 80, 80)).save(pd / f.name)
+            man[-1]["pieces"] = [{"folder": pd.name, "tile": [0, 0], "holds": [16, 16, 80, 80], "staging_id": 712}]
     (STAGE / "manifest.json").write_text(json.dumps({"about": "Shop pieces laid out for filming in the game; nothing here is installed", "pieces": man}, indent=1))
     for m in man:
         print(m["name"], m["kind"], m["frames"], "frames", m["size"])

@@ -217,7 +217,23 @@
     96
    ],
    "ms": 110,
-   "where": "worn by a standing character; 96 x 96, the wearer's tile in the middle"
+   "where": "worn by a standing character; 96 x 96, the wearer's tile in the middle",
+   "pieces": [
+    {
+     "folder": "aura_snow_one",
+     "tile": [
+      0,
+      0
+     ],
+     "holds": [
+      16,
+      16,
+      80,
+      80
+     ],
+     "staging_id": 712
+    }
+   ]
   },
   {
    "name": "tack_barding",
