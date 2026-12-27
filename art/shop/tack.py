@@ -500,16 +500,27 @@ REIN_COLS = {"parade": (GOLD[3], ramp((44, 14, 70), (116, 44, 160), (190, 120, 2
 
 
 def _close_neck(pic):
-    """Jay, 2026-12-26: "the south drawing still has a gap at the neck". Facing south the mane's crest stood clear of
-    the back with a notch of empty pixels between them (x 27 to 30, y 30 to 35), so the neck looked hung on by its
-    underside. The notch is filled: the crest now runs up into the withers under one outline."""
-    line = {27: 33, 28: 32, 29: 31, 30: 30}                          # the new top edge, column by column
-    dark, mane, coat = tuple(pic[34, 27]), tuple(pic[36, 25]), tuple(pic[38, 31])
-    for x, top in line.items():
+    """Jay, 2026-12-26, twice: "the south drawing still has a gap at the neck". Facing south the mane's crest stood
+    clear of the back with a notch of empty pixels between them, so the neck looked hung on by its underside. First
+    the crest's new edge is drawn (x 27 to 30); then, as the Floors session did on the bare pony (commit 8c5ce6ef,
+    the same lines), every empty pixel behind that edge is filled with coat, darker along its top, and the old top
+    outline of the back, now inside the neck, is turned to coat. Colours are read from the bare pony, never from
+    tack. art/shop/holes.py fails any frame where ground still shows through the figure."""
+    bare = _png(PONY / "S_0.png")
+    dark, mane = tuple(bare[34, 27]), tuple(bare[36, 25])
+    coat, shade, line = bare[38, 31].copy(), bare[37, 30].copy(), tuple(bare[35, 35])
+    for x, top in {27: 33, 28: 32, 29: 31, 30: 30}.items():          # the new top edge, column by column
         for y in range(top, 37):
-            if pic[y, x, 3] == 0 or y <= 35:
-                if pic[y, x, 3] == 0 or tuple(pic[y, x]) == dark:
-                    pic[y, x] = dark if y == top else mane if y <= top + 2 else coat
+            if pic[y, x, 3] == 0 or tuple(pic[y, x]) == dark:
+                pic[y, x] = dark if y == top else mane if y <= top + 2 else coat
+    for y in range(30, 37):
+        for x in range(28, 37):
+            if pic[y, x, 3] == 0:
+                pic[y, x] = shade if (y <= 31 or pic[y - 1, x, 3] == 0) else coat
+    for y in range(33, 38):
+        for x in range(31, 38):
+            if tuple(pic[y, x]) == line and pic[y - 1, x, 3] and pic[y + 1, x, 3] and pic[y, x - 1, 3] and pic[y, x + 1, 3]:
+                pic[y, x] = coat
 
 
 # How the locked picture rises and falls through the stride, in pixels below its standing place. Measured on Tibia's
