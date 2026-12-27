@@ -1,16 +1,20 @@
 {
- "id": "sh5-outfit-gilded-duelist-live",
- "title": "Shop outfit: the Gilded Duelist, face, cape and sword flash redone",
- "kind": "art",
- "date": "2026-12-26",
- "status": "open",
- "ask": "You said: 'the flash of the sword needs to calm down some, the cape is still kinda broken, and the face is really off. it doesnt look like a tibia face.' All three redone. FACE: I laid his head beside four Tibia men at eight times size. Theirs is mostly hair with a plain skin patch four pixels wide at the front and ONE dark pixel for the eye; ours showed seven columns of face with a brow and a modelled jaw. It is rebuilt to their build. CAPE: the old cape was a ragged strip two pixels wide that tore as it swung. It is now drawn by hand as one whole shape in every frame, hung from the shoulder and widening to the hem; only the hem swings. SWORD: the white bar that ran up the blade with a big star at the tip is now a small pale glint sliding up the edge, ending in one small spark. Is this the Duelist?",
- "recommend": "Yes. Weakest points: the new cape is plainer than the rest of him (two fold lines, three reds); and his eye is one pixel, so at game size the face is quiet, as Tibia's is.",
- "old": [],
- "new": [
-  "art/shop/out/gilded_duelist_live/film.png"
- ],
- "pictures": [
-  "art/shop/out/gilded_duelist_live/sheet.png"
- ]
+  "id": "sh5-outfit-gilded-duelist-live",
+  "title": "Shop outfit: the Gilded Duelist, face, cape and sword flash redone",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "answered",
+  "ask": "You said: 'the flash of the sword needs to calm down some, the cape is still kinda broken, and the face is really off. it doesnt look like a tibia face.' All three redone. FACE: I laid his head beside four Tibia men at eight times size. Theirs is mostly hair with a plain skin patch four pixels wide at the front and ONE dark pixel for the eye; ours showed seven columns of face with a brow and a modelled jaw. It is rebuilt to their build. CAPE: the old cape was a ragged strip two pixels wide that tore as it swung. It is now drawn by hand as one whole shape in every frame, hung from the shoulder and widening to the hem; only the hem swings. SWORD: the white bar that ran up the blade with a big star at the tip is now a small pale glint sliding up the edge, ending in one small spark. Is this the Duelist?",
+  "recommend": "Yes. Weakest points: the new cape is plainer than the rest of him (two fold lines, three reds); and his eye is one pixel, so at game size the face is quiet, as Tibia's is.",
+  "old": [],
+  "new": [
+    "art/shop/out/gilded_duelist_live/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/gilded_duelist_live/sheet.png"
+  ],
+  "answer": {
+    "words": "approve (face still looks a little off to me. when drawing all 4 directions just give it an extra scan and make sure its right)",
+    "date": "2026-12-26"
+  }
 }

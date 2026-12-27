@@ -10,6 +10,7 @@ Identity (art/OUTFIT_RULES.md step 1):
 from __future__ import annotations
 
 import math
+import os
 
 from mathutils import Euler, Vector
 
@@ -114,6 +115,8 @@ def pose(m, t):
         o.rotation_mode = "XYZ"
         o.rotation_euler = Euler((0.0, 0.42, 0.30))
         o.location = Vector((-0.235 + dx, 0.03 + (0.265 if name == "capeedge" else 0.0), 0.640 + dz)) + up
+        if os.environ.get("DUELIST_NO_CAPE"):                        # the body alone, for the views whose cape is drawn by hand
+            o.scale = (0.001, 0.001, 0.001)
     hand = p["hand_r"]
     fwd = Vector((1.0, 0.10, 0.22)).normalized()
     m.put_segment("grip", hand - fwd * 0.050, hand + fwd * 0.050, 0.013)

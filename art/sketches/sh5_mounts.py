@@ -350,7 +350,7 @@ def locks(mo, centre, R, n_lat, n_lon, length, r0, rng, lat=(15, 165), lon=(-80,
             mo.limb([p, p + back * L], [r0 * rng.uniform(0.85, 1.15), 0.45], mat)
 
 
-def moonpelt(west=False):
+def moonpelt(west=False, pose=None):
     """Drawn again from a wolf's stance (the lead, 2026-12-26: forelegs were two posts longer than the hind legs, the
     coat was noise, the ear a spike): a long low body, the head carried forward level with the back, four feet on one
     level, forelegs with a wrist, hind legs with a high hock, small ears, and the coat laid in a few large clumps that
@@ -362,8 +362,14 @@ def moonpelt(west=False):
     for sd in (-1, 1):                                                                             # far pair first, a short step apart
         for (pts, radii), d in ((fore, 4.0), (hind, 5.0)):
             off = [(x + (d if sd < 0 else 0), y) for x, y in pts]
+            if pose:                                                                               # a walk frame: the leg turns from its top joint
+                a_, b_, r_ = pose[(sd, "fore" if d == 4.0 else "hind")]
+                if d != 4.0:                                                                       # a wolf's hind leg already kinks back at the hock:
+                    a_, b_ = a_ * 0.8, b_ * 0.3                                                    # folded as far as a foreleg it swung up over the tail
+                off = _posed(off, a_, b_, r_)
             mo.limb([(x, y, sd * 5.2) for x, y in off], radii, W_PELT)
-            mo.limb([(off[-1][0] - 0.5, 2.2, sd * 5.2), (off[-1][0] + 3.0, 1.8, sd * 5.2)], [2.1, 1.7], W_PAW)   # a paw, toes forward
+            py_ = off[-1][1] - 0.8
+            mo.limb([(off[-1][0] - 0.5, py_, sd * 5.2), (off[-1][0] + 3.0, py_ - 0.4, sd * 5.2)], [2.1, 1.7], W_PAW)   # a paw, toes forward
     mo.limb([(-14, 23, 0), (-3, 23.5, 0), (9, 24, 0)], [6.6, 5.6, 7.8], W_PELT)                    # a long body: lean waist, deep chest
     mo.limb([(-19, 24.5, 0), (-22.5, 18, 0), (-25, 9, 0)], [2.6, 4.2, 1.6], W_TAIL, 0.0, 1.0)      # the brush, hanging
     mo.ball((10.5, 26, 0), 7.8, W_PELT)                                                            # the ruff's mass over the shoulders
@@ -399,8 +405,13 @@ def moonpelt(west=False):
         a[y, x, :3] = BLUE[min(3, int((0.08 + 0.92 * lit[y, x]) * 4))]
         if Y[y, x] < 21.0 or X[y, x] < -8.3 or X[y, x] > 2.3:
             a[y, x, :3] = SILVER[1 if lit[y, x] < 0.6 else 2]                                       # its silver border
-    cx, cy = mo.px((-3.5, 25.5, 6.4))
-    for dx, dy in ((1, -3), (0, -2), (1, -2), (-1, -1), (0, -1), (-1, 0), (0, 0), (-1, 1), (0, 1), (1, 1), (0, 2), (1, 2), (2, 2), (3, 2), (4, 1)):
+    # Jay, 2026-12-26: "the moon needs to be centered on the blue thing in all frames". It was placed from a point on
+    # the body, which sat left of the cloth's middle; it is now placed on the middle of the cloth as it is seen, in
+    # every view and every walk frame, and it faces the way the wolf faces.
+    ys_, xs_ = np.nonzero(cloth)
+    sgn = -1 if west else 1
+    cx, cy = int(round(xs_.mean() - sgn * 1.0)), int(round(ys_.mean() + 0.5))
+    for dx, dy in ((sgn * q, r) for q, r in ((1, -3), (0, -2), (1, -2), (-1, -1), (0, -1), (-1, 0), (0, 0), (-1, 1), (0, 1), (1, 1), (0, 2), (1, 2), (2, 2), (3, 2), (4, 1))):
         if 0 <= cy + dy < N and cloth[cy + dy, cx + dx]:                                            # a moon, not a letter: thick in the
             a[cy + dy, cx + dx, :3] = SILVER[2]                                                     # middle, pointed ends, tilted back
     a = contours(a, mo, jump=5.0, dark=PELT[1])
@@ -437,6 +448,14 @@ def main():
             w = fn(west=True)                                         # facing left, lit from the upper left; south and north are east
             for v, im in (("W", w), ("S", f.transpose(1, 0, 2)), ("N", w.transpose(1, 0, 2))):     # and west turned about the diagonal
                 Image.fromarray(np.ascontiguousarray(im)).save(OUT / name / f"{v}_0.png")
+            (OUT / name / "walk").mkdir(exist_ok=True)                 # the walk, built as the Emberstag's (art/CLAUDE.md, the walk rule)
+            for k in range(8):
+                for v, west in (("E", False), ("W", True)):
+                    step = fn(west=west, pose=gait2(k, swing=21.0, bend=40.0, px=0.95))
+                    o = np.zeros_like(step)
+                    o[BOB[k]:] = step[:64 - BOB[k]]
+                    Image.fromarray(o).save(OUT / name / "walk" / f"{v}_{k + 1}.png")
+                    Image.fromarray(np.ascontiguousarray(o.transpose(1, 0, 2))).save(OUT / name / "walk" / f"{'S' if v == 'E' else 'N'}_{k + 1}.png")
         if name == "emberstag":                                      # its other three views: west is the same animal facing left, lit from the
             import json                                               # upper left; south and north are east and west turned about the diagonal
             tips = {"E": [list(map(int, t)) for t in emberstag.tips]}

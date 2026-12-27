@@ -17,8 +17,8 @@ from PIL import Image
 ALLOW = [
     ("moonpelt_wolf", "E", 4, 44, 18, 58, "between the tufts of the tail"), ("moonpelt_wolf", "W", 44, 44, 58, 58, "between the tufts of the tail"),
     ("moonpelt_wolf", "S", 44, 4, 58, 18, "between the tufts of the tail"), ("moonpelt_wolf", "N", 44, 44, 58, 58, "between the tufts of the tail"),
-    ("moonpelt_wolf", "E", 0, 56, 63, 63, "between the feet"), ("moonpelt_wolf", "W", 0, 56, 63, 63, "between the feet"),
-    ("moonpelt_wolf", "S", 56, 0, 63, 63, "between the feet"), ("moonpelt_wolf", "N", 56, 0, 63, 63, "between the feet"),
+    ("moonpelt_wolf", "E", 0, 46, 63, 63, "between the legs"), ("moonpelt_wolf", "W", 0, 46, 63, 63, "between the legs"),
+    ("moonpelt_wolf", "S", 46, 0, 63, 63, "between the legs"), ("moonpelt_wolf", "N", 46, 0, 63, 63, "between the legs"),
     ("emberstag", "E", 38, 3, 63, 30, "between the antler's tines and their flames"),
     ("emberstag", "W", 0, 3, 26, 30, "between the antler's tines and their flames"),
     ("emberstag", "S", 3, 38, 30, 63, "between the antler's tines and their flames"),

@@ -1,0 +1,17 @@
+{
+  "id": "sh5-outfit-ashen-knight-walk",
+  "title": "Shop outfit: the Ashen Knight walking, with the fire of his armour alive",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You said: 'approve. dont forget to put the cool fire and effects that go with his armor.' Here he is walking in all four directions with the closed helm, and standing (second picture). The fire: every coal seam, the slit of the helm and the ember hem of the cloak breathe from banked to white-hot with the heat running along them, and sparks lift off the seams and the hem and die above him. The model's walk kept his head on one level, so he glided; his upper body now rises and falls on three levels twice a cycle, as Tibia's knight does. The hole check finds none in the 68 frames. Is this walk and this fire right?",
+  "recommend": "Yes, with two weak points said plainly. He still moves less than a Tibia knight: 53 to 74 percent of him changes per frame against 79 to 89 for theirs, because his arms and sword swing less. Facing north the hand-drawn cloak hides the legs, so the walk there reads mostly from one boot and the swinging hem.",
+  "old": [],
+  "new": [
+    "art/shop/out/ashen_knight_closed/film_four_walk.png"
+  ],
+  "pictures": [
+    "art/shop/out/ashen_knight_closed/film_four_stand.png",
+    "art/shop/out/ashen_knight_closed/sheet_four_walk.png"
+  ]
+}

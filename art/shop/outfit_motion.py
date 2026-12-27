@@ -145,13 +145,16 @@ def ashen_helm(base, kind):
 CLOAK = [(46, 12, 10, 255), (78, 20, 14, 255), (112, 30, 18, 255), (146, 44, 24, 255), (176, 62, 30, 255)]
 
 
-def hand_cloak(a, tl, tr, bl, br, folds, behind, seed):
+def hand_cloak(a, tl, tr, bl, br, folds, behind, seed, ramp=None, gold=None):
     """The Ashen Knight's cloak drawn by hand for a view where the model's was a flat slab (the lead, 2026-12-26): it
     hangs from the shoulders (tl to tr), narrow at the neck, falls to the hem (bl to br) along his lean in `folds`
     folds lit from the upper left, and ends above the boots in a torn hem with embers in it. `behind` keeps it behind
     the body (a side view); otherwise it lies over his back."""
     rnd = random.Random(seed)
+    ramp = ramp or CLOAK
     tear = [(0.0, 0.30, 0.06, 0.24, 0.0), (0.05, 0.0, 0.28, 0.0, 0.18)][seed % 2]    # five rags of uneven length
+    if gold:
+        tear = (0.0, 0.03, 0.0, 0.04, 0.0)                         # a whole cape: its hem only dips a little between folds
     edges = sorted([0.0, 1.0] + [min(0.92, max(0.08, (k + 1) / folds + rnd.uniform(-0.09, 0.09))) for k in range(folds - 1)])
     uv = {}
     for iv in range(161):
@@ -173,14 +176,16 @@ def hand_cloak(a, tl, tr, bl, br, folds, behind, seed):
         k = max(i_ for i_ in range(len(edges) - 1) if edges[i_] <= u)      # which fold, of uneven widths
         ph = (u - edges[k]) / (edges[k + 1] - edges[k])           # across it: a thin lit ridge, the cloth, a shadowed valley
         i = 3 if ph < 0.14 else 2 if ph < 0.5 else 1 if ph < 0.84 else 0
-        if v < 0.12 or (v > 0.7 and ph >= 0.14):                   # dark under the helm and toward the hem: charred cloth
+        if v < 0.12 or (v > 0.7 and ph >= 0.14 and not gold):      # dark under the helm and toward the hem: charred cloth
             i -= 1
         i = max(0, min(4, i))
-        a[y, x] = CLOAK[i]
+        a[y, x] = ramp[i]
+        if gold and (v > 0.86 or u > 0.93):                        # the gilt hem and the gold lining showing down one edge
+            a[y, x] = gold[2 if ph < 0.14 else 1 if ph < 0.6 else 0]
         drawn.add((x, y))
     for (x, y) in list(drawn):                                     # the hem: where cloth ends over nothing of its own, embers glow
         u, v = uv[(x, y)]
-        if v > 0.8 and (x, y + 1) not in drawn and (x + 1, y + 1) not in drawn:
+        if not gold and v > 0.8 and (x, y + 1) not in drawn and (x + 1, y + 1) not in drawn:
             a[y, x] = (255, 150, 40, 255) if (x + y) % 3 else (255, 226, 130, 255)
             if (x, y - 1) in drawn and (x * 7 + y) % 4 == 0:
                 a[y - 1, x] = (214, 84, 24, 255)
@@ -272,6 +277,148 @@ def ashen_views():
     M.film([row, row], out / "film_four_closed.png", 600, z=3, title="The Ashen Knight, closed helm: east, south, north, west")
     diff = (approved != tiles[0]).any(-1)
     print("east against the approved closed-helm drawing:", int(diff.sum()), "pixels differ, of which", int((diff & (approved[..., 3] > 0)).sum()), "were drawn pixels")
+    return out
+
+
+HELM_AT = {"E": (33.5, 36.5), "S": (35.5, 36.5), "N": (33.5, 36.0), "W": (37.5, 37.0)}
+CLOAK_AT = {"N": ((30, 45), (50, 43), (37, 57), (59, 54), 4, False, 3), "W": ((43, 33), (49, 35), (53, 52), (61, 49), 3, True, 5)}
+
+
+def ashen_helm_at(a, v, dx=0, dy=0):
+    """The closed helm of view v laid on frame a, moved (dx, dy) with his head: the same drawing as ashen_views."""
+    slit, glow, lip = (255, 150, 40, 255), (255, 236, 150, 255), ASH[4]
+    if v == "E":                                                  # the approved hand drawing, carried with the head
+        b = np.roll(np.roll(a, -dy, 0), -dx, 1)
+        b = ashen_helm(b, "closed")
+        return np.roll(np.roll(b, dy, 0), dx, 1)
+    cx, cy = HELM_AT[v][0] + dx, HELM_AT[v][1] + dy
+    r = 5.6
+    for y in range(int(cy - 8), int(cy + 9)):
+        for x in range(int(cx - 8), int(cx + 9)):
+            d2 = (x - cx) ** 2 + (y - cy) ** 2
+            if d2 <= r * r:
+                t = ((x - cx) + (y - cy)) / (2 * r)
+                a[y, x] = ASH[0 if t < -0.55 else 1 if t < -0.2 else 2 if t < 0.2 else 3 if t < 0.55 else 4]
+            elif d2 <= (r + 1.0) ** 2 and a[y, x, 3] == 0:
+                a[y, x] = K_
+    ix, iy = int(cx), int(cy)
+    if v == "W":
+        m = lambda x: int(round(2 * HELM_AT["W"][0] - x)) - 4 + dx
+        for x in range(29, 36):
+            a[36 + dy, m(x)] = ASH[0] if x < 33 else ASH[1]
+        for x, y in ((36, 33), (36, 34), (37, 35), (37, 36), (37, 37), (37, 38), (36, 39), (36, 40)):
+            a[y + 1 + dy, m(x)] = slit
+        for x, y in ((37, 36), (37, 37)):
+            a[y + 1 + dy, m(x)] = glow
+        for x, y in ((35, 33), (35, 34), (36, 35), (36, 36), (36, 37), (36, 38), (35, 39), (35, 40)):
+            a[y + 1 + dy, m(x)] = lip
+    elif v == "S":
+        for y in range(iy - 5, iy - 1):
+            a[y, ix] = ASH[0]
+        for y in range(iy - 1, iy + 5):
+            a[y, ix] = slit
+            a[y, ix - 1] = lip
+            a[y, ix + 1] = lip
+        a[iy + 1, ix] = glow; a[iy + 2, ix] = glow
+        for ddx in (-3, 3):
+            a[iy + 3, ix + ddx] = K_; a[iy + 4, ix + ddx] = ASH[3]
+    else:
+        for y in range(iy - 5, iy + 2):
+            a[y, ix] = ASH[0] if y < iy - 1 else ASH[1]
+    return a
+
+
+def ashen_fire(a, f, seed, n=8):
+    """The fire of his armour (Jay, 2026-12-26: "dont forget to put the cool fire and effects that go with his armor"):
+    every coal seam, the helm's slit and the cloak's ember hem breathe from banked to white-hot with the heat running
+    along them, and sparks lift off the seams and the hem and die above him. Nothing falls to the ground."""
+    base = a.copy()
+    r, g, b = (base[..., i].astype(int) for i in range(3))
+    coal = (base[..., 3] > 0) & (r > 170) & (g > 50) & (b < 150) & (r - b > 100) & (r - g > 15)
+    k = 0.5 + 0.5 * math.sin(2 * math.pi * f / n)
+    for y, x in zip(*np.nonzero(coal)):
+        wave = 0.5 + 0.5 * math.sin(2 * math.pi * (f / n - (x + y) / 40.0))
+        t = 0.55 * k + 0.45 * wave
+        c = base[y, x, :3].astype(float)
+        dim, hot = c * np.array([0.72, 0.42, 0.35]), np.minimum(255, c + np.array([40, 110, 120]))
+        a[y, x, :3] = (dim + (hot - dim) * t).astype(np.uint8)
+    ys, xs = np.nonzero(coal)
+    if len(ys):
+        rnd = random.Random(seed)
+        for _ in range(7):
+            i = rnd.randrange(len(ys))
+            start, vx = rnd.randint(0, n - 1), rnd.uniform(-0.9, -0.2)
+            t = (f - start) % n
+            if t < 6:
+                x, y = round(xs[i] + vx * t), ys[i] - 2 * t - 1
+                if 0 <= x < 64 and 0 <= y < 63:
+                    M.put(a, x, y, M.FIRE[0] if t < 2 else M.FIRE[2] if t < 4 else M.FIRE[3])
+                    if t < 2:
+                        M.put(a, x, y + 1, M.FIRE[2])
+    return a
+
+
+STEP_BOB = (0, -1, 0, 1, 0, -1, 0, 1)      # Tibia's own knight (look 131): his head is on three levels, twice a cycle
+
+
+def bob_body(a, dy, cut=50):
+    """Everything above the hips moved dy whole pixels; the legs stay on the ground and reach up a row when he rises.
+    The model's walk kept his head on one level, so he glided (measured: 39 to 50% of him changed per frame against
+    79 to 89% for Tibia's knight, whose head rises and falls)."""
+    if not dy:
+        return a
+    b = a.copy()
+    b[:cut] = 0
+    if dy < 0:
+        b[:cut + dy] = a[-dy:cut]
+        b[cut + dy:cut] = a[cut:cut + 1]                          # the legs reach up
+    else:
+        b[dy:cut + dy] = a[:cut]
+        keep = (b[cut:cut + dy, :, 3] == 0)
+        b[cut:cut + dy][keep] = a[cut:cut + dy][keep]
+    return b
+
+
+def ashen_walk():
+    """The Ashen Knight standing and walking in all four directions, closed helm, with the fire of his armour moving.
+    Each walk frame is the model's own frame; the helm is carried with his head (found in whole pixels in each frame),
+    facing north and west the hand-drawn cloak is carried with his shoulders and its hem swings, then the fire is lit."""
+    sys.path.insert(0, str(M.ROOT / "art" / "workbench"))
+    import headsync as H
+    src = M.ROOT / "art" / "output" / "shop_ashen_knight" / "frames"
+    body = M.ROOT / "art" / "shop" / "base" / "ashen_knight_body"
+    out = M.OUT / "ashen_knight_closed"
+    stand_rows, walk_rows, moves = [], [], {}
+    for f in range(8):
+        srow, wrow = np.zeros((64, 4 * 70, 4), np.uint8), np.zeros((64, 4 * 70, 4), np.uint8)
+        for i, v in enumerate("ESNW"):
+            (out / v).mkdir(exist_ok=True)
+            folder = body if v in "NW" else src
+            st0 = np.array(Image.open(folder / f"{v}_0.png").convert("RGBA"))
+            step = np.array(Image.open(folder / f"{v}_{f + 1}.png").convert("RGBA"))
+            cx, cy = (int(q) for q in HELM_AT[v])
+            dx, dy = (int(q) for q in H.match(st0, step, (cx - 7, cy - 7, cx + 7, cy + 7), reach=4))
+            step = bob_body(step, STEP_BOB[f])
+            dy += STEP_BOB[f]
+            moves.setdefault(v, []).append((dx, dy))
+            if v in CLOAK_AT:
+                tl, tr, bl, br, folds, behind, seed = CLOAK_AT[v]
+                sw = int(round(1.3 * math.sin(2 * math.pi * f / 8)))
+                hand_cloak(step, (tl[0] + dx, tl[1] + dy), (tr[0] + dx, tr[1] + dy), (bl[0] + dx + sw, bl[1] + dy), (br[0] + dx + sw, br[1] + dy), folds, behind, seed)
+            step = close_holes(ashen_helm_at(step, v, dx, dy))
+            step = close_holes(ashen_fire(step, f, 20 + i))        # a spark beside him can close off a pixel
+            Image.fromarray(step).save(out / v / f"walk_{f:02d}.png")
+            wrow[:, i * 70:i * 70 + 64] = step
+            st = close_holes(ashen_fire(np.array(Image.open(out / f"{v}_0.png").convert("RGBA")), f, 40 + i))
+            Image.fromarray(st).save(out / v / f"stand_{f:02d}.png")
+            srow[:, i * 70:i * 70 + 64] = st
+        stand_rows.append(srow)
+        walk_rows.append(wrow)
+    M.film(stand_rows, out / "film_four_stand.png", 120, z=3, title="The Ashen Knight standing, his armour's fire alive: east, south, north, west")
+    M.film(walk_rows, out / "film_four_walk.png", 100, z=3, title="The Ashen Knight walking: east, south, north, west")
+    M.strip(walk_rows, out / "sheet_four_walk.png", z=1, title="The Ashen Knight walking: every frame")
+    for v in "ESNW":
+        print(v, "the helm rides his head by", moves[v])
     return out
 
 
@@ -443,6 +590,54 @@ def duelist_cape(a, old, f):
     return a
 
 
+CRIMSON = [(84, 10, 26, 255), (124, 16, 34, 255), (166, 26, 44, 255), (204, 50, 62, 255), (238, 94, 102, 255)]
+GILT = [(150, 104, 24, 255), (214, 160, 40, 255), (250, 214, 90, 255)]
+DUEL_CAPE = {"N": ((33, 41), (47, 40), (40, 57), (58, 54), 4, False, 2), "W": ((41, 33), (46, 35), (52, 55), (59, 51), 3, False, 4)}
+
+
+def duelist_face_south(a):
+    """His face seen from the front, to Tibia's build (Jay, 2026-12-26: "face still looks a little off to me. when
+    drawing all 4 directions just give it an extra scan and make sure its right"): laid beside Tibia's citizen and
+    mage facing south, whose face is a plain skin patch six wide and four or five tall under the fringe, two dark eye
+    pixels two apart on its second row, a tone of shade down the far side and under the chin. The model gave a smear
+    with no eyes."""
+    S = {"l": (246, 208, 168, 255), "m": (222, 170, 128, 255), "s": (170, 112, 84, 255), "k": (24, 18, 20, 255)}
+    rows = {35: (29, "mllllm"), 36: (29, "llllllm"), 37: (29, "lkllkls"), 38: (30, "llllls"), 39: (30, "mlllms"), 40: (31, "smmss")}
+    for y, (x0, row) in rows.items():
+        for i, c in enumerate(row):
+            if a[y, x0 + i, 3] > 0:
+                a[y, x0 + i] = S[c]
+    return a
+
+
+def duelist_views():
+    """The Gilded Duelist standing in his four views. East is the approved drawing (the live sample's first frame).
+    South is the model with his face drawn by hand. North and west had the model's cape as one flat slab that ran off
+    the tile: there the body is rendered without it (art/shop/base/gilded_duelist_body) and the gold-lined cape is
+    drawn by hand, hanging from the shoulders in folds with its gilt hem above the boots."""
+    src = M.ROOT / "art" / "output" / "shop_gilded_duelist" / "frames"
+    body = M.ROOT / "art" / "shop" / "base" / "gilded_duelist_body"
+    out = M.OUT / "gilded_duelist_views"
+    out.mkdir(parents=True, exist_ok=True)
+    row = np.zeros((64, 4 * 70, 4), np.uint8)
+    for i, v in enumerate("ESNW"):
+        if v == "E":
+            a = np.array(Image.open(M.OUT / "gilded_duelist_live" / "f_00.png").convert("RGBA"))
+        elif v == "S":
+            a = duelist_face_south(np.array(Image.open(src / "S_0.png").convert("RGBA")))
+        else:
+            a = np.array(Image.open(body / f"{v}_0.png").convert("RGBA"))
+            tl, tr, bl, br, folds, behind, seed = DUEL_CAPE[v]
+            hand_cloak(a, tl, tr, bl, br, folds, behind, seed, ramp=CRIMSON, gold=GILT)
+        a = close_holes(a)
+        Image.fromarray(a).save(out / f"{v}_0.png")
+        row[:, i * 70:i * 70 + 64] = a
+        ys, xs = np.nonzero(a[..., 3])
+        print(v, "box", xs.min(), ys.min(), xs.max(), ys.max())
+    M.film([row, row], out / "film_four_stand.png", 600, z=3, title="The Gilded Duelist standing: east, south, north, west")
+    return out
+
+
 def gilded_duelist():
     base = duelist_face(load("gilded_duelist"))
     r, g, b = (base[..., i].astype(int) for i in range(3))
@@ -609,7 +804,7 @@ def starweaver(fit=False):
     return M.write("starweaver2_live" if fit else "starweaver_live", frames, "The Starweaver (pretty): stars that light in turn", 140)
 
 
-ALL = {"ashen_views": ashen_views, "ashen_knight": ashen_knight, "frostpelt_hunter": frostpelt_hunter, "gilded_duelist": gilded_duelist, "starweaver": starweaver, "snowman_suit": snowman_suit, "ashen_helms": ashen_helms, "snowman_views": snowman_views, "starweaver_fit": lambda: starweaver(True)}
+ALL = {"duelist_views": duelist_views, "ashen_views": ashen_views, "ashen_walk": ashen_walk, "ashen_knight": ashen_knight, "frostpelt_hunter": frostpelt_hunter, "gilded_duelist": gilded_duelist, "starweaver": starweaver, "snowman_suit": snowman_suit, "ashen_helms": ashen_helms, "snowman_views": snowman_views, "starweaver_fit": lambda: starweaver(True)}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or list(ALL)):

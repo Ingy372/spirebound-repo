@@ -1,16 +1,20 @@
 {
- "id": "sh5-fx-aura-sunwheel",
- "title": "Aura: the sunwheel, now a true circle on the floor",
- "kind": "art",
- "date": "2026-12-26",
- "status": "open",
- "ask": "You asked: 'is the character at to far of a 45 tilt? if not then please correct me. but the circle looks off underneath him.' The character is right: he leans 40 degrees and five Tibia outfits lean 42 to 45. The circle was wrong: I had drawn it as a flattened oval, as if the floor were seen at a slant, but Tibia's floor is seen from straight above. It is now a round wheel centred on the tile he stands on. Nothing else about it changed: rims, eight spokes, flame points, slow turn. Is this the sunwheel?",
- "recommend": "Yes. Weakest point: being round and centred on his tile, the wheel now sits lower and to the right of his body, where his feet are; that is where the game puts the ground under a player, but it looks less like a halo round him than the oval did.",
- "old": [],
- "new": [
-  "art/shop/out/fx3_aura_sunwheel/film.png"
- ],
- "pictures": [
-  "art/shop/out/fx3_aura_sunwheel/sheet.png"
- ]
+  "id": "sh5-fx-aura-sunwheel",
+  "title": "Aura: the sunwheel, now a true circle on the floor",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "answered",
+  "ask": "You asked: 'is the character at to far of a 45 tilt? if not then please correct me. but the circle looks off underneath him.' The character is right: he leans 40 degrees and five Tibia outfits lean 42 to 45. The circle was wrong: I had drawn it as a flattened oval, as if the floor were seen at a slant, but Tibia's floor is seen from straight above. It is now a round wheel centred on the tile he stands on. Nothing else about it changed: rims, eight spokes, flame points, slow turn. Is this the sunwheel?",
+  "recommend": "Yes. Weakest point: being round and centred on his tile, the wheel now sits lower and to the right of his body, where his feet are; that is where the game puts the ground under a player, but it looks less like a halo round him than the oval did.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx3_aura_sunwheel/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx3_aura_sunwheel/sheet.png"
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

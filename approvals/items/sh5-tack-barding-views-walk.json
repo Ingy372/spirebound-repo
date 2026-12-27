@@ -1,17 +1,21 @@
 {
- "id": "sh5-tack-barding-views-walk",
- "title": "Fell Pony tack, War barding: all four directions, standing and walking, with reins",
- "kind": "art",
- "date": "2026-12-26",
- "status": "open",
- "ask": "You approved this set facing east. Here it is from every side (east, south, north, west), standing and then walking. West is drawn on the pony's own west picture, not flipped; south and north are the side views turned on the diagonal, as the pony itself is built. In every walk the head, neck, body and tack are one locked picture and only the legs step; the ghost check passes in all four directions. New: reins from the bridle to the rider's hand point in all four directions (the west, south and north points are provisional until his riding pose is drawn for those sides; the reins will follow if they move). Entirely our own work. Good from every side? Changed after your notes on the Parade set ('the upper body looks weirdly stiff. the south drawing still has a gap at the neck'): (1) THE NECK GAP. My first fix only drew a new edge on the mane and left the pixels behind it empty, so ground still showed between mane, cloth and neck (x 31 to 36, y 31 to 36). It is now filled with coat exactly as on the bare pony, in the south stand and all eight south walk frames; I looked at all nine at six times size for each set. A new check (art/shop/holes.py, with a planted proof) fails any frame of any view where an empty pixel is enclosed inside the figure; it found this hole before the fix and now finds none in 377 frames: these three sets, the bare pony and its red dun and grulla coats, with nothing excused by hand. (2) THE STIFFNESS. The body rises and falls through three levels twice a stride, as measured on Tibia's horse, where ours had two. Head, neck, body, tack and reins still move as ONE picture. The ghost check passes in all four directions. (3) THE SEAM CHECKER still prints FAIL, and here is each line. Last time I ran it the wrong way round (south and west against the east picture), which fails even the approved bare pony; run properly, each view against the bare pony in the same view, these lines remain: 'saddle rows / widest / pixels' far more than the bare pony in every view: the armour covers the whole back and the checker counts it as saddle, by design. 'head top above the back line' facing north: the armoured neck raises the line it measures from. 'LEDGE' once facing east and once facing south: the flat top of the back plate where it meets the neck plate; armour plates are flat, but it is the stiffest line on the piece.",
- "recommend": "Yes. Weakest points: the rise and fall is one pixel a step, so it is subtle; where the body dips, the top of the legs is covered rather than bent; facing south and north anything that stands up from the back lies sideways with the pony; and the seam checker does not pass, for the reasons listed line by line above.",
- "old": [],
- "new": [
-  "art/shop/out/tack_barding/film_four_stand.png"
- ],
- "pictures": [
-  "art/shop/out/tack_barding/film_four_walk.png",
-  "art/shop/out/tack_barding/sheet_four_walk.png"
- ]
+  "id": "sh5-tack-barding-views-walk",
+  "title": "Fell Pony tack, War barding: all four directions, standing and walking, with reins",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "answered",
+  "ask": "You approved this set facing east. Here it is from every side (east, south, north, west), standing and then walking. West is drawn on the pony's own west picture, not flipped; south and north are the side views turned on the diagonal, as the pony itself is built. In every walk the head, neck, body and tack are one locked picture and only the legs step; the ghost check passes in all four directions. New: reins from the bridle to the rider's hand point in all four directions (the west, south and north points are provisional until his riding pose is drawn for those sides; the reins will follow if they move). Entirely our own work. Good from every side? Changed after your notes on the Parade set ('the upper body looks weirdly stiff. the south drawing still has a gap at the neck'): (1) THE NECK GAP. My first fix only drew a new edge on the mane and left the pixels behind it empty, so ground still showed between mane, cloth and neck (x 31 to 36, y 31 to 36). It is now filled with coat exactly as on the bare pony, in the south stand and all eight south walk frames; I looked at all nine at six times size for each set. A new check (art/shop/holes.py, with a planted proof) fails any frame of any view where an empty pixel is enclosed inside the figure; it found this hole before the fix and now finds none in 377 frames: these three sets, the bare pony and its red dun and grulla coats, with nothing excused by hand. (2) THE STIFFNESS. The body rises and falls through three levels twice a stride, as measured on Tibia's horse, where ours had two. Head, neck, body, tack and reins still move as ONE picture. The ghost check passes in all four directions. (3) THE SEAM CHECKER still prints FAIL, and here is each line. Last time I ran it the wrong way round (south and west against the east picture), which fails even the approved bare pony; run properly, each view against the bare pony in the same view, these lines remain: 'saddle rows / widest / pixels' far more than the bare pony in every view: the armour covers the whole back and the checker counts it as saddle, by design. 'head top above the back line' facing north: the armoured neck raises the line it measures from. 'LEDGE' once facing east and once facing south: the flat top of the back plate where it meets the neck plate; armour plates are flat, but it is the stiffest line on the piece.",
+  "recommend": "Yes. Weakest points: the rise and fall is one pixel a step, so it is subtle; where the body dips, the top of the legs is covered rather than bent; facing south and north anything that stands up from the back lies sideways with the pony; and the seam checker does not pass, for the reasons listed line by line above.",
+  "old": [],
+  "new": [
+    "art/shop/out/tack_barding/film_four_stand.png"
+  ],
+  "pictures": [
+    "art/shop/out/tack_barding/film_four_walk.png",
+    "art/shop/out/tack_barding/sheet_four_walk.png"
+  ],
+  "answer": {
+    "words": "for all horses the legs are still messed up. its choppy, and there is a line almost seperating the leg from the body as it walks.",
+    "date": "2026-12-26"
+  }
 }

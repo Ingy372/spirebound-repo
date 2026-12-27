@@ -180,6 +180,9 @@ def trail_ice(n=8):
 SAKURA = X.pal("a8506e e48cac ffc0d6 ffe2ec ffffff")                # cherry blossom: paler and softer than the rose petals
 
 
+SAKURA_FAR = X.pal("b87890 c890a4 dca8ba ecc4d2 f6dce6")           # the same blossom a tone dimmer: the fainter second line
+
+
 def trail_petals(n=8):
     """Jay, 2026-12-26: "make it a bit more feminine or maybe like samurai feeling. i dont like the big cluster of
     flowers, gap, then big cluster." Cherry blossom drifting off a walker in a garden: one petal let go in every second frame,
@@ -202,9 +205,23 @@ def trail_petals(n=8):
                     X.petal(lay, x, y, e + age // 2, SAKURA)        # turning slowly as it drifts
                 elif age < 22 and not (age >= 19 and (e + age) % 2):
                     X.petal(lay, cx - 11 - 4.0 * age, ground, 1, SAKURA)
+        # Jay, 2026-12-26: "approve. i also want your recommendation applied." The second, fainter line: one more petal
+        # between each pair of the first line, a tone dimmer and with no dark edge, drifting a little higher and
+        # further back, so the flow is richer but still thin and still has no bunch and no gap.
+        far = st.layer()
+        for e in (1, 3, 5, 7):
+            start = cy - 6 + (3, 0, 5, 2)[e // 2]
+            ground = fy - 7 + (2, 5, 0, 4)[e // 2]
+            for age in ((f - e) % 8, (f - e) % 8 + 8, (f - e) % 8 + 16):
+                x = cx - 13 - 4.0 * age + 3.5 * math.sin(e * 1.1 + age * 0.5)
+                y = start + 0.8 * age + 1.4 * math.sin(e * 0.9 + age * 0.45)
+                if y < ground:
+                    X.petal(far, x, y, e + age // 2, SAKURA_FAR)
+                elif age < 20 and not (age >= 17 and (e + age) % 2):
+                    X.petal(far, cx - 13 - 4.0 * age, ground, 1, SAKURA_FAR)
         man = st.man(f)
-        frames.append(F.over(back.rim(SAKURA[0]).a, man, front.rim(SAKURA[0]).a))
-        alone.append(F.over(back.a, front.a))
+        frames.append(F.over(far.a, back.rim(SAKURA[0]).a, man, front.rim(SAKURA[0]).a))
+        alone.append(F.over(far.a, back.a, front.a))
     return frames, alone, 110
 
 
@@ -512,14 +529,71 @@ def kill_stage(draw, n, kill, ms=100):
     return frames, alone, [260, 260, 260] + [ms] * n + [900]
 
 
+VOLT2 = X.pal("5a3c0a 96701a d0a626 f6d85a fff6c0 ffffff")          # six tones: the bolt is not one flat yellow
+ROCK = X.pal("241812 43291c 6a4228 96643a c49250 f0c878")
+
+
+def _rough_line(lay, pts, core, f, seed):
+    """A line of light with a broken surface: a thin white core, and beside it an uneven sheath whose width and tone
+    change along its length, with small gaps; no outline."""
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        n = int(max(abs(x1 - x0), abs(y1 - y0))) * 2 + 1
+        for i in range(n + 1):
+            t = i / n
+            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            w = 2 + int(hsh(int(x), int(y), seed) * 2.2) if core else 1 + int(hsh(int(x), int(y), seed) * 1.6)
+            for d in range(-w, w + 1):
+                h = hsh(int(x) + d, int(y), seed + f)
+                if abs(d) == w and h < 0.45:
+                    continue                                       # the sheath breaks
+                c = VOLT2[5] if d in (0, 1) and core else VOLT2[4] if abs(d) <= 1 and h > 0.3 else VOLT2[3] if h > 0.45 else VOLT2[2] if h > 0.15 else VOLT2[1]
+                lay.px(x + d, y, c)
+
+
+def fin_bolt2(f):
+    """The approved lightning fork with a rougher surface (Jay, 2026-12-26: "thats a very cartoony look ... this ones
+    not to bad though"): the same path, forks and timing as F.fin_bolt, but no even outline, six tones in place of
+    two flat ones, a sheath that breaks along its length, a ragged burst in place of the five-pointed star, and
+    sparks of uneven size."""
+    lay = F.Layer()
+    path = [(38, 2), (31, 11), (37, 18), (29, 27), (34, 38)]
+    forks = ([(37, 18), (44, 20), (46, 25)], [(29, 27), (23, 29), (21, 34)])
+    if f <= 4:
+        k = (2, 3, 5, 5, 5)[f]
+        _rough_line(lay, path[:k], True, f, 11)
+        if f >= 2:
+            for fk in forks[:2 if f < 4 else 1]:
+                _rough_line(lay, fk, False, f, 23)
+    if 2 <= f <= 4:                                                # where it lands: a ragged burst, no neat points
+        r = (0, 0, 5, 8, 6)[f]
+        for dy in range(-9, 10):
+            for dx in range(-11, 12):
+                a = math.atan2(dy, dx)
+                reach = r * (0.45 + 0.75 * hsh(int(a * 5), 0, 31 + f))
+                d = math.hypot(dx, dy * 1.35)
+                if d <= reach:
+                    u = d / max(reach, 1)
+                    lay.px(34 + dx, 39 + dy, VOLT2[5] if u < 0.3 else VOLT2[4] if u < 0.55 else VOLT2[3] if u < 0.8 or hsh(dx, dy, 3) > 0.5 else VOLT2[2])
+    if f >= 4:                                                     # it lets go: sparks of uneven size fly out
+        d = (0, 0, 0, 0, 3, 7, 11, 14)[f]
+        for i, (g, base) in enumerate(((3.5, (30, 36)), (5.9, (38, 36)), (2.7, (30, 41)), (0.5, (38, 41)), (4.4, (32, 33)), (5.1, (36, 33)))):
+            if f == 7 and i % 2:
+                continue
+            x, y = base[0] + math.cos(g) * d, base[1] + math.sin(g) * d * 0.7
+            lay.px(x, y, VOLT2[5]); lay.px(x + 1, y, VOLT2[3 + i % 2])
+            if f < 6 or i % 3 == 0:
+                lay.px(x, y + 1, VOLT2[2 + i % 2]); lay.px(x - 1, y - (i % 2), VOLT2[1 + i % 3])
+    return lay.a
+
+
 def fin_bolt_hold():
-    """The approved lightning finisher, its pixels untouched; the full bolt is held two frames longer (Jay's answer
-    read by the lead: hold the bolt a little longer, nothing else)."""
+    """The lightning finisher: the approved path, forks and timing, the full bolt held two frames longer, its surface
+    roughened (fin_bolt2)."""
     seq = [0, 1, 2, 3, 3, 3, 4, 4, 5, 6, 7]
 
     def draw(i):
         out = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
-        out.alpha_composite(Image.fromarray(F.fin_bolt(seq[i], 8)), (48 - F.C[0], 54 - F.C[1]))
+        out.alpha_composite(Image.fromarray(fin_bolt2(seq[i] if seq[i] != 3 else 3 + (i % 2) * 0)), (48 - F.C[0], 54 - F.C[1]))
         return np.array(out)
     return kill_stage(draw, len(seq), 2, 110)
 
@@ -574,11 +648,37 @@ def fin_blade(n=13):
 
 
 def fin_star(n=12):
-    """A falling star: it comes down out of the sky on a slant, strikes the monster and bursts; a round ring of fire
-    runs out over the floor, embers hop and die, and the body is left lying."""
+    """A falling star, less cartoony (Jay, 2026-12-26: "i like it but thats a very cartoony look"): not a round fireball
+    with a neat tail and an eight-pointed burst, but a burning lump of rock, uneven and cracked, dragging a ragged
+    tail of flame that breaks into loose sparks; it strikes in a ragged burst, throws pieces of rock, and a broken
+    round ring of fire runs out over the floor. No outline round any of it; the tones are the dull browns and deep
+    oranges Tibia uses for fire and stone, with white only at the hottest edge."""
     E = X.EMB
     rnd = random.Random(4)
-    emb = [(rnd.uniform(0, 6.283), rnd.uniform(1.6, 3.0), rnd.uniform(3, 6)) for _ in range(9)]
+    emb = [(rnd.uniform(0, 6.283), rnd.uniform(1.6, 3.0), rnd.uniform(3, 6), rnd.random() < 0.45) for _ in range(11)]
+    lump = [(a_, 3.2 + 2.6 * rnd.random()) for a_ in [k * 6.283 / 9 for k in range(9)]]      # an uneven outline, nine corners
+
+    def rock(lay, hx, hy):
+        for dy in range(-6, 7):
+            for dx in range(-6, 7):
+                a = math.atan2(dy, dx) % 6.283
+                k = int(a / (6.283 / 9))
+                t = (a - lump[k][0]) / (6.283 / 9)
+                reach = lump[k][1] * (1 - t) + lump[(k + 1) % 9][1] * t
+                d = math.hypot(dx, dy)
+                if d > reach:
+                    continue
+                lead = (dx + dy) / (reach * 1.4)                   # +1 on the leading (lower right) edge, where it burns hottest
+                h = hsh(dx, dy, 5)
+                if lead > 0.55 and d > reach - 1.6:
+                    c = LIGHT[4] if h > 0.5 else E[4]
+                elif lead > 0.2 and d > reach - 2.2:
+                    c = E[3] if h > 0.4 else E[2]
+                elif (dx * 2 + dy) % 5 == 0 and h > 0.35:
+                    c = E[2] if h > 0.7 else E[1]                  # cracks glowing through the stone
+                else:
+                    c = ROCK[1 if lead < -0.3 else 2 if h < 0.5 else 3]
+                lay.px(hx + dx, hy + dy, c)
 
     def draw(f):
         lay = F.Layer(96, 96)
@@ -586,46 +686,63 @@ def fin_star(n=12):
         if f < 3:                                                  # the fall
             u = (0.2, 0.55, 0.88)[f]
             hx, hy = 8 + (tx - 8) * u, -6 + (ty + 6) * u
-            for k in range(22, 0, -1):                              # its tail, thinning behind it
-                x, y = hx - k * 0.62 - (3 if k < 10 else 1), hy - k * 0.86
-                w = 6 if k < 5 else 4 if k < 10 else 3 if k < 16 else 2
-                c = E[4] if k < 4 else E[3] if k < 9 else E[2] if k < 15 else E[1]
-                for d in range(w):
-                    lay.px(x + d, y, c)
-            for dy in range(-5, 6):                                 # a burning head, white at its heart
-                for dx in range(-5, 6):
-                    d = math.hypot(dx, dy)
-                    if d <= 5.2:
-                        lay.px(hx + dx, hy + dy, LIGHT[4] if d < 1.8 else E[4] if d < 3.0 else E[3] if d < 4.2 else E[2])
+            for k in range(30, 0, -1):                              # the tail: ragged flame, breaking into loose sparks
+                bx_, by_ = hx - k * 0.62, hy - k * 0.86
+                w = 4.5 * (1 - k / 30) ** 0.7
+                for d in range(-5, 6):
+                    h = hsh(k, d, 9 + f)
+                    if abs(d) > w + (1.5 if h > 0.8 else 0) or (k > 14 and h < 0.55) or (k > 6 and h < 0.2):
+                        continue
+                    heat = (1 - k / 30) * (1 - abs(d) / (w + 1.5))
+                    c = E[4] if heat > 0.7 else E[3] if heat > 0.45 else E[2] if heat > 0.25 else E[1] if heat > 0.1 else E[0]
+                    lay.px(bx_ + d * 0.8 - 2, by_ - d * 0.6, c)
+            rock(lay, hx, hy)
         t = f - 3
-        if t == 0:                                                 # it strikes
-            for k in range(8):
-                a = k * math.pi / 4 + 0.39
-                L = 13 if k % 2 == 0 else 8
-                for s_ in range(2, L):
-                    lay.px(tx + s_ * math.cos(a), ty + s_ * math.sin(a), LIGHT[4] if s_ < L * 0.5 else E[3] if s_ < L * 0.8 else E[2])
-            lay.blob(tx, ty, [E[0], E[3], E[4], LIGHT[4], LIGHT[4]], 3)
-        if 0 <= t < 6:                                             # the ring of fire, round on the floor
+        if t == 0:                                                 # it strikes: a ragged burst
+            for dy in range(-13, 14):
+                for dx in range(-15, 16):
+                    a = math.atan2(dy, dx)
+                    reach = 5 + 9 * hsh(int(a * 6), 1, 17) ** 1.5
+                    d = math.hypot(dx, dy * 1.2)
+                    if d <= reach and not (d > reach * 0.6 and hsh(dx, dy, 2) < 0.3):
+                        v = d / reach
+                        lay.px(tx + dx, ty + dy, LIGHT[4] if v < 0.25 else E[4] if v < 0.45 else E[3] if v < 0.65 else E[2] if v < 0.85 else E[1])
+        if 0 <= t < 6:                                             # the ring of fire, round on the floor, broken and uneven
             r = (6, 11, 15, 18, 20, 21)[t]
-            col = (E[4], E[3], E[3], E[2], E[1], E[1])[t]
-            ellipse(lay, tx, ty + 3, r, r, col, skip=(lambda a, t=t: t >= 3 and int(a * 9 + t) % (2 if t < 5 else 3) != 0))
-            if t < 3:
-                ellipse(lay, tx, ty + 3, r - 1, r - 1, E[2])
-        if 1 <= t < 9:                                             # embers thrown up, falling back, dying
-            for i, (a, sp, up) in enumerate(emb):
+            for i in range(int(r * 9)):
+                a = i * 6.283 / (r * 9)
+                h = hsh(int(a * 7), t, 13)
+                if h < 0.06 + t * 0.10:
+                    continue
+                c = (E[4], E[3], E[3], E[2], E[1], E[0])[t]
+                rr = r + (h - 0.5) * 1.6
+                lay.px(tx + rr * math.cos(a), ty + 3 + rr * math.sin(a), c)
+                if t < 4 and h > 0.3:
+                    lay.px(tx + (rr - 1) * math.cos(a), ty + 3 + (rr - 1) * math.sin(a), E[2] if t else E[4])
+                if t < 2:
+                    lay.px(tx + (rr + 1) * math.cos(a), ty + 3 + (rr + 1) * math.sin(a), E[1])
+        if 1 <= t < 9:                                             # pieces of rock and embers thrown up, falling back, dying
+            for i, (a, sp, up, stone) in enumerate(emb):
                 if t > 5 and i % 2:
                     continue
                 x = tx + math.cos(a) * sp * t * 1.6
                 y = ty + 3 + math.sin(a) * sp * t * 1.6 - up * math.sin(min(1.0, t / 6.0) * math.pi)
-                lay.blob(x, y, E, 2 if t < 4 else 1)
-        return lay.rim(E[0]).a if f < 8 else lay.a
+                if stone:
+                    lay.px(x, y, ROCK[2]); lay.px(x + 1, y, ROCK[1]); lay.px(x, y + 1, ROCK[1])
+                    if t < 4:
+                        lay.px(x + 1, y + 1, ROCK[0]); lay.px(x, y - 1, E[2])
+                else:
+                    lay.px(x, y, E[4] if t < 3 else E[3] if t < 6 else E[1])
+                    if t < 5:
+                        lay.px(x + 1, y, E[2]); lay.px(x, y + 1, E[1])
+        return lay.a
     return kill_stage(draw, n, 3, 100)
 
 
 FX = {
-    "fin_bolt": ("Finisher: the lightning fork, held a little longer", fin_bolt_hold),
+    "fin_bolt": ("Finisher: the lightning fork, a rougher surface", fin_bolt_hold),
     "fin_blade": ("Finisher: the falling sword", fin_blade),
-    "fin_star": ("Finisher: the falling star", fin_star),
+    "fin_star": ("Finisher: the falling star, a burning rock", fin_star),
     "trail_storm": ("Trail: storm footprints", trail_storm),
     "trail_ice": ("Trail: ice footprints", trail_ice),
     "trail_petals": ("Trail: drifting cherry blossom, an even thin flow", trail_petals),

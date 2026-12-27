@@ -3,7 +3,7 @@
   "title": "New finisher idea: the falling sword",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "A new finisher that strikes the monster down and leaves its body, as you asked after the petals and glass ('the game leaves behind corpses'). A great pale sword falls point first out of the air, runs the monster through and stands in it; a round ring of force leaves the spot; the sword thins away and the body is left lying. Staged on our own Gate Hound and its own body. One sample; is this a finisher worth building?",
   "recommend": "Yes, the stronger of the two new ideas: it reads at once as a killing blow. Weakest points: the sword is 46 pixels tall, so in the game it needs the tile above as well; and it stands dead upright, where Tibia would lean a tall thing up and to the left.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/fx3_fin_blade/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

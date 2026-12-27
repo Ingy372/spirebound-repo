@@ -196,11 +196,39 @@ def wolf_views():
     d = OUT / "moonpelt_wolf"
     row = np.zeros((64, 4 * 70, 4), np.uint8)
     for i, v in enumerate("ESNW"):
-        if v != "E":
-            shutil.copyfile(src / f"{v}_0.png", d / f"{v}_0.png")
+        shutil.copyfile(src / f"{v}_0.png", d / f"{v}_0.png")      # east too: its moon moved to the middle of the cloth (Jay, 2026-12-26)
         row[:, i * 70:i * 70 + 64] = np.array(Image.open(d / f"{v}_0.png").convert("RGBA"))
     film([row, row], d / "film_four_stand.png", 600, z=3, title="The Moonpelt Wolf standing: east, south, north, west")
     return d
+
+
+def wolf_walk():
+    """The Moonpelt Wolf walking in all four directions, built as the Emberstag's walk: each leg turns from its own
+    shoulder or hip under the same coat, and the body is one picture that sinks and rises through three levels. The
+    ghost check is run on everything above the shoulders and haunches (head, ruff, back, cloth and its moon, tail)."""
+    import shutil, types
+    sys.path.insert(0, str(ROOT / "art" / "workbench"))
+    import headsync as H
+    src = ROOT / ".local" / "review" / "sh5_mounts" / "moonpelt_wolf"
+    d = OUT / "moonpelt_wolf"
+    raw = {}
+    for v in "NESW":
+        (d / v).mkdir(exist_ok=True)
+        raw[v] = [np.array(Image.open(src / f"{v}_0.png").convert("RGBA"))]
+        for k in range(1, 9):
+            shutil.copyfile(src / "walk" / f"{v}_{k}.png", d / v / f"walk_{k - 1:02d}.png")
+            raw[v].append(np.array(Image.open(src / "walk" / f"{v}_{k}.png").convert("RGBA")))
+    lines, ok = H.ghosts(types.SimpleNamespace(frames=raw), {v: 34 for v in "NESW"})
+    print(*lines, sep="\n")
+    four = []
+    for f in range(8):
+        row = np.zeros((64, 4 * 70, 4), np.uint8)
+        for i, v in enumerate("ESNW"):
+            row[:, i * 70:i * 70 + 64] = raw[v][f + 1]
+        four.append(row)
+    film(four, d / "film_four_walk.png", 100, z=3, title="The Moonpelt Wolf walking: east, south, north, west")
+    strip(four, d / "sheet_four_walk.png", z=1, title="The Moonpelt Wolf walking: every frame")
+    return ok
 
 
 if __name__ == "__main__":

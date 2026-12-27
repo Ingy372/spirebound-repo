@@ -80,7 +80,11 @@ W_, H_, OX, OY = 164, 108, 50, 44
 #   north: we see his back, so the wings lie over it, meeting at the spine between the shoulder blades.
 ROOTS = {
     "E": dict(near=((35, 45), 1, 24), far=((35, 43), 1, 52), front=False),
-    "W": dict(near=((48, 43), -1, 24), far=((47, 41), -1, 52), front=False),
+    # Jay, 2026-12-26 (second note on the west view): "that still not at is back. it looks like its floating away from
+    # his back." The root stood at the outer edge of his cape and touched only its outline. It now sits on his shoulder
+    # blades, four pixels inside the cape's edge, so the body overlaps the root as it does facing east. The wings are
+    # the same pixels, moved.
+    "W": dict(near=((44, 41), -1, 24), far=((43, 39), -1, 52), front=False),
     "S": dict(near=((32, 42), 1, 40), far=((42, 41), -1, 40), front=False, pair=True),
     "N": dict(near=((36, 46), 1, 34), far=((40, 45), -1, 34), front=True, pair=True),
 }

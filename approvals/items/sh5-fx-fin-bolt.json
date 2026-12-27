@@ -1,18 +1,18 @@
 {
- "id": "sh5-fx-fin-bolt",
- "title": "Finisher: the lightning fork, held a little longer, the body left lying",
- "kind": "art",
- "date": "2026-12-26",
- "status": "open",
- "ask": "You said of the lightning: 'this one actually works better, it looks like its striking it dead.' The bolt's drawing is untouched; the full bolt is held two frames longer (about a fifth of a second more). Shown staged on our own Gate Hound: it stands, the bolt strikes, and its body is left lying where it stood, as the game leaves it. The film you saw in the game is further down. Is the hold right?",
- "recommend": "Yes. Weakest point: this hold is staged on grey; the longer bolt has not been filmed in the game yet.",
- "old": [],
- "new": [
-  "art/shop/out/fx3_fin_bolt/film.png"
- ],
- "pictures": [
-  "art/shop/out/fx3_fin_bolt/sheet.png",
-  ".local/review/sh5/films/finisher lightning.webp",
-  ".local/review/sh5/films/finisher lightning, stills.png"
- ]
+  "id": "sh5-fx-fin-bolt",
+  "title": "Finisher: the lightning fork, a rougher surface (same shape and timing)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You said: 'same as last one. this ones not to bad though', after the star's 'very cartoony look'. The bolt's path, forks and timing are exactly as you approved, with the longer hold. Only its surface changed: no even outline, six tones in place of two flat ones, a sheath that breaks along its length, a ragged burst where it lands in place of the neat star, and sparks of uneven size. Old film first, new film second. Better?",
+  "recommend": "Yes. Weakest point: without the dark outline the thin side forks are fainter over a pale floor; it has not been filmed in the game yet.",
+  "old": [
+    "art/shop/out/fx3_fin_bolt/before_film.png"
+  ],
+  "new": [
+    "art/shop/out/fx3_fin_bolt/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx3_fin_bolt/sheet.png"
+  ]
 }

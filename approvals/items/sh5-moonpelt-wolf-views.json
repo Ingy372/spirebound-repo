@@ -1,14 +1,17 @@
 {
   "id": "sh5-moonpelt-wolf-views",
-  "title": "Shop mount: the Moonpelt Wolf, four standing views",
+  "title": "Shop mount: the Moonpelt Wolf, moon centred on the cloth, and its walk",
   "kind": "art",
   "date": "2026-12-26",
   "status": "open",
-  "ask": "You approved the wolf facing east. Here it stands in all four directions. East is the approved file, byte for byte. West is the same animal facing left, lit from the upper left. South and north are east and west turned about the diagonal, the way the pony and the Emberstag were done. Are the four views right, so the walk can be built?",
-  "recommend": "Yes. Weakest points: facing south and north the moon on the saddle cloth lies on its side with the animal; and the south view shows the wolf from its side turned, not its face, which is how Tibia's four-legged mounts are drawn but is plainer than a true front view.",
+  "ask": "You said: 'the moon needs to be centered on the blue thing in all frames'. It was placed from a point on the body that sat left of the cloth's middle. It is now placed on the middle of the blue cloth as it is seen, in all four views and every walk frame, and it faces the way the wolf faces. Nothing else on the standing wolf changed (14 pixels in the east view, all of them the moon). Its walk is new, built the way the Emberstag's was: each leg turns from its own shoulder or hip under the same coat, the body sinks and rises through three levels, the head, ruff, back, cloth and tail stay one picture. The check for anything left behind passes in all four directions and the hole check finds none. Is the moon right, and is the walk good enough to build the rider on?",
+  "recommend": "Yes to the moon. Weakest points of the walk: the hind legs fold less than the stag's (folded as far, they swung up over the tail), so the stride at the back is shorter than at the front; and facing west the tail is narrower than facing east.",
   "old": [],
   "new": [
     "art/shop/out/moonpelt_wolf/film_four_stand.png"
   ],
-  "pictures": []
+  "pictures": [
+    "art/shop/out/moonpelt_wolf/film_four_walk.png",
+    "art/shop/out/moonpelt_wolf/sheet_four_walk.png"
+  ]
 }

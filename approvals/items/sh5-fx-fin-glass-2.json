@@ -1,17 +1,21 @@
 {
- "id": "sh5-fx-fin-glass-2",
- "title": "Finisher: shattering glass, on a monster dying IN THE GAME",
- "kind": "art",
- "date": "2026-12-26",
- "status": "open",
- "ask": "The glass finisher, on an actual monster in the game as you asked for the petals. Filmed in the real game client on a test server: a Field Rat stands two tiles from the Vanguard, takes its last hit and dies, and the finisher plays where it falls, over its body. First film: real speed. Second: a third of the speed. Then six stills. The picture is larger than one tile, so the game sends it as four tile pieces at once; they join with no seam. Not installed in the live game. The rat turns to pale glass spikes that burst outward and the shards fly off. Is this the glass finisher?",
- "recommend": "Yes; it reads the clearest of the three. Weakest point: the last shards are small and gone quickly.",
- "old": [],
- "new": [
-  ".local/review/sh5/films/finisher glass.webp"
- ],
- "pictures": [
-  ".local/review/sh5/films/finisher glass, slow.webp",
-  ".local/review/sh5/films/finisher glass, stills.png"
- ]
+  "id": "sh5-fx-fin-glass-2",
+  "title": "Finisher: shattering glass, on a monster dying IN THE GAME",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "answered",
+  "ask": "The glass finisher, on an actual monster in the game as you asked for the petals. Filmed in the real game client on a test server: a Field Rat stands two tiles from the Vanguard, takes its last hit and dies, and the finisher plays where it falls, over its body. First film: real speed. Second: a third of the speed. Then six stills. The picture is larger than one tile, so the game sends it as four tile pieces at once; they join with no seam. Not installed in the live game. The rat turns to pale glass spikes that burst outward and the shards fly off. Is this the glass finisher?",
+  "recommend": "Yes; it reads the clearest of the three. Weakest point: the last shards are small and gone quickly.",
+  "old": [],
+  "new": [
+    ".local/review/sh5/films/finisher glass.webp"
+  ],
+  "pictures": [
+    ".local/review/sh5/films/finisher glass, slow.webp",
+    ".local/review/sh5/films/finisher glass, stills.png"
+  ],
+  "answer": {
+    "words": "really not sure if this idea is going to work. the game leaves behind corpses. so the bust of flowers or breaking of glass from the creature when it was a live to it laying on the floor dead looks odd. (his 22:00 answer on the petals and glass finishers; both dropped, the lead's reading)",
+    "date": "2026-12-26"
+  }
 }
