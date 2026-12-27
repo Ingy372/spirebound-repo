@@ -26,98 +26,97 @@ PAL = {"#": (10, 12, 20), "a": (220, 224, 232), "b": (191, 196, 207), "h": (160,
        "c": (77, 89, 110), "f": (54, 64, 82), "s": (30, 36, 50), "k": (18, 22, 31), "g": (110, 74, 18),
        "i": (206, 160, 60), "o": (156, 108, 28), "z": (240, 204, 100), "x": (20, 11, 1),
        "v": (222, 170, 60), "t": (176, 128, 36), "w": (120, 84, 22)}
-HEAD_S = ["#######", "#kkkkkkk#", "#kaaaaak#", "#xaazaax#", "#abizoba#", "#bizob#", "#aizoh#", "#aizoh#", "#abzoh#",
-          "#abzoh#", "#abioh#", "#aagbh#", "#aabbh#"]
-HEAD_N = ["#######", "#kkkkkkk#", "#akkkkka#", "#abkkkba#", "#abkkkbh#", "#bkkkh#", "#akkkh#", "#akkkh#", "#abkkh#",
-          "#abkkh#", "#aakbh#", "#aakbh#", "#aabkh#"]
-HW = {0: 4, 1: 6, 2: 8, 13: 8, 14: 8, 15: 7, 16: 6, 17: 5, 18: 3}
-Y0 = 31          # the body's top row
-NECK_S = ["#aabbh#", "#aabhh#", "#aabbh#"]
-NECK_N = ["#aakbh#", "#aabkh#", "#aabbh#"]
-LEAN = [-2] * 9 + [-2, -2, -1, -1, -1, 0, 0, 0]      # the head carried a little to one side, the neck curving back over the breast
+PALE = [PAL["e"], PAL["h"], PAL["b"], PAL["a"]]
+SLATE = [PAL["k"], PAL["s"], PAL["f"], PAL["c"], PAL["e"]]
+BLACK = [(4, 4, 6), PAL["#"], PAL["s"]]
+BEAK = [PAL["g"], PAL["o"], PAL["i"], PAL["z"]]
+LEGS = [PAL["w"], PAL["t"], PAL["v"]]
 
 
-def rows(a, top, lines):
-    for n, line in enumerate(lines):
-        assert len(line) % 2, line
-        sh = LEAN[n] if n < len(LEAN) else 0
-        for i, ch in enumerate(line):
-            if ch != " ":
-                a[top + n, CX + sh - len(line) // 2 + i] = (*PAL[ch], 255)
+def tube(a, pts, widths, ramp, only=None):
+    """a rounded form through the points, lit from the upper left: the ramp runs dark to light"""
+    for (x0, y0), (x1, y1), w0, w1 in zip(pts, pts[1:], widths, widths[1:]):
+        n = int(max(abs(x1 - x0), abs(y1 - y0)) * 2) + 1
+        for k in range(n + 1):
+            u = k / n
+            cx, cy, w = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, w0 + (w1 - w0) * u
+            for y in range(int(cy - w) - 1, int(cy + w) + 2):
+                for x in range(int(cx - w) - 1, int(cx + w) + 2):
+                    if 0 <= x < 64 and 0 <= y < 64 and (x + .5 - cx) ** 2 + (y + .5 - cy) ** 2 <= w * w:
+                        if only is not None and not only(x, y):
+                            continue
+                        v = -((x + .5 - cx) + (y + .5 - cy)) / (1.42 * max(w, 1))        # +1 on the lit side
+                        i = int(round((v + 1) / 2 * (len(ramp) - 1) + ((x * 3 + y * 5) % 7 == 0) * 0.4))
+                        a[y, x] = (*ramp[max(0, min(len(ramp) - 1, i))], 255)
 
 
-def legs(a, back):
-    for x, long in ((33, not back), (41, back)):                       # one foot a step ahead of the other
-        end = 60 if long else 59
-        for y in range(46, end + 1):
-            for i, ch in enumerate("vtw"):
-                a[y, x + i] = (*PAL["w" if y == 54 and i < 2 else ch], 255)
-        a[54, x - 1] = (*PAL["t"], 255)                                # the knee
-        for dx, dy, ch in ((-2, 1, "t"), (-1, 1, "v"), (0, 1, "t"), (1, 1, "v"), (2, 1, "t"), (3, 1, "w"), (4, 1, "w"),
-                           (-2, 2, "w"), (1, 2, "t"), (4, 2, "w")):
-            a[end + dy, x + dx] = (*PAL[ch], 255)
-
-
-def body(a, back):
-    for n in range(19):
-        y = Y0 + n
-        hw = HW.get(n, 9)
-        cw = 3 if n < 12 else 2 if n < 16 else 1
-        for dx in range(-hw, hw + 1):
-            x, ad = CX + dx, abs(dx)
-            if ad == hw or n == 18:
-                ch = "#"
-            elif back:
-                if n <= 4:                                             # the pale mantle over the shoulders
-                    ch = "a" if ad <= 2 else "b" if ad <= 4 else "h" if ad <= 6 else "e"
-                    if n == 4 and ad % 2:
-                        ch = "e"
-                else:                                                  # the folded wings: rows of feathers, meeting on the back
-                    dark, mid = ("k", "f") if n >= 13 else ("s", "c")
-                    ch = dark if dx == 0 or (y + ad) % 3 == 0 else mid
-                    if ch == mid and dx < 0 and (y + ad) % 3 == 1 and n < 12:
-                        ch = "e"                                        # the lit edge of each feather, on the side the light comes from
-                    if ad == hw - 1:
-                        ch = "f" if dx < 0 else "s"
-            else:
-                if ad <= cw:                                           # the breast: pale, lit from the left, a few streaks
-                    ch = "a" if dx <= 1 else "b" if dx == 2 else "h"
-                    if (x * 3 + y * 5) % 7 == 0:
-                        ch = "b" if ch == "a" else "e"
-                elif ad == cw + 1:
-                    ch = "e"
-                else:                                                  # a folded wing at each side
-                    dark, mid = ("k", "s") if n >= 13 else ("s", "c" if dx < 0 else "f")
-                    ch = dark if (y + ad) % 3 == 0 else mid
-                    if ad == cw + 2 and dx < 0 and n < 13:
-                        ch = "e"
-                    if ad == hw - 1 and dx > 0:
-                        ch = "s"
-            a[y, x] = (*PAL[ch], 255)
-    for n, hw in enumerate((3, 3, 2, 2, 1) if back else (2, 1)):       # the tail: hanging below the wings from behind, its tip between the legs in front
-        for dx in range(-hw, hw + 1):
-            a[Y0 + 19 + n, CX + dx] = (*PAL["#" if abs(dx) == hw else "k" if (dx + n) % 2 else "s"], 255)
-    for dx in (-1, 0, 1) if back else (0,):
-        a[Y0 + 19 + (5 if back else 2), CX + dx] = (*PAL["#"], 255)
-
-
-def crown(a, east, jewels):
+def leaning(east, back):
+    """south (front) or north (back) on Tibia's lean: the feet at the lower right, the body up and to the left of
+    them, the neck rising in a curve to a head at the upper left, as the flamingo is drawn in both views"""
+    a = np.zeros_like(east)
+    slate = lambda p: int(p[2]) > int(p[0]) and sum(int(v) for v in p[:3]) < 420
+    # the legs, trailing down to the right, the far one first; three toes at each foot
+    for (x0, y0, x1, y1, x2, y2), far in (((34, 49, 39, 55, 44, 60), True), ((38, 47, 44, 53, 50, 59), False)):
+        ramp = [tuple(int(c * .7) for c in t) for t in LEGS] if far else LEGS
+        tube(a, [(x0, y0), (x1, y1), (x2, y2)], [1.3, 1.5, 1.1], ramp)
+        for dx, dy, i in ((-2, 2, 1), (-1, 1, 2), (0, 2, 1), (1, 1, 2), (2, 1, 1), (3, 2, 0), (-3, 3, 0), (1, 3, 0)):
+            if 0 <= y2 + dy < 64:
+                a[y2 + dy, x2 + dx] = (*ramp[i], 255)
+    # the tail's dark tip beyond the rump
+    tube(a, [(40, 45), (45, 49), (48 if back else 46, 52 if back else 50)], [4.2, 2.6, 1.2], BLACK + [PAL["f"]])
+    # the body, leaning: from behind the folded wings cover it; from the front the pale breast shows below the axis
+    body = np.zeros_like(a)
+    tube(body, [(40, 45), (34, 40), (29, 35)], [5.6, 7.6, 6.4], PALE)
+    for y, x in zip(*np.nonzero(body[..., 3])):
+        side = (x - 34) + (y - 40)                                    # below-left of the body's axis is negative
+        wing = True if back else (x - y) > -4 or side > 5
+        if back and (x + y) < 66 and (x - y) in range(-9, 0):         # the pale mantle between the shoulders
+            wing = False
+        if wing:
+            t = east[min(49, max(36, y + 2)), min(44, max(17, x - 6))]  # the east wing's own hand-laid feathers
+            body[y, x] = t if t[3] and slate(t) else (*SLATE[2], 255)
+            if not back and (x - y) == -3 and side <= 5:
+                body[y, x] = (*PAL["e"], 255)                         # the wing's lit edge against the breast
+    m = body[..., 3] > 0
+    a[m] = body[m]
+    # the neck: an S-curve up from the shoulders; from behind the black plume runs down it
+    npts = [(28, 33), (25, 28), (26, 22), (24, 17)] if not back else [(28, 33), (26, 27), (25, 22), (23, 17)]
+    tube(a, npts, [3.0, 2.6, 2.4, 2.4], PALE)
+    if back:
+        tube(a, [(27.5, 31), (26.5, 26), (25.5, 21), (24, 16)], [1.3, 1.2, 1.2, 1.4], BLACK)
+    # the head: pale face and black cap from the front, the black cap and plume from behind; the beak
+    hx, hy = (23.5, 15.5) if not back else (22.5, 15)
+    tube(a, [(hx, hy), (hx + .1, hy)], [3.7, 3.7], BLACK if back else PALE)
+    if back:
+        tube(a, [(19.5, 15), (15.5, 14), (11.5, 12.5)], [1.5, 1.1, 0.6], BEAK)       # pointing away, to the left and a little up
+        for x, y in ((20, 17), (21, 18), (19, 16)):
+            a[y, x] = (*PAL["b"], 255)                                                # a sliver of pale cheek
+    else:
+        tube(a, [(hx + 1.5, hy - 2.5), (hx + 2.6, hy - 1)], [2.2, 1.8], BLACK)        # the cap, on the far side
+        tube(a, [(21.5, 17.5), (18, 21.5), (14.5, 25.5)], [1.7, 1.3, 0.6], BEAK)      # coming down toward us
+        for x, y in ((20, 15), (24, 18)):                                            # an eye each side of the beak
+            a[y, x] = (*PAL["x"], 255)
+        a[14, 20] = (*PAL["z"], 255)
+    # the crown, his own pixels, set on the head
     for y in range(7, 15):
         for x in range(38, 49):
             if east[y, x, 3]:
-                p = east[y, x].copy()
-                if not jewels and int(p[0]) > 150 and int(p[1]) < 80:
-                    p[:3] = PAL["o"]
-                a[y, x - 7] = p
+                q = east[y, x].copy()
+                if back and int(q[0]) > 150 and int(q[1]) < 80:
+                    q[:3] = PAL["o"]
+                a[y - 3, x - (20 if not back else 21)] = q
+    # the dark line round him, last (the legs carry none, as in the east picture)
+    op = a[..., 3] > 0
+    gold = op & (a[..., 0].astype(int) > a[..., 2].astype(int) + 40)
+    legs = gold & (np.indices((64, 64))[0] > 46)
+    pd = np.pad(op & ~legs, 1)
+    near = pd[:-2, 1:-1] | pd[2:, 1:-1] | pd[1:-1, :-2] | pd[1:-1, 2:]
+    a[near & ~op] = (*PAL["#"], 255)
+    return a
 
 
 def view(east, back):
-    a = np.zeros_like(east)
-    legs(a, back)
-    body(a, back)
-    rows(a, 15, (HEAD_N + NECK_N) if back else (HEAD_S + NECK_S))
-    crown(a, east, not back)
-    return a
+    return leaning(east, back)
 
 
 def main():
