@@ -594,7 +594,7 @@ CRIMSON_FAR = [(54, 8, 18, 255), (84, 10, 26, 255), (124, 16, 34, 255), (160, 24
 GILT_FAR = [(120, 82, 20, 255), (176, 128, 30, 255), (214, 160, 40, 255)]
 CRIMSON = [(84, 10, 26, 255), (124, 16, 34, 255), (166, 26, 44, 255), (204, 50, 62, 255), (238, 94, 102, 255)]
 GILT = [(150, 104, 24, 255), (214, 160, 40, 255), (250, 214, 90, 255)]
-DUEL_CAPE = {"N": ((33, 41), (47, 40), (40, 57), (58, 54), 4, False, 2), "W": ((41, 33), (46, 35), (52, 55), (59, 51), 3, False, 4)}
+DUEL_CAPE = {"N": ((33, 41), (47, 40), (40, 57), (58, 54), 4, False, 2), "W": ((40, 40), (46, 40), (52, 55), (59, 51), 3, False, 4)}
 
 
 def duelist_face_south(a):
@@ -651,29 +651,27 @@ def duelist_west(a):
             if pink[y, x] or (y >= 34 and x >= 38 and y <= 39):
                 a[y, x] = (0, 0, 0, 0)
     a[33:40, 11:31] = 0                                           # the rapier and hand from in front of the face
-    a[26:42, 26:38] = 0                                           # the old head and its flat crown
-    a[26:34, 38:46] = 0
+    a[24:42, 25:46] = 0                                           # the old head and hat
+    a[24:39, 46:50] = 0
     pal = {"K": DK, "t": TEAL[1], "T": TEAL[2], "L": TEAL[3], "d": TEAL[0], "g": (214, 160, 40, 255), "G": (250, 214, 90, 255),
            "l": (250, 212, 180, 255), "m": (222, 170, 128, 255), "s": (170, 112, 84, 255), "e": (24, 18, 20, 255),
            "H": (104, 68, 42, 255), "h": (70, 44, 30, 255)}
-    # Round two (the lead, 2026-12-26 night): the crown is a round dome lit from the upper left like the approved east
-    # hat, with its gold band; the brim juts over the brow; the face is a narrow strip (Tibia's men facing west show
-    # little face) with ONE eye pixel, a lit cheek and a chin; hair fills the back of the head.
-    _rows(a, 26, {26: "     KKKKK    ",
-                  27: "   KKLLTTtKK  ",
-                  28: "  KLLLTTtttdK ",
-                  29: " KLLTTTtttttdK",
-                  30: " KLTTTttttttdK",
-                  31: " KTTtttttttddK",
-                  32: "KGGggggggggggK",
-                  33: "KdddddddddddK ",
-                  34: " KmllHHHHHhK  ",
-                  35: " KlllmHHHHhK  ",
-                  36: "KlelllmHHHhK  ",
-                  37: " KllllmsHhhK  ",
-                  38: " KmlllmshhK   ",
-                  39: "  KmmmsshK    ",
-                  40: "   KKKKsK     "}, pal)
+    # The lead, 2026-12-26 (night): "the same hat as facing east, not a round cap". Read off the approved east head: the
+    # hat is a soft teal cap hanging down the BACK of the head, hair between it and the face, the face clear with no
+    # brim over it, a gold stud on the hat, a gold button at the crown where the plume starts. West is that head seen
+    # from its other side and lit from the upper left: face in front (one eye pixel), hair, the cap behind.
+    _rows(a, 25, {30: "         KKKKKK    ",
+                  31: "     KKKKLLTTTtK   ",
+                  32: "  KKKHHHhLLTTttdK  ",
+                  33: " KmllHHHhTTTTtttdK ",
+                  34: " KlllmHHhTTTttttdK ",
+                  35: "KlelllmHhTTtttttdK ",
+                  36: " KllllmshTtttttddK ",
+                  37: " KmlllmshttgtttdK  ",
+                  38: "  KmmmsshtttttdK   ",
+                  39: "   KKKKshKtttddK   ",
+                  40: "       KK KKKKK    "}, pal)
+    _rows(a, 32, {26: " KKK ", 27: "KGGgK", 28: "KGggK", 29: "KgggK"}, pal)   # the gold button at the crown
     for x in range(29, 35):                                       # the sword arm: a sleeve from the shoulder, a cuff, the hand
         for y in (42, 43, 44):
             a[y, x] = TEAL[2] if y == 42 else TEAL[1] if y == 43 else TEAL[0]
@@ -691,7 +689,7 @@ def duelist_west(a):
 def duelist_west_plume(a):
     """The plume, drawn after the cape so a dark line parts the two reds."""
     mine = set()
-    for cx, cy, rad in ((37, 25, 2.0), (40, 23, 2.3), (43, 22, 2.4), (46, 22, 2.3), (49, 23, 1.9), (51, 25, 1.3)):   # the plume, back over the far side
+    for cx, cy, rad in ((38, 25, 2.0), (41, 23, 2.3), (44, 22, 2.4), (47, 22, 2.3), (50, 23, 1.9), (52, 25, 1.3)):   # the plume, back over the far side
         for y in range(int(cy - 3), int(cy + 4)):
             for x in range(int(cx - 3), int(cx + 4)):
                 d = math.hypot(x - cx, y - cy)

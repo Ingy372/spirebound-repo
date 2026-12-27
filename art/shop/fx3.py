@@ -529,7 +529,7 @@ def kill_stage(draw, n, kill, ms=100):
     return frames, alone, [260, 260, 260] + [ms] * n + [900]
 
 
-VOLT2 = X.pal("5a3c0a 96701a d0a626 f6d85a fff6c0 ffffff")          # six tones: the bolt is not one flat yellow
+VOLT2 = X.pal("5a3c0a 7e5a12 a67c1c cc9e24 ecc440 f8de6a fff2b0 ffffff")   # eight tones, as many as Tibia's energy strike (effect 12) has: was six, five of them used
 ROCK = X.pal("241812 43291c 6a4228 96643a c49250 f0c878")
 
 
@@ -546,7 +546,11 @@ def _rough_line(lay, pts, core, f, seed):
                 h = hsh(int(x) + d, int(y), seed + f)
                 if abs(d) == w and h < 0.45:
                     continue                                       # the sheath breaks
-                c = VOLT2[5] if d in (0, 1) and core else VOLT2[4] if abs(d) <= 1 and h > 0.3 else VOLT2[3] if h > 0.45 else VOLT2[2] if h > 0.15 else VOLT2[1]
+                if abs(d) == w:                                    # the sheath's outer edge is its darkest part
+                    c = VOLT2[3] if h > 0.8 else VOLT2[2] if h > 0.62 else VOLT2[1] if h > 0.52 else VOLT2[0]
+                else:
+                    c = (VOLT2[7] if d in (0, 1) and core else VOLT2[6] if abs(d) <= 1 and h > 0.3 else VOLT2[5] if h > 0.6
+                         else VOLT2[4] if h > 0.4 else VOLT2[3] if h > 0.2 else VOLT2[2])
                 lay.px(x + d, y, c)
 
 
@@ -573,16 +577,16 @@ def fin_bolt2(f):
                 d = math.hypot(dx, dy * 1.35)
                 if d <= reach:
                     u = d / max(reach, 1)
-                    lay.px(34 + dx, 39 + dy, VOLT2[5] if u < 0.3 else VOLT2[4] if u < 0.55 else VOLT2[3] if u < 0.8 or hsh(dx, dy, 3) > 0.5 else VOLT2[2])
+                    lay.px(34 + dx, 39 + dy, VOLT2[7] if u < 0.3 else VOLT2[6] if u < 0.5 else VOLT2[5] if u < 0.65 else VOLT2[4] if u < 0.8 else VOLT2[3] if hsh(dx, dy, 3) > 0.5 else VOLT2[2])
     if f >= 4:                                                     # it lets go: sparks of uneven size fly out
         d = (0, 0, 0, 0, 3, 7, 11, 14)[f]
         for i, (g, base) in enumerate(((3.5, (30, 36)), (5.9, (38, 36)), (2.7, (30, 41)), (0.5, (38, 41)), (4.4, (32, 33)), (5.1, (36, 33)))):
             if f == 7 and i % 2:
                 continue
             x, y = base[0] + math.cos(g) * d, base[1] + math.sin(g) * d * 0.7
-            lay.px(x, y, VOLT2[5]); lay.px(x + 1, y, VOLT2[3 + i % 2])
+            lay.px(x, y, VOLT2[7]); lay.px(x + 1, y, VOLT2[5 + i % 2])
             if f < 6 or i % 3 == 0:
-                lay.px(x, y + 1, VOLT2[2 + i % 2]); lay.px(x - 1, y - (i % 2), VOLT2[1 + i % 3])
+                lay.px(x, y + 1, VOLT2[3 + i % 2]); lay.px(x - 1, y - (i % 2), VOLT2[1 + i % 3])
     return lay.a
 
 
@@ -651,9 +655,15 @@ def fin_star(n=12):
     """A falling star, less cartoony (Jay, 2026-12-26: "i like it but thats a very cartoony look"): not a round fireball
     with a neat tail and an eight-pointed burst, but a burning lump of rock, uneven and cracked, dragging a ragged
     tail of flame that breaks into loose sparks; it strikes in a ragged burst, throws pieces of rock, and a broken
-    round ring of fire runs out over the floor. No outline round any of it; the tones are the dull browns and deep
-    oranges Tibia uses for fire and stone, with white only at the hottest edge."""
-    E = X.EMB
+    round ring of fire runs out over the floor. The tones are the dull browns and deep oranges Tibia uses for fire and
+    stone, with white only at the hottest edge.
+
+    Night of 2026-12-26 (the lead, after it was measured beside Tibia's explosion, effect 7: 14 tones, 51 x 49, a line
+    of its own darkest tone on 96% of its edge; ours 10 tones, 63 x 55, 18%): the one-pixel line of the fire's own
+    darkest tone is back round everything, the fire runs through eight tones instead of five, and the ring and the
+    thrown pieces stay inside 51 x 49."""
+    E8 = X.pal("4a0e04 7a1c08 a83210 d05016 f07a20 ffa63a ffd060 fff4c0")
+    E = [E8[1], E8[3], E8[4], E8[6], E8[7]]
     rnd = random.Random(4)
     emb = [(rnd.uniform(0, 6.283), rnd.uniform(1.6, 3.0), rnd.uniform(3, 6), rnd.random() < 0.45) for _ in range(11)]
     lump = [(a_, 3.2 + 2.6 * rnd.random()) for a_ in [k * 6.283 / 9 for k in range(9)]]      # an uneven outline, nine corners
@@ -694,39 +704,48 @@ def fin_star(n=12):
                     if abs(d) > w + (1.5 if h > 0.8 else 0) or (k > 14 and h < 0.55) or (k > 6 and h < 0.2):
                         continue
                     heat = (1 - k / 30) * (1 - abs(d) / (w + 1.5))
-                    c = E[4] if heat > 0.7 else E[3] if heat > 0.45 else E[2] if heat > 0.25 else E[1] if heat > 0.1 else E[0]
+                    c = E8[max(1, min(7, int(heat * 9.5)))]
                     lay.px(bx_ + d * 0.8 - 2, by_ - d * 0.6, c)
             rock(lay, hx, hy)
         t = f - 3
-        if t == 0:                                                 # it strikes: a ragged burst
-            for dy in range(-13, 14):
-                for dx in range(-15, 16):
+        if 0 <= t < 5:                                             # it strikes: a ragged ball of fire that swells for three
+            R = (8, 13, 17, 19, 20)[t]                             # frames, lets go of its centre, and breaks into pieces
+            hole = (0, 0, 4, 10, 15)[t]
+            gone = (0.0, 0.04, 0.2, 0.45, 0.72)[t]
+            for dy in range(-22, 23):
+                for dx in range(-22, 23):
                     a = math.atan2(dy, dx)
-                    reach = 5 + 9 * hsh(int(a * 6), 1, 17) ** 1.5
-                    d = math.hypot(dx, dy * 1.2)
-                    if d <= reach and not (d > reach * 0.6 and hsh(dx, dy, 2) < 0.3):
-                        v = d / reach
-                        lay.px(tx + dx, ty + dy, LIGHT[4] if v < 0.25 else E[4] if v < 0.45 else E[3] if v < 0.65 else E[2] if v < 0.85 else E[1])
-        if 0 <= t < 6:                                             # the ring of fire, round on the floor, broken and uneven
-            r = (6, 11, 15, 18, 20, 21)[t]
+                    reach = R * (0.62 + 0.42 * hsh(int(a * 5), 1, 17) + 0.1 * hsh(int(a * 11), t, 3))
+                    d = math.hypot(dx, dy * 1.08)
+                    if d > reach or d < hole * (0.7 + 0.5 * hsh(int(a * 4), 2, 5)):
+                        continue
+                    if hsh(dx // 2, dy // 2, 40 + t) < gone or (d > reach * 0.7 and hsh(dx, dy, 2) < 0.25):
+                        continue
+                    v = (d - hole * 0.6) / max(1.0, reach - hole * 0.6)
+                    if t == 0 and v < 0.3:
+                        c = LIGHT[4]
+                    else:
+                        c = E8[max(1, min(7, 7 - int(v * 5.5 + hsh(dx, dy, 8) * 0.9) - (t - 1 if t > 1 else 0)))]
+                    lay.px(tx + dx, ty + 1 + dy, c)
+        if 3 <= t < 7:                                             # a ring of fire runs out over the floor, round, broken, uneven
+            r = (0, 0, 16, 19, 20, 21, 21)[t]
             for i in range(int(r * 9)):
                 a = i * 6.283 / (r * 9)
                 h = hsh(int(a * 7), t, 13)
-                if h < 0.06 + t * 0.10:
+                if h < (t - 2) * 0.17:
                     continue
-                c = (E[4], E[3], E[3], E[2], E[1], E[0])[t]
+                c = (0, 0, E8[6], E8[5], E8[4], E8[3], E8[2])[t]
                 rr = r + (h - 0.5) * 1.6
-                lay.px(tx + rr * math.cos(a), ty + 3 + rr * math.sin(a), c)
-                if t < 4 and h > 0.3:
-                    lay.px(tx + (rr - 1) * math.cos(a), ty + 3 + (rr - 1) * math.sin(a), E[2] if t else E[4])
-                if t < 2:
-                    lay.px(tx + (rr + 1) * math.cos(a), ty + 3 + (rr + 1) * math.sin(a), E[1])
+                lay.px(tx + rr * math.cos(a), ty + 2 + rr * math.sin(a), c)
+                if t < 6 and h > 0.3:
+                    lay.px(tx + (rr - 1) * math.cos(a), ty + 2 + (rr - 1) * math.sin(a), E8[6] if t == 3 else E8[4])
         if 1 <= t < 9:                                             # pieces of rock and embers thrown up, falling back, dying
             for i, (a, sp, up, stone) in enumerate(emb):
-                if t > 5 and i % 2:
+                if (t > 6 and i % 2) or (t > 7 and stone):
                     continue
-                x = tx + math.cos(a) * sp * t * 1.6
-                y = ty + 3 + math.sin(a) * sp * t * 1.6 - up * math.sin(min(1.0, t / 6.0) * math.pi)
+                far = min(21.0, sp * t * 1.6)                       # thrown no further than the ring runs
+                x = tx + math.cos(a) * far
+                y = ty + 3 + math.sin(a) * far * 0.9 - up * math.sin(min(1.0, t / 6.0) * math.pi)
                 if stone:
                     lay.px(x, y, ROCK[2]); lay.px(x + 1, y, ROCK[1]); lay.px(x, y + 1, ROCK[1])
                     if t < 4:
@@ -735,6 +754,7 @@ def fin_star(n=12):
                     lay.px(x, y, E[4] if t < 3 else E[3] if t < 6 else E[1])
                     if t < 5:
                         lay.px(x + 1, y, E[2]); lay.px(x, y + 1, E[1])
+        lay.rim(E8[0])                                              # one pixel of the fire's own darkest tone
         return lay.a
     return kill_stage(draw, n, 3, 100)
 

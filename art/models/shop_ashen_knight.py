@@ -39,7 +39,13 @@ PIXEL_RULES = H.pixel_rules(
 )
 
 SPEC = H.spec(torso_r=(0.112, 0.164, 0.190), arm_r=0.052, leg_r=0.056, shoulder_y=0.172, boot_r=0.062,
-              strands=(-1.2, -0.2, 0.9))
+              strands=(-1.2, -0.2, 0.9),
+              # The walk, night of 2026-12-26 (the lead: "stride about Tibia 131's, planted feet stay put"). Measured
+              # beside Tibia's knight, never drawn over: its boots travel about 6 px and a standing boot drifts about
+              # 1 px a frame, the step showing in how high the foot lifts. Ours travelled 9 px and slid 2.3 px a frame;
+              # a first try at a tile-long step (16 px, 4 px a frame) was the wrong way. So: a short step, a high lift.
+              # The standing frames do not use these.
+              stride=0.085, lift=0.12)
 
 
 def build(model_cls, facing):
