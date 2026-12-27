@@ -19,6 +19,8 @@ TWIG = ((40, 24, 12), (170, 120, 72), (98, 62, 34))
 
 SLATE = ((22, 28, 44), (132, 150, 184), (58, 72, 104))
 
+LIVERY = ((8, 34, 22), (110, 196, 136), (28, 104, 62))
+
 SHOP = {
     "shop_snowman_suit": {
         **base(hair=WHITE, arms=TWIG, legs=COALB, boots=COALB, torso=WHITE, cuff=TWIG, belt=WHITE, buckle=WHITE),
@@ -31,6 +33,12 @@ SHOP = {
         "coat": ramp(*TEAL), "gilt": ramp(*GOLD), "linen": ramp(*LINEN), "ribbon": ramp(*BLACK_LEATHER),
         "blade": ramp((70, 80, 100), (252, 254, 255), (186, 198, 214)),
         "hat": ramp((6, 16, 22), (84, 130, 136), (20, 54, 62)), "plume": ramp((110, 10, 30), (255, 150, 150), (224, 36, 64)), "cape": ramp((60, 6, 20), (214, 70, 90), (136, 20, 42)),
+    },
+    "shop_doorkeeper": {      # house staff (SH5): deep green livery, brass, cream sash and gloves, a red guest book
+        **base(hair=((70, 72, 80), (236, 238, 244), (160, 164, 176)), arms=LIVERY, legs=((10, 22, 16), (84, 130, 100), (26, 62, 42)), boots=BLACK_LEATHER,
+               torso=LIVERY, cuff=LINEN, belt=LINEN, buckle=GOLD),
+        "coat": ramp(*LIVERY), "gilt": ramp(*GOLD), "linen": ramp(*LINEN), "hat": ramp((6, 26, 16), (96, 160, 116), (20, 76, 46)),
+        "wood": ramp(*TWIG), "book": ramp((70, 8, 14), (232, 96, 88), (150, 26, 34)), "flame": [[255, 240, 170]] * 8,
     },
     "shop_ashen_knight": {
         **base(hair=((90, 84, 76), (250, 246, 236), (188, 180, 166)), arms=SOOT, legs=SOOT, boots=((8, 8, 12), (104, 108, 122), (36, 38, 48)),

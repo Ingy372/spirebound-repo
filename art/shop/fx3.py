@@ -800,47 +800,55 @@ def aura_halo(n=16):
     return frames, alone, 110
 
 
-def aura_starring(n=24):
-    """The fourth aura, second try (the lead, 2026-12-26 night, after the halo: gold has been called lame twice): a small
-    ring of stars on the ground round the feet. Six pale blue stars joined by thin lines like a constellation, turning
-    slowly, one star brightening at a time. It lies ON the ground, so it is drawn round (the floor is seen from straight
-    above) and centred on the wearer's own tile; nothing is drawn over the body or the name, and it stays inside the tile."""
+def aura_starring(n=18):
+    """The fourth aura: a ring of stars on the ground round the feet. Second round (the lead, 2026-12-26 night: with
+    one-pixel joining lines the first "reads as a wire drawing, not as something a player would pay for"): the lines
+    are gone. Six pale blue stars of three sizes, each drawing a short soft tail behind it, go round the wearer's tile
+    the way the approved sunwheel does, once round in about four seconds, one flaring at a time. It lies ON the ground,
+    so the ring is round (the floor is seen from straight above) and centred on the wearer's own tile; nothing is drawn
+    over the body or the name. The loop is half a turn: the sizes repeat every third star, so it never jumps."""
     st = X.Stage(112, 112, 18, 24)
     cx, cy = 18 + 56, 24 + 56
-    SKY = X.pal("26346c 4a62ae 86a2e6 c2d6ff ffffff")
-    rnd = random.Random(11)
-    stars = [(k * math.pi / 3 + rnd.uniform(-0.16, 0.16), rnd.uniform(12.5, 14.5)) for k in range(6)]
+    SKY = X.pal("1e2a5e 3c54a4 6c8ce0 a4c0ff d8e6ff ffffff")
+    R = 15.0
+    sizes = (3, 1, 2, 3, 1, 2)
     frames, alone = [], []
     for f in range(n):
-        rot = (math.pi / 3) * f / n                                # one star's place in a loop: it never jumps
-        pts = [(cx + r * math.cos(a + rot), cy + r * math.sin(a + rot)) for a, r in stars]
-        if f:                                                      # the last star slides toward the first one's place:
-            w = f / n                                              # each star takes on the next one's radius and offset
-            pts = []
-            for k, (a, r) in enumerate(stars):
-                a2, r2 = stars[(k + 1) % 6]
-                da = (a2 - a - math.pi / 3 + math.pi) % (2 * math.pi) - math.pi
-                pts.append((cx + (r + (r2 - r) * w) * math.cos(a + (math.pi / 3 + da) * w), cy + (r + (r2 - r) * w) * math.sin(a + (math.pi / 3 + da) * w)))
-        lines, tw = st.layer(), st.layer()
-        b, ph = (f // 4) % 6, f % 4
-        for k in range(6):
-            lines.line([pts[k], pts[(k + 1) % 6]], SKY[2] if k in (b, (b - 1) % 6) else SKY[1], 1)
-        for k, (x, y) in enumerate(pts):
-            size = (2, 3, 3, 2)[ph] if k == b else 1
-            near = k in ((b - 1) % 6, (b + 1) % 6)                   # its neighbours pick up a little of its light
-            x, y = int(round(x)), int(round(y))
-            tw.px(x, y, SKY[4])
+        rot = math.pi * f / n
+        lay = st.layer()
+        flare = (f // 6) % 3                                       # stars 0, 1, 2 in turn (3, 4, 5 are the same picture half a turn on)
+        up = (1, 2, 3, 3, 2, 1)[f % 6]
+        order = sorted(range(6), key=lambda k: sizes[k])           # small ones first, so a big star lies over a neighbour's tail
+        for k in order:
+            a = k * math.pi / 3 + rot
+            size = sizes[k]
+            lit = k == flare
+            tail = 0.34 + 0.13 * size + (0.12 if lit else 0)       # radians of ring behind the star
+            steps = int(tail * R * 1.6)
+            for i in range(steps, 0, -1):
+                u = i / steps                                       # 1 at the tail's end, 0 at the star
+                ta = a - tail * u
+                c = SKY[4] if u < 0.3 else SKY[3] if u < 0.62 else SKY[2]
+                if u > 0.8 and i % 2:
+                    continue                                       # the end breaks up
+                x, y = cx + R * math.cos(ta), cy + R * math.sin(ta)
+                lay.px(x, y, c)
+                if u < 0.55 and size > 1:                          # thicker by the star
+                    lay.px(cx + (R - 1) * math.cos(ta), cy + (R - 1) * math.sin(ta), SKY[3] if u < 0.3 else SKY[2])
+            x, y = int(round(cx + R * math.cos(a))), int(round(cy + R * math.sin(a)))
+            arm = size + (up - 1 if lit else 0)
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                tw.px(x + dx, y + dy, SKY[4] if size == 3 else SKY[3] if size > 1 or near else SKY[2])
-                if size == 3:
-                    tw.px(x + 2 * dx, y + 2 * dy, SKY[3]); tw.px(x + 3 * dx, y + 3 * dy, SKY[2])
-            if size >= 2:                                          # a resting star is a small cross, not a bead
+                for q in range(1, arm + 1):
+                    lay.px(x + dx * q, y + dy * q, SKY[5] if q == 1 and (lit or size == 3) else SKY[4] if q <= max(1, arm - 1) else SKY[3])
+            if arm >= 2:
                 for dx, dy in ((1, 1), (-1, -1), (1, -1), (-1, 1)):
-                    tw.px(x + dx, y + dy, SKY[2])
-        tw.rim(SKY[0])                                             # one pixel of their own darkest blue round the stars only
-        back = F.over(lines.a, tw.a)
-        frames.append(F.over(back, st.man()))
-        alone.append(back)
+                    lay.px(x + dx, y + dy, SKY[4] if lit else SKY[3])
+                    if arm >= 4:
+                        lay.px(x + 2 * dx, y + 2 * dy, SKY[2])
+            lay.px(x, y, SKY[5])
+        lay.rim(SKY[0])                                            # one pixel of their own darkest blue, as the snow and the sunwheel have
+        frames.append(F.over(lay.a, st.man()))
+        alone.append(lay.a)
     return frames, alone, 110
 
 
