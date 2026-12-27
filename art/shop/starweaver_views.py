@@ -110,12 +110,24 @@ def hand_star(a, x, y):
         a[y + dy, x + dx] = RAY
 
 
+FACE = {"l": (233, 187, 155, 255), "m": (216, 162, 130, 255), "S": (175, 113, 84, 255), "M": (140, 70, 66, 255), "E": EYE, "K": K}
+
+
+def face(a, ox, oy, rows):
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch != ".":
+                a[oy + j, ox + i] = FACE[ch]
+
+
 def south(a):
     moon_off(a, (22, 24, 31, 34))
     a = reline(a)
     crescent(a, FRONT, 25, 26)
-    a[39, 32] = a[39, 34] = EYE                                    # her eyes, a pixel of skin between them
-    a[39, 33], a[39, 35] = (199, 137, 105, 255), (175, 113, 84, 255)
+    # Her face (the lead, 2026-12-26 night: "two eyes and a mouth line where Tibia's citizen woman has them; now it
+    # reads as a dark patch"). Measured beside look 136, never drawn over: a face five to six pixels wide under the
+    # fringe, light skin, the eyes low and wide apart, a short mouth line, a shaded far cheek.
+    face(a, 31, 38, ["..mllm.", "lEllEm.", "mllllS.", ".mMMmS.", "..SS..."])
     whites_to(a, (22, 44, 31, 53), (0, 0, 0, 0))                   # the star in her hand: a blob in the render
     a = reline(a)
     hand_star(a, 26, 48)
@@ -128,7 +140,7 @@ def south(a):
 def north(a):
     moon_off(a, (22, 22, 31, 37))
     a = reline(a)
-    crescent(a, FRONT, 24, 25)
+    crescent(a, FRONT, 26, 26)
     whites_to(a, (42, 26, 49, 35), (0, 0, 0, 0))                   # the star she holds up
     a = reline(a)
     hand_star(a, 46, 31)
@@ -143,9 +155,9 @@ def west(a):
     whites_to(a, (21, 30, 27, 33), (0, 0, 0, 0))
     a = reline(a)
     crescent(a, SIDE, 23, 25, flip=True)
-    for (x, y), c in {(28, 38): SKIN, (29, 38): SKIN, (30, 38): SKIN_SH, (28, 39): EYE, (29, 39): SKIN, (30, 39): SKIN_SH,
-                      (28, 40): SKIN, (29, 40): SKIN, (30, 40): SKIN_SH}.items():
-        a[y, x] = c                                                # a face under the fringe: one eye, as west is seen from the side
+    # Her face in profile (the lead: "brow, eye and chin"): the fringe's dark edge is the brow, one eye under it, a
+    # nose pixel forward, the chin below; lightest at the front, shaded toward the hair.
+    face(a, 26, 38, [".llmS", "KlEmS", ".mlmS", "..SS."])
     constellation(a, [(46, 49), (50, 52), (47, 56), (52, 59)], "W star-cloth")
     constellation(a, [(39, 50), (42, 54), (40, 58)], "W skirt")
     return reline(a)
