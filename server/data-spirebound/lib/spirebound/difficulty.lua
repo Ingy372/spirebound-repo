@@ -209,9 +209,11 @@ Difficulty.GUARD = {
 -- Extra mana every two seconds for an Arcanist or a Mystic (the vocation gives about 1.3 in that time)
 -- (second test of 26 December, 4 for both: the Arcanist still drank 0.46 mana potions a kill, 26 gold against 11 of loot,
 -- and kept -3,064 gold an hour; the Mystic drank 0.18 and earned its way, but learned 57% slower than the Vanguard)
+-- (third test, 8 and 6: the Arcanist kept about 100 gold an hour to level 20 and 550 past it, the Mystic lost about
+-- 1,200 on the same 29 mana a kill: 8 for both)
 Difficulty.YOUNG_MANA = {
 	[1] = { { 20, 8 }, { 30, 0 } },
-	[2] = { { 20, 6 }, { 30, 0 } },
+	[2] = { { 20, 8 }, { 30, 0 } },
 }
 
 -- Pure: the value at a level on such a line; flat before its first point and after its last.
