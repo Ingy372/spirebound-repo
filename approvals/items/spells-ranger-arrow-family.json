@@ -1,0 +1,21 @@
+{
+  "id": "spells-ranger-arrow-family",
+  "title": "The Ranger's arrows: one family of our own",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "You said the Ranger should fire either all arrows or all bolts, that Rapid Volley's arrow was too basic with no tail feathers, and you suspected Mercy Shot's arrow was Tibia's (it was). So every Ranger spell now fires an arrow of ours, each with a head, a shaft and tail feathers and its own accent: Recoil Shot heavy with a wedge of iron (no more bolt), Rapid Volley light and quick, Mercy Shot pale with a gold head, Snare bound in vine with a barbed head, Tracker's Mark red with a ribbon, Ricochet steel (gold-banded at rank 3), and Piercing Shot's plain arrow growing a steel head at rank 2 and a gold one at rank 3. The first picture is the whole family at game size and enlarged; the films are by Claude Fable 5.2 in the real game, today's on the left and the new on the right. Not in the game until you say yes.",
+  "recommend": "Checked: every arrow drawn in all eight directions and looked at at game size; the drawing checker passes; each filmed and its frames read. Weakest points: at game size the ribbon on Tracker's Mark's arrow reads as a red smudge more than a ribbon; Snare's vine is only a few green pixels; the rank 2 and 3 arrows of Piercing Shot and Ricochet's rank 3 are shown on the sheet only, not filmed (the test character has no ranks). In the films the hit picture still appears while the arrow is in the air: that is how the game times every shot today. Ambush Shot is folded into Piercing Shot, so it has no arrow.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/0 The Ranger's arrow family.png",
+    ".local/review/s2_samples/1 Recoil Shot, the heavy arrow (Ranger 11) - today and new.webp",
+    ".local/review/s2_samples/1 Rapid Volley, the quick arrows (Ranger 58) - today and new.webp",
+    ".local/review/s2_samples/3 Rapid Volley, the quick arrows (Ranger 58) - stills.png",
+    ".local/review/s2_samples/1 Mercy Shot, the pale arrow (Ranger 36) - today and new.webp",
+    ".local/review/s2_samples/1 Snare, the vine arrow (Ranger 14) - today and new.webp",
+    ".local/review/s2_samples/1 Tracker's Mark, the ribbon arrow (Ranger 22) - today and new.webp",
+    ".local/review/s2_samples/1 Ricochet, the steel arrow (Ranger 24) - today and new.webp"
+  ]
+}

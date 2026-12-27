@@ -1,0 +1,16 @@
+{
+  "id": "shop-finisher-bolt-timed",
+  "title": "Finisher: the lightning bolt, timed to the kill",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "Filmed in the real game by Claude Fable 5.2; the picture itself is not redrawn. You said the body was already on the ground as the animation began. Now the monster stays on its feet until the bolt strikes (two tenths of a second) and falls with it. The body stays on the floor.",
+  "recommend": "Checked in the stills: the rat stands as the bolt comes down, no body lies on the floor before the strike, and the fall comes with the full bolt. Weakest point: the bolt is quick, so the held moment is short; the look is unchanged.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Finisher, a lightning bolt, timed - today and new.webp",
+    ".local/review/s2_samples/2 Finisher, a lightning bolt, timed - new, slow.webp",
+    ".local/review/s2_samples/3 Finisher, a lightning bolt, timed - stills.png"
+  ]
+}

@@ -16,12 +16,11 @@ do
 		return { N[stem .. "nw"], N[stem .. "n"], N[stem .. "ne"], N[stem .. "w"], 0, N[stem .. "e"], N[stem .. "sw"], N[stem .. "s"], N[stem .. "se"] }
 	end
 	local LOOKS = {
-		-- Waiting for Jay (2026-12-27). The Ranger's arrows are one family of our own (missiles 112 and 116 to 124).
+		-- Waiting for Jay (2026-12-27). The Ranger's arrows are one family of our own (missiles 112, 116 to 118 and 120 to 124; Ambush Shot is folded into Piercing Shot and fires nothing).
 		["Recoil Shot"] = { shoot = 112, effect = N.recoil_blast }, -- the heavy arrow; a hard white knock and driven air
 		["Rapid Volley"] = { shoot = 116, effect = N.volley_pins, hitOnce = true }, -- five light quick arrows; five stings of steel light
 		["Mercy Shot"] = { shoot = 117, effect = N.mercy_seal }, -- the pale arrow; the gold flash Jay accepted
 		["Snare"] = { shoot = 118 }, -- the vine-bound barbed arrow (its noose is installed)
-		["Ambush Shot"] = { shoot = 119 }, -- the black arrow
 		["Tracker's Mark"] = { shoot = 120 }, -- the red-feathered arrow with a ribbon (its ribbon mark is installed)
 		["Ricochet"] = { shoot = 121, rankShoots = { false, 122 } }, -- the steel arrow; gold-banded at rank 3
 		["Piercing Shot"] = { rankShoots = { 123, 124 } }, -- the plain arrow grows a steel bodkin head at rank 2, a gold one at rank 3
@@ -30,8 +29,8 @@ do
 		["Hawk's Retreat"] = { cast = NONE, shoves = eight("hawk_shove_"), effect = SpireFx.HAWK_FEATHERS or 509 },
 		-- Rally Cry (a help, small): the red pennant, a fifth larger, nothing at the heels
 		["Rally Cry"] = { cast = NONE, effect = N.rally_pennant },
-		-- Forked Arc: waits for the new spell rule (fork_strike on the target, fork_tine_<way> on the tiles round it)
-		["Forked Arc"] = { shoot = 115 },
+		-- Forked Arc: our lightning dart; where it lands one hard strike, and a fork thrown outward on each tile round it
+		["Forked Arc"] = { shoot = 115, effect = N.fork_strike, fork = { share = 0.6, looks = { N.fork_tine_nw, N.fork_tine_n, N.fork_tine_ne, N.fork_tine_w, N.fork_tine_e, N.fork_tine_sw, N.fork_tine_s, N.fork_tine_se } } },
 	}
 	for _, row in ipairs(SpireSpells.list) do
 		local look = LOOKS[row.name] or {}

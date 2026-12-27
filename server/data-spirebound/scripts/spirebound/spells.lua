@@ -495,7 +495,13 @@ KINDS.leap_away = function(row, player)
 		return false
 	end
 	if row.shoves then -- a look for each way the player can go, shown on the tile they leave (Hawk's Retreat's wing-beat)
-		fx(pos, row.shoves[(dy + 1) * 3 + dx + 2])
+		local look = row.shoves[(dy + 1) * 3 + dx + 2]
+		fx(pos, look)
+		local step, nth = Position(pos.x + dx, pos.y + dy, pos.z), 1
+		while step ~= dest and nth < row.tiles do -- and again on each tile passed, a moment later: the wing-beat follows them
+			fxAfter(step, look, nth * 90)
+			step, nth = Position(step.x + dx, step.y + dy, step.z), nth + 1
+		end
 	end
 	player:teleportTo(dest, true)
 	fx(dest, row.effect)

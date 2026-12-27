@@ -1,0 +1,16 @@
+{
+  "id": "spells-arcanist-forked-arc-3",
+  "title": "Arcanist: Forked Arc strikes the area round the dart",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "By Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. You said the dart looked weird with the old spell and that forked lightning should strike an area around the dart, to give the dart a purpose. The spell now does that: the dart flies to the target, and only when it lands does one hard strike burst on the target with a fork of lightning thrown outward onto each of the eight tiles round it (monsters there take six tenths of the damage). All eight forks grow out of the one strike.",
+  "recommend": "Checked: the strike and its eight forks laid together as the game places them and read frame by frame; the drawing checker passes; filmed with four monsters round the target. Weakest points: the web of lightning is three tiles wide and covers the monsters under it for about a third of a second; when the target stands next to the Arcanist, as in this film, the forks pass over the Arcanist too. The pale blue flashes on the other rats are the game's own hit marks.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Forked Arc, forks round the dart (Arcanist 12) - today and new.webp",
+    ".local/review/s2_samples/2 Forked Arc, forks round the dart (Arcanist 12) - new, slow.webp",
+    ".local/review/s2_samples/3 Forked Arc, forks round the dart (Arcanist 12) - stills.png"
+  ]
+}

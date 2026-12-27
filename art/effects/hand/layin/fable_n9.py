@@ -25,9 +25,9 @@ EIGHT = [k for k in DIRS if k != "c"]
 # a/b are the arrow's own accent
 FAMILY = {
     "recoil_arrow": dict(
-        about="what Recoil Shot fires: a heavy arrow, thick dark shaft, a broad blunt iron head, big rust-red feathers",
+        about="what Recoil Shot fires: a heavy arrow: a dark shaft of the family's width, a long broad wedge of iron for a head, big rust-red feathers",
         pal={"o": "141008", "t": "a06a34", "d": "5e3a1c", "w": "e4e8ee", "s": "7c8692", "e": "e0603c", "n": "8e2a1c", "a": "3c424c"},
-        shaft=1.9, head="blunt", fl=8.5, fw=4.2, band="a"),
+        shaft=1.5, head="wedge", fl=8.5, fw=4.2, band="a"),
     "volley_arrow": dict(
         about="what Rapid Volley fires, five in a row: a light quick arrow, thin pale shaft, a needle head, short grey-blue feathers tipped white",
         pal={"o": "141008", "t": "ecd8a4", "d": "a8884c", "w": "ffffff", "s": "a8b4c4", "e": "e8f0fa", "n": "6c8cb8"},
@@ -40,10 +40,6 @@ FAMILY = {
         about="what Snare fires: a barbed arrow with a green vine wound round the shaft and leaf-green feathers",
         pal={"o": "141008", "t": "c89858", "d": "7a5428", "w": "e8ecf2", "s": "8a94a0", "e": "9ee058", "n": "3a8a28", "a": "5cb83c"},
         shaft=1.5, head="barbed", fl=8.0, fw=3.6, wound="a"),
-    "ambush_arrow": dict(
-        about="what Ambush Shot fires: a black arrow, dark shaft, a black-steel broadhead with one glint, moss-dark feathers",
-        pal={"o": "08080a", "t": "5a5048", "d": "2c2622", "w": "c8d0dc", "s": "3a4250", "e": "5c7a44", "n": "263a22"},
-        shaft=1.5, head="broad", fl=8.0, fw=3.6, glint=True),
     "mark_arrow": dict(
         about="what Tracker's Mark fires: a plain arrow with red feathers and a red ribbon tied behind the head",
         pal={"o": "141008", "t": "d8b070", "d": "a87a40", "w": "f4f6fa", "s": "aab0bc", "e": "f0584a", "n": "a81c20", "a": "e02c30"},
@@ -94,7 +90,7 @@ def arrow(name):
                 c.flat(c.stroke([P(back - 1.4, fw * side), P(back + fl * .45, fw * .9 * side)], 1.0, 1.0) & v, A["edge"])
             if A.get("tips"):                                 # white tips at the back
                 c.flat(c.oval(*P(back, fw * .8 * side), 1.3, 1.3) & v, "w")
-        hb = {"blunt": 4.5, "needle": 5.0, "leaf": 4.0, "barbed": 4.5, "broad": 4.0, "point": 5.5, "long": 2.5}[A["head"]]
+        hb = {"wedge": 3.5, "blunt": 4.5, "needle": 5.0, "leaf": 4.0, "barbed": 4.5, "broad": 4.0, "point": 5.5, "long": 2.5}[A["head"]]
         shaft = c.stroke([P(back + 1), P(hb + 1)], sw, sw)
         c.lit(shaft, ["t", "d"], "o", light=(-.5, -1))
         if A.get("wound"):                                    # a vine wound round the shaft
@@ -105,7 +101,9 @@ def arrow(name):
             for u in ([hb - 1.2, hb - 4.2] if A.get("band2") else [hb - 1.0]):
                 c.flat(c.stroke([P(u, -sw), P(u, sw)], 1.4, 1.4) & c.grow(shaft), A["band"])
         h = A["head"]
-        if h == "blunt":                                      # broad and short, its point cut off square
+        if h == "wedge":                                      # heavy but pointed: a long broad wedge, an arrow at first glance
+            head = c.poly([P(hb, 3.9), P(14, 0), P(hb, -3.9), P(hb + 1.5, 0)])
+        elif h == "blunt":                                      # broad and short, its point cut off square
             head = c.poly([P(hb, 4.4), P(11, 2.0), P(12.5, 0), P(11, -2.0), P(hb, -4.4), P(hb + 1.2, 0)])
         elif h == "needle":
             head = c.poly([P(hb, 2.0), P(13.5, 0), P(hb, -2.0)])
@@ -162,8 +160,8 @@ def hawk_shove(d):
     for i in range(8):
         c = C()
         along = [-11, -6, 0, 5, 8, 10, 11, 12][i]            # the wing's root travels across the tile
-        opened = [.35, .8, 1, 1, 1, 1, 1, 1][i]
-        L = [4, 5.5, 6, 6, 5.5, 5, 4, 2.6][i]
+        opened = [.6, .85, 1, 1, 1, 1, 1, 1][i]
+        L = [5, 6, 6.5, 6.5, 6, 5, 4, 2.6][i]
         loose = max(0, i - 3)                                 # from here the feathers are their own
         rx, ry = x + ux * along, y + uy * along
         for q, s in enumerate(spread):
@@ -234,23 +232,49 @@ def paint_bolt(c, m, core=True):
         c.flat(m & ~c.grow(~m), "w")
 
 
+FORK_X, FORK_Y = 42, 43                                       # the strike's middle on the target's own picture
+FORK_AIM = (46, 46)                                           # where a fork splits on its own tile
+DXY = {"e": (1, 0), "ne": (1, -1), "n": (0, -1), "nw": (-1, -1), "w": (-1, 0), "sw": (-1, 1), "s": (0, 1), "se": (1, 1)}
+
+
+def fork_ray(d):
+    """A fork's line on its own tile's picture: where the strike's middle lies from there (often off the picture),
+    the way the fork runs, and how far along that line the picture begins."""
+    dx, dy = DXY[d]
+    ox, oy = FORK_X - 32 * dx, FORK_Y - 32 * dy
+    vx, vy = FORK_AIM[0] - ox, FORK_AIM[1] - oy
+    L = math.hypot(vx, vy)
+    ux, uy = vx / L, vy / L
+    t = 9.0                                                   # clear of the strike's white knot
+    while not (1 <= ox + ux * t <= 62 and 1 <= oy + uy * t <= 62):
+        t += .5
+    return ox, oy, ux, uy, t, L
+
+
+def tip(c, x, y, ux, uy, rng):
+    """A tine's end: it thins to a thread and breaks into two specks of light (no star)."""
+    c.flat(c.stroke([(x, y), (x + ux * 3.5, y + uy * 3.5)], 1.0, .5), "l")
+    for k in (5.5, 8):
+        c.bit(x + ux * k + rng.uniform(-1, 1), y + uy * k + rng.uniform(-1, 1), "l" if k < 7 else "v", None, 1)
+
+
 def fork_strike():
     """Forked Arc where the dart lands: the dart bursts into one hard strike, a white knot of lightning on the target
-    with eight short stubs stabbing out toward the tiles round it. It flickers twice, the stubs changing, and leaves
-    sparks. Nothing comes down from the sky: the lightning starts at the dart."""
-    F, x, y = [], 42, 43
+    with eight arms, each running out to where the fork of the tile beside it begins, so all eight forks grow out of
+    this one strike. It flickers twice and leaves sparks. Nothing comes down from the sky."""
+    F, x, y = [], FORK_X, FORK_Y
     for i in range(8):
         c, rng = C(), random.Random(40 + i // 2)
         on = [1, 1, 1, 0, 1, 0, 0, 0][i]
-        big = [.6, 1, 1, 0, .8, 0, 0, 0][i]
+        big = [.6, 1, 1, 0, .85, 0, 0, 0][i]
         if on:
-            m = c.star(x, y, 7.5 * big, 2.6 * big, 8, 22 + i * 9, wob=(1, .8, 1.1, .85))
-            for q in range(8):                                # the stubs: each is where a fork leaves for its tile
-                a = TAU * q / 8 + rng.uniform(-.15, .15)
-                r0, r1 = 4 * big, (15 + rng.uniform(-2, 3)) * big
-                m = m | bolt(c, [(x + r0 * math.cos(a), y + r0 * math.sin(a)), (x + r1 * math.cos(a), y + r1 * math.sin(a))], 2.2 if i < 3 else 1.6, rng, 1.6)
+            m = c.star(x, y, 6.5 * big, 2.6 * big, 8, 22 + i * 9, wob=(1, .8, 1.1, .85))
+            for d in DXY:                                     # each arm reaches the edge its fork starts from
+                ox, oy, ux, uy, t, L = fork_ray(d)
+                reach = min(t + 2, 24) * big
+                m = m | bolt(c, [(x + ux * 3, y + uy * 3), (x + ux * reach, y + uy * reach)], 2.2 if i < 3 else 1.6, rng, 1.4)
             paint_bolt(c, m)
-            c.flat(c.oval(x, y, 3.2 * big, 3.2 * big), "w")
+            c.flat(c.oval(x, y, 3.0 * big, 3.0 * big), "w")
         else:
             c.flat(c.star(x, y, [0, 0, 0, 4.5, 0, 3.6, 2.6, 1.6][i], 1, 4, i * 30), "l")
         if i >= 3:
@@ -259,48 +283,49 @@ def fork_strike():
                 dd = 5 + (i - 3) * 2.4 + rng.uniform(0, 4)
                 c.bit(x + dd * math.cos(a), y + dd * math.sin(a), "l" if q % 2 else "v", "V", 2 if q % 3 else 1)
         F.append(c)
-    save("fork_strike", "Forked Arc on the target: a white knot of lightning with eight short stubs stabbing out, flickering twice, sparks after (Fable)", ARC, F)
+    save("fork_strike", "Forked Arc on the target: a white knot of lightning with eight arms running out to the forks round it, flickering twice, sparks after (Fable)", ARC, F)
 
 
 def fork_tine(d):
-    """Forked Arc on a tile beside the target: a fork of lightning thrown outward across the ground from the target's
-    side of the tile, splitting in two near its end, each tine biting the ground; it flickers once with its path
-    changed and leaves sparks crawling. `d` is where the tile lies from the target. """
-    deg = DIRS[d]
-    t = math.radians(deg)
-    ux, uy = math.cos(t), -math.sin(t)
+    """Forked Arc on a tile beside the target: a fork of lightning that grows out of the strike. It enters the picture
+    on the line from the strike's middle (at the edge or corner nearest the target), runs outward, splits in two and
+    each tine thins to a thread of light and breaks. It flickers once with its path changed and leaves a few sparks.
+    `d` is where the tile lies from the target."""
+    ox, oy, ux, uy, t0, L = fork_ray(d)
     nx, ny = -uy, ux
-    x, y = 46, 46
-    P = lambda along, side=0: (x + ux * along + nx * side, y + uy * along + ny * side)
+    P = lambda along, side=0: (ox + ux * along + nx * side, oy + uy * along + ny * side)
     F = []
-    for i in range(1, 8):                                     # (the strike has the moment before to itself)
+    for i in range(7):
         c = C()
-        rng = random.Random(sum(map(ord, d)) * 7 + (i // 2) * 13)
-        if i == 1:                                            # the leader: a thin thread from the target's side
-            c.lit(bolt(c, [P(-17), P(-8, 2), P(-1, -1)], 1.3, rng, 1.6), ["l", "v"], None)
+        rng = random.Random(sum(map(ord, d)) * 7 + ((i + 1) // 2) * 13)
+        if i == 0:                                            # the leader: a thin thread from the strike's side
+            c.lit(bolt(c, [P(t0), P((t0 + L) / 2, 2), P(L - 2, -1)], 1.3, rng, 1.4), ["l", "v"], None)
             F.append(c); continue
-        on = [0, 0, 1, 1, 0, 1, 0, 0][i]
+        on = [0, 1, 1, 0, 1, 0, 0][i]
+        flip = 1 if i < 3 else -1
+        split = P(L - 3, 2 * flip)
+        e1, e2 = P(L + 7, 7 * flip), P(L + 8, -5 * flip)
         if on:
-            w = 2.8 if i < 4 else 2.0
-            flip = 1 if i < 4 else -1
-            split = P(1, 2 * flip)
-            e1, e2 = P(10, 7 * flip), P(11, -5 * flip)
-            m = bolt(c, [P(-17), P(-8, -3 * flip), split], w, rng, 2.2)
-            m = m | bolt(c, [split, e1], w * .8, rng, 1.6) | bolt(c, [split, e2], w * .8, rng, 1.6)
+            w = 2.6 if i < 3 else 1.9
+            m = bolt(c, [P(t0), P((t0 + L) / 2, -3 * flip), split], w, rng, 2.0)
+            for e in (e1, e2):
+                m = m | c.stroke([split, ((split[0] + e[0]) / 2 + rng.uniform(-1.5, 1.5), (split[1] + e[1]) / 2 + rng.uniform(-1.5, 1.5)), e], w * .8, .8)
             paint_bolt(c, m)
-            for (ex, ey) in (e1, e2):                         # where each tine bites
-                c.lit(c.star(ex, ey, 5 if i < 4 else 3.8, 1.6, 5, i * 25), ["w", "l", "v"], "V")
+            for (ex, ey) in (e1, e2):
+                dx_, dy_ = ex - split[0], ey - split[1]
+                n_ = math.hypot(dx_, dy_)
+                tip(c, ex, ey, dx_ / n_, dy_ / n_, rng)
         else:
-            for (ex, ey) in (P(10, 7), P(11, -5)):
-                c.flat(c.star(ex, ey, [0, 0, 0, 0, 3.4, 0, 2.6, 1.6][i], 1, 4, i * 30), "l")
-        if i >= 4:
-            for q in range([0, 0, 0, 0, 4, 5, 5, 3][i]):
+            for (ex, ey) in (e1, e2):
+                c.bit(ex, ey, "l", None, 2 if i == 3 else 1)
+        if i >= 3:
+            for q in range([0, 0, 0, 4, 4, 4, 3][i]):
                 a = rng.uniform(0, TAU)
-                dd = 3 + (i - 4) * 2 + rng.uniform(0, 4)
-                bx, by = P(8)
-                c.bit(bx + dd * math.cos(a), by + dd * math.sin(a), "l" if q % 2 else "v", "V", 2 if q % 3 else 1)
+                dd = 2 + (i - 3) * 2 + rng.uniform(0, 4)
+                bx, by = P(L + 3)
+                c.bit(bx + dd * math.cos(a), by + dd * math.sin(a), "l" if q % 2 else "v", "V", 2 if q % 3 == 0 else 1)
         F.append(c)
-    save(f"fork_tine_{d}", f"Forked Arc on the tile to the {d} of the target: a fork of lightning thrown outward, splitting in two, each tine biting the ground (Fable)", ARC, F)
+    save(f"fork_tine_{d}", f"Forked Arc on the tile to the {d} of the target: a fork of lightning growing out of the strike, splitting in two, each tine thinning to a broken thread (Fable)", ARC, F)
 
 
 ALL = {n: (lambda n=n: arrow(n)) for n in FAMILY}

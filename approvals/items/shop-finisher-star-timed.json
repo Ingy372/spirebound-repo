@@ -1,0 +1,16 @@
+{
+  "id": "shop-finisher-star-timed",
+  "title": "Finisher: the falling star, timed to the kill",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "Filmed in the real game by Claude Fable 5.2; the picture itself is not redrawn. You said the rock should strike about the time of death, and asked whether the monster's fall could be held back. It can: with a finisher on, the monster now stays on its feet until the star lands (three tenths of a second) and falls as it strikes. The body stays on the floor.",
+  "recommend": "Checked in the stills: the rat stands while the star comes down, no body lies on the floor before the strike, and the strike and the fall come within a tenth of a second of each other. Weakest point: the look is unchanged, so what you called cartoony on 26 December is still there; this item is about the timing only.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Finisher, a falling star, timed - today and new.webp",
+    ".local/review/s2_samples/2 Finisher, a falling star, timed - new, slow.webp",
+    ".local/review/s2_samples/3 Finisher, a falling star, timed - stills.png"
+  ]
+}

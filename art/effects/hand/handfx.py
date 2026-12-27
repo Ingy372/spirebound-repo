@@ -338,7 +338,7 @@ NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103)
                 # 108 (the rod's thorn seed) and 114 (Shield Bash's shield) are installed since 2026-12-27
                 ("arc_dart", 115),
                 # the Ranger's arrow family (Jay, 2026-12-27: "a full arrow set"); 112 was the knocking bolt
-                ("recoil_arrow", 112), ("volley_arrow", 116), ("mercy_arrow", 117), ("snare_arrow", 118), ("ambush_arrow", 119),
+                ("recoil_arrow", 112), ("volley_arrow", 116), ("mercy_arrow", 117), ("snare_arrow", 118),
                 ("mark_arrow", 120), ("ricochet_arrow", 121), ("ricochet_arrow3", 122), ("pierce_arrow2", 123), ("pierce_arrow3", 124)]
 
 
