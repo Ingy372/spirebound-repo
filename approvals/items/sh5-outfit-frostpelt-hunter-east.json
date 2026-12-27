@@ -1,0 +1,14 @@
+{
+  "id": "sh5-outfit-frostpelt-hunter-east",
+  "title": "Shop outfit: the Frostpelt Hunter, facing east",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "One picture: white wolf's head as a hood, heavy white fur, axe in hand, one ice-blue eye on the hood. The other views come after your yes. Checked beside Tibia's barbarian, norseman and hunter; no holes.",
+  "recommend": "Approve. Weakest point: he leans a little further over than Tibia's men, and at game size the hood can read as a helmet.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shop/out/frostpelt_hunter_live/film.png"
+  ]
+}
