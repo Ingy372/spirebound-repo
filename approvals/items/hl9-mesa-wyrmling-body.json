@@ -1,0 +1,14 @@
+{
+  "id": "hl9-mesa-wyrmling-body",
+  "title": "The Mesa Wyrmling's fallen body",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "Made the same way as Sunscale's: the living animal rolled onto its back, legs in the air, eye shut, blood under it. A fresh pair of eyes found it a clearer dead body than Tibia's own.",
+  "recommend": "Approve; the rotting stages follow. Weakest point: the blood is a little round and blobby.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl9/wyrmling_fallen/sample.png"
+  ]
+}

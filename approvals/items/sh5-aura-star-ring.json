@@ -1,0 +1,14 @@
+{
+  "id": "sh5-aura-star-ring",
+  "title": "Shop aura: a ring of stars on the ground",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "Six pale blue stars with soft tails circle the wearer's feet, once round in about four seconds, one flaring at a time. Nothing covers the body or the name. Shown on grey; it is filmed in the game after your yes.",
+  "recommend": "Approve. Weakest point: lighter than the sunwheel, and not yet seen on grass.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shop/out/fx3_aura_starring/film.png"
+  ]
+}
