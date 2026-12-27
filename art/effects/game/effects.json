@@ -95,7 +95,27 @@
   },
   {
    "file": "sheet_23.bmp.lzma",
-   "count": 32
+   "count": 36
+  },
+  {
+   "file": "sheet_24.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_25.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_26.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_27.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_28.bmp.lzma",
+   "count": 15
   }
  ],
  "effects": [
@@ -1894,6 +1914,312 @@
     20,
     43,
     43
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "seed_burst",
+   "id": 506,
+   "first": 860,
+   "frames": 9,
+   "ms": 70,
+   "box": [
+    9,
+    19,
+    55,
+    44
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "shield_slam",
+   "id": 507,
+   "first": 869,
+   "frames": 10,
+   "ms": 80,
+   "box": [
+    22,
+    18,
+    40,
+    38
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "blink_fold",
+   "id": 508,
+   "first": 879,
+   "frames": 7,
+   "ms": 70,
+   "box": [
+    34,
+    23,
+    20,
+    34
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "hawk_feathers",
+   "id": 509,
+   "first": 886,
+   "frames": 8,
+   "ms": 90,
+   "box": [
+    25,
+    27,
+    33,
+    30
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "truesight_pierce",
+   "id": 510,
+   "first": 894,
+   "frames": 9,
+   "ms": 70,
+   "box": [
+    10,
+    16,
+    54,
+    48
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "force_pop",
+   "id": 511,
+   "first": 903,
+   "frames": 7,
+   "ms": 70,
+   "box": [
+    31,
+    31,
+    33,
+    33
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "force_shards_a",
+   "id": 512,
+   "first": 910,
+   "frames": 6,
+   "ms": 70,
+   "box": [
+    45,
+    25,
+    18,
+    34
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "force_shards_b",
+   "id": 513,
+   "first": 916,
+   "frames": 6,
+   "ms": 70,
+   "box": [
+    28,
+    30,
+    33,
+    31
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "force_shards_c",
+   "id": 514,
+   "first": 922,
+   "frames": 6,
+   "ms": 70,
+   "box": [
+    40,
+    28,
+    17,
+    35
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "caltrops_a",
+   "id": 515,
+   "first": 928,
+   "frames": 10,
+   "ms": 100,
+   "box": [
+    35,
+    38,
+    26,
+    22
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "caltrops_b",
+   "id": 516,
+   "first": 938,
+   "frames": 10,
+   "ms": 100,
+   "box": [
+    35,
+    34,
+    26,
+    28
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "caltrops_c",
+   "id": 517,
+   "first": 948,
+   "frames": 10,
+   "ms": 100,
+   "box": [
+    41,
+    33,
+    16,
+    30
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "war_shout",
+   "id": 518,
+   "first": 958,
+   "frames": 9,
+   "ms": 80,
+   "box": [
+    12,
+    33,
+    52,
+    28
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "tail_gust",
+   "id": 519,
+   "first": 967,
+   "frames": 16,
+   "ms": 90,
+   "box": [
+    30,
+    43,
+    32,
+    15
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "lance_wake",
+   "id": 520,
+   "first": 983,
+   "frames": 8,
+   "ms": 70,
+   "box": [
+    17,
+    29,
+    47,
+    34
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "hymn_notes",
+   "id": 521,
+   "first": 991,
+   "frames": 16,
+   "ms": 100,
+   "box": [
+    46,
+    23,
+    18,
+    30
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "empower_flare",
+   "id": 522,
+   "first": 1007,
+   "frames": 16,
+   "ms": 90,
+   "box": [
+    38,
+    23,
+    26,
+    30
    ],
    "light": [
     2,

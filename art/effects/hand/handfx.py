@@ -325,31 +325,21 @@ SP3 = ["bash_star", "rend_claws", "hammer_fall", "gold_crescent", "dust_devil", 
        "star_bow", "star_fall", "root_snare", "caltrops", "wind_swirl_green", "peak_split", "world_tree", "root_flower",
        "violet_glow", "shield_wall", "stone_keep", "crossed_swords", "red_axe", "red_verdict", "thunder_maul"]
 SP3_MS = {"cinder_heart": 200, "star_bow": 100, "world_tree": 130, "peak_split": 95, "root_flower": 110, "war_horn": 110}
-# Fable's drawings (2026-12-25; Jay: "a session of fable needs to do all artwork. spells included"), 510 and up in this
+# Fable's drawings (2026-12-25; Jay: "a session of fable needs to do all artwork. spells included"), 660 and up (staging numbers; 510 to 559 until the installed looks reached them) in this
 # order; art/effects/looks_fable.lua puts them on spells. The SP3 list above was drawn by Opus and is not approved.
 FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("winter_flake", 80), ("winter_gale", 90), ("winter_gale_b", 90),
-         ("elder_tree", 110), ("elder_crown", 110), ("gold_leaves", 100), ("root_surge", 90),
-         # Floor 1 samples still waiting: the rod's hit and Rending Blow (the approved ones are in paints.py HAND_ONLY)
-         ("seed_burst", 70),
-         # the next samples (2026-12-26): four Ranger, two Arcanist, four Mystic
-         ("recoil_blast", 70), 
-         
-         # the Mystic's second batch
-         
-         # the next samples (2026-12-26 evening): attacks big, heals small with the green health sign
-         ("shield_slam", 80), 
-         # the third round (2026-12-26 night)
-         ("rally_pennant", 90), ("fork_arc", 70),
-         # movers, small (2026-12-26 late)
-         ("blink_fold", 70), ("hawk_feathers", 90),
-         # the fourth round (2026-12-26 late): the spells of ours learnt by level 60 that wore only stock pictures
-         ("truesight_pierce", 70), ("force_pop", 70), ("dust_kick", 90), ("caltrops_a", 100), ("caltrops_b", 100), ("caltrops_c", 100), ("war_shout", 80), ("mercy_seal", 80),
-         ("tail_gust", 90), ("lance_wake", 70), ("hymn_notes", 100), ("eagle_mark", 100), ("volley_pins", 70), ("empower_flare", 90), ("force_shards_a", 70), ("force_shards_b", 70), ("force_shards_c", 70)]
+         ("elder_tree", 110), ("elder_crown", 110), ("gold_leaves", 100), ("root_surge", 90), ("recoil_blast", 70),
+         ("rally_pennant", 90), ("mercy_seal", 80), ("volley_pins", 70), ("fork_strike", 70), ("fork_tine_e", 70),
+         ("fork_tine_ne", 70), ("fork_tine_n", 70), ("fork_tine_nw", 70), ("fork_tine_w", 70), ("fork_tine_sw", 70),
+         ("fork_tine_s", 70), ("fork_tine_se", 70), ("hawk_shove_e", 90), ("hawk_shove_ne", 90), ("hawk_shove_n", 90),
+         ("hawk_shove_nw", 90), ("hawk_shove_w", 90), ("hawk_shove_sw", 90), ("hawk_shove_s", 90), ("hawk_shove_se", 90)]
 NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
                 ("thorn_dart", 106),
-                # Fable's rod sample (staging only until Jay's yes); 107, 109 to 111 and 113 are installed
-                ("thorn_seed", 108),
-                ("recoil_bolt", 112), ("shield_rush", 114), ("arc_dart", 115)]                         # staged as nine pictures; art/effects/pack_missiles.py packs them
+                # 108 (the rod's thorn seed) and 114 (Shield Bash's shield) are installed since 2026-12-27
+                ("arc_dart", 115),
+                # the Ranger's arrow family (Jay, 2026-12-27: "a full arrow set"); 112 was the knocking bolt
+                ("recoil_arrow", 112), ("volley_arrow", 116), ("mercy_arrow", 117), ("snare_arrow", 118), ("ambush_arrow", 119),
+                ("mark_arrow", 120), ("ricochet_arrow", 121), ("ricochet_arrow3", 122), ("pierce_arrow2", 123), ("pierce_arrow3", 124)]
 
 
 def _maker():
@@ -385,7 +375,7 @@ def build(out_dir, game_dir, new=False):
     new: the not-yet-installed effects too (staging only)."""
     make_fx, paints = _maker()
     sp3 = [(n, 601 + i, len(load(n)[1]), SP3_MS.get(n, 90), False) for i, n in enumerate(SP3)]
-    fable = [(n, 510 + i, len(load(n)[1]), ms, False) for i, (n, ms) in enumerate(FABLE)]
+    fable = [(n, 660 + i, len(load(n)[1]), ms, False) for i, (n, ms) in enumerate(FABLE)]
     table = list(paints.EFFECTS) + list(paints.HAND_ONLY) + (NEW + sp3 + fable if new else [])
     # Other sessions' ready-made frames in the same staging pack (2026-12-26, for the shop's 96 px finishers cut into
     # tile pieces): .local/staging/fx_extra.json lists rows {"name", "id", "ms", "frames": "<folder of frame_NN.png,

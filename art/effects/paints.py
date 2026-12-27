@@ -568,6 +568,26 @@ HAND_ONLY = [
     ("dew_cross", 503, 7, 90, False),
     ("mend_spark", 504, 7, 80, False),
     ("cinder_pop", 505, 9, 80, False),
+    # 506 to 522: drawn by Fable, Jay's plain "approve" on each (2026-12-27): the rod's burst, Shield Bash, Blink, Hawk's Path,
+    # Truesight Arrow, Repulse (a ring and three shard pictures), Caltrops (three layouts), Intimidate, Tailwind, Lance Shot,
+    # Battle Hymn, Arcane Empower
+    ("seed_burst", 506, 9, 70, False),
+    ("shield_slam", 507, 10, 80, False),
+    ("blink_fold", 508, 7, 70, False),
+    ("hawk_feathers", 509, 8, 90, False),
+    ("truesight_pierce", 510, 9, 70, False),
+    ("force_pop", 511, 7, 70, False),
+    ("force_shards_a", 512, 6, 70, False),
+    ("force_shards_b", 513, 6, 70, False),
+    ("force_shards_c", 514, 6, 70, False),
+    ("caltrops_a", 515, 10, 100, False),
+    ("caltrops_b", 516, 10, 100, False),
+    ("caltrops_c", 517, 10, 100, False),
+    ("war_shout", 518, 9, 80, False),
+    ("tail_gust", 519, 16, 90, False),
+    ("lance_wake", 520, 8, 70, False),
+    ("hymn_notes", 521, 16, 100, False),
+    ("empower_flare", 522, 16, 90, False),
 ]
 
 PAINTERS = {name: globals()[name] for name, *_ in EFFECTS}

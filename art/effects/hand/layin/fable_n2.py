@@ -266,7 +266,7 @@ def purify_wash():
     save("purify_wash", "Purify: a clear drop falls on the head and a thin ring of clean water washes down the body, pushing dark motes out (Fable)", CLEAN, F)
 
 
-ALL = {f.__name__: f for f in (crescent_edge, rally_pennant, keen_eye, fork_arc, purify_wash)}
+ALL = {f.__name__: f for f in (crescent_edge, keen_eye, fork_arc, purify_wash)}
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:

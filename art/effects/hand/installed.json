@@ -103,6 +103,23 @@
   "hail_shards",
   "dew_cross",
   "mend_spark",
-  "cinder_pop"
+  "cinder_pop",
+  "seed_burst",
+  "shield_slam",
+  "blink_fold",
+  "hawk_feathers",
+  "truesight_pierce",
+  "force_pop",
+  "force_shards_a",
+  "force_shards_b",
+  "force_shards_c",
+  "caltrops_a",
+  "caltrops_b",
+  "caltrops_c",
+  "war_shout",
+  "tail_gust",
+  "lance_wake",
+  "hymn_notes",
+  "empower_flare"
  ]
 }

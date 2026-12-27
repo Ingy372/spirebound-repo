@@ -1,0 +1,314 @@
+"""Jay's answers of 2026-12-27, drawn (Fable):
+The Ranger's arrows ("the rangers spells should be either a full arrow set or full bolt set"; Rapid Volley: "arrow is
+to basic, there are no tail feathers on it either"): one family of our own arrows, each with a head, a shaft and tail
+feathers that read at game size, and its own accent. Hawk's Retreat ("use a similar animation as hawks path, just have
+the feathers pushing the character backwards instead"): a wing-beat of barred feathers that shoves the way the Ranger
+goes, one drawing per direction. Rally Cry ("make the flag a little bigger, not a lot. and there are two rectangles
+flashing under the vanguards left foot"): the pennant a fifth larger, the two gold strokes at the heels gone.
+Forked Arc ("strike an area around the dart"): one strike on the target, a short fork thrown outward on each tile
+round it, one drawing per direction.
+
+  python art/effects/hand/layin/fable_n9.py [name ...]
+"""
+import math
+import random
+import sys
+
+from kit import C, save
+
+TAU = math.tau
+DIRS = {"e": 0, "ne": 45, "n": 90, "nw": 135, "w": 180, "sw": 225, "s": 270, "se": 315, "c": None}
+EIGHT = [k for k in DIRS if k != "c"]
+
+# ---------------------------------------------------------------------------------------------------- the arrows
+# letters every arrow shares: o line, t/d shaft (light, dark), w/s head (light, dark), e/n feathers (light, dark);
+# a/b are the arrow's own accent
+FAMILY = {
+    "recoil_arrow": dict(
+        about="what Recoil Shot fires: a heavy arrow, thick dark shaft, a broad blunt iron head, big rust-red feathers",
+        pal={"o": "141008", "t": "a06a34", "d": "5e3a1c", "w": "e4e8ee", "s": "7c8692", "e": "e0603c", "n": "8e2a1c", "a": "3c424c"},
+        shaft=1.9, head="blunt", fl=8.5, fw=4.2, band="a"),
+    "volley_arrow": dict(
+        about="what Rapid Volley fires, five in a row: a light quick arrow, thin pale shaft, a needle head, short grey-blue feathers tipped white",
+        pal={"o": "141008", "t": "ecd8a4", "d": "a8884c", "w": "ffffff", "s": "a8b4c4", "e": "e8f0fa", "n": "6c8cb8"},
+        shaft=1.2, head="needle", fl=6.5, fw=3.2, tips=True),
+    "mercy_arrow": dict(
+        about="what Mercy Shot fires: a pale arrow, bone-white shaft, a pale gold leaf head, white feathers edged gold",
+        pal={"o": "2a2418", "t": "fbf6e6", "d": "c8bc9c", "w": "fff4c0", "s": "e0b040", "e": "ffffff", "n": "d0d4dc", "a": "ffd84a"},
+        shaft=1.4, head="leaf", fl=8.0, fw=3.6, edge="a"),
+    "snare_arrow": dict(
+        about="what Snare fires: a barbed arrow with a green vine wound round the shaft and leaf-green feathers",
+        pal={"o": "141008", "t": "c89858", "d": "7a5428", "w": "e8ecf2", "s": "8a94a0", "e": "9ee058", "n": "3a8a28", "a": "5cb83c"},
+        shaft=1.5, head="barbed", fl=8.0, fw=3.6, wound="a"),
+    "ambush_arrow": dict(
+        about="what Ambush Shot fires: a black arrow, dark shaft, a black-steel broadhead with one glint, moss-dark feathers",
+        pal={"o": "08080a", "t": "5a5048", "d": "2c2622", "w": "c8d0dc", "s": "3a4250", "e": "5c7a44", "n": "263a22"},
+        shaft=1.5, head="broad", fl=8.0, fw=3.6, glint=True),
+    "mark_arrow": dict(
+        about="what Tracker's Mark fires: a plain arrow with red feathers and a red ribbon tied behind the head",
+        pal={"o": "141008", "t": "d8b070", "d": "a87a40", "w": "f4f6fa", "s": "aab0bc", "e": "f0584a", "n": "a81c20", "a": "e02c30"},
+        shaft=1.4, head="point", fl=8.0, fw=3.8, ribbon="a"),
+    "ricochet_arrow": dict(
+        about="what Ricochet fires: a steel-shafted arrow, a long bright faceted head, sky-blue feathers",
+        pal={"o": "0c1018", "t": "c4ccd8", "d": "70798a", "w": "ffffff", "s": "9cc0e8", "e": "8cd0ff", "n": "2c6cc0"},
+        shaft=1.4, head="long", fl=8.0, fw=3.6),
+    "ricochet_arrow3": dict(
+        about="Ricochet's third rank: the steel arrow with a gold-banded shaft and white feathers edged gold",
+        pal={"o": "0c1018", "t": "c4ccd8", "d": "70798a", "w": "ffffff", "s": "9cc0e8", "e": "ffffff", "n": "b8c8e0", "a": "ffd040"},
+        shaft=1.4, head="long", fl=8.5, fw=4.0, band="a", edge="a"),
+    "pierce_arrow2": dict(
+        about="Piercing Shot's second rank: the plain green-feathered arrow grown a long steel bodkin head and an iron band",
+        pal={"o": "141008", "t": "d8b070", "d": "a87a40", "w": "f4f6fa", "s": "aab0bc", "e": "9ee058", "n": "46a830", "a": "5a626e"},
+        shaft=1.5, head="long", fl=8.0, fw=3.6, band="a"),
+    "pierce_arrow3": dict(
+        about="Piercing Shot's third rank: the green-feathered arrow with a gold bodkin head and two gold bands",
+        pal={"o": "141008", "t": "d8b070", "d": "a87a40", "w": "fff0a8", "s": "e0a020", "e": "b8f070", "n": "46a830", "a": "ffd040"},
+        shaft=1.5, head="long", fl=8.5, fw=4.0, band="a", band2=True),
+}
+
+
+def arrow(name):
+    """One arrow of the family in nine directions: tail feathers swept back from a nock, a shaft, a head."""
+    A = FAMILY[name]
+    frames = []
+    for d, deg in DIRS.items():
+        c = C()
+        cx, cy = 47.5, 47.5
+        if deg is None:                                       # seen end on: the point with the feathers round it
+            for a in (30, 150, 270):
+                r = math.radians(a)
+                c.lit(c.stroke([(cx, cy), (cx + 4.4 * math.cos(r), cy + 4.4 * math.sin(r))], 1.6, 1.0), ["e", "n"], "o")
+            c.lit(c.oval(cx, cy, 2.0, 2.0), ["w", "s"], "o")
+            frames.append(c); continue
+        t = math.radians(deg)
+        ux, uy = math.cos(t), -math.sin(t)
+        nx, ny = -uy, ux
+        P = lambda along, side=0: (cx + ux * along + nx * side, cy + uy * along + ny * side)
+        fl, fw, sw = A["fl"], A["fw"], A["shaft"]
+        back = -13.0
+        # the tail feathers: two vanes swept back, a notch between them at the nock
+        for side in (1, -1):
+            v = c.poly([P(back + 1.6, .5 * side), P(back - 1.4, fw * side), P(back + fl * .45, fw * .9 * side), P(back + fl, .5 * side)])
+            c.lit(v, ["e", "n"], "o", light=(-.5, -1))
+            if A.get("edge"):                                 # the outer edge of each vane in the accent
+                c.flat(c.stroke([P(back - 1.4, fw * side), P(back + fl * .45, fw * .9 * side)], 1.0, 1.0) & v, A["edge"])
+            if A.get("tips"):                                 # white tips at the back
+                c.flat(c.oval(*P(back, fw * .8 * side), 1.3, 1.3) & v, "w")
+        hb = {"blunt": 4.5, "needle": 5.0, "leaf": 4.0, "barbed": 4.5, "broad": 4.0, "point": 5.5, "long": 2.5}[A["head"]]
+        shaft = c.stroke([P(back + 1), P(hb + 1)], sw, sw)
+        c.lit(shaft, ["t", "d"], "o", light=(-.5, -1))
+        if A.get("wound"):                                    # a vine wound round the shaft
+            for k in range(4):
+                u = back + fl + 1.5 + k * 3.0
+                c.flat(c.stroke([P(u, -sw), P(u + 1.6, sw)], 1.1, 1.1) & c.grow(shaft), A["wound"])
+        if A.get("band"):
+            for u in ([hb - 1.2, hb - 4.2] if A.get("band2") else [hb - 1.0]):
+                c.flat(c.stroke([P(u, -sw), P(u, sw)], 1.4, 1.4) & c.grow(shaft), A["band"])
+        h = A["head"]
+        if h == "blunt":                                      # broad and short, its point cut off square
+            head = c.poly([P(hb, 4.4), P(11, 2.0), P(12.5, 0), P(11, -2.0), P(hb, -4.4), P(hb + 1.2, 0)])
+        elif h == "needle":
+            head = c.poly([P(hb, 2.0), P(13.5, 0), P(hb, -2.0)])
+        elif h == "leaf":
+            head = c.poly([P(hb, 0), P(hb + 3, 3.2), P(13.5, 0), P(hb + 3, -3.2)])
+        elif h == "barbed":                                   # two hooks swept back
+            head = c.poly([P(hb + 2, 1.0), P(hb - 1.5, 4.4), P(13, 0), P(hb - 1.5, -4.4), P(hb + 2, -1.0)])
+        elif h == "broad":
+            head = c.poly([P(hb, 4.2), P(13, 0), P(hb, -4.2), P(hb + 2, 0)])
+        elif h == "long":                                     # a long faceted bodkin
+            head = c.poly([P(hb, 1.0), P(hb + 2.5, 2.3), P(15, 0), P(hb + 2.5, -2.3), P(hb, -1.0)])
+        else:
+            head = c.poly([P(hb, 3.2), P(13, 0), P(hb, -3.2)])
+        c.lit(head, ["w", "s", "s"] if h != "broad" else ["w", "s", "s", "s", "s"], "o", light=(-.5, -1))
+        if A.get("glint"):
+            gx, gy = P(hb + 4, 0)
+            c.flat(c.oval(gx - .8, gy - .8, 1.2, 1.2) & head, "w")
+        if A.get("ribbon"):                                   # a ribbon tied behind the head, streaming back
+            r1 = c.stroke([P(hb - 1, 1.2), P(hb - 3.5, 4.2), P(hb - 7, 3.4), P(hb - 10, 5.2)], 2.0, 1.2)
+            c.lit(r1, [A["ribbon"], "n"], "o", light=(-.5, -1))
+            c.flat(c.stroke([P(hb - .8, -1.6), P(hb - .8, 1.6)], 1.6, 1.6), A["ribbon"])   # the knot
+        frames.append(c)
+    save(name, A["about"] + " (Fable)", A["pal"], frames, mark="missile " + " ".join(DIRS))
+
+
+# ---------------------------------------------------------------------------------------------------- Hawk's Retreat
+HAWK = {"o": "20140c", "D": "5a3a1e", "t": "9a6a38", "p": "d8b88a", "w": "fff8ea", "k": "3a2a1c"}
+
+
+def feather(c, x, y, a, L, wide, bars=True, edge="o"):
+    """One hawk feather, as Hawk's Path draws it: a pointed leaf of pale brown round a white quill, two dark bars."""
+    ux, uy = math.cos(a), math.sin(a)
+    nx, ny = -uy, ux
+    P = lambda along, side=0: (x + ux * along + nx * side, y + uy * along + ny * side)
+    m = c.poly([P(-L), P(-L * .3, wide), P(L * .5, wide * .8), P(L), P(L * .5, -wide * .8), P(-L * .3, -wide)])
+    c.lit(m, ["p", "t", "D"], edge, light=(-.4, -1))
+    if bars:
+        for k in (-.1, .45):
+            c.flat(c.stroke([P(L * k, wide), P(L * k, -wide)], .9, .9) & m, "k")
+    c.flat(c.stroke([P(-L - 1.5), P(L * .8)], .7, .7), "w")
+
+
+def hawk_shove(d):
+    """Hawk's Retreat, where the Ranger stood (a move, small): a wing-beat. Five barred hawk feathers open as a wing on
+    the side he is leaving and sweep across the tile the way he goes, shoving him; then they break apart, turn and
+    thin out. One drawing for each of the eight ways he can go; `d` is the way he goes."""
+    deg = DIRS[d]
+    t = math.radians(deg)
+    ux, uy = math.cos(t), -math.sin(t)
+    nx, ny = -uy, ux
+    x, y = 42, 42
+    F = []
+    spread = [-56, -28, 0, 28, 56]
+    for i in range(8):
+        c = C()
+        along = [-11, -6, 0, 5, 8, 10, 11, 12][i]            # the wing's root travels across the tile
+        opened = [.35, .8, 1, 1, 1, 1, 1, 1][i]
+        L = [4, 5.5, 6, 6, 5.5, 5, 4, 2.6][i]
+        loose = max(0, i - 3)                                 # from here the feathers are their own
+        rx, ry = x + ux * along, y + uy * along
+        for q, s in enumerate(spread):
+            if i == 7 and q % 2 == 0:
+                continue
+            a = math.atan2(uy, ux) + math.radians(s * opened) + math.radians(loose * (17 if q % 2 else -14))
+            reach = 7 + loose * (1.2 + .5 * (q % 3))
+            fx_ = rx + math.cos(a) * reach + nx * loose * (q - 2) * .6
+            fy = ry + math.sin(a) * reach + ny * loose * (q - 2) * .6 + loose * 1.2
+            feather(c, fx_, fy, a, L, 2.4 if i < 6 else 1.5, bars=i < 6, edge="o" if i < 6 else None)
+        F.append(c)
+    save(f"hawk_shove_{d}", f"Hawk's Retreat going {d}: a wing-beat of five barred hawk feathers sweeps across the tile the way the Ranger goes, breaks apart and thins out (Fable)", HAWK, F)
+
+
+# ---------------------------------------------------------------------------------------------------- Rally Cry
+FLAG = {"o": "1c0c0c", "D": "7a1418", "r": "c8282c", "p": "f06a5a", "y": "ffd84a", "a": "c88a1c", "t": "8a6a44"}
+
+
+def rally_pennant():
+    """Rally Cry (a help, small), third drawing (Jay, 2026-12-27: "make the flag a little bigger, not a lot. and there
+    are two rectangles flashing under the vanguards left foot"): the same red pennant with a gold edge beside the hip,
+    its cloth a fifth longer and deeper and its pole two pixels taller. The two gold strokes at the heels were the
+    rectangles: they are gone, nothing is drawn but the pennant."""
+    F, px, py = [], 55, 56
+    for i in range(8):
+        c = C()
+        up = [.4, .8, 1, 1, 1, 1, .8, .4][i]
+        top = py - 24 * up
+        if i == 7:
+            for q in range(5):
+                c.bit(px - 4 + q * 3, py - 20 + (q % 2) * 5, "y" if q % 2 else "r", "a" if q % 2 else "D", 1 + q % 2)
+            F.append(c)
+            continue
+        pole = c.stroke([(px, py), (px, top)], 1.4, 1.4)
+        c.lit(pole, ["t"], "o")
+        if 1 <= i <= 6:
+            wave = [0, 2.5, -2, 2.5, -2, 1.5, 0][i]
+            L = [0, 7.5, 10, 10.5, 10.5, 10, 7.5][i]
+            H = 10
+            pts = [(px, top + 1), (px + L * .5, top + 2 + wave), (px + L, top + H * .5 - wave), (px + L * .5, top + H - 1 + wave * .5), (px, top + H)]
+            m = c.poly(pts)
+            c.lit(m, ["p", "r", "r", "D"], "o", light=(-.3, -1))
+            c.flat(c.stroke([(px, top + H), (px + L * .5, top + H - 1 + wave * .5), (px + L, top + H * .5 - wave)], 1.2, 1.2) & m, "y")
+        c.flat(c.oval(px, top - 1, 1.6, 1.6), "y")
+        F.append(c)
+    F = F[:6] + F[2:6] * 3 + F[6:]                            # it flies about two seconds, as Jay asked on 2026-12-26
+    save("rally_pennant", "Rally Cry: a small red pennant with a gold edge snaps out beside the hip and flies for about two seconds (Fable)", FLAG, F)
+
+
+# ---------------------------------------------------------------------------------------------------- Forked Arc
+ARC = {"o": "1a0c3a", "V": "5a34c0", "v": "9a78f4", "l": "d4c4ff", "w": "ffffff"}
+
+
+def bolt(c, pts, w, rng, jag=3.0):
+    out = [pts[0]]
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        n = max(2, int(math.dist((ax, ay), (bx, by)) / 5))
+        for k in range(1, n + 1):
+            t = k / n
+            j = 0 if k == n else jag
+            out.append((ax + (bx - ax) * t + rng.uniform(-j, j), ay + (by - ay) * t + rng.uniform(-j, j)))
+    return c.stroke(out, w, w * .6)
+
+
+def paint_bolt(c, m, core=True):
+    c.lit(m, ["l", "v", "V"], "o", light=(0, -1))
+    if core:
+        c.flat(m & ~c.grow(~m), "w")
+
+
+def fork_strike():
+    """Forked Arc where the dart lands: the dart bursts into one hard strike, a white knot of lightning on the target
+    with eight short stubs stabbing out toward the tiles round it. It flickers twice, the stubs changing, and leaves
+    sparks. Nothing comes down from the sky: the lightning starts at the dart."""
+    F, x, y = [], 42, 43
+    for i in range(8):
+        c, rng = C(), random.Random(40 + i // 2)
+        on = [1, 1, 1, 0, 1, 0, 0, 0][i]
+        big = [.6, 1, 1, 0, .8, 0, 0, 0][i]
+        if on:
+            m = c.star(x, y, 7.5 * big, 2.6 * big, 8, 22 + i * 9, wob=(1, .8, 1.1, .85))
+            for q in range(8):                                # the stubs: each is where a fork leaves for its tile
+                a = TAU * q / 8 + rng.uniform(-.15, .15)
+                r0, r1 = 4 * big, (15 + rng.uniform(-2, 3)) * big
+                m = m | bolt(c, [(x + r0 * math.cos(a), y + r0 * math.sin(a)), (x + r1 * math.cos(a), y + r1 * math.sin(a))], 2.2 if i < 3 else 1.6, rng, 1.6)
+            paint_bolt(c, m)
+            c.flat(c.oval(x, y, 3.2 * big, 3.2 * big), "w")
+        else:
+            c.flat(c.star(x, y, [0, 0, 0, 4.5, 0, 3.6, 2.6, 1.6][i], 1, 4, i * 30), "l")
+        if i >= 3:
+            for q in range([0, 0, 0, 6, 6, 7, 5, 3][i]):
+                a = rng.uniform(0, TAU)
+                dd = 5 + (i - 3) * 2.4 + rng.uniform(0, 4)
+                c.bit(x + dd * math.cos(a), y + dd * math.sin(a), "l" if q % 2 else "v", "V", 2 if q % 3 else 1)
+        F.append(c)
+    save("fork_strike", "Forked Arc on the target: a white knot of lightning with eight short stubs stabbing out, flickering twice, sparks after (Fable)", ARC, F)
+
+
+def fork_tine(d):
+    """Forked Arc on a tile beside the target: a fork of lightning thrown outward across the ground from the target's
+    side of the tile, splitting in two near its end, each tine biting the ground; it flickers once with its path
+    changed and leaves sparks crawling. `d` is where the tile lies from the target. """
+    deg = DIRS[d]
+    t = math.radians(deg)
+    ux, uy = math.cos(t), -math.sin(t)
+    nx, ny = -uy, ux
+    x, y = 46, 46
+    P = lambda along, side=0: (x + ux * along + nx * side, y + uy * along + ny * side)
+    F = []
+    for i in range(1, 8):                                     # (the strike has the moment before to itself)
+        c = C()
+        rng = random.Random(sum(map(ord, d)) * 7 + (i // 2) * 13)
+        if i == 1:                                            # the leader: a thin thread from the target's side
+            c.lit(bolt(c, [P(-17), P(-8, 2), P(-1, -1)], 1.3, rng, 1.6), ["l", "v"], None)
+            F.append(c); continue
+        on = [0, 0, 1, 1, 0, 1, 0, 0][i]
+        if on:
+            w = 2.8 if i < 4 else 2.0
+            flip = 1 if i < 4 else -1
+            split = P(1, 2 * flip)
+            e1, e2 = P(10, 7 * flip), P(11, -5 * flip)
+            m = bolt(c, [P(-17), P(-8, -3 * flip), split], w, rng, 2.2)
+            m = m | bolt(c, [split, e1], w * .8, rng, 1.6) | bolt(c, [split, e2], w * .8, rng, 1.6)
+            paint_bolt(c, m)
+            for (ex, ey) in (e1, e2):                         # where each tine bites
+                c.lit(c.star(ex, ey, 5 if i < 4 else 3.8, 1.6, 5, i * 25), ["w", "l", "v"], "V")
+        else:
+            for (ex, ey) in (P(10, 7), P(11, -5)):
+                c.flat(c.star(ex, ey, [0, 0, 0, 0, 3.4, 0, 2.6, 1.6][i], 1, 4, i * 30), "l")
+        if i >= 4:
+            for q in range([0, 0, 0, 0, 4, 5, 5, 3][i]):
+                a = rng.uniform(0, TAU)
+                dd = 3 + (i - 4) * 2 + rng.uniform(0, 4)
+                bx, by = P(8)
+                c.bit(bx + dd * math.cos(a), by + dd * math.sin(a), "l" if q % 2 else "v", "V", 2 if q % 3 else 1)
+        F.append(c)
+    save(f"fork_tine_{d}", f"Forked Arc on the tile to the {d} of the target: a fork of lightning thrown outward, splitting in two, each tine biting the ground (Fable)", ARC, F)
+
+
+ALL = {n: (lambda n=n: arrow(n)) for n in FAMILY}
+ALL.update({f"hawk_shove_{d}": (lambda d=d: hawk_shove(d)) for d in EIGHT})
+ALL.update({f"fork_tine_{d}": (lambda d=d: fork_tine(d)) for d in EIGHT})
+ALL.update(rally_pennant=rally_pennant, fork_strike=fork_strike)
+
+if __name__ == "__main__":
+    for n in (sys.argv[1:] or ALL):
+        ALL[n]()
+        print("drawn", n)

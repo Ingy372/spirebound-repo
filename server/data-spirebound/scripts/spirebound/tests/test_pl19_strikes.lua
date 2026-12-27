@@ -5,6 +5,7 @@ local M, F = SpireMissile, SpireFx
 SpireTest.add("PL19: each class weapon names its missile and its hit look, base, awakened and ascended alike", function()
 	local want = { -- gear id -> ammunition, missile, hit look
 		f1_arcanist_wand = { nil, M.HEARTH_SPARKS, F.HEARTH_POP },
+		f1_mystic_rod = { nil, M.THORN_SEED, F.SEED_BURST }, -- Jay's yes on 2026-12-27
 		f1_ranger_bow = { 3447, M.WARDEN_ARROW, nil },
 		f1_ranger_crossbow = { 3446, M.WARDEN_BOLT, F.BOLT_PUNCH },
 		f1_ranger_spear = { nil, M.WARDEN_SPEAR, F.SPEAR_DUST },
@@ -20,8 +21,9 @@ SpireTest.add("PL19: each class weapon names its missile and its hit look, base,
 			end
 		end
 	end
-	SpireTest.eq(n, 4, "the wand, the bow, the crossbow and the spear")
-	SpireTest.eq(SpireStrikes.WEAPONS[28716], nil, "the rod's drawing is not approved: it keeps Tibia's")
+	SpireTest.eq(n, 5, "the wand, the rod, the bow, the crossbow and the spear")
+	SpireTest.eq(SpireStrikes.WEAPONS[28716].late, true, "the rod's burst waits for its seed to land")
+	SpireTest.eq(SpireSpells.flightTime(Position(100, 100, 7), Position(104, 100, 7)), 300, "four tiles take the client 0.3 s")
 	SpireTest.eq(SpireStrikes.WEAPONS[27457], nil, "and so does the Climber's Wand")
 end)
 
@@ -59,6 +61,12 @@ SpireTest.add("PL19: the weapons registered again keep the engine's numbers", fu
 		SpireTest.eq(tonumber(value(id, "toDamage")), SpireStrikes.WAND.max, id .. ": most damage")
 		SpireTest.eq(value(id, "wandType"), "energy", id .. ": its element")
 	end
+	for _, id in ipairs({ 28716, 12732 }) do
+		SpireTest.eq(tonumber(value(id, "mana")), SpireStrikes.ROD.mana, id .. ": mana for a shot")
+		SpireTest.eq(tonumber(value(id, "fromDamage")), SpireStrikes.ROD.min, id .. ": least damage")
+		SpireTest.eq(tonumber(value(id, "toDamage")), SpireStrikes.ROD.max, id .. ": most damage")
+		SpireTest.eq(value(id, "wandType"), "earth", id .. ": its element")
+	end
 	for _, id in ipairs({ 17110, 21158 }) do
 		SpireTest.eq(value(id, "unproperly"), "true", id .. ": thrown below its level at half strength, as before")
 		SpireTest.eq(value(id, "breakChance"), nil, id .. ": never breaks")
@@ -70,7 +78,7 @@ SpireTest.add("PL19: the weapons registered again keep the engine's numbers", fu
 		SpireTest.eq(ItemType(id):getWeaponType(), WEAPON_AMMO, id .. ": still ammunition")
 	end
 	-- the untouched twins the wand and the spear were copied from (tools/gen_gear.py)
-	for id, twin in pairs({ [16115] = 3074, [12741] = 3074, [17110] = 3347, [21158] = 3347 }) do
+	for id, twin in pairs({ [16115] = 3074, [12741] = 3074, [28716] = 3066, [12732] = 3066, [17110] = 3347, [21158] = 3347 }) do
 		local a, b = ItemType(id), ItemType(twin)
 		SpireTest.eq(a:getWeaponType(), b:getWeaponType(), id .. ": the same kind of weapon as " .. twin)
 		SpireTest.eq(a:getShootRange(), b:getShootRange(), id .. ": the same reach")

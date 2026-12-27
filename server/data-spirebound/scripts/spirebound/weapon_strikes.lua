@@ -15,6 +15,9 @@ SpireStrikes = {
 	WEAPONS = {
 		[16115] = { shoot = SpireMissile.HEARTH_SPARKS, hit = SpireFx.HEARTH_POP }, -- Wand of Hearth Sparks
 		[12741] = { shoot = SpireMissile.HEARTH_SPARKS, hit = SpireFx.HEARTH_POP },
+		-- Reedroot Rod (Jay, 2026-12-27: "approve (tighten up with your recommendation please)"): the burst waits for the seed to land
+		[28716] = { shoot = SpireMissile.THORN_SEED, hit = SpireFx.SEED_BURST, late = true, numbers = "ROD" },
+		[12732] = { shoot = SpireMissile.THORN_SEED, hit = SpireFx.SEED_BURST, late = true, numbers = "ROD" },
 		[17110] = { shoot = SpireMissile.WARDEN_SPEAR, hit = SpireFx.SPEAR_DUST }, -- Trailwarden Spear
 		[21158] = { shoot = SpireMissile.WARDEN_SPEAR, hit = SpireFx.SPEAR_DUST },
 		[8026] = { ammo = 3447, shoot = SpireMissile.WARDEN_ARROW }, -- Trailwarden Bow: the hit stays the ordinary one
@@ -25,7 +28,8 @@ SpireStrikes = {
 	-- the plain ammunition's ordinary missile, for every other bow and crossbow
 	PLAIN = { [3447] = CONST_ANI_ARROW, [3446] = CONST_ANI_BOLT },
 	-- the wand's own numbers, as items.xml has them (test_pl19_strikes.lua holds the two against each other)
-	WAND = { mana = 1, min = 8, max = 18 },
+	WAND = { mana = 1, min = 8, max = 18, element = COMBAT_ENERGYDAMAGE },
+	ROD = { mana = 2, min = 8, max = 18, element = COMBAT_EARTHDAMAGE },
 }
 local S = SpireStrikes
 
@@ -85,12 +89,17 @@ function S.landed(player, target, origin)
 		return
 	end
 	local look = S.hit(id, w.ammo and loaded(player, it) or nil)
-	if look then
+	if look and w.late then -- the missile is only a picture: the hit is counted the moment it leaves, so the look waits
+		local pos = target:getPosition()
+		addEvent(function(x, y, z, e)
+			Position(x, y, z):sendMagicEffect(e)
+		end, SpireSpells.flightTime(player:getPosition(), pos), pos.x, pos.y, pos.z, look)
+	elseif look then
 		target:getPosition():sendMagicEffect(look)
 	end
 end
 
--- The wand and the spear: one weapon each, so their missile never changes
+-- The wand, the rod and the spear: one weapon each, so their missile never changes
 for id, w in pairs(S.WEAPONS) do
 	if not w.ammo then
 		local wand = ItemType(id):getWeaponType() == WEAPON_WAND
@@ -98,9 +107,10 @@ for id, w in pairs(S.WEAPONS) do
 		weapon:id(id)
 		weapon:shootType(w.shoot)
 		if wand then
-			weapon:element(COMBAT_ENERGYDAMAGE)
-			weapon:mana(S.WAND.mana)
-			weapon:damage(S.WAND.min, S.WAND.max)
+			local n = S[w.numbers or "WAND"]
+			weapon:element(n.element)
+			weapon:mana(n.mana)
+			weapon:damage(n.min, n.max)
 		else
 			weapon:wieldUnproperly(true)
 		end
