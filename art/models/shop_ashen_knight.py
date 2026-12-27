@@ -10,6 +10,7 @@ Identity (art/OUTFIT_RULES.md step 1):
 from __future__ import annotations
 
 import math
+import os
 
 from mathutils import Euler, Vector
 
@@ -122,6 +123,8 @@ def pose(m, t):
         o.rotation_mode = "XYZ"
         o.rotation_euler = Euler((0.0, 0.36, 0.0))
         o.location = Vector((-0.215 - (0.095 if name == "cloakhem" else 0.0), 0, z)) + up
+        if os.environ.get("ASHEN_NO_CLOAK"):                         # the body alone, for the views whose cloak is drawn by hand
+            o.scale = (0.001, 0.001, 0.001)
     hand = p["hand_r"]
     fwd = UPRIGHT
     side = Vector((0.0, 1.0, 0.0))

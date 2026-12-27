@@ -142,21 +142,94 @@ def ashen_helm(base, kind):
     return a
 
 
+CLOAK = [(46, 12, 10, 255), (78, 20, 14, 255), (112, 30, 18, 255), (146, 44, 24, 255), (176, 62, 30, 255)]
+
+
+def hand_cloak(a, tl, tr, bl, br, folds, behind, seed):
+    """The Ashen Knight's cloak drawn by hand for a view where the model's was a flat slab (the lead, 2026-12-26): it
+    hangs from the shoulders (tl to tr), narrow at the neck, falls to the hem (bl to br) along his lean in `folds`
+    folds lit from the upper left, and ends above the boots in a torn hem with embers in it. `behind` keeps it behind
+    the body (a side view); otherwise it lies over his back."""
+    rnd = random.Random(seed)
+    tear = [(0.0, 0.30, 0.06, 0.24, 0.0), (0.05, 0.0, 0.28, 0.0, 0.18)][seed % 2]    # five rags of uneven length
+    edges = sorted([0.0, 1.0] + [min(0.92, max(0.08, (k + 1) / folds + rnd.uniform(-0.09, 0.09))) for k in range(folds - 1)])
+    uv = {}
+    for iv in range(161):
+        v = iv / 160
+        for iu in range(161):
+            u = iu / 160
+            lo = 0.22 * max(0.0, 1 - v / 0.22)                     # narrow at the neck, full width by the shoulder blades
+            if u < lo or u > 1 - lo:
+                continue
+            if v > 1 - tear[min(4, int(u * 5))]:                   # the torn hem
+                continue
+            x = (tl[0] + (tr[0] - tl[0]) * u) * (1 - v) + (bl[0] + (br[0] - bl[0]) * u) * v
+            y = (tl[1] + (tr[1] - tl[1]) * u) * (1 - v) + (bl[1] + (br[1] - bl[1]) * u) * v
+            uv.setdefault((int(round(x)), int(round(y))), (u, v))
+    drawn = set()
+    for (x, y), (u, v) in uv.items():
+        if not (0 <= x < 62 and 0 <= y < 63) or (behind and a[y, x, 3] > 0):
+            continue
+        k = max(i_ for i_ in range(len(edges) - 1) if edges[i_] <= u)      # which fold, of uneven widths
+        ph = (u - edges[k]) / (edges[k + 1] - edges[k])           # across it: a thin lit ridge, the cloth, a shadowed valley
+        i = 3 if ph < 0.14 else 2 if ph < 0.5 else 1 if ph < 0.84 else 0
+        if v < 0.12 or (v > 0.7 and ph >= 0.14):                   # dark under the helm and toward the hem: charred cloth
+            i -= 1
+        i = max(0, min(4, i))
+        a[y, x] = CLOAK[i]
+        drawn.add((x, y))
+    for (x, y) in list(drawn):                                     # the hem: where cloth ends over nothing of its own, embers glow
+        u, v = uv[(x, y)]
+        if v > 0.8 and (x, y + 1) not in drawn and (x + 1, y + 1) not in drawn:
+            a[y, x] = (255, 150, 40, 255) if (x + y) % 3 else (255, 226, 130, 255)
+            if (x, y - 1) in drawn and (x * 7 + y) % 4 == 0:
+                a[y - 1, x] = (214, 84, 24, 255)
+    for (x, y) in drawn:                                           # one dark line round it
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if 0 <= x + dx < 64 and 0 <= y + dy < 64 and a[y + dy, x + dx, 3] == 0:
+                a[y + dy, x + dx] = K_
+    return a
+
+
+def close_holes(a):
+    """No ground shows through the figure: every enclosed empty pixel takes the darkest colour beside it."""
+    import holes
+    for _ in range(4):
+        found = holes.enclosed(a)
+        if not found:
+            break
+        for comp in found:
+            for x, y in comp:
+                near = [a[y + dy, x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if a[y + dy, x + dx, 3] > 0]
+                if near:
+                    a[y, x] = min(near, key=lambda c: int(c[0]) + int(c[1]) + int(c[2]))
+    return a
+
+
 def ashen_views():
     """The Ashen Knight in his four standing views with the closed helm Jay chose (2026-12-26: "approve. i like the one
-    with the closed helmet the best"). The model now carries a plain round helm with no horns in every view; the helm's
-    look is the approved hand drawing: east is that drawing itself, west is it mirrored (slit on the side he faces),
-    south shows the slit down the middle of the face, north the back of the helm with only its ridge. Lit from the
-    upper left in every view."""
+    with the closed helmet the best"). East IS the approved drawing, byte for byte. The other three come from the
+    model, which now carries a plain round helm with no horns, with the helm's look laid on by hand to match the
+    approved drawing: west has the slit on the side he faces, south the slit down the middle of the face, north the
+    back of the helm with its ridge. In north and west the model's cloak was one flat slab that hid the legs and ran
+    off the tile; there the body is rendered without it (art/shop/base/ashen_knight_body) and the cloak is drawn by
+    hand: hung from the shoulders, folded, torn and ember-lit at the hem, the boots showing under it."""
     src = M.ROOT / "art" / "output" / "shop_ashen_knight" / "frames"
-    out = M.OUT / "ashen_knight"
+    body = M.ROOT / "art" / "shop" / "base" / "ashen_knight_body"
+    out = M.OUT / "ashen_knight_closed"
+    out.mkdir(exist_ok=True)
     slit, glow, lip = (255, 150, 40, 255), (255, 236, 150, 255), ASH[4]
+    approved = np.array(Image.open(M.OUT / "ashen_knight_helms" / "closed.png").convert("RGBA"))
     tiles = []
     for v, (cx, cy) in (("E", (33.5, 36.5)), ("S", (35.5, 36.5)), ("N", (33.5, 36.0)), ("W", (37.5, 37.0))):
-        a = np.array(Image.open(src / f"{v}_0.png").convert("RGBA"))
         if v == "E":
-            a = ashen_helm(a, "closed")
+            a = close_holes(approved.copy())                       # the approved drawing; only its four enclosed EMPTY pixels are filled
         else:
+            a = np.array(Image.open((body if v in "NW" else src) / f"{v}_0.png").convert("RGBA"))
+            if v == "N":
+                hand_cloak(a, (30, 45), (50, 43), (37, 57), (59, 54), 4, False, 3)
+            if v == "W":
+                hand_cloak(a, (43, 33), (49, 35), (53, 52), (61, 49), 3, True, 5)
             r = 5.6
             for y in range(int(cy - 8), int(cy + 9)):
                 for x in range(int(cx - 8), int(cx + 9)):
@@ -186,18 +259,19 @@ def ashen_views():
                     a[y, ix + 1] = lip
                 a[iy + 1, ix] = glow; a[iy + 2, ix] = glow
                 for dx in (-3, 3):
-                    a[iy + 3, ix + dx] = K_; a[iy + 4, ix + dx - (1 if dx < 0 else -1) * 0] = ASH[3]
+                    a[iy + 3, ix + dx] = K_; a[iy + 4, ix + dx] = ASH[3]
             else:                                                 # his back: the ridge runs down the crown
                 for y in range(iy - 5, iy + 2):
                     a[y, ix] = ASH[0] if y < iy - 1 else ASH[1]
-        Image.fromarray(a).save(out / f"{v}_closed.png")
+            close_holes(a)
+        Image.fromarray(a).save(out / f"{v}_0.png")
         tiles.append(a)
     row = np.zeros((64, 4 * 70, 4), np.uint8)
     for i, t in enumerate(tiles):
         row[:, i * 70:i * 70 + 64] = t
     M.film([row, row], out / "film_four_closed.png", 600, z=3, title="The Ashen Knight, closed helm: east, south, north, west")
-    same = int((np.array(Image.open(M.OUT / "ashen_knight_helms" / "closed.png").convert("RGBA")) != tiles[0]).any(-1).sum())
-    print("east against the approved closed-helm drawing:", same, "pixels differ")
+    diff = (approved != tiles[0]).any(-1)
+    print("east against the approved closed-helm drawing:", int(diff.sum()), "pixels differ, of which", int((diff & (approved[..., 3] > 0)).sum()), "were drawn pixels")
     return out
 
 

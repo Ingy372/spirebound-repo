@@ -1,0 +1,16 @@
+{
+  "id": "sh5-outfit-ashen-knight-views",
+  "title": "Shop outfit: the Ashen Knight with the closed helmet, four standing views",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You approved the closed helmet ('i like the one with the closed helmet the best'). Here he stands in all four directions wearing it. East is the drawing you approved (the second picture). West has the glowing slit on the side he faces; south shows it down the middle of the face; north shows the back of the helmet with its ridge. Facing north and west his cloak is drawn by hand: it hangs from the shoulders, narrow at the neck, falls in folds along his lean and ends above the boots in a torn hem with embers in it. Every view stays inside the tile, and no ground shows through him in any view. Are the four views right, so the walk can be built?",
+  "recommend": "Yes. Weakest points: the cloak is hand-drawn in the north and west views and modelled in east and south, so its folds are a little bolder from behind than from the front; and at game size the torn hem reads as a ragged edge more than as separate rags.",
+  "old": [],
+  "new": [
+    "art/shop/out/ashen_knight_closed/film_four_closed.png"
+  ],
+  "pictures": [
+    "art/shop/out/ashen_knight_helms/closed.png"
+  ]
+}
