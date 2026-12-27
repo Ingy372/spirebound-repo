@@ -556,6 +556,20 @@ function pilot.onSay(player, words, param)
 		end
 		play(math.max(1, math.floor(secs * 1000 / ms)))
 		player:sendTextMessage(MESSAGE_STATUS, "pilot: aura " .. id)
+	elseif cmd == "wear" then -- (SH4) "/pilot wear id" or "/pilot wear off": a look attached to you, so it walks with you
+		-- (the client's list is client/modules/game_spirelooks); every client near you is told
+		local worn = {}
+		for _, id in ipairs(player:getAttachedEffects() or {}) do
+			worn[#worn + 1] = id
+		end
+		for _, id in ipairs(worn) do
+			player:detachEffectById(id)
+		end
+		local id = tonumber(rest:match("%d+"))
+		if id then
+			player:attachEffectById(id, true)
+		end
+		player:sendTextMessage(MESSAGE_STATUS, "pilot: wear " .. (id or "off"))
 	elseif cmd == "strike" then -- (weapon strike films, PL19) "/pilot strike missile hit [times] [monster]": a monster stands four
 		-- tiles east and does not walk; you face it and that missile flies to it every two seconds (a normal attack's
 		-- pace), with that hit effect where it lands. Shows a weapon's strike before any weapon is wired to it.
