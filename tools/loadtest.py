@@ -600,7 +600,7 @@ REVIEW_CASES = [
          logins=[[(3, "say", "/s0 jump 1246 1180 7"), (1, "say", "/rv spset single"), (0.5, "say", "/rv spclear"),
                   (1, "say", "/rv fin Meadow Wolf"), (8, "say", "/rv fin Field Rat"), (8, "say", "/rv fin Ember Sprite"), (8, "say", "/rv where")]],
          check=lambda lines: ((lambda r: (
-             len(r) >= 2 and all(x["dead"] == 1 and 560 <= x["held"] <= 760 and x["early"] == 0 and x["moved"] == 0 and x["hurt"] == 0
+             len(r) >= 2 and all(x["dead"] == 1 and 590 <= x["held"] <= 700 and x["early"] == 0 and x["moved"] == 0 and x["hurt"] == 0
                                  and (x["worth"] == 0 or (x["body"] >= 1 and x["xp"] > 0)) for x in r if x["made"]),
              "; ".join("held %(held)s ms, body early %(early)s, moved %(moved)s, hurt you %(hurt)s, body after %(body)s, xp %(xp)s" % x if x["made"] else "not made" for x in r)))
              (_rv(lines, "fin")))),

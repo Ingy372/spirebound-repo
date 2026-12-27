@@ -910,10 +910,15 @@ function rv.onSay(player, words, param)
 				moved = c:getPosition() == at and moved or 1
 				hurt = pl:getHealth() < health and 1 or hurt
 			elseif not c or systemTime() - t0 > 20000 then
-				held = heldAt and systemTime() - heldAt or 0
+				local last = SpireFinisher.last -- the hold's own clock: this watch only looks about ten times a second
+				held = heldAt and last.id == mid and last.struck and last.struck - last.from or 0
 				logger.info("[LOADTEST] rv fin {} made=1 held={} early={} moved={} hurt={} body={} xp={} worth={} dead={}", pl:getName(), held,
 					body, moved, hurt, at and bodies(at) - before or 0, pl:getExperience() - xp, worth, c and 0 or 1)
 				return
+			elseif not heldAt and c:getPosition():getDistance(pl:getPosition()) > 1 then -- hurt monsters run: bring it back to be hit
+				local q = pl:getPosition()
+				c:teleportTo(Position(q.x + 1, q.y, q.z))
+				pl:setTarget(c)
 			end
 			addEvent(watch, 20)
 		end

@@ -4,7 +4,7 @@
 -- So the killing blow is held back: the monster stands frozen where it is (it cannot step, hit or cast), the picture
 -- starts, and it dies at the moment the picture strikes. The kill, its experience and its loot are the wearer's exactly
 -- as they would have been. One finisher plays at a time for each player: a monster killed meanwhile falls at once.
-SpireFinisher = { held = {} } -- held: monster id -> true while its fall is held back
+SpireFinisher = { held = {}, last = {} } -- held: monster id -> true while its fall is held back; last: the times of the latest one, for the tests
 
 local EVENT = "SpireFinisherHold"
 -- the longest a fall is ever held, whatever a picture asks for (Jay: "about a half second to second")
@@ -53,6 +53,9 @@ local KINDS = { COMBAT_PHYSICALDAMAGE, COMBAT_ENERGYDAMAGE, COMBAT_HOLYDAMAGE, C
 local function strike(mid, pid, guid)
 	SpireFinisher.held[mid] = nil
 	busy[guid] = nil
+	if SpireFinisher.last.id == mid then
+		SpireFinisher.last.struck = systemTime()
+	end
 	local m = Monster(mid)
 	if not m then
 		return
@@ -91,6 +94,7 @@ function hold.onPrepareDeath(creature, killer, realDamage)
 	end
 	local guid, pid, at = player:getGuid(), player:getId(), creature:getPosition()
 	SpireFinisher.held[mid], busy[guid] = true, true
+	SpireFinisher.last = { id = mid, from = systemTime() }
 	creature:setMoveLocked(true)
 	for i, id in ipairs(look.pieces) do
 		if id and id ~= 0 then
