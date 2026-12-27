@@ -1436,6 +1436,18 @@ end
 
 -- (party playtests) stay with the leader and fight what is near the leader:
 -- { "do": "assist", "leader": "Pilot Blade", "seconds": 120, "radius": 4, "leash": 5, "ranged": true }
+-- (raid Aurochs at 180,000, 2026-12-26: seven members stood at the hall's door for ten minutes, "not in sight on this
+-- floor", while the tank fought 15 tiles in) the tank writes down where it is while it chases a boss, and a member that
+-- has lost sight of it walks there, as a player reads it off the party's names on the minimap.
+local function tankFile(name) return '/tank_at_' .. (name or ''):lower():gsub('[^a-z0-9]', '_') .. '.txt' end
+local function tankAt(name)
+    local f = tankFile(name)
+    if not g_resources.fileExists(f) then return nil end
+    local x, y, z, at = (g_resources.readFileContents(f) or ''):match('^(%d+),(%d+),(%d+),(%d+)$')
+    if not at or os.time() - tonumber(at) > 10 then return nil end
+    return { x = tonumber(x), y = tonumber(y), z = tonumber(z) }
+end
+
 function handlers.assist(player)
     local leader = namedInSight(player, step.leader)
     local me = player:getPosition()
@@ -1546,12 +1558,12 @@ function handlers.assist(player)
             stepData.lost = true
         end
         -- (PL2 raid, 2026-12-23) back toward where the leader was last seen, so a member that stepped away finds it again
-        local back = stepData.lastLp
+        local back = tankAt(step.leader) or stepData.lastLp
         if back and back.z == me.z and dist(me, back) > 2 and not player:isWalking() and now() - (stepData.backToAt or 0) > 2 then
             stepData.backToAt = now()
             if g_game.isAttacking() then g_game.cancelAttack() end
             player:autoWalk(back)
-            log('assist: walking back to where ' .. tostring(step.leader) .. ' was last seen ' .. fmtPos(back))
+            log('assist: walking to where ' .. tostring(step.leader) .. ' is or was last seen ' .. fmtPos(back))
         else
             fight(player, radius)
         end
@@ -1568,6 +1580,10 @@ end
 -- centre, and look again: { "do": "chase", "boss": "Crowned Aurochs", "seconds": 360, "home": [x, y, z] }
 function handlers.chase(player)
     local me = player:getPosition()
+    if now() - (stepData.toldAt or 0) >= 1 then
+        stepData.toldAt = now()
+        g_resources.writeFileContents(tankFile(g_game.getCharacterName()), me.x .. ',' .. me.y .. ',' .. me.z .. ',' .. os.time())
+    end
     local boss
     for _, c in ipairs(g_map.getSpectators(me, false) or {}) do
         if c:isMonster() and c:getName():lower() == step.boss:lower() and c:getHealthPercent() > 0 and c:getPosition().z == me.z then boss = c end

@@ -35,8 +35,8 @@ FIGHT_RULES = [
      "a ranged member in a boss fight steps back from whatever the boss calls in and loses the tank"),
     ("if bp and not bpOpen",
      "a tester with another container open (a Ranger's quiver) never opens its backpack and cannot see its potions"),
-    ("walking back to where",
-     "a member that lost sight of the leader does not walk back to where it last saw it"),
+    ("tankAt(step.leader) or stepData.lastLp",
+     "a member that lost sight of the leader does not walk to where it is or was last seen"),
 ]
 
 
