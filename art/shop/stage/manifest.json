@@ -140,6 +140,75 @@
    ]
   },
   {
+   "name": "fin_blade",
+   "kind": "effect",
+   "frames": 13,
+   "size": [
+    96,
+    96
+   ],
+   "ms": 100,
+   "where": "on the tile of a monster as it dies",
+   "pieces": [
+    {
+     "folder": "fin_blade_a",
+     "tile": [
+      0,
+      0
+     ],
+     "holds": [
+      0,
+      0,
+      64,
+      64
+     ],
+     "staging_id": 704
+    },
+    {
+     "folder": "fin_blade_b",
+     "tile": [
+      1,
+      0
+     ],
+     "holds": [
+      64,
+      0,
+      96,
+      64
+     ],
+     "staging_id": 705
+    },
+    {
+     "folder": "fin_blade_c",
+     "tile": [
+      0,
+      1
+     ],
+     "holds": [
+      0,
+      64,
+      64,
+      96
+     ],
+     "staging_id": 706
+    },
+    {
+     "folder": "fin_blade_d",
+     "tile": [
+      1,
+      1
+     ],
+     "holds": [
+      64,
+      64,
+      96,
+      96
+     ],
+     "staging_id": 707
+    }
+   ]
+  },
+  {
    "name": "aura_snow",
    "kind": "aura",
    "frames": 16,
