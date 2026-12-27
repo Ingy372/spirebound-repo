@@ -3,9 +3,19 @@
 -- hours, level range, Sanctuary, arenas and sieges) are asked first. They used to sit only in an EventCallback
 -- (creatureOnTargetCombat) whose answer Canary 3.6.1 ignores, so none of them held: on 2026-12-22 a level 40 killed a
 -- level 15, a new climber and a player in the Estates (a town) with real swings on a test copy.
+-- Second change (2026-12-27): shop finishers (scripts/spirebound/finisher.lua).
 function Creature:onTargetCombat(target)
 	if not self then
 		return true
+	end
+
+	if SpireFinisher and target then -- shop finishers: a monster whose fall is held back hits nobody
+		if SpireFinisher.held[self:getId()] then
+			return RETURNVALUE_NOTPOSSIBLE
+		end
+		if self:isPlayer() then
+			SpireFinisher.arm(self, target)
+		end
 	end
 
 	if SpirePvP and SpirePvP.attackResult and target then

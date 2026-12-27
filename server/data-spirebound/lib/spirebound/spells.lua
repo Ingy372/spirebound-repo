@@ -16,6 +16,9 @@
 --   delay / warn   the spell lands `delay` ms after the cast; `warn` is the marker shown on the tiles meanwhile
 --   hits / hitGap  several projectiles in a row at one target
 --   chain    { jumps, range, falloff }: the hit jumps on to nearby monsters
+--   fork     { share, looks }: the hit waits for the shot to land, then forks strike the eight tiles around it for that
+--            share of the hit (Jay, 2026-12-27: "strike an area around the dart"); looks: one picture per tile, in the
+--            order of SpireSpells.FORK_TILES (none: the row's effect on all of them)
 --   push / root / leech / vuln / execute / opener   riders on a hit (knock back, pin, heal the caster, armour break,
 --            more damage on wounded / untouched targets)
 --   dashTo   leap next to the target first
@@ -227,7 +230,7 @@ SpireSpells.list = {
 	{ name = "Recoil Shot", words = "recoil shot", voc = { R }, level = 11, mana = 40, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.7, max = 1.2, push = 2, shoot = CONST_ANI_BURSTARROW, effect = CONST_ME_BLOW_GREEN, gains = { { level = 52, name = "Hobble", text = "it also slows the monster for 4 seconds", set = { slow = { seconds = 4, strength = 0.4 } } } } },
 	{ name = "Snare", words = "snare", voc = { R }, level = 14, mana = 60, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.2, max = 0.3, range = 7, root = 3, shoot = CONST_ANI_EARTHARROW, effect = SpireFx.SNARE_NOOSE },
 	{ name = "Ambush Shot", words = "ambush shot", voc = { R }, level = 22, mana = 40, cd = 8, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 1.0, max = 1.6, opener = { bonus = 0.6 }, shoot = CONST_ANI_ONYXARROW, effect = CONST_ME_CLAW_GREEN, retired = "Piercing Shot" },
-	{ name = "Disengage", words = "disengage", voc = { R }, level = 25, mana = 60, cd = 12, kind = "leap_away", tiles = 2, cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_POFF },
+	{ name = "Hawk's Retreat", words = "hawks retreat", voc = { R }, level = 25, mana = 60, cd = 12, kind = "leap_away", tiles = 2, cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_POFF },
 	{ name = "Tracker's Mark", words = "trackers mark", voc = { R }, level = 22, mana = 60, cd = 15, kind = "mark", pct = 10, duration = 15, shoot = CONST_ANI_FLASHARROW, effect = SpireFx.MARK_RIBBON },
 	{ name = "Caltrops", words = "caltrops", voc = { R }, level = 27, mana = 60, cd = 16, kind = "zone", at = "self", area = "square1", duration = 8, slowZone = true, cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_WOODEN_STAKES },
 	{ name = "Swift Foot", words = "swift foot", voc = { R }, level = 32, mana = 100, cd = 2, kind = "haste", speed = 0.7, duration = 22, effect = CONST_ME_WHIRLWIND_BLOW_GREEN },
@@ -256,7 +259,7 @@ SpireSpells.list = {
 	{ name = "Mending Spark", words = "mending spark", voc = { A }, level = 4, mana = 25, cd = 1, kind = "heal_self", min = 1.0, max = 1.6, base = 10, effect = SpireFx.MEND_SPARK },
 	{ name = "Volt Strike", words = "volt strike", voc = { A }, level = 9, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 1.2, max = 2.0, shoot = SpireMissile.VIOLET_SPARK, effect = SpireFx.VIOLET_HIT, evolve = { { level = 50, impact2 = CONST_ME_ENERGYHIT }, { level = 120, effect = SpireFx.VIOLET_BOLT, impact2 = false } } }, -- the violet bolt is the hit: the cyan after it read as a second spell (seen 2026-12-23)
 	{ name = "Mana Ward", words = "mana ward", voc = { A }, level = 7, mana = 20, cd = 14, kind = "manashield", duration = 180, effect = CONST_ME_PURPLETELEPORT, ranks = "ward" },
-	{ name = "Forked Arc", words = "forked arc", voc = { A }, level = 12, mana = 45, cd = 6, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 0.9, max = 1.5, chain = { jumps = 3, range = 3, falloff = 0.75 }, shoot = CONST_ANI_ENERGY, effect = CONST_ME_PURPLE_ELECTRIC_SPARK },
+	{ name = "Forked Arc", words = "forked arc", voc = { A }, level = 12, mana = 45, cd = 6, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 0.9, max = 1.5, fork = { share = 0.6 }, shoot = CONST_ANI_ENERGY, effect = CONST_ME_PURPLE_ELECTRIC_SPARK },
 	{ name = "Fireburst Wave", ranks = true, big = true, evolve = { { impact2 = SpireFx.FIRE_LICK }, { impact2 = SpireFx.FIRE_LICK3, cast = CONST_ME_FIREAREA } }, rankAt = "tiles", rankDelay = 650, words = "fireburst wave", voc = { A }, level = 14, mana = 80, cd = 4, kind = "attack_area", area = "wave", element = COMBAT_FIREDAMAGE, min = 1.3, max = 2.1, cast = CONST_ME_ORANGE_ENERGY_SPARK, effect = CONST_ME_FIREAREA, anim = "sweep", step = 80 },
 	{ name = "Ember Barrage", words = "ember barrage", voc = { A }, level = 17, mana = 50, cd = 6, kind = "attack_target", element = COMBAT_FIREDAMAGE, min = 0.5, max = 0.8, hits = 4, hitGap = 150, shoot = CONST_ANI_FIRE, effect = CONST_ME_FIREATTACK, gains = { { level = 52, name = "Comet", big = true, text = "its last bolt is a comet", set = { finale = { mult = 2.5, shoot = CONST_ANI_FIRE, effect = SpireFx.METEOR }, extraMana = 40 } } } },
 	{ name = "Arc Beam", ranks = true, big = true, evolve = { { impact2 = SpireFx.ARC_NODE }, { impact2 = SpireFx.ARC_NODE3, cast = CONST_ME_PURPLEENERGY } }, rankAt = "tiles", words = "arc beam", voc = { A }, level = 22, mana = 110, cd = 4, kind = "attack_area", area = "beam", element = COMBAT_ENERGYDAMAGE, min = 1.6, max = 2.6, cast = CONST_ME_PURPLE_ELECTRIC_SPARK, effect = CONST_ME_ENERGYHIT, anim = "sweep", step = 45 },
@@ -603,6 +606,15 @@ end
 
 function SpireSpells.tileLook(list, dx, dy)
 	return list[(dx + 2 * dy) % #list + 1]
+end
+
+-- The eight tiles a fork strikes, row by row from the top left (a row's fork.looks follows this order)
+SpireSpells.FORK_TILES = { { -1, -1 }, { 0, -1 }, { 1, -1 }, { -1, 0 }, { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 } }
+
+-- Pure: how long a shot is in the air, in milliseconds (the client's own rule: 150 times the root of the distance)
+function SpireSpells.flightTime(from, to)
+	local dx, dy = to.x - from.x, to.y - from.y
+	return math.floor(150 * math.sqrt(math.sqrt(dx * dx + dy * dy)))
 end
 
 -- Pure: the hand-drawn ground loop a zone shows on one tile (nil: the row's ordinary effect). `grounds` is a list of

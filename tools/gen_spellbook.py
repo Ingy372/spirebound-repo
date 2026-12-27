@@ -71,6 +71,7 @@ WHAT = {
     "breach": "An arrow that breaks the first vine wall or barrier ahead", "banner": "Plants a banner that strengthens your party around it",
 }
 RIDERS = [("push", "knocks it back"), ("root", "pins it in place"), ("chain", "jumps to nearby monsters"),
+          ("fork", "forks onto everything around it"),
           ("leech", "heals you for part of the damage"), ("dashTo", "leaps you next to it first"),
           ("vuln", "breaks its armour"), ("execute", "hits harder on wounded targets"),
           ("opener", "hits harder on untouched targets"), ("delay", "lands a moment after the cast"),

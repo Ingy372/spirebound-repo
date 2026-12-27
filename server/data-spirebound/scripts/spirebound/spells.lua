@@ -494,6 +494,9 @@ KINDS.leap_away = function(row, player)
 		player:sendCancelMessage(RETURNVALUE_NOTPOSSIBLE)
 		return false
 	end
+	if row.shoves then -- a look for each way the player can go, shown on the tile they leave (Hawk's Retreat's wing-beat)
+		fx(pos, row.shoves[(dy + 1) * 3 + dx + 2])
+	end
 	player:teleportTo(dest, true)
 	fx(dest, row.effect)
 	return true
@@ -1294,6 +1297,8 @@ local function dashNextTo(player, target, tiles)
 	end
 end
 
+local FORK_VIS = { effect = 0 } -- the fork's picture is already on the tile
+
 -- Single-target attacks: one hit, several hits in a row, a chain, with optional leap, execute and opener bonuses.
 local function castTarget(player, row, combat, var)
 	local target = Creature(var:getNumber()) or player:getTarget()
@@ -1329,6 +1334,29 @@ local function castTarget(player, row, combat, var)
 			if t and t:getHealth() > 0 and t:getPosition().z == caster:getPosition().z and caster:getPosition():getDistance(t:getPosition()) <= (row.range or 7) + 2 then
 				shootFx(caster:getPosition(), t:getPosition(), vis.shoot)
 				hitCreature(caster, row, combat, t, mult, vis)
+			end
+		end)
+		return true
+	end
+	if row.fork then -- Forked Arc: the dart flies, lands, and lightning forks out of it over the tiles around
+		later(SpireSpells.flightTime(player:getPosition(), lastPos), pid, function(caster)
+			local t = Creature(tid)
+			local at = lastPos
+			if t and t:getHealth() > 0 and t:getPosition().z == lastPos.z and t:getPosition():getDistance(lastPos) <= 1 then
+				at = t:getPosition()
+				hitCreature(caster, row, combat, t, mult, vis)
+			end
+			for i, d in ipairs(SpireSpells.FORK_TILES) do
+				local pos = Position(at.x + d[1], at.y + d[2], at.z)
+				local tile = Tile(pos)
+				if tile and tile:getGround() and not tile:hasProperty(CONST_PROP_BLOCKPROJECTILE) and at:isSightClear(pos) then
+					fx(pos, row.fork.looks and row.fork.looks[i] or vis.effect)
+					for _, c in ipairs(tile:getCreatures() or {}) do
+						if wild(c) and c:getId() ~= tid and c:getHealth() > 0 then
+							hitCreature(caster, row, combat, c, mult * row.fork.share, FORK_VIS)
+						end
+					end
+				end
 			end
 		end)
 		return true

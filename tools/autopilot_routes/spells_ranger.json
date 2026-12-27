@@ -228,7 +228,7 @@
   },
   {
    "do": "cast",
-   "text": "disengage",
+   "text": "hawks retreat",
    "target": false,
    "face": null,
    "shots": [
@@ -236,8 +236,8 @@
     0.35
    ],
    "gap": 2.4,
-   "name": "spell_disengage",
-   "note": "Disengage"
+   "name": "spell_hawks_retreat",
+   "note": "Hawk's Retreat"
   },
   {
    "do": "say",

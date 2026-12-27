@@ -638,7 +638,7 @@ Jay, 2026-11-16: *"i think each spawn should be a little different. there should
 **Shop ideas (from research into other OT servers' shops, 2026-11-29; all eight kept, Q120, and folded into the catalogue above).** All of them follow the rule above: looks, comfort and convenience, never power.
 
 1. **Death Game memorial cosmetics:** a fancy gravestone, statue or epitaph for your character's spot on the Memorial wall (Hearthgate and the website) when a Death Game character dies.
-2. **Finisher and level-up effects:** a custom burst when you land a killing blow or gain a level (it was drawn for sword-skill finishers, shelved in 5.3; Q157). Looks only.
+2. **Finisher and level-up effects:** a custom burst when you land a killing blow or gain a level (it was drawn for sword-skill finishers, shelved in 5.3; Q157). Looks only. The monster stays on its feet, frozen, until the picture strikes it, up to a second (Jay, 2026-12-27); the kill, experience and loot are unchanged, and one finisher plays at a time.
 3. **House servants:** an NPC who lives in your house and works as a banker, cook or seller (official Tibia's "hirelings" are among its best sellers), plus outfits for them.
 4. **Supporter milestones:** an exclusive outfit when an account's total shop spending passes a set amount (Gunzodus and Ezodus do this), and loyalty titles that grow with each month of support. Titles only, no skill bonus (Gunzodus's loyalty gives skills; ours must not).
 5. **Guild banners and Spire Siege skins:** banners for guild halls and a look for the castle while your guild holds it.

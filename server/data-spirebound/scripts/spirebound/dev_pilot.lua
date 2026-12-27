@@ -484,10 +484,10 @@ function pilot.onSay(player, words, param)
 		end
 		play(math.max(1, math.floor(secs * 1000 / ms)))
 		player:sendTextMessage(MESSAGE_STATUS, "pilot: fx " .. id .. " on " .. n .. " tiles")
-	elseif cmd == "fin" then -- (shop films, SH5) "/pilot fin a b c d": the nearest monster within 4 tiles dies now, and the four
+	elseif cmd == "fin" then -- (shop films, SH5) "/pilot fin a b c d [land]": the nearest monster within 4 tiles is killed, and the four
 		-- 64-pixel pieces of one 96-pixel finisher play in the same instant on its tile and the tiles east, south and
 		-- south-east of it (an effect is anchored by its bottom-right tile, so a larger picture is sent as tile pieces)
-		local a, b, c, d = rest:match("(%d+)%s+(%d+)%s+(%d+)%s+(%d+)")
+		local a, b, c, d, land = rest:match("(%d+)%s+(%d+)%s+(%d+)%s+(%d+)%s*(%d*)") -- land: ms until the picture strikes (the fall waits for it: finisher.lua)
 		local here, best, bd = player:getPosition(), nil, nil
 		for _, m in ipairs(Game.getSpectators(here, false, false, 4, 4, 4, 4)) do
 			if m:isMonster() then
@@ -518,20 +518,23 @@ function pilot.onSay(player, words, param)
 			end
 		end
 		best:teleportTo(stand)
-		local mid, name = best:getId(), best:getName()
+		local mid, name, pid = best:getId(), best:getName(), player:getId()
 		addEvent(function()
 			local m = Monster(mid)
 			if not m then
 				return
 			end
-			local at = m:getPosition()
+			local pl = Player(pid)
+			if not pl then
+				return
+			end
 			pcall(function()
 				m:setHealth(40) -- so the last hit shows a small number, not the test monster's 200,000
 			end)
-			m:addHealth(-m:getHealth())
-			for i, id in ipairs({ tonumber(a), tonumber(b), tonumber(c), tonumber(d) }) do
-				Position(at.x + (i - 1) % 2, at.y + math.floor((i - 1) / 2), at.z):sendMagicEffect(id)
-			end
+			-- the real finisher: your blow is held back, the picture plays, the monster falls as it strikes
+			SpireFinisher.wear(pl, nil, { pieces = { tonumber(a), tonumber(b), tonumber(c), tonumber(d) }, land = tonumber(land) or 500 })
+			SpireFinisher.arm(pl, m)
+			doTargetCombatHealth(pl, m, COMBAT_PHYSICALDAMAGE, -4000, -4000, CONST_ME_NONE, ORIGIN_NONE)
 		end, 700)
 		player:sendTextMessage(MESSAGE_STATUS, "pilot: fin on " .. name)
 	elseif cmd == "aura" then -- (shop films, SH5) "/pilot aura id [seconds] [ms]": effect id on your own tile now and again every

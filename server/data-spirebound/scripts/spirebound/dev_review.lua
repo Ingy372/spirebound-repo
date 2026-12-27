@@ -875,6 +875,49 @@ function rv.onSay(player, words, param)
 			player:setTarget(m)
 		end
 		logger.info("[LOADTEST] rv spdummy {} made={} experience={}", player:getName(), m and 1 or 0, m and m:getType():experience() or -1)
+	elseif cmd == "fin" then -- SH4 "/rv fin <monster>": you wear a finisher whose picture strikes after 600 ms; the monster
+		-- stands beside you, free to hit and walk, and your own weapon kills it: how long was its fall held, did a body
+		-- lie there early, did it move or hurt you meanwhile, did you get the kill?
+		local p = player:getPosition()
+		local spot = Position(p.x + 1, p.y, p.z)
+		SpireFinisher.wear(player, nil, { pieces = { CONST_ME_ENERGYAREA }, land = 600 })
+		local m = Game.createMonster(rest, spot, false, true)
+		if not m then
+			logger.info("[LOADTEST] rv fin {} made=0", player:getName())
+			return true
+		end
+		m:setHealth(30)
+		player:setTarget(m)
+		local mid, pid, worth = m:getId(), player:getId(), m:getType():experience()
+		local xp, t0, heldAt, held, body, moved, hurt = player:getExperience(), systemTime(), nil, nil, 0, 0, 0
+		local function bodies(q)
+			local n = 0
+			for _, it in ipairs(Tile(q):getItems() or {}) do
+				if it:getType():isCorpse() then n = n + 1 end
+			end
+			return n
+		end
+		local at, before, health
+		local function watch()
+			local pl, c = Player(pid), Creature(mid)
+			if not pl then return end
+			if c and SpireFinisher.held[mid] then
+				if not heldAt then
+					heldAt, at, health = systemTime(), c:getPosition(), pl:getHealth()
+					before = bodies(at)
+				end
+				body = math.max(body, bodies(at) - before)
+				moved = c:getPosition() == at and moved or 1
+				hurt = pl:getHealth() < health and 1 or hurt
+			elseif not c or systemTime() - t0 > 20000 then
+				held = heldAt and systemTime() - heldAt or 0
+				logger.info("[LOADTEST] rv fin {} made=1 held={} early={} moved={} hurt={} body={} xp={} worth={} dead={}", pl:getName(), held,
+					body, moved, hurt, at and bodies(at) - before or 0, pl:getExperience() - xp, worth, c and 0 or 1)
+				return
+			end
+			addEvent(watch, 20)
+		end
+		watch()
 	elseif cmd == "spmana" then -- SP2 ranks: your mana full again
 		player:addMana(player:getMaxMana())
 	elseif cmd == "spaim" then -- SP2: target the first rat only now, so the spell lands before the weapon's own hit

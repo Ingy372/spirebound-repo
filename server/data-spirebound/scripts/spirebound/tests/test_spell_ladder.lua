@@ -33,7 +33,7 @@ local CLOCK = {
 		{ 16, "Scatter Shot" },
 		{ 22, "Tracker's Mark" },
 		{ 24, "Ricochet" },
-		{ 25, "Disengage" },
+		{ 25, "Hawk's Retreat" },
 		{ 27, "Caltrops" },
 		{ 30, "Radiant Shot" },
 		{ 32, "Swift Foot" },

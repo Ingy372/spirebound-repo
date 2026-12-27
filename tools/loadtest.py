@@ -587,6 +587,19 @@ REVIEW_CASES = [
     dict(name="SP3 Arcanist: Elemental Chaos hits the whole cluster, for 800 mana", voc=1, level=300, stay=4,
          logins=_sp2([("set", "cluster"), ("say", "worldfire", 4), ("set", "cluster"), ("say", "elemental chaos", 4)]),
          check=_sp2_check([dict(hit=(0, 1), spent=(0, 30)), dict(hit=6, spent=(800, 830))], "the old words cast nothing (the wand alone touches one rat); the new ones hit all six")),
+    # Jay, 2026-12-27: the dart lands, then lightning forks over the eight tiles around it (it jumped from rat to rat before)
+    dict(name="SP4 Arcanist: Forked Arc strikes the target and everything around it, once its dart lands", voc=1, level=12, stay=4,
+         logins=_sp2([("set", "cluster"), ("aimsay", "forked arc"), ("state", 1)]),
+         check=_sp2_check([dict(hit=(0, 5), mult=100), dict(lasthit=0)], "the target and the four beside it, not the far rat")),
+    # Jay, 2026-12-27: with a finisher the monster stays standing until the picture strikes it dead
+    dict(name="SH4 a finisher holds the fall until it strikes", voc=4, level=30, stay=4,
+         logins=[[(3, "say", "/s0 jump 1246 1180 7"), (1, "say", "/rv spset single"), (0.5, "say", "/rv spclear"),
+                  (1, "say", "/rv fin Meadow Wolf"), (8, "say", "/rv fin Field Rat"), (8, "say", "/rv fin Ember Sprite"), (8, "say", "/rv where")]],
+         check=lambda lines: ((lambda r: (
+             len(r) >= 2 and all(x["dead"] == 1 and 560 <= x["held"] <= 760 and x["early"] == 0 and x["moved"] == 0 and x["hurt"] == 0
+                                 and (x["worth"] == 0 or (x["body"] >= 1 and x["xp"] > 0)) for x in r if x["made"]),
+             "; ".join("held %(held)s ms, body early %(early)s, moved %(moved)s, hurt you %(hurt)s, body after %(body)s, xp %(xp)s" % x if x["made"] else "not made" for x in r)))
+             (_rv(lines, "fin")))),
     dict(name="SP2 Vanguard: Whirlwind comes at 18 (33 before)", voc=4, level=17, stay=4,
          logins=_sp2([("set", "ring"), ("say", "whirlwind"), ("level", 18), ("say", "whirlwind")]),
          check=_sp2_check([dict(hit=0), dict(hit=8, lasthit=0)], "refused at 17; at 18 the eight rats around, not the one two steps off")),
