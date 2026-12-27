@@ -1,0 +1,277 @@
+{
+ "label": "casters_l15_b",
+ "commit": "8b594b9e",
+ "at": "2026-12-27 06:40",
+ "minutes": 15.0,
+ "cells": [
+  {
+   "cls": "Mystic",
+   "ground": "wolf_copse",
+   "title": "Wolf Copse",
+   "level": 15,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 900,
+   "experience": 23152,
+   "end_level": 17,
+   "kit": "attack [Frost Strike, Sapdrain, Thorn Strike, Hailshards] heal [Dewfall, Mend Other, Springtide] ally [Mend Other, Springtide] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 148,
+   "potions": 0,
+   "manaPots": 19,
+   "died_h": 0.0,
+   "kills_h": 591.8,
+   "potions_h": 0.0,
+   "manaPots_h": 76.0,
+   "xp_h": 92569,
+   "earned": 291,
+   "earned_h": 1164,
+   "mana_left": 101,
+   "spells": {
+    "frost strike": [
+     "attack_target",
+     160
+    ],
+    "mist veil": [
+     "manashield",
+     5
+    ]
+   },
+   "damage_h": {
+    "weapon": 14323,
+    "spell": 56606,
+    "skill": 0,
+    "all": 70929
+   }
+  },
+  {
+   "cls": "Arcanist",
+   "ground": "bramble_run",
+   "title": "The Bramble Run",
+   "level": 15,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 921,
+   "experience": 25248,
+   "end_level": 17,
+   "kit": "attack [Cinder Burst, Volt Strike, Fireburst Wave, Ember Barrage, Ember Strike, Forked Arc] heal [Mending Spark] ally [] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 89,
+   "potions": 0,
+   "manaPots": 21,
+   "died_h": 0.0,
+   "kills_h": 348.0,
+   "potions_h": 0.0,
+   "manaPots_h": 82.1,
+   "xp_h": 98711,
+   "earned": 934,
+   "earned_h": 3652,
+   "mana_left": 99,
+   "spells": {
+    "cinder burst": [
+     "attack_area",
+     13
+    ],
+    "ember strike": [
+     "attack_target",
+     71
+    ],
+    "mana ward": [
+     "manashield",
+     6
+    ],
+    "fireburst wave": [
+     "attack_area",
+     19
+    ]
+   },
+   "damage_h": {
+    "weapon": 8564,
+    "spell": 33700,
+    "skill": 0,
+    "all": 42264
+   }
+  },
+  {
+   "cls": "Arcanist",
+   "ground": "burrow_hills",
+   "title": "Burrow Hills",
+   "level": 15,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 910,
+   "experience": 18342,
+   "end_level": 16,
+   "kit": "attack [Ember Strike, Forked Arc, Volt Strike, Fireburst Wave, Cinder Burst] heal [Mending Spark] ally [] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 80,
+   "potions": 0,
+   "manaPots": 28,
+   "died_h": 0.0,
+   "kills_h": 316.4,
+   "potions_h": 0.0,
+   "manaPots_h": 110.7,
+   "xp_h": 72531,
+   "earned": 792,
+   "earned_h": 3132,
+   "mana_left": 92,
+   "spells": {
+    "fireburst wave": [
+     "attack_area",
+     18
+    ],
+    "cinder burst": [
+     "attack_area",
+     19
+    ],
+    "mana ward": [
+     "manashield",
+     6
+    ],
+    "ember strike": [
+     "attack_target",
+     60
+    ]
+   },
+   "damage_h": {
+    "weapon": 7774,
+    "spell": 26966,
+    "skill": 0,
+    "all": 34740
+   }
+  },
+  {
+   "cls": "Mystic",
+   "ground": "bramble_run",
+   "title": "The Bramble Run",
+   "level": 15,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 900,
+   "experience": 18096,
+   "end_level": 16,
+   "kit": "attack [Frost Strike, Sapdrain, Hailshards, Thorn Strike] heal [Dewfall, Mend Other] ally [Mend Other] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 100,
+   "potions": 0,
+   "manaPots": 9,
+   "died_h": 0.0,
+   "kills_h": 399.9,
+   "potions_h": 0.0,
+   "manaPots_h": 36.0,
+   "xp_h": 72372,
+   "earned": 118,
+   "earned_h": 472,
+   "mana_left": 111,
+   "spells": {
+    "frost strike": [
+     "attack_target",
+     115
+    ],
+    "mist veil": [
+     "manashield",
+     5
+    ]
+   },
+   "damage_h": {
+    "weapon": 11340,
+    "spell": 40577,
+    "skill": 0,
+    "all": 51917
+   }
+  },
+  {
+   "cls": "Mystic",
+   "ground": "burrow_hills",
+   "title": "Burrow Hills",
+   "level": 15,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 911,
+   "experience": 12516,
+   "end_level": 16,
+   "kit": "attack [Frost Strike, Sapdrain, Thorn Strike, Hailshards] heal [Dewfall, Mend Other] ally [Mend Other] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 82,
+   "potions": 0,
+   "manaPots": 23,
+   "died_h": 0.0,
+   "kills_h": 324.1,
+   "potions_h": 0.0,
+   "manaPots_h": 90.9,
+   "xp_h": 49465,
+   "earned": 288,
+   "earned_h": 1138,
+   "mana_left": 97,
+   "spells": {
+    "frost strike": [
+     "attack_target",
+     96
+    ],
+    "dewfall": [
+     "heal",
+     1
+    ],
+    "mist veil": [
+     "manashield",
+     6
+    ]
+   },
+   "damage_h": {
+    "weapon": 9304,
+    "spell": 31140,
+    "skill": 0,
+    "all": 40444
+   }
+  },
+  {
+   "cls": "Arcanist",
+   "ground": "wolf_copse",
+   "title": "Wolf Copse",
+   "level": 15,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 900,
+   "experience": 30072,
+   "end_level": 17,
+   "kit": "attack [Cinder Burst, Ember Strike, Volt Strike, Forked Arc, Fireburst Wave, Ember Barrage] heal [Mending Spark] ally [] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 126,
+   "potions": 0,
+   "manaPots": 30,
+   "died_h": 0.0,
+   "kills_h": 503.8,
+   "potions_h": 0.0,
+   "manaPots_h": 120.0,
+   "xp_h": 120248,
+   "earned": 726,
+   "earned_h": 2903,
+   "mana_left": 90,
+   "spells": {
+    "fireburst wave": [
+     "attack_area",
+     22
+    ],
+    "ember strike": [
+     "attack_target",
+     91
+    ],
+    "cinder burst": [
+     "attack_area",
+     19
+    ],
+    "mana ward": [
+     "manashield",
+     5
+    ]
+   },
+   "damage_h": {
+    "weapon": 11226,
+    "spell": 51964,
+    "skill": 0,
+    "all": 63190
+   }
+  }
+ ],
+ "custom": true
+}
