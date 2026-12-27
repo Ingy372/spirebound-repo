@@ -1,18 +1,16 @@
 {
   "id": "sh5-fx-fin-bolt",
-  "title": "Finisher: the lightning fork, a rougher surface (same shape and timing)",
+  "title": "Shop finisher: the lightning bolt, rougher",
   "kind": "art",
-  "date": "2026-12-26",
-  "status": "held",
-  "ask": "You said: 'same as last one. this ones not to bad though', after the star's 'very cartoony look'. The bolt's path, forks and timing are exactly as you approved, with the longer hold. Only its surface changed: no even outline, six tones in place of two flat ones, a sheath that breaks along its length, a ragged burst where it lands in place of the neat star, and sparks of uneven size. Old film first, new film second. Better?",
-  "recommend": "Yes. Weakest point: without the dark outline the thin side forks are fainter over a pale floor; it has not been filmed in the game yet.",
-  "old": [
-    "art/shop/out/fx3_fin_bolt/before_film.png"
-  ],
-  "new": [
-    "art/shop/out/fx3_fin_bolt/film.png"
-  ],
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "Filmed in the real game. The same bolt you said was not too bad, with a rougher surface and more tones, in the size of Tibia's lightning. The body stays on the floor.",
+  "recommend": "Approve. Weakest point: in this film the monster's own squeak is written over part of it.",
+  "old": [],
+  "new": [],
   "pictures": [
-    "art/shop/out/fx3_fin_bolt/sheet.png"
+    ".local/review/s2_samples/1 Finisher, a lightning bolt - today and new.webp",
+    ".local/review/s2_samples/2 Finisher, a lightning bolt - new, slow.webp",
+    ".local/review/s2_samples/3 Finisher, a lightning bolt - stills.png"
   ]
 }

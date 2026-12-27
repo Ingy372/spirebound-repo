@@ -1,18 +1,15 @@
 {
   "id": "sh5-fx-fin-star",
-  "title": "Finisher: the falling star, redrawn as a burning rock (less cartoony)",
+  "title": "Shop finisher: the falling star, less cartoony",
   "kind": "art",
-  "date": "2026-12-26",
-  "status": "held",
-  "ask": "You said: 'i like it but thats a very cartoony look.' Redrawn: no round fireball, no neat tail, no eight-pointed burst and no outline round any of it. It is now an uneven, cracked lump of rock burning at its leading edge, dragging a ragged tail of flame that breaks into loose sparks; it strikes in a ragged burst, throws pieces of rock, and a broken round ring of fire runs out over the floor. The colours are dull browns and deep oranges with white only at the hottest edge. The body still stays on the floor. Old film first, new film second. Is this the look?",
-  "recommend": "Yes. Weakest point: at game size the rock is small (about 11 pixels), so its cracks read as texture more than as cracks.",
-  "old": [
-    "art/shop/out/fx3_fin_star/before_film.png"
-  ],
-  "new": [
-    "art/shop/out/fx3_fin_star/film.png"
-  ],
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "Filmed in the real game. You liked it but found it cartoony. It is now a small burning rock with a smoky tail that bursts on the monster, smaller than before and closer to Tibia's own fire. The body stays on the floor.",
+  "recommend": "Approve. Weakest point: the rock itself is small.",
+  "old": [],
+  "new": [],
   "pictures": [
-    "art/shop/out/fx3_fin_star/sheet.png"
+    ".local/review/s2_samples/2 Finisher, a falling star - new, slow.webp",
+    ".local/review/s2_samples/3 Finisher, a falling star - stills.png"
   ]
 }

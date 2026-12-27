@@ -1,0 +1,16 @@
+{
+  "id": "spells-n27-caltrops",
+  "title": "Ranger: Caltrops (level 27)",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "Filmed in the real game. Dark iron spikes scatter on the ground around the Ranger, a glint running over them. Shown beside today's look.",
+  "recommend": "Approve. Weakest point: dark and quiet on dark ground.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Caltrops (Ranger 27) - today and new.webp",
+    ".local/review/s2_samples/2 Caltrops (Ranger 27) - new, slow.webp",
+    ".local/review/s2_samples/3 Caltrops (Ranger 27) - stills.png"
+  ]
+}

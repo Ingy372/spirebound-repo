@@ -1,0 +1,16 @@
+{
+  "id": "spells-n27-repulse",
+  "title": "Arcanist: Repulse (level 21)",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "Filmed in the real game. A round ring of force bursts on the Arcanist and hard violet shards fly outward in every direction. Shown beside today's look.",
+  "recommend": "Approve. Weakest point: the white flash covers the Arcanist's legs for a few frames.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Repulse (Arcanist 21) - today and new.webp",
+    ".local/review/s2_samples/2 Repulse (Arcanist 21) - new, slow.webp",
+    ".local/review/s2_samples/3 Repulse (Arcanist 21) - stills.png"
+  ]
+}
