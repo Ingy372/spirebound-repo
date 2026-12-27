@@ -1,0 +1,14 @@
+{
+  "id": "sh5-wings-midnight-east",
+  "title": "Shop wings: midnight wings, facing east (in place of the night-sky pair)",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "You said the night-sky wings were too close to the Aurora pair, wanted a midnight feel, smaller stars and fewer. One picture: a different outline (a tall arch behind the shoulder with long feathers drooping behind him, a wing at rest, not blades raised and swept back), midnight blue going to black at the feather tips, one thin moonlit edge along the arch, and five stars of one pixel each. Left: new. Middle: the pair you sent back. Right: Aurora, for the outline. Measured: 47 x 31 pixels (night-sky 50 x 49, Aurora 45 x 46); average brightness 26 (night-sky 73, Aurora 126); 3 bright pixels (night-sky 152, Aurora 225); 14 tones; no holes. Not animated yet: the beat comes after your yes.",
+  "recommend": "Approve the direction. Weakest points: the stars are now so few and small that they are easy to miss at game size, the far wing hardly shows, and from a distance the dark shape could be taken for a cloak.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shop/out/wings_midnight/sheet.png"
+  ]
+}

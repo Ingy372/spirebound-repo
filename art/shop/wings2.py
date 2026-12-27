@@ -86,15 +86,35 @@ ROOTS = {
     # the same pixels, moved.
     # Measured 2026-12-26 (night): one more pixel in, so no row of the root stands clear of his back in any of the
     # twelve beat frames (five of them had a one-pixel gap on the top rows).
-    "W": dict(near=((43, 41), -1, 24), far=((42, 39), -1, 52), front=False),
+    # Jay, 2026-12-27 (third note, with a circle drawn on the middle of his back): "it still looks off to me. can i
+    # see the wings more at the place i circled in the picture?" The circle is about five pixels toward his chest and
+    # three lower than the old root, on the body itself, where a wing drawn behind him cannot show. The root moves
+    # there, and facing west the near wing is laid over his back (the far one stays behind him), so the wing is seen
+    # leaving the circled place. Placement and layer order only: the wings are the same pixels.
+    "W": dict(near=((38, 44), -1, 24), far=((37, 42), -1, 52), front=False, near_front=True),
+    "W_before": dict(near=((43, 41), -1, 24), far=((42, 39), -1, 52), front=False),      # as he last saw it, for the old-beside-new sheet
     "S": dict(near=((32, 42), 1, 40), far=((42, 41), -1, 40), front=False, pair=True),
     "N": dict(near=((36, 46), 1, 34), far=((40, 45), -1, 34), front=True, pair=True),
 }
 
 
-def view(v, f):
+HIP = 5        # rows below the wing's root where his hips begin (facing west)
+
+
+def stage(r, man, a, b, hip=H_):
+    """The wings alone, and laid with the man: behind him, over him, or (near_front) the far wing behind and the near over."""
+    wings = F.over(a.rim(RIM).a, b.rim(RIM).a)
+    if r.get("near_front"):                                        # the near wing lies over his back, but his hips and legs
+        st = F.over(F.over(a.rim(RIM).a, man), b.rim(RIM).a)        # stay in front of the feathers that hang behind them
+        low = np.zeros_like(man)
+        low[hip:] = man[hip:]
+        return wings, F.over(st, low)
+    return wings, (F.over(man, wings) if r["front"] else F.over(wings, man))
+
+
+def view(v, f, roots=None):
     """(the wings alone, the wings on the Vanguard) for one direction and one frame of the beat."""
-    r = ROOTS[v]
+    r = ROOTS[roots or v]
     man = np.zeros((H_, W_, 4), np.uint8)
     man[OY:OY + 64, OX:OX + 64] = np.array(Image.open(X.VAN / f"{v}_0.png").convert("RGBA"))
     a, b = F.Layer(W_, H_), F.Layer(W_, H_)
@@ -102,8 +122,7 @@ def view(v, f):
     wing(a, (OX + xy[0], OY + xy[1]), f, far=not r.get("pair"), flip=flip, base=base)
     (xy, flip, base) = r["near"]
     wing(b, (OX + xy[0], OY + xy[1]), f, flip=flip, base=base)
-    wings = F.over(a.rim(RIM).a, b.rim(RIM).a)
-    return wings, (F.over(man, wings) if r["front"] else F.over(wings, man))
+    return stage(r, man, a, b, hip=OY + xy[1] + HIP)
 
 
 def aurora():
@@ -166,7 +185,7 @@ def aurora():
 W_SEAT = [(0, 0), (0, 1), (-1, 1), (-1, 0), (0, 0), (0, 0), (0, 0), (0, 0)]
 
 
-def walk():
+def walk(west=None, save=True):
     """The wings on the walking Vanguard, all four directions: the root rides on the same place on his back in every
     walk frame (found by where his shoulders are in that frame, in whole pixels), and the wings keep beating."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "workbench"))
@@ -177,7 +196,7 @@ def walk():
     for k in range(8):
         tiles = []
         for v in "ESNW":
-            r = ROOTS[v]
+            r = ROOTS[west if v == "W" and west else v]
             stand = np.array(Image.open(X.VAN / f"{v}_0.png").convert("RGBA"))
             step = np.array(Image.open(X.VAN / f"{v}_{k + 1}.png").convert("RGBA"))
             (nx, ny) = r["near"][0]
@@ -202,11 +221,11 @@ def walk():
             wing(a, (OX + xy[0] + dx, OY + xy[1] + dy), f, far=not r.get("pair"), flip=flip, base=base)
             (xy, flip, base) = r["near"]
             wing(b, (OX + xy[0] + dx, OY + xy[1] + dy), f, flip=flip, base=base)
-            wings = F.over(a.rim(RIM).a, b.rim(RIM).a)
+            wings, st = stage(r, man, a, b, hip=OY + xy[1] + dy + HIP)
             vd = d / v
             vd.mkdir(exist_ok=True)
-            Image.fromarray(wings).save(vd / f"walk_{k + 1}.png")
-            st = F.over(man, wings) if r["front"] else F.over(wings, man)
+            if save:
+                Image.fromarray(wings).save(vd / f"walk_{k + 1}.png")
             c = crop4[v]
             tiles.append(st[c[1]:c[3], c[0]:c[2]])
         row = np.zeros((108, sum(t.shape[1] + 6 for t in tiles), 4), np.uint8)
@@ -215,6 +234,8 @@ def walk():
             row[:, x:x + t.shape[1]] = t
             x += t.shape[1] + 6
         four.append(row)
+    if not save:
+        return [row[:, -130:-6] for row in four]                       # the west tiles only, for the old-beside-new sheet
     M.film(four, d / "film_walk.png", 100, z=2, title="Aurora wings, walking: east, south, north, west (staged on grey)")
     M.strip(four, d / "sheet_walk.png", z=1, title="Aurora wings, walking")
     for v in "ESNW":
@@ -222,6 +243,37 @@ def walk():
     return d
 
 
+def west_old_new():
+    """Facing west, old beside new (Jay's circle, 2026-12-27): standing at game size and three times, then all twelve
+    standing and all eight walking pictures of each, old in the upper row and new in the lower."""
+    from PIL import ImageDraw
+    d = M.OUT / "wings_aurora"
+    c = (40, 0, 164, 108)
+    cut = lambda st: Image.fromarray(np.ascontiguousarray(st[c[1]:c[3], c[0]:c[2]]))
+    stand = {k: [cut(view("W", f, roots=r)[1]) for f in range(N)] for k, r in (("old", "W_before"), ("new", None))}
+    walks = {"old": [Image.fromarray(np.ascontiguousarray(t[:, :124])) for t in walk(west="W_before", save=False)],
+             "new": [Image.fromarray(np.ascontiguousarray(t[:, :124])) for t in walk(save=False)]}
+    w, h, z = 124, 108, 3
+    sh = Image.new("RGBA", (max(2 * (w + w * z + 30) + 20, 12 * (w + 4) + 20), 30 + h * z + 4 * (h + 22) + 30), M.GREY)
+    dr = ImageDraw.Draw(sh)
+    x = 10
+    for k in ("old", "new"):
+        dr.text((x, 8), f"{k}: game size, then large", fill=(20, 20, 20, 255))
+        sh.alpha_composite(stand[k][3], (x, 26))
+        sh.alpha_composite(stand[k][3].resize((w * z, h * z), Image.NEAREST), (x + w + 10, 26))
+        x += w + w * z + 30
+    y = 30 + h * z
+    for label, rows in (("standing, all 12 pictures", stand), ("walking, all 8 pictures", walks)):
+        for k in ("old", "new"):
+            dr.text((10, y + 2), f"{label}: {k}", fill=(20, 20, 20, 255))
+            for i, im in enumerate(rows[k]):
+                sh.alpha_composite(im, (10 + i * (w + 4), y + 16))
+            y += h + 22
+    sh.save(d / "west_old_new.png")
+    return d / "west_old_new.png"
+
+
 if __name__ == "__main__":
     print(aurora())
     print(walk())
+    print(west_old_new())

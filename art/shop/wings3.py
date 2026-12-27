@@ -115,5 +115,93 @@ def night():
     return d
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Midnight wings (2026-12-27). Jay on the night-sky pair: "to close to the aurora wings. it needs to more of a midnight
+# feel with smaller stars. i also agree that there are to many". So: another outline altogether (not a fan swept back
+# from the shoulder, but a tall arch above the shoulder with long feathers hanging down behind him to his heels, a
+# wing at rest), midnight blue going to black at the tips, no band of colour, one thin moonlit edge along the arch,
+# and five stars of one pixel each. One east picture.
+MID = [(5, 6, 16), (9, 11, 34), (14, 18, 58), (22, 28, 88), (36, 46, 124)]     # black to midnight blue
+MOONLIT = [(70, 86, 168, 255), (132, 152, 226, 255), (214, 226, 255, 255)]
+MRIM = (4, 4, 12, 255)
+
+
+def mid_wing(lay, root, far=False):
+    k = 0.82 if far else 1.0
+    wrist = (root[0] - 10 * k, root[1] - 12 * k)                    # the arch stands above his shoulder (up is up and left here)
+    tip = (root[0] - 19 * k, root[1] - 6 * k)                       # and turns down behind him
+    def arm(t):                                                    # root -> wrist -> tip, t from 0 to 1
+        if t < 0.6:
+            u = t / 0.6
+            return (root[0] + (wrist[0] - root[0]) * u + 1.5 * math.sin(u * math.pi), root[1] + (wrist[1] - root[1]) * u)
+        u = (t - 0.6) / 0.4
+        return (wrist[0] + (tip[0] - wrist[0]) * u, wrist[1] + (tip[1] - wrist[1]) * u - 1.5 * math.sin(u * math.pi))
+    rows = ((12, 14, 12, 3.0, 0), (9, 8, 6, 2.8, 1), (7, 4, 3, 2.4, 2))  # feathers, shortest, extra length, width, row
+    for n, l0, l1, w, r in rows:
+        for i in range(n):
+            t = i / (n - 1)
+            b0 = arm(t)
+            a = math.radians(-128 + 76 * t)                        # along his back near the root (height runs down and right on the screen), swinging out behind him toward the tip
+            L = (l0 + l1 * math.sin(min(1.0, t * 1.15) * math.pi / 2)) * k
+            L = min(L, (A.OY + 61 - r * 4 - b0[1]) / max(0.3, -math.sin(a)))   # the long feathers stop at his heels, each row shorter
+            tone = MID[min(4, r + 1 + (1 if (i + r) % 3 == 0 else 0))] if not far else MID[min(4, r + (1 if i % 3 == 0 else 0))]
+            col = tone + (255,)
+            feather(lay, b0, a, L, w * k, col, 1, (30, 38, 104, 255) if far else (52, 66, 156, 255))   # the shaft catches a little light, so each feather reads
+            if r == 0:                                             # the long feathers go to black at their ends
+                dx, dy = -math.cos(a), -math.sin(a)
+                for q in range(int(L * 0.78), int(L) + 1):
+                    for o in (-1, 1):
+                        x, y = b0[0] + dx * q + o * dy * 0.9, b0[1] + dy * q - o * dx * 0.9
+                        if 0 <= int(round(y)) < A.H_ and 0 <= int(round(x)) < A.W_ and lay.a[int(round(y)), int(round(x)), 3]:
+                            lay.px(x, y, MID[0 if q > L * 0.86 else 1] + (255,))
+    pts = [arm(i / 14) for i in range(15)]
+    lay.line(pts, MOONLIT[0] if not far else (40, 50, 110, 255), 2)   # the arm
+    if not far:
+        lay.line([arm(i / 14) for i in range(5, 13)], MOONLIT[1], 1)   # moonlight on the top of the arch
+        x, y = arm(0.6)
+        lay.px(x, y, MOONLIT[2]); lay.px(x - 1, y, MOONLIT[2])
+
+
+def midnight():
+    d = M.OUT / "wings_midnight"
+    d.mkdir(parents=True, exist_ok=True)
+    r = A.ROOTS["E"]
+    man = np.zeros((A.H_, A.W_, 4), np.uint8)
+    man[A.OY:A.OY + 64, A.OX:A.OX + 64] = np.array(Image.open(X.VAN / "E_0.png").convert("RGBA"))
+    a, b = F.Layer(A.W_, A.H_), F.Layer(A.W_, A.H_)
+    fx_, fy_ = r["far"][0]
+    mid_wing(a, (A.OX + fx_ - 2, A.OY + fy_ - 1), far=True)
+    nx, ny = r["near"][0]
+    mid_wing(b, (A.OX + nx, A.OY + ny))
+    for dx, dy, c in ((-8, 0, 2), (-14, -2, 1), (-11, 8, 1), (-18, 4, 0), (-5, 12, 1)):   # five stars, one pixel each, one of them bright
+        x, y = A.OX + nx + dx, A.OY + ny + dy
+        if b.a[y, x, 3]:
+            b.px(x, y, MOONLIT[c])
+    wings = F.over(a.rim(MRIM).a, b.rim(MRIM).a)
+    st = F.over(wings, man)
+    Image.fromarray(wings[:, :118]).save(d / "f_00.png")
+    Image.fromarray(np.ascontiguousarray(st[:, :118])).save(d / "E_still.png")
+    # the page picture: game size first, then large; the night-sky pair he sent back and the Aurora pair beside it
+    z, tiles = 4, []
+    for label, path in (("new: midnight wings", d / "E_still.png"), ("sent back: night-sky wings", M.OUT / "wings_night" / "E_still.png")):
+        tiles.append((label, Image.open(path).convert("RGBA")))
+    au = np.zeros((A.H_, A.W_, 4), np.uint8)
+    tiles.append(("for the outline: Aurora wings", Image.fromarray(np.ascontiguousarray(A.view("E", 3)[1][:, :118]))))
+    from PIL import ImageDraw
+    c = (10, 20, 118, 108)
+    w, h = c[2] - c[0], c[3] - c[1]
+    sh = Image.new("RGBA", (len(tiles) * (w + w * z + 24) + 12, 28 + h * z + 12), M.GREY)
+    dr = ImageDraw.Draw(sh)
+    x = 12
+    for label, im in tiles:
+        im = im.crop(c)
+        dr.text((x, 8), label + "  - game size, then large", fill=(20, 20, 20, 255))
+        sh.alpha_composite(im, (x, 28))
+        sh.alpha_composite(im.resize((w * z, h * z), Image.NEAREST), (x + w + 8, 28))
+        x += w + w * z + 24
+    sh.save(d / "sheet.png")
+    return d
+
+
 if __name__ == "__main__":
-    print(night())
+    print(midnight() if "midnight" in sys.argv[1:] else night())

@@ -2,10 +2,10 @@
   "id": "sh5-outfit-gilded-duelist-views",
   "title": "Shop outfit: the Gilded Duelist, four standing views",
   "kind": "art",
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "status": "open",
-  "ask": "You asked for his face to be right in all four directions. West is redrawn: his face in front, hair, and the feathered cap behind, the same cap as facing east. North shows the cap from behind. The rapier is held the same way in every view.",
-  "recommend": "Approve, then the walk. Weakest point: facing west the light side is still slightly darker than it should be.",
+  "ask": "Same four views; only his face is corrected (27 December), after the new face check was run on him. Before: a pale patch 12 pixels wide facing east (Tibia's faces are 5), blond hair facing south and brown facing east and west, skin averages 60 apart between views. Now: brown hair in every view, the same three skin tones in every view (averages 25 apart, under the limit of 30), a brow in the hat's shadow, one eye high in the face, a nose and a moustache. Face check: no fault found. Hole check: none in 4 views. Nothing else on him was touched.",
+  "recommend": "Approve, then the walk. Weakest points: facing east the moustache is a dark bar three pixels wide and can read as an open mouth at game size; facing west the light side is still slightly darker than it should be.",
   "old": [],
   "new": [],
   "pictures": [
