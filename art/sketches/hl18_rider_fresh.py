@@ -43,6 +43,7 @@ GOLD = [(120, 84, 14), (200, 150, 40), (240, 204, 90)]
 HAIR = [(70, 44, 22), (112, 72, 36), (150, 104, 58), (182, 134, 82)]
 SKIN = [(150, 98, 74), (204, 150, 116), (238, 192, 156)]
 HIDE = [(48, 28, 16), (92, 58, 30), (140, 92, 50)]
+SKIRT = [(10, 18, 54), (18, 34, 92), (30, 54, 132)]
 LEG = [(96, 104, 120), (120, 128, 144), (140, 148, 162), (170, 178, 190)]
 
 
@@ -87,10 +88,10 @@ def material(k, x, y):
         if (y <= 36 and x >= 31) or (x >= 36 and y <= 37):
             return DARKSTEEL                      # the cuffs at the hands
         if y >= 44 and x >= 31:
-            return LEG                            # the thigh: steel, as his standing legs are, so the leg reads on a flank
+            return SKIRT                          # the thigh under the tabard's skirt: navy, as Tibia's knight's is blue, so the steel boot below it reads
         return NAVY
     if k == "g":
-        return DARKSTEEL if y >= 50 else HIDE
+        return STEEL if y >= 50 else HIDE         # the boot: bright steel against the pony's flank
     return NAVY
 
 
@@ -116,8 +117,8 @@ def rider():
         lo, hi = ls.min(), ls.max()
         for (y, x, ramp), l in zip(cells, ls):
             i = 0 if hi == lo else int(round((l - lo) / (hi - lo) * (len(ramp) - 1)))
-            if ramp is STEEL and hi == lo:
-                i = 2
+            if ramp is STEEL:
+                i = 2 if hi == lo else min(i, 2)                      # the brightest steel is kept for the lit edges laid by hand
             out[y, x] = (*ramp[i], 255)
     # ---- ours, by hand: the tabard's gold trim down the chest, a gold belt, a lit edge on each plate, the eye
     for x, y in ((29, 31), (30, 33), (30, 34), (31, 36), (31, 37)):
