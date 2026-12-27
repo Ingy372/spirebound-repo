@@ -38,7 +38,14 @@ end
 
 local function fx(pos, effect)
 	if effect and effect ~= 0 then
-		pos:sendMagicEffect(effect)
+		local wait = SpireSpells.lookWait(pos)
+		if wait > 0 then -- a "CRIT!" mark just went to this tile: sent together, the client would show only the mark
+			addEvent(function(x, y, z, e)
+				Position(x, y, z):sendMagicEffect(e)
+			end, wait, pos.x, pos.y, pos.z, effect)
+		else
+			pos:sendMagicEffect(effect)
+		end
 	end
 end
 
@@ -1309,7 +1316,7 @@ local function castTarget(player, row, combat, var)
 	SpireSpells.LAST[pid] = { words = row.words, mult = mult, finale = false, extra = row.extraMana or 0 } -- read by the real-cast tests (/rv spstate)
 	shootFx(player:getPosition(), target:getPosition(), vis.shoot)
 	if bonus > 0 then
-		fx(target:getPosition(), CONST_ME_CRITICAL_DAMAGE)
+		SpireSpells.critMark(target:getPosition())
 	end
 	if SpireFxNext.ON and row.execute and row.execute.effect and target:getHealth() / math.max(1, target:getMaxHealth()) <= row.execute.below then
 		fx(target:getPosition(), row.execute.effect) -- the finishing cut (Hew): its own red look on a monster nearly down

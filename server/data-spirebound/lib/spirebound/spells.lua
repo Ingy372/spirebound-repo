@@ -539,6 +539,38 @@ function SpireSpells.visuals(row, level, rank)
 end
 
 -- Pure: a spell of several elements (row.elements). The look for a tile: neighbours never share one.
+-- A critical hit's "CRIT!" mark and a spell's own hit picture, sent in the same instant on the same tile: the client
+-- shows only the mark (filmed 2026-12-26 on Shield Bash and Recoil Shot; the lead: "both must show"). Every crit
+-- mark goes out through critMark, which writes down the tile and the moment; the spell code asks lookWait before it
+-- sends a picture, and one that would land on a fresh mark waits CRIT_LOOK_MS. Damage and its moment are untouched.
+SpireSpells.CRIT_LOOK_MS = 100
+SpireSpells.critMarks, SpireSpells.critCount = {}, 0
+local function nowMs()
+	return os.mtime and os.mtime() or os.time() * 1000
+end
+local function tileKey(pos)
+	return pos.x .. ":" .. pos.y .. ":" .. pos.z
+end
+function SpireSpells.critMark(pos)
+	if SpireSpells.critCount >= 200 then -- a short memory: marks older than a moment mean nothing
+		SpireSpells.critMarks, SpireSpells.critCount = {}, 0
+	end
+	local key = tileKey(pos)
+	if not SpireSpells.critMarks[key] then
+		SpireSpells.critCount = SpireSpells.critCount + 1
+	end
+	SpireSpells.critMarks[key] = nowMs()
+	pos:sendMagicEffect(CONST_ME_CRITICAL_DAMAGE or CONST_ME_EXPLOSIONHIT)
+end
+-- how long a picture for this tile should wait: CRIT_LOOK_MS if a crit mark went to it within the last 50 ms, else 0
+function SpireSpells.lookWait(pos, now)
+	local at = SpireSpells.critMarks[tileKey(pos)]
+	if at and (now or nowMs()) - at < 50 then
+		return SpireSpells.CRIT_LOOK_MS
+	end
+	return 0
+end
+
 function SpireSpells.tileLook(list, dx, dy)
 	return list[(dx + 2 * dy) % #list + 1]
 end

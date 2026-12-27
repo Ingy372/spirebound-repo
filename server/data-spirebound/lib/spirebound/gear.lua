@@ -277,7 +277,7 @@ function SpireGear.onDealtPerk(attacker, target, amount)
 	local sign = amount < 0 and -1 or 1
 	local size, life, mana = SpireGear.perkHit(perk, value, math.abs(amount), math.random())
 	if size > math.abs(amount) then
-		target:getPosition():sendMagicEffect(CONST_ME_CRITICAL_DAMAGE)
+		SpireSpells.critMark(target:getPosition()) -- through one door, so a spell's own hit picture can wait for it
 	end
 	if life > 0 or mana > 0 then
 		local cap = target:getHealth() -- an overkill gives back no more than the monster had

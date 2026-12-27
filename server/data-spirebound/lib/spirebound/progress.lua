@@ -110,7 +110,7 @@ function SpireProgress.onDealt(attacker, target, amount, origin)
 		+ (SpireCooking and SpireCooking.boost(player, "keen") or 0) / 100
 	if crit > 0 and math.random() < crit then
 		out = math.floor(out * (1 + (SpireGearData.CRIT_BONUS or 0.5)) + 0.5)
-		target:getPosition():sendMagicEffect(CONST_ME_CRITICAL_DAMAGE or CONST_ME_EXPLOSIONHIT)
+		SpireSpells.critMark(target:getPosition()) -- through one door, so a spell's own hit picture can wait for it
 	end
 	-- ST1b Snareweaver: the bow's shots sometimes slow (a light hold, so monsters' resistance applies: style spec 8.3)
 	if origin == ORIGIN_RANGED and view.final == "snareweaver" and attacker:getId() == player:getId()

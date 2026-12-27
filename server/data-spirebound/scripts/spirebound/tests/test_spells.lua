@@ -657,3 +657,29 @@ SpireTest.add("spells: a lightning spell never warns with fire", function()
 		end
 	end
 end)
+
+SpireTest.add("spells: a hit picture waits a moment for a CRIT! mark on its tile, so the client shows both", function()
+	local a, b = Position(1001, 1001, 7), Position(1002, 1001, 7)
+	SpireSpells.critMarks, SpireSpells.critCount = {}, 0
+	SpireTest.eq(SpireSpells.lookWait(a), 0, "no mark on the tile: the picture goes at once")
+	SpireSpells.critMark(a)
+	SpireTest.eq(SpireSpells.lookWait(a), SpireSpells.CRIT_LOOK_MS, "a mark just went to the tile: the picture waits")
+	SpireTest.eq(SpireSpells.lookWait(b), 0, "the tile beside it does not wait")
+	local at = SpireSpells.critMarks["1001:1001:7"]
+	SpireTest.eq(SpireSpells.lookWait(a, at + 49), SpireSpells.CRIT_LOOK_MS, "49 ms later it still waits")
+	SpireTest.eq(SpireSpells.lookWait(a, at + 50), 0, "50 ms later the mark is old and nothing waits")
+	SpireTest.eq(SpireSpells.CRIT_LOOK_MS >= 80 and SpireSpells.CRIT_LOOK_MS <= 150, true, "the wait is about a tenth of a second")
+	for i = 1, 205 do
+		SpireSpells.critMark(Position(1100 + i, 1001, 7))
+	end
+	SpireTest.eq(SpireSpells.critCount <= 200, true, "the memory of marks stays short")
+	-- every crit mark in the game goes through the one door
+	for _, f in ipairs({ "lib/spirebound/gear.lua", "lib/spirebound/progress.lua", "scripts/spirebound/spells.lua" }) do
+		local h = io.open(DATA_DIRECTORY .. "/" .. f, "r") or io.open("data-spirebound/" .. f, "r")
+		if h then
+			local text = h:read("*a")
+			h:close()
+			SpireTest.eq(text:find("sendMagicEffect%(CONST_ME_CRITICAL_DAMAGE") == nil, true, f .. " sends no crit mark of its own")
+		end
+	end
+end)

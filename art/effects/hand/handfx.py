@@ -336,7 +336,9 @@ FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("winter_flake", 80), ("winte
          # the Mystic's second batch
          
          # the next samples (2026-12-26 evening): attacks big, heals small with the green health sign
-         ("shield_slam", 80), ("second_breath", 80), ("field_bandage", 90), ("cinder_pop", 80), ("mend_spark", 80), ("hail_shards", 80), ("dew_cross", 90)]
+         ("shield_slam", 80), ("second_breath", 80), ("field_bandage", 90), ("cinder_pop", 80), ("mend_spark", 80), ("hail_shards", 80), ("dew_cross", 90),
+         # the third round (2026-12-26 night)
+         ("crescent_edge", 70), ("rally_pennant", 90), ("ambush_burst", 80), ("keen_eye", 90), ("fork_arc", 70), ("ward_glass", 90), ("purify_wash", 90)]
 NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
                 ("thorn_dart", 106),
                 # Fable's rod sample (staging only until Jay's yes); 107, 109 to 111 and 113 are installed
