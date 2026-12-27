@@ -205,7 +205,7 @@ def rune_wheel():
     save("rune_wheel", "Arcane Empower: a small wheel of violet light turns once beside the shoulder, a bright point on each spoke (Fable)", RUNE, F)
 
 
-ALL = {f.__name__: f for f in (tail_gust, lance_wake, hymn_notes, eagle_mark, volley_pins, rune_wheel)}
+ALL = {f.__name__: f for f in (tail_gust, lance_wake, hymn_notes, eagle_mark)}
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:

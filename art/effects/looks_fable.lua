@@ -6,7 +6,7 @@
 -- Swift Foot, Gale Step, Camouflage, Challenge, the five Conjure Rune spells, the two Summons.
 do
 	local N = {}
-	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "seed_burst", "recoil_blast", "shield_slam", "rally_pennant", "fork_arc", "blink_fold", "hawk_feathers", "truesight_pierce", "force_pop", "dust_kick", "caltrop_toss", "war_shout", "mercy_seal", "tail_gust", "lance_wake", "hymn_notes", "eagle_mark", "volley_pins", "rune_wheel" }) do
+	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "seed_burst", "recoil_blast", "shield_slam", "rally_pennant", "fork_arc", "blink_fold", "hawk_feathers", "truesight_pierce", "force_pop", "dust_kick", "caltrop_toss", "war_shout", "mercy_seal", "tail_gust", "lance_wake", "hymn_notes", "eagle_mark", "volley_pins", "empower_flare", "force_shards" }) do
 		N[name] = 509 + i
 	end
 	local NONE = false
@@ -30,7 +30,7 @@ do
 		["Hawk's Path"] = { cast = N.hawk_feathers, effect = N.hawk_feathers },
 		-- The fourth round (2026-12-26 late): spells of ours learnt by level 60 that wore only stock pictures
 		["Truesight Arrow"] = { effect = N.truesight_pierce }, -- a gold sighting ring snaps shut, a white needle through its middle
-		["Repulse"] = { cast = NONE, effect = N.force_pop }, -- a violet disc of force slaps up on each tile round the caster
+		["Repulse"] = { cast = N.force_pop, effect = N.force_shards }, -- one thick ring of force on the Arcanist; hard shards jump off each tile round them
 		["Disengage"] = { cast = N.dust_kick, effect = NONE }, -- (small) a fan of dust and two leaves where the Ranger kicked off
 		["Caltrops"] = { cast = NONE, effect = N.caltrop_toss }, -- four iron caltrops drop, bounce and glint on each tile
 		["Intimidate"] = { cast = N.war_shout }, -- red arcs of sound thrown out from the Vanguard's mouth; the stun stars stay
@@ -40,7 +40,7 @@ do
 		["Battle Hymn"] = { cast = NONE, effect = N.hymn_notes }, -- (small) red notes rise beside the shoulder
 		["Eagle Eye"] = { cast = NONE, effect = N.eagle_mark }, -- (small) an eagle's head turns in, its eye flashes gold
 		["Rapid Volley"] = { effect = N.volley_pins, hitOnce = true }, -- five arrows thud in and stand quivering (one picture)
-		["Arcane Empower"] = { cast = NONE, effect = N.rune_wheel }, -- (small) a wheel of violet light turns once
+		["Arcane Empower"] = { cast = NONE, effect = N.empower_flare }, -- (small) a wheel of violet light turns once
 	}
 	for _, row in ipairs(SpireSpells.list) do
 		for field, value in pairs(LOOKS[row.name] or {}) do

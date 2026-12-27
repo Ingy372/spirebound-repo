@@ -55,7 +55,7 @@ FORCE = {"o": "1a0c3a", "V": "5a34c0", "v": "9a78f4", "l": "d4c4ff", "w": "fffff
 def force_pop():
     """Repulse, on each tile round the Arcanist: a flat violet disc of force slaps up white, is thrown wider as a
     thick ring, and tears into four wedges that fly apart."""
-    F, x, y = [], 47, 50
+    F, x, y = [], 42, 50
     for i in range(7):
         c = C()
         if i == 0:
@@ -86,34 +86,30 @@ DUST = {"o": "3a2c1c", "D": "6a5236", "t": "a88a5c", "p": "d8c49a", "w": "f6ecd4
 
 
 def dust_kick():
-    """Disengage (a move, small): the Ranger kicks off. A low fan of dust thrown from the heels, three clods, and two
-    leaves spun up in it; it settles in under a second. On the tile they leave."""
-    F, x, y = [], 42, 55
-    rng = random.Random(4)
-    puffs = [(-9, -1, 4.2), (-3, -4, 5), (4, -4, 5), (10, -1, 4.2), (0, 1, 4)]
+    """Disengage (a move, small), second drawing (the first was a round pale puff: no soft clouds). The Ranger kicks
+    off: a low hard fan of dirt thrown back from the heels, clods of earth and torn grass blades at uneven lengths,
+    which drop and lie for a moment. On the tile they leave."""
+    F, x, y = [], 42, 56
+    rng = random.Random(9)
+    bits = [(math.radians(rng.uniform(195, 345)), rng.uniform(.6, 1.3), rng.choice("DDtog")) for _ in range(13)]
     for i in range(8):
         c = C()
-        grow = [.45, .8, 1, 1.1, 1.15, 1.1, .9, .5][i]
-        for q, (dx, dy, r) in enumerate(puffs):
-            if i >= 6 and q % 2:
+        for q, (a, sp, ch) in enumerate(bits):
+            if i >= 6 and q % 2 or i == 7 and q % 3:
                 continue
-            px, py = x + dx * (.6 + i * .12), y + dy * (.5 + i * .18)
-            m = c.oval(px, py, r * grow, r * grow * .8)
-            if i >= 5:                                        # it thins
-                m &= ~c.oval(px + 1, py + 1, r * grow * .55, r * grow * .45)
-            c.lit(m, ["w", "p", "t"], "D" if i < 5 else None, light=(-.5, -1))
-        if 1 <= i <= 5:                                       # clods
-            for q in range(3):
-                a = math.radians(200 + q * 70)
-                d = 6 + i * 2.6
-                c.bit(x + d * math.cos(a), y - 3 - abs(math.sin(i * .7)) * 6 + q, "D", "o", 2)
-        if 1 <= i <= 6:                                       # two leaves spun up
-            for q, s in enumerate((-1, 1)):
-                lx, ly = x + s * (5 + i * 1.6), y - 6 - i * 2.4 + (i * i) * .28
-                a = i * 1.1 + q * 2
-                c.lit(c.stroke([(lx - 2.6 * math.cos(a), ly - 2.6 * math.sin(a)), (lx + 2.6 * math.cos(a), ly + 2.6 * math.sin(a))], .8, 1.9), ["g", "G"], "o")
+            d = (3 + min(i, 4) * 3.6) * sp
+            lift = [2, 6, 8, 7, 4, 1, 0, 0][i] * sp
+            px, py = x + d * math.cos(a), y + d * .45 * math.sin(a) - lift
+            if ch == "g":                                     # a torn blade of grass
+                c.lit(c.stroke([(px, py), (px + 2.2 * math.cos(a + i), py - 3.2)], 1.5, .5), ["g", "G"], "o" if i < 5 else None)
+            else:                                             # a clod
+                r = (2.6 if q % 3 == 0 else 1.7) * (1 if i < 5 else .7)
+                c.lit(c.poly([(px - r, py), (px - r * .3, py - r), (px + r, py - r * .4), (px + r * .6, py + r * .7)]), ["t", "D", "o"], "o" if i < 5 else None, light=(-.5, -1))
+        if i <= 2:                                            # the scuff where the heels dug in
+            c.flat(c.stroke([(x - 7, y + 1), (x + 7, y + 1)], 1.6, 1.0), "D")
+            c.flat(c.stroke([(x - 4 - i * 3, y - 1 - i), (x + 4 + i * 3, y - 1 - i)], .8, .8), "p")
         F.append(c)
-    save("dust_kick", "Disengage: a low fan of dust thrown from the heels, three clods, two leaves spun up in it (Fable)", DUST, F)
+    save("dust_kick", "Disengage: a low hard fan of dirt from the heels, clods and torn grass blades that drop and lie a moment (Fable)", DUST, F)
 
 
 IRON = {"o": "101418", "k": "3c4650", "s": "8a96a4", "h": "d0dae4", "w": "ffffff", "D": "4a3a22"}
@@ -129,10 +125,10 @@ def caltrop(c, x, y, s=1.0, rot=0):
 
 
 def caltrop_toss():
-    """Caltrops, on each tile of the patch: four iron caltrops drop out of the air, bounce once and sit, and their
+    """Caltrops, on each tile of the patch: three iron caltrops drop out of the air, bounce once and sit, and their
     up-turned points glint one after another; they stay for the whole picture so the ground reads as dangerous."""
     F = []
-    spots = [(39, 41, 0), (55, 44, 40), (44, 55, 80), (58, 57, 20)]
+    spots = [(40, 42, 0), (56, 47, 40), (46, 57, 80)]            # three to a tile: nine tiles of four hid the ground and the Ranger
     for i in range(13):
         c = C()
         if i == 12:                                           # gone: a last wink off each point
@@ -149,11 +145,11 @@ def caltrop_toss():
                 continue
             if drop == 0 and t >= 2:
                 c.flat(c.oval(sx, sy + 2, 4.4, 1.5), "D")     # its shadow on the ground
-            caltrop(c, sx, sy - drop, 1.0 if i < 11 else .7, rot)
+            caltrop(c, sx, sy - drop, .8 if i < 11 else .6, rot)
             if i in (5 + q, 9 + q % 2):                       # the points glint
-                c.flat(c.star(sx, sy - 5, 3.4, 1, 4, 0), "w")
+                c.flat(c.star(sx, sy - 4, 2.6, .8, 4, 0), "w")
         F.append(c)
-    save("caltrop_toss", "Caltrops: four iron caltrops drop, bounce once and sit, their up-turned points glinting (Fable)", IRON, F)
+    save("caltrop_toss", "Caltrops: three iron caltrops drop, bounce once and sit, their up-turned points glinting (Fable)", IRON, F)
 
 
 SHOUT = {"o": "2a0c08", "D": "7a1418", "r": "d0302c", "p": "ff7a5a", "y": "ffd84a", "w": "fff4d8"}
@@ -162,7 +158,7 @@ SHOUT = {"o": "2a0c08", "D": "7a1418", "r": "d0302c", "p": "ff7a5a", "y": "ffd84
 def war_shout():
     """Intimidate, at the Vanguard: the shout made visible. Three red arcs of sound thrown out of the mouth one
     after another, each wider and thinner, gold at the leading edge, with hard spit-lines between them."""
-    F, x, y = [], 42, 30
+    F, x, y = [], 42, 47
     for i in range(9):
         c = C()
         for k in range(3):
@@ -219,7 +215,7 @@ def mercy_seal():
     save("mercy_seal", "Mercy Shot: one thin needle of pale light straight down through the target, a small gold flash at the heart, a drop of red (Fable)", MERCY, F)
 
 
-ALL = {f.__name__: f for f in (truesight_pierce, force_pop, dust_kick, caltrop_toss, war_shout, mercy_seal)}
+ALL = {f.__name__: f for f in (force_pop, dust_kick, caltrop_toss, war_shout)}
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:
