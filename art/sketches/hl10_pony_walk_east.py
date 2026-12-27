@@ -74,12 +74,12 @@ FAR = [(33, 22, 17), (48, 33, 24), (58, 40, 28)]
 HOOF = [(124, 110, 90), (182, 166, 136), (232, 220, 190)]
 FARHOOF = [(74, 66, 60), (118, 106, 96), (150, 136, 112)]
 BELLY = 46            # the body picture is the standing view down to this row; below it everything is drawn per step
-STRIDE = 6            # a hoof on the ground travels from +STRIDE to -STRIDE about its place under the joint
+STRIDE = 7            # a hoof on the ground travels from +STRIDE to -STRIDE about its place under the joint
 LIFT = (4, 4)         # how high the lifted hoof is in its two steps in the air
 #        name         joint (x, y)  hoof under it (x, bottom row)  first step of its cycle  knee bends
-LEGS = (("far hind", (15.0, 43.0), (14.0, 58), 4, -1, FAR, FARHOOF),
+LEGS = (("far hind", (15.0, 43.0), (15.0, 58), 4, -1, FAR, FARHOOF),
         ("far front", (44.0, 43.0), (46.0, 59), 6, +1, FAR, FARHOOF),
-        ("near hind", (10.5, 44.0), (10.0, 61), 0, -1, NEAR, HOOF),
+        ("near hind", (10.5, 43.0), (11.0, 61), 0, -1, NEAR, HOOF),
         ("near front", (40.5, 45.0), (42.5, 62), 2, +1, NEAR, HOOF))
 
 
@@ -108,18 +108,21 @@ def seg_dist(px, py, a, b):
     return ((px - cx) ** 2 + (py - cy) ** 2) ** 0.5, t, px - cx
 
 
-def draw_leg(a, joint, hoof, bend, lifted, tones, hooftones, top):
+def draw_leg(a, joint, hoof, bend, lifted, tones, hooftones, top, reach=0.0):
     """one leg from its joint inside the body to its hoof: thigh and shank as tapering limbs, lit from the left, the
     coat running up to the joint with no line; a planted hoof stays where it is and the leg is stretched to it."""
     jx, jy = joint
     hx, hb = hoof
-    ankle = (hx, hb - 3.0)
+    # a fore leg trailing behind keeps its knee ahead of the leg's line, a hind leg reaching forward keeps its hock
+    # behind it: the pastern comes down over the hoof instead of the whole leg meeting it at a slant
+    turn = max(0.0, -reach * bend)
+    ankle = (hx + bend * 0.3 * turn, hb - 3.0)
     mx, my = (jx + ankle[0]) / 2, (jy + ankle[1]) / 2
-    knee = (mx + bend * (5.0 if lifted else 1.6), my - (2.0 if lifted else 0.0))
+    knee = (mx + bend * ((5.0 if bend > 0 else 3.0) if lifted else 1.6 + (0.55 if bend > 0 else 0.3) * turn), my - (2.0 if lifted else 0.0))
     for y in range(max(0, top), 64):
         for x in range(64):
             best = None
-            for (p, q, w0, w1) in ((joint, knee, 4.3, 2.6), (knee, ankle, 2.6, 2.0)):
+            for (p, q, w0, w1) in ((joint, knee, 5.2, 3.5), (knee, ankle, 3.5, 3.0)):
                 d, t, side = seg_dist(x + 0.5, y + 0.5, p, q)
                 w = w0 + (w1 - w0) * t
                 if d <= w and (best is None or d / w < best[0]):
@@ -127,7 +130,7 @@ def draw_leg(a, joint, hoof, bend, lifted, tones, hooftones, top):
             if best is None:
                 continue
             sd = best[1]
-            a[y, x] = (*(tones[2] if -0.75 < sd < -0.25 else tones[0] if sd > 0.3 else tones[1]), 255)
+            a[y, x] = (*(tones[2] if -0.7 < sd < -0.35 else tones[0] if sd > 0.45 else tones[1]), 255)
     x0 = int(round(hx)) - 3
     for yy, row in ((hb - 2, (1, 1, 1, 0, 0, 0)), (hb - 1, (2, 2, 1, 1, 0, 0)), (hb, (2, 2, 1, 1, 0, 0))):
         for i, t in enumerate(row):
@@ -151,7 +154,7 @@ def frame(k, stand):
         c = (i + off) % 8
         dx, lift = hoof_at(c)
         draw_leg(out, (joint[0], joint[1] + bob), (hoof[0] + dx, hoof[1] - lift), bend, lift > 0, tones, hooftones,
-                 0 if n < 2 else BELLY - 1 + bob)
+                 0 if n < 2 else (BELLY - 4 if n == 2 else BELLY - 1) + bob, reach=0.0 if lift else dx)   # the haunch turns with the hind leg
     return outline_last(out, INK), (0, bob, 0)
 
 
