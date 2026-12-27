@@ -76,7 +76,10 @@ def rally_pennant():
             for k in (0, 1):
                 c.flat(c.stroke([(34 + k * 4, 52 + k * 3), (40 + k * 4, 52 + k * 3)], 1.3, .5), "a")
         F.append(c)
-    save("rally_pennant", "Rally Cry: a small red pennant with a gold edge snaps out above the shoulder and whips twice (Fable)", FLAG, F)
+    # Jay, 2026-12-26: "its to brief. the flag needs to present about 1 second longer." The same eight pictures; the
+    # four in which it flies are played three more times before it comes down (12 more frames of 90 ms).
+    F = F[:6] + F[2:6] * 3 + F[6:]
+    save("rally_pennant", "Rally Cry: a small red pennant with a gold edge snaps out beside the hip and flies for about two seconds (Fable)", FLAG, F)
 
 
 # ------------------------------------------------------------------------------------------------ Ranger
@@ -263,7 +266,7 @@ def purify_wash():
     save("purify_wash", "Purify: a clear drop falls on the head and a thin ring of clean water washes down the body, pushing dark motes out (Fable)", CLEAN, F)
 
 
-ALL = {f.__name__: f for f in (crescent_edge, rally_pennant, ambush_burst, keen_eye, fork_arc, ward_glass, purify_wash)}
+ALL = {f.__name__: f for f in (crescent_edge, rally_pennant, keen_eye, fork_arc, purify_wash)}
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:
