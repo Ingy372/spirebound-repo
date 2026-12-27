@@ -1,0 +1,15 @@
+{
+  "id": "hl10-fell-pony-neck-and-rise",
+  "title": "The bare Fell Pony: the south neck joined and the body less stiff, to match its tack",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "On the Parade tack you said: \"the upper body looks weirdly stiff. the south drawing still has a gap at the neck.\" Both came from the pony under the tack, so the pony itself is mended the same way, frame for frame with the tack. Facing south, the gap between the mane and the back is closed; it was open right through the neck. In the walk the body is still one locked picture, but it now rises and falls through three levels as Tibia's horse does, where it had two. Good to put in the game in place of today's pony walk? The red dun and grulla ponies have the same two fixes on their own items; the Hornwater Steer and Chime Hart were checked and need neither (no gap, three levels already). Checks: nothing left behind in any frame. Two check lines say FAIL and are explained: facing west in frames 5 and 6 a hind hoof touches the tile's edge, exactly as in the pony walk already in the game; the seam check marks the straight side of the saddle cloth where the joined neck now meets it. Weak points: the joined neck is a plain patch of coat with little shading; where the body rises a pixel the tops of the legs are stretched a pixel to meet it. Not installed.",
+  "recommend": "Approve, and it goes in with the tack",
+  "old": [],
+  "new": [
+    ".local/review/hl10/lock/fell_pony_c/sheet.png",
+    ".local/review/hl10/lock/fell_pony_c/walk_2x.gif"
+  ],
+  "pictures": []
+}
