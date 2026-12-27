@@ -156,9 +156,97 @@ def fresh(south):
     return a
 
 
+def front_head(a, hx, hy, k):
+    """the front-facing head drawn for the round before (two ears, two amber eyes, a pale muzzle), at size k"""
+    r = lambda v: int(round(v * k))
+    for side in (-1, 1):
+        tri(a, (hx + side * r(2), hy - r(3)), (hx + side * r(7), hy - r(1)), (hx + side * r(8), hy - r(13)), FOX[3], FOX[1])
+        tri(a, (hx + side * r(4), hy - r(3)), (hx + side * r(6), hy - r(2)), (hx + side * r(7), hy - r(10)), FOX[5], FOX[4])
+    form(a, [(hx - 2.2 * k, hy - 1), (hx + 2.2 * k, hy - 1)], [4.8 * k, 4.8 * k])
+    form(a, [(hx, hy + 1), (hx, hy + r(4))], [4.6 * k, 3.0 * k])
+    form(a, [(hx, hy + r(4)), (hx, hy + r(10))], [2.6 * k, 1.3], edge=3)
+    tip(a, (hx, hy + r(9)), 5.5 * k, (5, 4))
+    for dx, dy in ((0, r(11)), (-1, r(11)), (0, r(11) + 1)):
+        a[hy + dy, hx + dx] = (*LINE, 255)
+    for side in (-1, 1):
+        ex = hx + side * r(3) - (1 if side > 0 else 0)
+        a[hy + 1, ex] = a[hy + 1, ex + 1] = (*GLOW[0], 255)
+        a[hy, ex] = a[hy, ex + 1] = (*LINE, 255)
+
+
+def kept(e, south):
+    """south or north (the lead, 2026-12-27, third round): the turned picture of the first round again, so all four
+    views are one animal (the approved east picture's own trunk, tail, shards and heart, turned about the diagonal
+    and slanted in whole pixels), with only this redone by hand: the four legs, short, straight, two pixels thick
+    on a dark paw, set where Tibia's fox carries them; for south the front-facing head on a neck; and the stepped
+    edges smoothed"""
+    src = e.copy()
+    src[51:, :60] = 0                                                  # the legs come off below the belly
+    if south:
+        src[:39, 45:] = 0                                              # and for south the side-on head
+    if not south:
+        src = np.ascontiguousarray(src[:, ::-1])
+    k, m = (0.4, -0.25) if south else (0.0, 0.3)
+    body = shear(np.ascontiguousarray(src.transpose(1, 0, 2)), k, m)
+    marks = {}
+    for name, (x, y) in {"hind_far": (30, 49), "hind_near": (25, 49), "fore_far": (50, 49), "fore_near": (45, 49), "neck": (47, 41), "heart": (46, 44)}.items():
+        mk = np.zeros((64, 64, 4), np.uint8)
+        mk[x if south else 63 - x, y] = 255
+        ys, xs = np.nonzero(shear(mk, k, m)[..., 3])
+        marks[name] = (int(xs[0]), int(ys[0]))
+    a = np.zeros_like(body)
+    for name in ("hind_far", "hind_near", "fore_far", "fore_near"):    # straight legs, laid first so the trunk covers their tops
+        x, y = marks[name]
+        far = name.endswith("far")
+        n = 8
+        for i in range(-2, n):
+            px, py = x + i, y + (i * 3) // 4 if south else y + i // 3
+            tone = FOX[1 if far else 2]
+            a[py, px] = (*tone, 255)
+            a[py + 1, px] = (*FOX[0 if far else 1], 255)
+        ex, ey = (x + n, y + (n * 3) // 4) if south else (x + n, y + n // 3)
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (-1, 1)):       # a dark paw
+            a[ey + dy, ex + dx] = (*FOX[0], 255)
+    op = body[..., 3] > 0                                              # the stepped edges smoothed: single juts off, single notches filled
+    for _ in range(2):
+        pd = np.pad(op, 1)
+        nb = pd[:-2, 1:-1].astype(int) + pd[2:, 1:-1] + pd[1:-1, :-2] + pd[1:-1, 2:]
+        jut, notch = op & (nb <= 1), ~op & (nb >= 3)
+        body[jut] = 0
+        body[notch] = (*LINE, 255)
+        op = body[..., 3] > 0
+    a[op] = body[op]
+    if south:
+        nx, ny = marks["neck"]
+        form(a, [(nx + 1, ny - 2), (nx - 2, ny + 3)], [4.6, 4.2], plain=True)      # the neck, from the shoulders down to the head
+        head = np.zeros_like(a)                                        # the head on its own layer, with its own dark line, so both ears stand clear of the neck
+        front_head(head, nx - 4, ny + 8, 0.9)
+        oh = head[..., 3] > 0
+        ph = np.pad(oh, 1)
+        ring = (ph[:-2, 1:-1] | ph[2:, 1:-1] | ph[1:-1, :-2] | ph[1:-1, 2:]) & ~oh
+        ring[ny + 7:, :] &= ~(a[ny + 7:, :, 3] > 0)                    # no line across the neck below the ears
+        a[ring] = (*LINE, 255)
+        a[oh] = head[oh]
+        qx, qy = marks["heart"]                                        # the light at its heart, kept
+        qx, qy = qx + 2, qy - 5
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            a[qy + dy, qx + dx] = (*FOX[5], 255)
+        a[qy, qx] = (*GLOW[2], 255)
+    opa = a[..., 3] > 0
+    pd = np.pad(opa, 1)
+    near = pd[:-2, 1:-1] | pd[2:, 1:-1] | pd[1:-1, :-2] | pd[1:-1, 2:]
+    a[near & ~opa] = (*LINE, 255)
+    ys, xs = np.nonzero(a[..., 3])
+    h, w = ys.max() - ys.min() + 1, xs.max() - xs.min() + 1
+    assert h <= 64 and w <= 64, (h, w)
+    res = np.zeros((64, 64, 4), np.uint8)
+    res[64 - h:, 63 - w:63] = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    return res
+
+
 def views():
     e = np.array(Image.open(EAST).convert("RGBA"))
-    return {"E": e, "S": fresh(True), "W": np.ascontiguousarray(e[:, ::-1]), "N": fresh(False)}
+    return {"E": e, "S": kept(e, True), "W": np.ascontiguousarray(e[:, ::-1]), "N": kept(e, False)}
 
 
 def main():
