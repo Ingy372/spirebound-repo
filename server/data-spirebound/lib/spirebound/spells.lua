@@ -539,36 +539,56 @@ function SpireSpells.visuals(row, level, rank)
 end
 
 -- Pure: a spell of several elements (row.elements). The look for a tile: neighbours never share one.
--- A critical hit's "CRIT!" mark and a spell's own hit picture, sent in the same instant on the same tile: the client
--- shows only the mark (filmed 2026-12-26 on Shield Bash and Recoil Shot; the lead: "both must show"). Every crit
--- mark goes out through critMark, which writes down the tile and the moment; the spell code asks lookWait before it
--- sends a picture, and one that would land on a fresh mark waits CRIT_LOOK_MS. Damage and its moment are untouched.
-SpireSpells.CRIT_LOOK_MS = 100
-SpireSpells.critMarks, SpireSpells.critCount = {}, 0
-local function nowMs()
-	return os.mtime and os.mtime() or os.time() * 1000
-end
+-- A critical hit's "CRIT!" mark and a spell's own hit picture on one tile. The game client thins pictures that land on
+-- one tile close together whenever it is busy (its "optimize" setting, on by default): a picture that is not bigger
+-- than the one before it is thrown away unless the earlier one has already played a third of its frames. Sent in the
+-- same instant, only the mark showed (filmed 2026-12-26 on Shield Bash and Recoil Shot; the lead: "both must show");
+-- a picture sent a tenth of a second after the mark was still thrown away when it was a small one (Shield Bash,
+-- filmed the same night). So the order is turned round: the spell's picture goes out at the hit, as always, and the
+-- mark follows CRIT_AFTER_MS later, long enough for the client to keep both. Every crit mark goes through critMark,
+-- which holds it for an instant; the spell code calls holdMark for the tile it is about to draw on. A crit with no
+-- spell picture (a weapon swing) shows its mark at once. Damage and its moment are untouched.
+SpireSpells.CRIT_AFTER_MS = 450 -- the mark is 14 frames: the client wants the picture before it about 400 ms old
+SpireSpells.critPending, SpireSpells.critCount = {}, 0
 local function tileKey(pos)
 	return pos.x .. ":" .. pos.y .. ":" .. pos.z
 end
-function SpireSpells.critMark(pos)
-	if SpireSpells.critCount >= 200 then -- a short memory: marks older than a moment mean nothing
-		SpireSpells.critMarks, SpireSpells.critCount = {}, 0
+-- the mark for this tile goes out now, or (held by a spell picture, first time round) CRIT_AFTER_MS from now
+function SpireSpells.critFlush(key)
+	local p = SpireSpells.critPending[key]
+	if not p then
+		return "none"
 	end
-	local key = tileKey(pos)
-	if not SpireSpells.critMarks[key] then
-		SpireSpells.critCount = SpireSpells.critCount + 1
+	if p.held and not p.waited then
+		p.waited = true
+		addEvent(SpireSpells.critFlush, SpireSpells.CRIT_AFTER_MS, key)
+		return "later"
 	end
-	SpireSpells.critMarks[key] = nowMs()
-	pos:sendMagicEffect(CONST_ME_CRITICAL_DAMAGE or CONST_ME_EXPLOSIONHIT)
+	SpireSpells.critPending[key] = nil
+	SpireSpells.critCount = math.max(0, SpireSpells.critCount - 1)
+	Position(p.x, p.y, p.z):sendMagicEffect(CONST_ME_CRITICAL_DAMAGE or CONST_ME_EXPLOSIONHIT)
+	return "sent"
 end
--- how long a picture for this tile should wait: CRIT_LOOK_MS if a crit mark went to it within the last 50 ms, else 0
-function SpireSpells.lookWait(pos, now)
-	local at = SpireSpells.critMarks[tileKey(pos)]
-	if at and (now or nowMs()) - at < 50 then
-		return SpireSpells.CRIT_LOOK_MS
+function SpireSpells.critMark(pos)
+	local key = tileKey(pos)
+	if SpireSpells.critPending[key] then -- one mark a tile at a time
+		return
 	end
-	return 0
+	if SpireSpells.critCount >= 200 then -- never a long memory
+		SpireSpells.critPending, SpireSpells.critCount = {}, 0
+	end
+	SpireSpells.critPending[key] = { x = pos.x, y = pos.y, z = pos.z }
+	SpireSpells.critCount = SpireSpells.critCount + 1
+	addEvent(SpireSpells.critFlush, 1, key)
+end
+-- a spell picture is about to go to this tile: a mark waiting for it steps back. True if one was waiting.
+function SpireSpells.holdMark(pos)
+	local p = SpireSpells.critPending[tileKey(pos)]
+	if p and not p.waited then
+		p.held = true
+		return true
+	end
+	return false
 end
 
 function SpireSpells.tileLook(list, dx, dy)

@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-vanguard-rally-cry",
+  "title": "Spell sample: Rally Cry (Vanguard, level 15)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the look for Rally Cry? A small red pennant snaps out beside each person hastened, whips twice and is gone.",
+  "recommend": "Drawn by Claude Fable 5.2, filmed in the real game at game size. Nothing is installed. A help, so kept small and clear of the name. Weakest point: it is very small at game size and could be missed in a busy fight; filmed on one person only, not on a party.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Rally Cry (Vanguard 15) - today and new.webp",
+    ".local/review/s2_samples/2 Rally Cry (Vanguard 15) - new, slow.webp",
+    ".local/review/s2_samples/3 Rally Cry (Vanguard 15) - stills.png"
+  ]
+}

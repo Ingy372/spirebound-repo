@@ -38,14 +38,8 @@ end
 
 local function fx(pos, effect)
 	if effect and effect ~= 0 then
-		local wait = SpireSpells.lookWait(pos)
-		if wait > 0 then -- a "CRIT!" mark just went to this tile: sent together, the client would show only the mark
-			addEvent(function(x, y, z, e)
-				Position(x, y, z):sendMagicEffect(e)
-			end, wait, pos.x, pos.y, pos.z, effect)
-		else
-			pos:sendMagicEffect(effect)
-		end
+		SpireSpells.holdMark(pos) -- a "CRIT!" mark waiting for this tile follows the picture, so the client keeps both
+		pos:sendMagicEffect(effect)
 	end
 end
 

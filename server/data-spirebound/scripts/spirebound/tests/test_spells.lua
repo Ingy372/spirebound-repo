@@ -658,21 +658,25 @@ SpireTest.add("spells: a lightning spell never warns with fire", function()
 	end
 end)
 
-SpireTest.add("spells: a hit picture waits a moment for a CRIT! mark on its tile, so the client shows both", function()
+SpireTest.add("spells: a CRIT! mark follows a spell's own hit picture on its tile, so the client shows both", function()
 	local a, b = Position(1001, 1001, 7), Position(1002, 1001, 7)
-	SpireSpells.critMarks, SpireSpells.critCount = {}, 0
-	SpireTest.eq(SpireSpells.lookWait(a), 0, "no mark on the tile: the picture goes at once")
+	SpireSpells.critPending, SpireSpells.critCount = {}, 0
+	SpireTest.eq(SpireSpells.holdMark(a), false, "no mark waiting: nothing to hold")
 	SpireSpells.critMark(a)
-	SpireTest.eq(SpireSpells.lookWait(a), SpireSpells.CRIT_LOOK_MS, "a mark just went to the tile: the picture waits")
-	SpireTest.eq(SpireSpells.lookWait(b), 0, "the tile beside it does not wait")
-	local at = SpireSpells.critMarks["1001:1001:7"]
-	SpireTest.eq(SpireSpells.lookWait(a, at + 49), SpireSpells.CRIT_LOOK_MS, "49 ms later it still waits")
-	SpireTest.eq(SpireSpells.lookWait(a, at + 50), 0, "50 ms later the mark is old and nothing waits")
-	SpireTest.eq(SpireSpells.CRIT_LOOK_MS >= 80 and SpireSpells.CRIT_LOOK_MS <= 150, true, "the wait is about a tenth of a second")
+	SpireTest.eq(SpireSpells.holdMark(b), false, "the tile beside it holds nothing")
+	SpireSpells.critMark(b)
+	SpireTest.eq(SpireSpells.critFlush("1002:1001:7"), "sent", "a crit with no spell picture shows its mark at once")
+	SpireTest.eq(SpireSpells.holdMark(a), true, "a spell picture for the marked tile holds the mark back")
+	SpireTest.eq(SpireSpells.critFlush("1001:1001:7"), "later", "the held mark goes after the picture")
+	SpireTest.eq(SpireSpells.holdMark(a), false, "a mark already stepping back is not held twice")
+	SpireTest.eq(SpireSpells.critFlush("1001:1001:7"), "sent", "and then it is sent")
+	SpireTest.eq(SpireSpells.critFlush("1001:1001:7"), "none", "once only")
+	SpireTest.eq(SpireSpells.CRIT_AFTER_MS >= 400 and SpireSpells.CRIT_AFTER_MS <= 600, true, "the mark follows by about half a second")
 	for i = 1, 205 do
 		SpireSpells.critMark(Position(1100 + i, 1001, 7))
 	end
 	SpireTest.eq(SpireSpells.critCount <= 200, true, "the memory of marks stays short")
+	SpireSpells.critPending, SpireSpells.critCount = {}, 0
 	-- every crit mark in the game goes through the one door
 	for _, f in ipairs({ "lib/spirebound/gear.lua", "lib/spirebound/progress.lua", "scripts/spirebound/spells.lua" }) do
 		local h = io.open(DATA_DIRECTORY .. "/" .. f, "r") or io.open("data-spirebound/" .. f, "r")

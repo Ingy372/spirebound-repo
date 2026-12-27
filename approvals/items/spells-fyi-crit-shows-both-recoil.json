@@ -1,0 +1,16 @@
+{
+  "id": "spells-fyi-crit-shows-both-recoil",
+  "title": "A critical hit now shows the spell's own picture and the CRIT! mark (Recoil Shot)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "fyi",
+  "ask": "For information: the same change on Recoil Shot: bolt, green blast, then the CRIT! mark.",
+  "recommend": "Filmed in the real game on a test copy. Weakest point: as on Shield Bash, the mark is half a second late.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Recoil Shot on a critical hit - today and new.webp",
+    ".local/review/s2_samples/2 Recoil Shot on a critical hit - new, slow.webp",
+    ".local/review/s2_samples/3 Recoil Shot on a critical hit - stills.png"
+  ]
+}

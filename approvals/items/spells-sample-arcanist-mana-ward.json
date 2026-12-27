@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-arcanist-mana-ward",
+  "title": "Spell sample: Mana Ward (Arcanist, level 7)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the look for Mana Ward? Three panes of blue glass click together into a small shield at the chest.",
+  "recommend": "Drawn by Claude Fable 5.2, filmed in the real game at game size. Nothing is installed. A help, so kept small. Weakest point: the shield covers the Arcanist's chest for about half a second, and it is the plainest idea of the round.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Mana Ward (Arcanist 7) - today and new.webp",
+    ".local/review/s2_samples/2 Mana Ward (Arcanist 7) - new, slow.webp",
+    ".local/review/s2_samples/3 Mana Ward (Arcanist 7) - stills.png"
+  ]
+}

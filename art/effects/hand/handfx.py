@@ -29,6 +29,7 @@ effect. The sheet lays ours beside stock effects (comparison only), so it stays 
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -338,7 +339,7 @@ FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("winter_flake", 80), ("winte
          # the next samples (2026-12-26 evening): attacks big, heals small with the green health sign
          ("shield_slam", 80), ("second_breath", 80), ("field_bandage", 90), ("cinder_pop", 80), ("mend_spark", 80), ("hail_shards", 80), ("dew_cross", 90),
          # the third round (2026-12-26 night)
-         ("crescent_edge", 70), ("rally_pennant", 90), ("ambush_burst", 80), ("keen_eye", 90), ("fork_arc", 70), ("ward_glass", 90), ("purify_wash", 90)]
+         ("crescent_edge", 70), ("rally_pennant", 90), ("keen_eye", 90), ("fork_arc", 70), ("ward_glass", 90), ("purify_wash", 90)]
 NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
                 ("thorn_dart", 106),
                 # Fable's rod sample (staging only until Jay's yes); 107, 109 to 111 and 113 are installed
@@ -382,7 +383,27 @@ def build(out_dir, game_dir, new=False):
     sp3 = [(n, 601 + i, len(load(n)[1]), SP3_MS.get(n, 90), False) for i, n in enumerate(SP3)]
     fable = [(n, 510 + i, len(load(n)[1]), ms, False) for i, (n, ms) in enumerate(FABLE)]
     table = list(paints.EFFECTS) + list(paints.HAND_ONLY) + (NEW + sp3 + fable if new else [])
+    # Other sessions' ready-made frames in the same staging pack (2026-12-26, for the shop's 96 px finishers cut into
+    # tile pieces): .local/staging/fx_extra.json lists rows {"name", "id", "ms", "frames": "<folder of frame_NN.png,
+    # 64 x 64>"}; staging only, ids 700 and up, never installed from here.
+    extra_file = ROOT / ".local" / "staging" / "fx_extra.json"
+    extra = {}
+    if new and extra_file.exists():
+        for e in json.loads(extra_file.read_text()):
+            src = sorted((ROOT / e["frames"]).glob("frame_*.png"))
+            if not src or e["id"] < 700 or any(Image.open(f).size != (64, 64) for f in src):
+                raise SystemExit(f"fx_extra: {e['name']} needs 64 x 64 frame_NN.png files and an id of 700 or more")
+            extra[e["name"]] = src
+            table.append((e["name"], e["id"], len(src), e["ms"], False))
     for name, eid, n, ms, _ in table:
+        if name in extra:
+            d = out_dir / name
+            d.mkdir(parents=True, exist_ok=True)
+            for old in d.glob("frame_*.png"):
+                old.unlink()
+            for i, f in enumerate(extra[name]):
+                Image.open(f).convert("RGBA").save(d / f"frame_{i:02d}.png")
+            continue
         if marks(name)[0] == "missile":
             raise SystemExit(f"{name}: a missile cannot stand in for effect {eid}")
         _, fs = load(name)

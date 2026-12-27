@@ -50,27 +50,27 @@ FLAG = {"o": "1c0c0c", "D": "7a1418", "r": "c8282c", "p": "f06a5a", "y": "ffd84a
 
 
 def rally_pennant():
-    """Rally Cry (a help, small): a small red pennant with a gold edge snaps out above the shoulder of each person
-    hastened, whips twice in the wind of the charge, and is gone. It stands beside the head, never over the name."""
-    F, px, py = [], 52, 44
+    """Rally Cry (a help, small): a small red pennant with a gold edge snaps out beside each person hastened,
+    whips twice in the wind of the charge, and is gone. It stands at the hip, clear of the name over the head."""
+    F, px, py = [], 55, 56            # beside the hip, flying away from the body: the game draws the name over the head
     for i in range(8):
         c = C()
         up = [.4, .8, 1, 1, 1, 1, .8, .4][i]
-        top = py - 20 * up
+        top = py - 22 * up
         if i == 7:                                            # gone in a few gold and red bits
             for q in range(5):
-                c.bit(px - 8 + q * 3, py - 16 + (q % 2) * 5, "y" if q % 2 else "r", "a" if q % 2 else "D", 1 + q % 2)
+                c.bit(px - 4 + q * 3, py - 18 + (q % 2) * 5, "y" if q % 2 else "r", "a" if q % 2 else "D", 1 + q % 2)
             F.append(c)
             continue
         pole = c.stroke([(px, py), (px, top)], 1.4, 1.4)
         c.lit(pole, ["t"], "o")
         if 1 <= i <= 6:
             wave = [0, 2.5, -2, 2.5, -2, 1.5, 0][i]
-            L = [0, 8, 12, 13, 13, 12, 8][i]
-            pts = [(px, top + 1), (px - L * .5, top + 2 + wave), (px - L, top + 4 - wave), (px - L * .5, top + 7 + wave * .5), (px, top + 8)]
+            L = [0, 6, 8, 8.5, 8.5, 8, 6][i]
+            pts = [(px, top + 1), (px + L * .5, top + 2 + wave), (px + L, top + 4 - wave), (px + L * .5, top + 7 + wave * .5), (px, top + 8)]
             m = c.poly(pts)
             c.lit(m, ["p", "r", "r", "D"], "o", light=(-.3, -1))
-            c.flat(c.stroke([(px, top + 8), (px - L * .5, top + 7 + wave * .5), (px - L, top + 4 - wave)], 1.2, 1.2) & m, "y")
+            c.flat(c.stroke([(px, top + 8), (px + L * .5, top + 7 + wave * .5), (px + L, top + 4 - wave)], 1.2, 1.2) & m, "y")
         c.flat(c.oval(px, top - 1, 1.6, 1.6), "y")
         if i in (2, 4):                                       # speed: two short gold strokes at the heels
             for k in (0, 1):
@@ -115,9 +115,9 @@ EYE = {"o": "2a1c08", "a": "b8862c", "y": "ffd84a", "p": "fff2b0", "w": "ffffff"
 
 
 def keen_eye():
-    """Keen Sight (a help, small): a small gold eye opens above the head, its blue iris glints once, and it closes.
-    It sits above the hair and beside the name, never across them."""
-    F, x, y = [], 50, 24
+    """Keen Sight (a help, small): a small gold eye opens beside the shoulder, its blue iris glints once, and it
+    closes. It keeps clear of the name and the spoken words over the head."""
+    F, x, y = [], 51, 37              # beside the shoulder: the game draws the name and the spoken words over the head
     for i in range(8):
         c = C()
         o = [.15, .6, 1, 1, 1, 1, .6, .15][i]

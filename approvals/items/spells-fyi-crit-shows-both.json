@@ -1,0 +1,16 @@
+{
+  "id": "spells-fyi-crit-shows-both",
+  "title": "A critical hit now shows the spell's own picture and the CRIT! mark (Shield Bash)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "fyi",
+  "ask": "For information: on a critical hit the spell's picture plays at the hit and the CRIT! mark follows about half a second later, so both are seen. Damage and its moment are unchanged.",
+  "recommend": "Filmed in the real game with every hit made critical on a test copy. Weakest point: the mark now comes half a second after the hit on spells (a plain weapon swing still shows it at once); the game client throws one of the two away if they come closer together.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Shield Bash on a critical hit - today and new.webp",
+    ".local/review/s2_samples/2 Shield Bash on a critical hit - new, slow.webp",
+    ".local/review/s2_samples/3 Shield Bash on a critical hit - stills.png"
+  ]
+}

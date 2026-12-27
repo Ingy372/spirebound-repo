@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-vanguard-crescent-cut",
+  "title": "Spell sample: Crescent Cut (Vanguard, level 12)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Is this the look for Crescent Cut? A pale moon-blade sweeps across each of the three tiles in front.",
+  "recommend": "Drawn by Claude Fable 5.2, filmed in the real game at game size. Nothing is installed. Weakest point: the three blades sweep in step like one stamp repeated, and the afterglow is thin.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Crescent Cut (Vanguard 12) - today and new.webp",
+    ".local/review/s2_samples/2 Crescent Cut (Vanguard 12) - new, slow.webp",
+    ".local/review/s2_samples/3 Crescent Cut (Vanguard 12) - stills.png"
+  ]
+}
