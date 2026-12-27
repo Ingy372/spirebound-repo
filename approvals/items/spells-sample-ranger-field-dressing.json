@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-ranger-field-dressing",
+  "title": "Ranger sample: Field Dressing",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. Field Dressing (level 4) is a heal, so it is small and on the person. Today it is stock sparkles. New: a strip of clean linen whips once round the body and is pulled tight, a green health cross is stamped on it, and it goes in a few green sparks.",
+  "recommend": "Weakest point: the linen is pale grey and thin, so on a light outfit the bandage itself is easy to miss and only the green cross reads.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Field Dressing (Ranger 4) - today and new.webp",
+    ".local/review/s2_samples/2 Field Dressing (Ranger 4) - new, slow.webp",
+    ".local/review/s2_samples/3 Field Dressing (Ranger 4) - stills.png"
+  ]
+}

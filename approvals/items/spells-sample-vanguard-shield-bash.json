@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-vanguard-shield-bash",
+  "title": "Vanguard sample: Shield Bash",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. Shield Bash (level 5) is an attack. Today it shows the stock block puff and stock stun stars. New: a white clang where the shield lands, a ring of steel light thrown out and breaking, and three gold daze stars wheeling above the monster for a moment.",
+  "recommend": "Weakest point: the ring is thin and quick, so at game size the clang and the stars carry it; on a small monster like the rat the stars sit a little high. The grey puff beside the Vanguard is the ordinary weapon hit, not part of the spell.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Shield Bash (Vanguard 5) - today and new.webp",
+    ".local/review/s2_samples/2 Shield Bash (Vanguard 5) - new, slow.webp",
+    ".local/review/s2_samples/3 Shield Bash (Vanguard 5) - stills.png"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "spells-sample-mystic-hailshards",
+  "title": "Mystic sample: Hailshards",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. Hailshards (level 16) is a three-hit attack. Today each hit is the stock ice block. New: three long shards of ice stab into the target from three sides, one after another, and burst into chips.",
+  "recommend": "Weakest point: the test character is level 300, so the spell's level 52 extra (a great spike of ice on the last hit, already in the game) covers the end of it; below level 52 the shards stand alone, which this film does not show.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Hailshards (Mystic 16) - today and new.webp",
+    ".local/review/s2_samples/2 Hailshards (Mystic 16) - new, slow.webp",
+    ".local/review/s2_samples/3 Hailshards (Mystic 16) - stills.png"
+  ]
+}

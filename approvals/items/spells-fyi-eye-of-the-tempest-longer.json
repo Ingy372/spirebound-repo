@@ -1,0 +1,16 @@
+{
+  "id": "spells-fyi-eye-of-the-tempest-longer",
+  "title": "Eye of the Tempest with longer lightning (installed)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "fyi",
+  "ask": "For information, by Claude Fable 5.2: the approved look on the left, the same with its lightning half as long again on the right (you said: 'make the lightning last a little longer and its good to go. i love the visuals'). Each bolt now lasts about 0.7 seconds and starts on the hit, so the damage falls while it is on screen. It is installed and goes live with the next restart.",
+  "recommend": "Nothing to decide.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Eye of the Tempest, longer lightning - today and new.webp",
+    ".local/review/s2_samples/2 Eye of the Tempest, longer lightning - new, slow.webp",
+    ".local/review/s2_samples/3 Eye of the Tempest, longer lightning - stills.png"
+  ]
+}
