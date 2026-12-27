@@ -30,9 +30,14 @@ CALF_BRIDLE = (57, 54)   # the bit ring under the calf's muzzle, in the calf's f
 RIDER_AT = (tx(35) - 25, ty(34) - 40)   # the rider's frame laid so his seat (25, 40 in his frame) is on the calf's saddle
 
 
-def calf():
+def calf(k=0, lift=0, nod=0):
+    """k: which of the Aurochs' east frames (0 stands, 1 to 8 walk). lift: how far that frame's body sits above the
+    standing one, taken out here so the back and saddle are cut at one height (the film puts it back). nod: how far
+    the head sits below the body's own level in that frame, for the eye."""
     from hl9_hornguard_human import flat
-    big = Image.open(ROOT / "art" / "output" / "crowned_aurochs" / "frames" / "E_0.png").convert("RGBA")
+    src = Image.open(ROOT / "art" / "output" / "crowned_aurochs" / "frames" / f"E_{k}.png").convert("RGBA")
+    big = Image.new("RGBA", src.size, (0, 0, 0, 0))
+    big.alpha_composite(src, (0, lift))
     w = int(64 * S)
     a = np.zeros((64, 64, 4), np.uint8)
     a[64 - w:, 64 - w:] = np.array(big.resize((w, w), Image.NEAREST))
@@ -85,7 +90,7 @@ def calf():
         a[yb - 2 - rise, x] = (*LINE, 255)
     a[int(round(back(x0))) - 1:int(round(back(x0))) + 2, x0] = (*LINE, 255)
     a[int(round(back(x1))) - 1:int(round(back(x1))) + 2, x1] = (*LINE, 255)
-    a[ty(47), tx(56)] = (250, 210, 60, 255)                           # its eye
+    a[ty(47) + nod, tx(56)] = (250, 210, 60, 255)                     # its eye
     return a, np.array(big)
 
 
