@@ -360,16 +360,21 @@ def moonpelt(west=False, pose=None):
     fore = ([(10.5, 20), (10.0, 12.0), (11.2, 10.0), (10.6, 3)], [3.6, 2.0, 2.1, 1.6])            # elbow, forearm, a wrist that kinks forward, the foot
     hind = ([(-13, 21), (-8.5, 14.5), (-16.5, 10.0), (-14.0, 3)], [5.8, 3.8, 2.5, 2.0])           # thigh, stifle, a high hock well back, the foot
     for sd in (-1, 1):                                                                             # far pair first, a short step apart
-        for (pts, radii), d in ((fore, 4.0), (hind, 5.0)):
+        for which, (pts, radii), d in (("fore", fore, 4.0), ("hind", hind, 5.0)):
+            if west:                                                                               # facing west Tibia's wolf shows two legs (measured beside look 27,
+                d = -1.0                                                                           # never drawn over): the far pair stands behind the near pair
             off = [(x + (d if sd < 0 else 0), y) for x, y in pts]
             if pose:                                                                               # a walk frame: the leg turns from its top joint
-                a_, b_, r_ = pose[(sd, "fore" if d == 4.0 else "hind")]
-                if d != 4.0:                                                                       # a wolf's hind leg already kinks back at the hock:
+                a_, b_, r_ = pose[(sd, which)]
+                if which == "hind":                                                                      # a wolf's hind leg already kinks back at the hock:
                     a_, b_ = a_ * 0.8, b_ * 0.3                                                    # folded as far as a foreleg it swung up over the tail
                 off = _posed(off, a_, b_, r_)
             mo.limb([(x, y, sd * 5.2) for x, y in off], radii, W_PELT)
             py_ = off[-1][1] - 0.8
-            mo.limb([(off[-1][0] - 0.5, py_, sd * 5.2), (off[-1][0] + 3.0, py_ - 0.4, sd * 5.2)], [2.1, 1.7], W_PAW)   # a paw, toes forward
+            if west:                                                                               # a paw whose toes lift: no flat sole ending in a wall
+                mo.limb([(off[-1][0] - 0.5, py_, sd * 5.2), (off[-1][0] + 1.6, py_ - 0.2, sd * 5.2), (off[-1][0] + 3.2, py_ + 0.7, sd * 5.2)], [2.1, 1.8, 1.2], W_PAW)
+            else:
+                mo.limb([(off[-1][0] - 0.5, py_, sd * 5.2), (off[-1][0] + 3.0, py_ - 0.4, sd * 5.2)], [2.1, 1.7], W_PAW)   # a paw, toes forward
     mo.limb([(-14, 23, 0), (-3, 23.5, 0), (9, 24, 0)], [6.6, 5.6, 7.8], W_PELT)                    # a long body: lean waist, deep chest
     mo.limb([(-19, 24.5, 0), (-22.5, 18, 0), (-25, 9, 0)], [2.6, 4.2, 1.6], W_TAIL, 0.0, 1.0)      # the brush, hanging
     mo.ball((10.5, 26, 0), 7.8, W_PELT)                                                            # the ruff's mass over the shoulders

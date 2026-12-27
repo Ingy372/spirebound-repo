@@ -84,7 +84,9 @@ ROOTS = {
     # his back." The root stood at the outer edge of his cape and touched only its outline. It now sits on his shoulder
     # blades, four pixels inside the cape's edge, so the body overlaps the root as it does facing east. The wings are
     # the same pixels, moved.
-    "W": dict(near=((44, 41), -1, 24), far=((43, 39), -1, 52), front=False),
+    # Measured 2026-12-26 (night): one more pixel in, so no row of the root stands clear of his back in any of the
+    # twelve beat frames (five of them had a one-pixel gap on the top rows).
+    "W": dict(near=((43, 41), -1, 24), far=((42, 39), -1, 52), front=False),
     "S": dict(near=((32, 42), 1, 40), far=((42, 41), -1, 40), front=False, pair=True),
     "N": dict(near=((36, 46), 1, 34), far=((40, 45), -1, 34), front=True, pair=True),
 }
@@ -158,6 +160,12 @@ def aurora():
     return d
 
 
+# Facing west his back leans away from the root in walk frames 2 to 4 (measured: the top rows of the root stood 1 to 3
+# pixels clear of his back there). The root follows his shoulder down in those frames, a pixel at a time. Placement
+# only: the wings are the same pixels.
+W_SEAT = [(0, 0), (0, 1), (-1, 1), (-1, 0), (0, 0), (0, 0), (0, 0), (0, 0)]
+
+
 def walk():
     """The wings on the walking Vanguard, all four directions: the root rides on the same place on his back in every
     walk frame (found by where his shoulders are in that frame, in whole pixels), and the wings keep beating."""
@@ -182,6 +190,9 @@ def walk():
                 # root box in the east walk. Only the root's place changes: the wings are the same pixels, moved.
                 ys_, xs_ = np.nonzero(stand[..., 3])
                 dx, dy = H.match(stand, step, (int(xs_.min()), int(ys_.min()), int(xs_.max()), int(ys_.min()) + 22), reach=4)
+            if v == "W":
+                ex, ey = W_SEAT[k]
+                dx, dy = dx + ex, dy + ey
             moves.setdefault(v, []).append((int(dx), int(dy)))
             man = np.zeros((H_, W_, 4), np.uint8)
             man[OY:OY + 64, OX:OX + 64] = step

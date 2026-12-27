@@ -590,6 +590,8 @@ def duelist_cape(a, old, f):
     return a
 
 
+CRIMSON_FAR = [(54, 8, 18, 255), (84, 10, 26, 255), (124, 16, 34, 255), (160, 24, 42, 255), (190, 40, 54, 255)]     # the cape on the side away from the light
+GILT_FAR = [(120, 82, 20, 255), (176, 128, 30, 255), (214, 160, 40, 255)]
 CRIMSON = [(84, 10, 26, 255), (124, 16, 34, 255), (166, 26, 44, 255), (204, 50, 62, 255), (238, 94, 102, 255)]
 GILT = [(150, 104, 24, 255), (214, 160, 40, 255), (250, 214, 90, 255)]
 DUEL_CAPE = {"N": ((33, 41), (47, 40), (40, 57), (58, 54), 4, False, 2), "W": ((41, 33), (46, 35), (52, 55), (59, 51), 3, False, 4)}
@@ -649,19 +651,29 @@ def duelist_west(a):
             if pink[y, x] or (y >= 34 and x >= 38 and y <= 39):
                 a[y, x] = (0, 0, 0, 0)
     a[33:40, 11:31] = 0                                           # the rapier and hand from in front of the face
-    a[31:42, 26:38] = 0                                           # the old head under the crown
-    pal = {"K": DK, "t": TEAL[1], "T": TEAL[2], "d": TEAL[0], "g": (214, 160, 40, 255), "l": (250, 212, 180, 255), "m": (222, 170, 128, 255),
-           "s": (170, 112, 84, 255), "e": (24, 18, 20, 255), "H": (104, 68, 42, 255), "h": (70, 44, 30, 255)}
-    _rows(a, 26, {31: "  KKKTTtttttt",
-                  32: " KTTttttttttd",
-                  33: "KdddggggggddK",
-                  34: " KmllmHHHHhK ",
-                  35: " KllllmHHHhK ",
-                  36: "KlleellmHHhK ",
-                  37: " KllllmsHhhK ",
-                  38: " KmlllmshhK  ",
-                  39: "  KmmmsshK   ",
-                  40: "   KKKKsK    "}, pal)
+    a[26:42, 26:38] = 0                                           # the old head and its flat crown
+    a[26:34, 38:46] = 0
+    pal = {"K": DK, "t": TEAL[1], "T": TEAL[2], "L": TEAL[3], "d": TEAL[0], "g": (214, 160, 40, 255), "G": (250, 214, 90, 255),
+           "l": (250, 212, 180, 255), "m": (222, 170, 128, 255), "s": (170, 112, 84, 255), "e": (24, 18, 20, 255),
+           "H": (104, 68, 42, 255), "h": (70, 44, 30, 255)}
+    # Round two (the lead, 2026-12-26 night): the crown is a round dome lit from the upper left like the approved east
+    # hat, with its gold band; the brim juts over the brow; the face is a narrow strip (Tibia's men facing west show
+    # little face) with ONE eye pixel, a lit cheek and a chin; hair fills the back of the head.
+    _rows(a, 26, {26: "     KKKKK    ",
+                  27: "   KKLLTTtKK  ",
+                  28: "  KLLLTTtttdK ",
+                  29: " KLLTTTtttttdK",
+                  30: " KLTTTttttttdK",
+                  31: " KTTtttttttddK",
+                  32: "KGGggggggggggK",
+                  33: "KdddddddddddK ",
+                  34: " KmllHHHHHhK  ",
+                  35: " KlllmHHHHhK  ",
+                  36: "KlelllmHHHhK  ",
+                  37: " KllllmsHhhK  ",
+                  38: " KmlllmshhK   ",
+                  39: "  KmmmsshK    ",
+                  40: "   KKKKsK     "}, pal)
     for x in range(29, 35):                                       # the sword arm: a sleeve from the shoulder, a cuff, the hand
         for y in (42, 43, 44):
             a[y, x] = TEAL[2] if y == 42 else TEAL[1] if y == 43 else TEAL[0]
@@ -679,17 +691,17 @@ def duelist_west(a):
 def duelist_west_plume(a):
     """The plume, drawn after the cape so a dark line parts the two reds."""
     mine = set()
-    for cx, cy, rad in ((38, 27, 2.2), (40, 25, 2.4), (43, 24, 2.5), (46, 24, 2.3), (49, 25, 1.9), (51, 27, 1.3)):   # the plume, back over the far side
+    for cx, cy, rad in ((37, 25, 2.0), (40, 23, 2.3), (43, 22, 2.4), (46, 22, 2.3), (49, 23, 1.9), (51, 25, 1.3)):   # the plume, back over the far side
         for y in range(int(cy - 3), int(cy + 4)):
             for x in range(int(cx - 3), int(cx + 4)):
                 d = math.hypot(x - cx, y - cy)
-                if d <= rad and y < 31 and (a[y, x, 3] == 0 or (x, y) in mine or tuple(a[y, x]) in CRIMSON or tuple(a[y, x]) in GILT or tuple(a[y, x]) == K_):
+                if d <= rad and y < 27 and (a[y, x, 3] == 0 or (x, y) in mine or tuple(a[y, x]) in CRIMSON_FAR or tuple(a[y, x]) in GILT_FAR or tuple(a[y, x]) == K_):
                     t = ((x - cx) + (y - cy)) / (2 * rad)
                     a[y, x] = PLUME[3 if t < -0.45 else 2 if t < 0.0 else 1 if t < 0.5 else 0]
                     mine.add((x, y))
     for x, y in mine:
         for dx, dy in ((0, 1), (1, 0), (-1, 0), (0, -1)):
-            if (x + dx, y + dy) not in mine and tuple(a[y + dy, x + dx]) != DK and (a[y + dy, x + dx, 3] == 0 or tuple(a[y + dy, x + dx]) in CRIMSON or tuple(a[y + dy, x + dx]) in GILT or tuple(a[y + dy, x + dx]) == K_):
+            if (x + dx, y + dy) not in mine and tuple(a[y + dy, x + dx]) != DK and (a[y + dy, x + dx, 3] == 0 or tuple(a[y + dy, x + dx]) in CRIMSON_FAR or tuple(a[y + dy, x + dx]) in GILT_FAR or tuple(a[y + dy, x + dx]) == K_):
                 a[y + dy, x + dx] = DK
     return a
 
@@ -723,6 +735,15 @@ def duelist_north(a):
                         a[y + dy, x + dx, 3] > 0 and int(a[y + dy, x + dx, :3].astype(int).sum()) >= 110
                         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                     a[y, x] = (0, 0, 0, 0)
+    for y in range(14, 37):                                       # the rapier stood bolt upright, a flat edge seven pixels long down
+        for x in range(40, 48):                                   # to the guard; it leans a little, as the east view's does
+            c = a[y, x].astype(int)
+            if a[y, x, 3] > 0 and ((c[2] > 170 and c[0] > 140 and abs(c[0] - c[2]) < 60) or (c[:3].sum() < 110 and y < 35)):
+                a[y, x] = (0, 0, 0, 0)
+    for i in range(20):
+        x, y = 45 - round(i * 0.22), 35 - i
+        a[y, x] = STEEL[2]
+        a[y, x + 1] = STEEL[1] if i % 5 else STEEL[0]
     a = reline(a)
     mine = set()                                                  # a feather from the crown, swept back toward us over the hat's near side
     for cx, cy, rad in ((31, 33, 1.9), (28, 35, 2.3), (25, 38, 2.4), (23, 41, 2.2), (22, 44, 1.8), (22, 47, 1.2)):
@@ -759,9 +780,21 @@ def duelist_views():
             a = np.array(Image.open(body / f"{v}_0.png").convert("RGBA"))
             a = duelist_west(a) if v == "W" else duelist_north(a)
             tl, tr, bl, br, folds, behind, seed = DUEL_CAPE[v]
-            hand_cloak(a, tl, tr, bl, br, folds, behind, seed, ramp=CRIMSON, gold=GILT)
+            hand_cloak(a, tl, tr, bl, br, folds, behind, seed, ramp=CRIMSON_FAR if v == "W" else CRIMSON, gold=GILT_FAR if v == "W" else GILT)
             if v == "W":
                 a = duelist_west_plume(a)
+                # The construction study read west as lit from the wrong side (the side toward the light 16% darker:
+                # a dark hat upper left, a bright gilt skirt and cape lower right). His clothes are shaded across the
+                # figure, a little lighter toward the upper left and darker toward the lower right; skin, steel and
+                # the outline are left alone.
+                ys, xs = np.nonzero(a[..., 3])
+                lo, hi = (xs + ys).min(), (xs + ys).max()
+                for y, x in zip(ys, xs):
+                    c = a[y, x, :3].astype(int)
+                    if c.sum() < 110 or (c[0] > 200 and c[1] > 150 and c[2] > 110) or (abs(c[0] - c[2]) < 50 and c[2] > 150):
+                        continue
+                    t = (x + y - lo) / (hi - lo)
+                    a[y, x, :3] = np.clip(c * (1.14 - 0.38 * t), 0, 255).astype(np.uint8)
         a = close_holes(a)
         Image.fromarray(a).save(out / f"{v}_0.png")
         row[:, i * 70:i * 70 + 64] = a
