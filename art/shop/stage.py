@@ -89,10 +89,10 @@ def main():
             pd.mkdir(parents=True)
             for f in sorted(d.glob("frame_*.png")):
                 im = Image.open(f).convert("RGBA")
-                if im.getbbox() and not (im.getbbox()[0] >= 16 and im.getbbox()[1] >= 16 and im.getbbox()[2] <= 80 and im.getbbox()[3] <= 80):
+                if im.getbbox() and not (im.getbbox()[0] >= 24 and im.getbbox()[1] >= 24 and im.getbbox()[2] <= 88 and im.getbbox()[3] <= 88):
                     raise SystemExit("aura_snow: snow outside the wearer's cell; it would need splitting")
-                im.crop((16, 16, 80, 80)).save(pd / f.name)
-            man[-1]["pieces"] = [{"folder": pd.name, "tile": [0, 0], "holds": [16, 16, 80, 80], "staging_id": 712}]
+                im.crop((24, 24, 88, 88)).save(pd / f.name)       # 8 px up and left: the client draws a player 8 px up and left of
+            man[-1]["pieces"] = [{"folder": pd.name, "tile": [0, 0], "holds": [24, 24, 88, 88], "staging_id": 712}]   # his tile, an effect not (seen in the first film)
     (STAGE / "manifest.json").write_text(json.dumps({"about": "Shop pieces laid out for filming in the game; nothing here is installed", "pieces": man}, indent=1))
     for m in man:
         print(m["name"], m["kind"], m["frames"], "frames", m["size"])

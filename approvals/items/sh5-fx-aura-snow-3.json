@@ -1,16 +1,19 @@
 {
-  "id": "sh5-fx-aura-snow-3",
-  "title": "Aura: snowfall drawn in to one tile (staged; the game film follows)",
-  "kind": "art",
-  "date": "2026-12-26",
-  "status": "open",
-  "ask": "Your words: 'i would have to see it in game. it looks like its to big and needs to be condensed more around the player.' It is now drawn in to about one tile: the snow starts just over the head and is gone by the knees, so nothing lies on the ground. This is still a staged picture; it is laid out to be filmed in the game as soon as the PC is free. Entirely our own work. Is the size right?",
-  "recommend": "Wait for the game film before deciding. Weakest point: drawn in this tightly, a few flakes cross the body itself.",
-  "old": [],
-  "new": [
-    "art/shop/out/fx3_aura_snow/film.png"
-  ],
-  "pictures": [
-    "art/shop/out/fx3_aura_snow/sheet.png"
-  ]
+ "id": "sh5-fx-aura-snow-3",
+ "title": "Aura: drifting snow, worn IN THE GAME (standing and walking)",
+ "kind": "art",
+ "date": "2026-12-26",
+ "status": "open",
+ "ask": "You said of the snow aura: 'i would have to see it in game'. Here it is on the Vanguard in the real game client on a test server. First films: standing, real speed and slow. The snow falls from over his head and is gone by his knees; nothing lies on the ground. Further down: walking. Is the standing aura right?",
+ "recommend": "Standing: yes. Walking: NOT right yet, and I am showing it so you see why. The game can only put a plain effect on a tile, so when he walks the snow stays behind on the tile where it started until its loop ends. A real aura has to be attached to the player so it travels with him; the client has a part for that which our game does not use yet. That is a small build job, not an art fix. Weakest point of the art itself: over grass the smallest flakes are hard to see.",
+ "old": [],
+ "new": [
+  ".local/review/sh5/films/snow aura standing.webp"
+ ],
+ "pictures": [
+  ".local/review/sh5/films/snow aura standing, slow.webp",
+  ".local/review/sh5/films/snow aura standing, stills.png",
+  ".local/review/sh5/films/snow aura walking.webp",
+  ".local/review/sh5/films/snow aura walking, stills.png"
+ ]
 }

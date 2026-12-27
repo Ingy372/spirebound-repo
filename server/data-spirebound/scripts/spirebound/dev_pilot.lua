@@ -484,6 +484,78 @@ function pilot.onSay(player, words, param)
 		end
 		play(math.max(1, math.floor(secs * 1000 / ms)))
 		player:sendTextMessage(MESSAGE_STATUS, "pilot: fx " .. id .. " on " .. n .. " tiles")
+	elseif cmd == "fin" then -- (shop films, SH5) "/pilot fin a b c d": the nearest monster within 4 tiles dies now, and the four
+		-- 64-pixel pieces of one 96-pixel finisher play in the same instant on its tile and the tiles east, south and
+		-- south-east of it (an effect is anchored by its bottom-right tile, so a larger picture is sent as tile pieces)
+		local a, b, c, d = rest:match("(%d+)%s+(%d+)%s+(%d+)%s+(%d+)")
+		local here, best, bd = player:getPosition(), nil, nil
+		for _, m in ipairs(Game.getSpectators(here, false, false, 4, 4, 4, 4)) do
+			if m:isMonster() then
+				local dist = m:getPosition():getDistance(here)
+				if not bd or dist < bd then
+					best, bd = m, dist
+				end
+			end
+		end
+		if not (a and best) then
+			player:sendTextMessage(MESSAGE_STATUS, "pilot: fin a b c d (and a monster within 4 tiles)")
+			return true
+		end
+		-- For a clear film the monster is first stood two tiles east of you on swept ground (old corpses and pools
+		-- from earlier takes removed), and dies a moment later where it then stands.
+		local stand = Position(here.x + 2, here.y, here.z)
+		for dx = -2, 2 do
+			for dy = -2, 2 do
+				local t = Tile(Position(stand.x + dx, stand.y + dy, stand.z))
+				for _, item in ipairs(t and t:getItems() or {}) do
+					pcall(function()
+						local it = item:getType()
+						if it:isCorpse() or it:isMovable() or it:getDecayTime() > 0 then
+							item:remove()
+						end
+					end)
+				end
+			end
+		end
+		best:teleportTo(stand)
+		local mid, name = best:getId(), best:getName()
+		addEvent(function()
+			local m = Monster(mid)
+			if not m then
+				return
+			end
+			local at = m:getPosition()
+			pcall(function()
+				m:setHealth(40) -- so the last hit shows a small number, not the test monster's 200,000
+			end)
+			m:addHealth(-m:getHealth())
+			for i, id in ipairs({ tonumber(a), tonumber(b), tonumber(c), tonumber(d) }) do
+				Position(at.x + (i - 1) % 2, at.y + math.floor((i - 1) / 2), at.z):sendMagicEffect(id)
+			end
+		end, 700)
+		player:sendTextMessage(MESSAGE_STATUS, "pilot: fin on " .. name)
+	elseif cmd == "aura" then -- (shop films, SH5) "/pilot aura id [seconds] [ms]": effect id on your own tile now and again every
+		-- ms (its loop's length), wherever you stand by then. A plain effect stays on the tile it was sent to: a real aura
+		-- that follows a walking player needs the client's attached effects, which nothing uses yet.
+		local id, secs, ms = rest:match("(%d+)%s*(%d*)%s*(%d*)")
+		id, secs, ms = tonumber(id), tonumber(secs) or 8, tonumber(ms) or 1760
+		if not id then
+			player:sendTextMessage(MESSAGE_STATUS, "pilot: aura: which effect?")
+			return true
+		end
+		local pid = player:getId()
+		local function play(left)
+			local p = Player(pid)
+			if not p then
+				return
+			end
+			p:getPosition():sendMagicEffect(id)
+			if left > 1 then
+				addEvent(play, ms, left - 1)
+			end
+		end
+		play(math.max(1, math.floor(secs * 1000 / ms)))
+		player:sendTextMessage(MESSAGE_STATUS, "pilot: aura " .. id)
 	elseif cmd == "strike" then -- (weapon strike films, PL19) "/pilot strike missile hit [times] [monster]": a monster stands four
 		-- tiles east and does not walk; you face it and that missile flies to it every two seconds (a normal attack's
 		-- pace), with that hit effect where it lands. Shows a weapon's strike before any weapon is wired to it.
