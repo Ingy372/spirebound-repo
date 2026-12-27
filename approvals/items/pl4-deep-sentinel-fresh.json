@@ -1,0 +1,14 @@
+{
+  "id": "pl4-deep-sentinel-fresh",
+  "title": "The Deep Sentinel, drawn again from scratch (one try, as you asked)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You said: \"done fighting this battle, remove this monster or try to draw it again from scratch.\" This is the one try. Nothing of the old pillar figure is kept. It is a new idea: a temple guardian in white marble plate, a closed dark faceplate with ONE cold blue eye, a great deep-blue shield with gold fittings held in front, and a pale blade. It stands on the build of Tibia's Undead Gladiator, the way our mounts stand on Tibia bases, so the pose and the lean are Tibia's own; that Tibia monster is shown beside it. One picture, facing east. Keep the monster with this look, or remove it? Weakest points, said plainly: a Tibia veteran will recognise the Undead Gladiator's outline under it, because so far only the materials and the face are ours; a fresh pair of eyes took the shield for a cape and could not see a hand on the blade; the helm and its plume run together. My first attempt, on the Stone Golem's build, could not be read at all and is not shown. If you say no, the monster goes. The picture stays on your PC because it is built on a Tibia frame.",
+  "recommend": "Your call: I would give it one round to make the outline more our own, or remove it",
+  "old": [],
+  "new": [
+    ".local/review/pl4/fresh/sample.png"
+  ],
+  "pictures": []
+}

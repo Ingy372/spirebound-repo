@@ -1,0 +1,14 @@
+{
+  "id": "ai2-walking-cairn-east-side",
+  "title": "The Walking Cairn facing east, as a true side view",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Your words on the Watchman, \"same as last answer\" here: the east picture looked at the camera. This is east drawn again from its side: a narrower stack, the head stone with a brow jutting east and ONE ember eye under it, the near arm (shoulder, forearm, fist) hanging in front of the chest, only the far fist showing beyond, the near leg and foot in front and the far ones a step behind. One picture, beside the south view. Does it face east now? Weakest points: from the side it is slimmer and reads a little smaller than the south view; the far leg is mostly hidden. West, north and the walk wait for your yes.",
+  "recommend": "Approve the side view, then west, north and the walk follow it",
+  "old": [],
+  "new": [
+    ".local/review/season2/walking_cairn/side/side.png"
+  ],
+  "pictures": []
+}

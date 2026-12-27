@@ -25,7 +25,8 @@ S = 0.85        # was 0.72: under a rider the calf was nearly hidden (lead, 2026
 K = S / 0.72    # every place below was set at 0.72 and is carried out from the lower right corner by this
 tx = ty = lambda v: int(round(64 - (64 - v) * K))
 
-CALF_BRIDLE = (tx(56), ty(50))   # the halter on the calf's nose, in the calf's frame: its reins run from here to the hand point
+CALF_BRIDLE = (57, 54)   # the bit ring under the calf's muzzle, in the calf's frame: its reins run from here to the hand
+                         # point and pass 7 px under the eye (Jay, 2026-12-26: "the reign almost going into its eye lol")
 RIDER_AT = (tx(35) - 25, ty(34) - 40)   # the rider's frame laid so his seat (25, 40 in his frame) is on the calf's saddle
 
 
