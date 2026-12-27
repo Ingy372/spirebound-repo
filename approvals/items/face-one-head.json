@@ -1,0 +1,14 @@
+{
+  "id": "face-one-head",
+  "title": "The face: one head for every person, from all four sides",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "You said: \"get the face back down. take a human npc from tibia and remove everything except their face. record every rule you can about facial construction from all sides.\" 29 of Tibia's people were measured from all four sides (art/FACE_RULES.md). This is our one head built by those rules: E is facing right, S facing you, N facing away, W facing left. Row 1 is real game size and 3 times as big, beside three of Tibia's people and the head you approved in December. Two drawings only; the front is the right-facing view flipped corner to corner and the left is the back flipped, as Tibia does it. Check: facerules, RESULT ok, every rule kept. Nothing wears it yet. Is this the face?",
+  "recommend": "Yes for the face. Weakest points, plainly: the hair is plain, and without a body under it the head looks like a ball at game size, but each outfit brings its own hair, hood or hat; on dark skin the eyes are hard to see at game size, so darker people would get a lighter shade of brown.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/face_study/our_face.png"
+  ]
+}
