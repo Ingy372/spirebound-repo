@@ -93,9 +93,14 @@ def cell(cls, ground, level, minutes, out, result):
         t.end = t0 + minutes * 60
         rec["town_reason"] = t.needs_town()     # what would have sent it to town (kept for the record)
         t.town_due = lambda: None               # supplies were handed out: the measure is hunting, never shopping
-        while time.time() < t.end:
-            PV.settled(t)                       # potions were supplied: the measure is hunting, not shopping
-            t.hunt_lap(g)
+        loot0, coins0 = st.get("lootValue", 0) or 0, HD.coin_value(st)
+        try:
+            while time.time() < t.end:
+                PV.settled(t)                   # potions were supplied: the measure is hunting, not shopping
+                t.hunt_lap(g)
+        except HD.StopRun:                      # the time is up mid-lap (Tester.play, since 2026-12-24): the normal end
+            if time.time() < t.end - 5:         # any earlier stop is a real one, and is said
+                raise
         st = t.st
         secs = time.time() - t0
         rec.update(seconds=round(secs), experience=st.get("experience", 0) - xp0, end_level=st.get("level"),
@@ -103,6 +108,8 @@ def cell(cls, ground, level, minutes, out, result):
         for k in HD.COUNTERS:
             rec[k + "_h"] = round(rec[k] * 3600 / max(1.0, secs), 1)
         rec["xp_h"] = round(rec["experience"] * 3600 / max(1.0, secs))
+        rec["earned"] = max(0, (st.get("lootValue", 0) or 0) - loot0) + max(0, HD.coin_value(st) - coins0)
+        rec["earned_h"] = round(rec["earned"] * 3600 / max(1.0, secs))
         rec["mana_left"] = HD.count(st, HD.MANA_POTIONS)
         rec["spells"] = {n: [u.get("kind"), u.get("used", 0)] for n, u in (st.get("spells") or {}).items() if u.get("used")}
         rec["damage_h"] = meter(char_of(cls), t0, time.time())
