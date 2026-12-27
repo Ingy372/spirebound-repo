@@ -55,6 +55,7 @@ def build(model_cls, facing):
         m.frustum(f"glove_{k}", "linen", top_ratio=1.3, segments=12)
     m.frustum("capband", "gilt", top_ratio=1.0, segments=18)
     m.frustum("cap", "hat", top_ratio=1.08, segments=18)
+    m.ellipsoid("peak", "hat", radii=(0.070, 0.085, 0.014), segments=12, rings=6)
     m.ellipsoid("badge", "gilt", radii=(0.020, 0.030, 0.030), segments=8, rings=6)
     m.capsule("pole", "wood")
     m.ellipsoid("lamp", "gilt", radii=(0.050, 0.050, 0.060), segments=10, rings=8)
@@ -66,15 +67,15 @@ def build(model_cls, facing):
 
 
 def _staff_hand(sh, a, walking):
-    return sh + Vector((0.130, 0.040, -0.170)) + (Vector((0.03 * math.sin(a), 0, 0)) if walking else Vector())
+    return sh + Vector((0.150, -0.030, -0.120)) + (Vector((0.03 * math.sin(a), 0, 0)) if walking else Vector())
 
 
 def _book_hand(sh, a, walking):
-    return sh + Vector((0.040, -0.020, -0.280))
+    return sh + Vector((0.040, 0.020, -0.280))
 
 
 def pose(m, t):
-    p = H.pose(m, t, hands={"l": _staff_hand, "r": _book_hand})
+    p = H.pose(m, t, hands={"r": _staff_hand, "l": _book_hand})
     up, head = p["up"], p["head"]
     m.objects["nape"].location = head + Vector((-0.085, 0, -0.030))
     H.frustum(m, "skirt", Vector((-0.012, 0, 0.250)) + up, (0.176, 0.206), 0.330)
@@ -88,20 +89,24 @@ def pose(m, t):
     cap = p["cap"]
     H.frustum(m, "capband", cap + Vector((-0.010, 0, 0.012)), (0.100, 0.100), 0.030)
     H.frustum(m, "cap", cap + Vector((-0.010, 0, 0.040)), (0.098, 0.098), 0.085)
-    m.objects["badge"].location = cap + Vector((0.092, 0, 0.060))
-    hand = p["hand_l"]
-    foot = Vector((hand.x + 0.020, hand.y, 0.0))
-    top = Vector((hand.x - 0.010, hand.y, 1.130)) + up * 0.5
+    m.objects["badge"].location = cap + Vector((0.092, 0, 0.066))
+    m.objects["peak"].location = cap + Vector((0.110, 0, 0.022))
+    hand = p["hand_r"]
+    foot = Vector((hand.x + 0.010, hand.y, 0.0))
+    top = Vector((hand.x, hand.y, 1.080)) + up * 0.5
     m.put_segment("pole", foot, top, 0.017, 0.015)
     m.objects["lamp"].location = top + Vector((0, 0, 0.050))
     m.objects["light"].location = top + Vector((0.012, 0, 0.050))
     m.objects["lampcap"].location = top + Vector((0, 0, 0.112))
-    lh = p["hand_r"]
+    if os.environ.get("DOORKEEPER_NO_STAFF"):                    # facing east an upright staff falls on the line of his own body
+        for name in ("pole", "lamp", "light", "lampcap"):       # (height runs up and left), so the east staff is drawn by hand
+            m.objects[name].scale = (0.001, 0.001, 0.001)
+    lh = p["hand_l"]
     for name, dz in (("guestbook", 0.060), ("bookedge", -0.030)):
         o = m.objects[name]
         o.rotation_mode = "XYZ"
         o.rotation_euler = Euler((0.0, 0.20, 0.0))
-        o.location = lh + Vector((0.030, -0.040, dz))
+        o.location = lh + Vector((0.030, 0.040, dz))
 
 
 def assign_depth_parts(m, depth_of):

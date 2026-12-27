@@ -3,9 +3,16 @@
 
   python art/shop/doorkeeper_hand.py   art/output/shop_doorkeeper/frames/E_0.png -> art/shop/out/doorkeeper/E_0.png
 
+The frames: `sh art/shop/render.sh doorkeeper` renders all four views with the staff; the east frames in art/output are
+the ones rendered with DOORKEEPER_NO_STAFF=1 and copied over them (the other three views keep the rendered staff).
+
 The rendered face was lightest at the back of the head and dark at the front, with no eye (art/CLAUDE.md "East is not
 south"). Now a profile facing east: grey hair behind, skin lightest at the front, one eye, a nose, a grey moustache.
-The lantern on the staff was a plain brass knob; now it has a lit pane.
+Second round (the lead: "the checks you skipped, the coat finished by hand, a brim or badge on the plain green dome,
+and the staff in his hand instead of lying on his back"). Facing east an upright staff falls along the line of his own
+body, because height runs up and to the left; so the body is rendered without it (DOORKEEPER_NO_STAFF=1) and the staff
+is drawn here by hand, planted in front of him and gripped in his near fist, its lantern beside his head. The cap has
+a peak over the brow; the coat has two brass buttons and folds in its skirt.
 """
 from pathlib import Path
 
@@ -26,17 +33,37 @@ FACE = {  # x from 33; "." leaves the render
     38: ".smmlmK",
     39: "..smmK",
 }
-LAMP = {  # x from 32
-    21: "..ff",
-    22: ".fFFf",
-    23: ".fFFo",
-    24: "..fo",
+P.update({"b": (214, 170, 60, 255), "B": (252, 226, 130, 255), "n": (150, 108, 30, 255), "w": (176, 124, 74, 255), "d": (98, 62, 34, 255),
+          "h": (20, 76, 46, 255), "H": (60, 150, 96, 255), "c": (28, 104, 62, 255), "D": (8, 34, 22, 255)})
+LAMP = {  # x from 44: the lantern at the staff's head
+    23: ".KKK.",
+    24: "KbBbK",
+    25: "KfFfK",
+    26: "KfFoK",
+    27: "KfoBK",
+    28: "KnbnK",
+    29: ".KKK.",
 }
+PEAK = {31: ".....hhK", 32: "......hhK", 33: ".......K"}                # x from 33: the cap's peak over his brow
+COAT = [((42, 44), "B"), ((42, 45), "n"), ((43, 47), "B"), ((43, 48), "n"),                         # two brass buttons
+        ((49, 56), "H"), ((50, 57), "H"), ((51, 58), "c"), ((50, 56), "D"), ((51, 57), "D"),        # a fold in the skirt
+        ((52, 53), "H"), ((53, 54), "H"), ((54, 55), "c"), ((53, 53), "D"), ((54, 54), "D"),        # and another
+        ((41, 43), "H"), ((42, 43), "c")]                                                          # light on the near shoulder seam
 
 
 def main():
     a = np.array(Image.open(SRC).convert("RGBA"))
-    for rows, x0 in ((FACE, 33), (LAMP, 32)):
+    hand = a[50:53, 43:48].copy()                                  # his fist, kept in front of the staff
+    for y in range(30, 62):                                        # the staff: planted in front of him, upright on the screen
+        for x, ch in ((45, "K"), (46, "w"), (47, "d"), (48, "K")):
+            a[y, x] = P[ch]
+    a[62, 46] = a[62, 47] = P["K"]
+    keep = hand[..., 3] > 0
+    a[50:53, 43:48][keep] = hand[keep]
+    for (x, y), ch in COAT:
+        if a[y, x, 3]:
+            a[y, x] = P[ch]
+    for rows, x0 in ((FACE, 33), (LAMP, 44), (PEAK, 33)):
         for y, row in rows.items():
             for i, ch in enumerate(row):
                 if ch != ".":
