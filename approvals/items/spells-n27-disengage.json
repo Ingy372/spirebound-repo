@@ -1,0 +1,16 @@
+{
+  "id": "spells-n27-disengage",
+  "title": "Ranger: Disengage (level 25)",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. Clods of earth are kicked up where the Ranger stood.",
+  "recommend": "Approve. Weakest point: small, quick, and brown on green.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Disengage (Ranger 25) - today and new.webp",
+    ".local/review/s2_samples/2 Disengage (Ranger 25) - new, slow.webp",
+    ".local/review/s2_samples/3 Disengage (Ranger 25) - stills.png"
+  ]
+}

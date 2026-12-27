@@ -1,0 +1,16 @@
+{
+  "id": "spells-n27-lance-shot",
+  "title": "Ranger: Lance Shot (level 47)",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. A white-green streak tears along the whole line the arrow takes.",
+  "recommend": "Approve. Weakest point: this film happens to show a critical hit, whose red mark covers part of the target.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Lance Shot (Ranger 47) - today and new.webp",
+    ".local/review/s2_samples/2 Lance Shot (Ranger 47) - new, slow.webp",
+    ".local/review/s2_samples/3 Lance Shot (Ranger 47) - stills.png"
+  ]
+}

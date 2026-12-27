@@ -1,0 +1,16 @@
+{
+  "id": "spells-n27-arcane-empower",
+  "title": "Arcanist: Arcane Empower (level 58)",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. Five violet motes are drawn into the hand, then a hard flare beats twice. Kept small, because it is a buff.",
+  "recommend": "Approve. Weakest point: the flare is a plain shape.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Arcane Empower (Arcanist 58) - today and new.webp",
+    ".local/review/s2_samples/2 Arcane Empower (Arcanist 58) - new, slow.webp",
+    ".local/review/s2_samples/3 Arcane Empower (Arcanist 58) - stills.png"
+  ]
+}
