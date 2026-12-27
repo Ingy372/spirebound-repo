@@ -1,0 +1,16 @@
+{
+  "id": "hl10-fell-pony-walk-east-whole",
+  "title": "The Fell Pony walking east, beside Tibia's horse (the locked body is gone)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You said: \"for all horses the legs are still messed up. its choppy, and there is a line almost seperating the leg from the body as it walks\", and asked to see Tibia's horse walking with ours. This is ONE animal, walking EAST only; the standing picture you approved is unchanged. What changed: the body is no longer one frozen picture with legs pasted under it. Shoulders, haunches, belly and legs are the pony's own drawing in every step, with each leg swinging from the shoulder or hip; only the head and neck are held as one picture on the shoulders, so they cannot drift. The whole animal rises and falls with each step, as Tibia's horse does. The outline is drawn last round the whole animal. Three pictures: the loop at game speed (game size on the left, enlarged on the right), the same loop slowed, and the eight steps in a row. Checks: no piece is loose (every hoof is on a whole leg), no thick or straight leftover of the old outline between leg and body, no straight cut. The same check on the walk you sent back finds the leftover outline behind the rump in three steps and a hoof with no leg in one. Weakest points, said plainly: between the first and second step, and where the loop starts over, the legs go from full stretch to gathered faster than Tibia's horse does, so it may still read a little choppy; about half of the picture changes from step to step (47 to 60 in 100) against nearly nine tenths in Tibia's horse (85 to 94), because Tibia's whole horse also shifts and ours only rises and falls; a hoof touches the edge of its square in four steps, as it did in the walk now in the game. If this walk is right, the other three directions, the two coats, the Chime Hart and the tack follow the same way. Pictures stay on your PC because Tibia's horse is in them.",
+  "recommend": "Yes if the line is gone and it no longer looks choppy to you; otherwise tell me which step looks wrong",
+  "old": [],
+  "new": [
+    ".local/review/hl10/whole/fell_pony_c/walk.gif",
+    ".local/review/hl10/whole/fell_pony_c/walk_slow.gif",
+    ".local/review/hl10/whole/fell_pony_c/steps.png"
+  ],
+  "pictures": []
+}
