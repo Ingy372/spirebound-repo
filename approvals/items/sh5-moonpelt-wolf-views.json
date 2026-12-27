@@ -3,12 +3,16 @@
   "title": "Shop mount: the Moonpelt Wolf, four standing views",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "The moon is centred on the cloth in every view, and west and north are redrawn so two legs show, as on Tibia's own wolf. The walk comes after your yes.",
   "recommend": "Approve. The join check still prints a fail: a short straight line under the belly facing west, and the cloth being darker on the far side. I looked at both enlarged and would leave them.",
   "old": [],
   "new": [],
   "pictures": [
     "art/shop/out/moonpelt_wolf/film_four_stand.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }

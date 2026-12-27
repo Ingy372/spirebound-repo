@@ -211,15 +211,25 @@ def wolf_walk():
     import headsync as H
     src = ROOT / ".local" / "review" / "sh5_mounts" / "moonpelt_wolf"
     d = OUT / "moonpelt_wolf"
-    raw = {}
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import holes
+    raw, filled = {}, 0
     for v in "NESW":
         (d / v).mkdir(exist_ok=True)
         raw[v] = [np.array(Image.open(src / f"{v}_0.png").convert("RGBA"))]
+        gaps = [q for patch in holes.enclosed(raw[v][0]) for q in patch]
         for k in range(1, 9):
-            shutil.copyfile(src / "walk" / f"{v}_{k}.png", d / v / f"walk_{k - 1:02d}.png")
-            raw[v].append(np.array(Image.open(src / "walk" / f"{v}_{k}.png").convert("RGBA")))
+            fr = np.array(Image.open(src / "walk" / f"{v}_{k}.png").convert("RGBA"))
+            for patch in holes.enclosed(fr):                       # a lone empty pixel where a turning leg meets the coat is
+                (x, y), = patch if len(patch) == 1 else ((None, None),)   # closed with the coat above it; the gaps the standing
+                if x is not None and not any(abs(x - hx) <= 2 and abs(y - hy) <= 2 for hx, hy in gaps):   # picture has stay
+                    fr[y, x] = fr[y - 1, x]
+                    filled += 1
+            Image.fromarray(fr).save(d / v / f"walk_{k - 1:02d}.png")
+            raw[v].append(fr)
     lines, ok = H.ghosts(types.SimpleNamespace(frames=raw), {v: 34 for v in "NESW"})
     print(*lines, sep="\n")
+    print("lone empty pixels closed at the leg joins:", filled)
     four = []
     for f in range(8):
         row = np.zeros((64, 4 * 70, 4), np.uint8)

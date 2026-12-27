@@ -3,7 +3,7 @@
   "title": "Shop outfit: the Starweaver, facing east, drawn again with more in it",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "You said her face looked wrong and that more time could go into her. One picture, drawn by hand from nothing (old on the left, new on the right; game size is the small pair at the top). Kept: the crescent on her brow, lilac hair, the star robe. New: a face in the same skin as our class outfits with an eye, nose and mouth; hair in three locks down her back; a silver mantle with a scalloped edge; a wide sleeve with a silver cuff; a gold sash with a star clasp; folds and a silver hem; one clear constellation; a pale staff with gold bands carrying a four-pointed star. Checks: face check, no fault (26 px of skin in our class skin tones, face 7 x 7, one eye; Tibia's three beside her have 19 to 35 px, faces 5 x 6 to 10 x 9); hole check, none; one-picture check beside Tibia's two mages: she leans 123 against their 132 and 135 (a little more upright), carries her head higher, and has about twice their surface detail. The other three views come after your yes.",
   "recommend": "Approve the direction. Weakest points: she stands a little more upright and squatter than Tibia's mages, the hair is a large part of her, and the skirt below the sash is only seven pixels tall so the constellation is small.",
   "old": [
@@ -14,5 +14,9 @@
   ],
   "pictures": [
     "art/shop/out/starweaver3/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "somethings going on with this artwork from this point on the page and lower? i feel like i already approved the old drawing and just needed the face to make sure it matched tibia faces. this is a total redraw.",
+    "date": "2026-12-27"
+  }
 }

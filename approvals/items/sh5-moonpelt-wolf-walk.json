@@ -1,0 +1,16 @@
+{
+  "id": "sh5-moonpelt-wolf-walk",
+  "title": "Moonpelt Wolf: the walk, all four directions",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "The four standing views you approved, walking: game size first beside a player, then twice game size with every frame, and the looping pictures. Built as the Emberstag's walk: each leg turns from its own shoulder or hip under the same coat, the body is one picture that sinks and rises through three whole-pixel levels twice in a walk (measured: 0, 1, 2, 1, 0, 1, 2, 1 pixels), and the saddle cloth and its moon ride with it. Checks: ghost check pass in all four directions (above the legs every walk frame is the standing picture and nothing else); share of the picture that changes from frame to frame 71 to 76 percent (Emberstag 68 to 74, Tibia's horse 81 to 93); 16 single empty pixels where a turning leg met the coat were found by the hole check and closed, the gaps left are the ones the standing pictures have and one true gap between crossing legs; no frame touches the top or right edge. Does the walk look right?",
+  "recommend": "Weakest points, plainly: no rider on it yet, and it has not been in the game; facing west and north only two legs show, as you approved standing, so the walk there is carried by two legs and reads less than east; facing east the tail touches the left edge of the picture, as it does in the approved standing view.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shop/out/moonpelt_wolf/walkpage/sheet.png",
+    "art/shop/out/moonpelt_wolf/walkpage/walk_2x.gif",
+    "art/shop/out/moonpelt_wolf/walkpage/walk_1x.gif"
+  ]
+}
