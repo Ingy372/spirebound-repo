@@ -211,9 +211,11 @@ Difficulty.GUARD = {
 -- and kept -3,064 gold an hour; the Mystic drank 0.18 and earned its way, but learned 57% slower than the Vanguard)
 -- (third test, 8 and 6: the Arcanist kept about 100 gold an hour to level 20 and 550 past it, the Mystic lost about
 -- 1,200 on the same 29 mana a kill: 8 for both)
+-- (fourth test, 27 December, 8 for the Mystic: 611 kills against 266, level 20 in 1.5 hours, but still 244 gold an hour
+-- short; two points were worth about 1,000 an hour, so 10 for both)
 Difficulty.YOUNG_MANA = {
-	[1] = { { 20, 8 }, { 30, 0 } },
-	[2] = { { 20, 8 }, { 30, 0 } },
+	[1] = { { 20, 10 }, { 30, 0 } },
+	[2] = { { 20, 10 }, { 30, 0 } },
 }
 
 -- Pure: the value at a level on such a line; flat before its first point and after its last.
