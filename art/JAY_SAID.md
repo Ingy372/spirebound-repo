@@ -436,3 +436,23 @@ Forty-five answers, 26 December, about 18:05
 - [ ] Unrelieved Watchman: "we have stopped following the art directions. almost every drawing is looking at the camera instead a side view of it facing the proper way."
 - [ ] Walking Cairn: "same as last answer."
 (Tilt measured for the sunwheel question: our Vanguard leans 40 degrees facing east, five Tibia outfits 42 to 45. The figure is right, the circle is wrong.)
+
+### 26 December 2026, 22:35
+
+- [ ] Aurora wings, west: "that still not at is back. it looks like its floating away from his back."
+- [x] Gilded Duelist: "approve (face still looks a little off to me. when drawing all 4 directions just give it an extra scan and make sure its right)"
+- [x] Ashen Knight, four views: "approve. dont forget to put the cool fire and effects that go with his armor."
+- [ ] Moonpelt Wolf, four views: "the moon needs to be centered on the blue thing in all frames"
+- [x] Cherry blossom trail (his "recommendation": a second, fainter line of petals): "approve. i also want your recommendation applied."
+- [x] Ice footprints: "approve"
+- [x] Golden rise: "approve"
+- [ ] Falling star finisher: "i like it but thats a very cartoony look."
+- [ ] Lightning finisher: "same as last one. this ones not to bad though"
+- [x] Falling sword finisher: "approve"
+- [x] Sunwheel aura: "approve"
+- [x] Emberstag's walk: "approve. this is my favorite mount so far."
+- [ ] Chime Hart's walk, and every locked mount: "all mounts that you did the "body lock" on have a weird thing going on with the legs. at the furthest point of extension a weird line in popping up between the legs and body or hard line i should say. the walk also looks choppy and not smooth. i may be overcritical again. please show me the tibia horse walking with ours."
+- [ ] Fell Pony's walk: "for all horses the legs are still messed up. its choppy, and there is a line almost seperating the leg from the body as it walks."
+- [ ] Grulla pony's walk: "for all horses the legs are still messed up. its choppy, and there is a line almost seperating the leg from the body as it walks."
+- [ ] Red dun pony's walk: "for all horses the legs are still messed up. its choppy, and there is a line almost seperating the leg from the body as it walks."
+- [ ] The three tack sets, walking: "for all horses the legs are still messed up. its choppy, and there is a line almost seperating the leg from the body as it walks."

@@ -3,7 +3,7 @@
   "title": "The bare Fell Pony: the south neck joined and the body less stiff, to match its tack",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "On the Parade tack you said: \"the upper body looks weirdly stiff. the south drawing still has a gap at the neck.\" Both came from the pony under the tack, so the pony itself is mended. Facing south, the gap between the mane and the back is closed. In the walk the body is still one locked picture, but it now rises and falls through three levels as Tibia's horse does, where it had two. Added after your 22:00 answers on the other ponies (\"i see a hard line\"): the body's coat now runs down into each leg, so no straight row shows where a leg joins. Good to put in the game in place of today's pony walk? Checks: the leg-join check finds no straight edge; nothing left behind in any frame. One check line says FAIL and is explained: facing west in frames 5 and 6 a hind hoof touches the tile's edge, exactly as in the pony walk already in the game. Weak points: the joined neck is a plain patch of coat with little shading; where the body rises a pixel a leg is a pixel longer for that frame. Not installed.",
   "recommend": "Approve, and it goes in with the tack",
   "old": [],
@@ -11,5 +11,9 @@
     ".local/review/hl10/lock/fell_pony_c/sheet.png",
     ".local/review/hl10/lock/fell_pony_c/walk_2x.gif"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "for all horses the legs are still messed up. its choppy, and there is a line almost seperating the leg from the body as it walks.",
+    "date": "2026-12-26"
+  }
 }

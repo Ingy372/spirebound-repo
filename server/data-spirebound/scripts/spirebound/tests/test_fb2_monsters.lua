@@ -6,7 +6,7 @@
 local FB2 = {
 	"Meadow Hare", "Thistle Hen", "Acorn Squirrel", "Dapple Fawn", "Hedge Hexer", "Mossback Snapper", "Blackthorn",
 	"The Page-Thief", "Prism Shardling", "Stairwarden", "Granite Warden", "Iron Shade", "Trap Mimic", "Keep Warden",
-	"Vault Wraith", "Deep Sentinel", "Vault Warden", "The Dimming Prism", "The Undermother", "Old Siltjaw",
+	"Vault Wraith", "Vault Warden", "The Dimming Prism", "The Undermother", "Old Siltjaw",
 	"Lanternless Kett", "Gloamthorn", "Grulla Fell Pony", "Red Dun Fell Pony", "Mesa Wyrmling",
 }
 
@@ -20,7 +20,7 @@ local function badItems(rows, out)
 	return out
 end
 
-SpireTest.add("FB2: the 25 monsters no test named exist, and their drops and corpses are real items", function()
+SpireTest.add("FB2: the 24 monsters no test named exist, and their drops and corpses are real items", function()
 	for _, name in ipairs(FB2) do
 		local mt = MonsterType(name)
 		if not mt then

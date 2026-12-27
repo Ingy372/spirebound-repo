@@ -32,7 +32,6 @@ SpireTasks.floorList = {
 	{ id = "t1_trapmimic", floor = 1, monster = "Trap Mimic", count = 20, gold = 860, points = 2, xp = 4400, killXp = 22000 },
 	{ id = "t1_keepwarden", floor = 1, monster = "Keep Warden", count = 50, gold = 3900, points = 2, xp = 23000, killXp = 115000 },
 	{ id = "t1_vaultwraith", floor = 1, monster = "Vault Wraith", count = 20, gold = 2400, points = 2, xp = 15200, killXp = 76000 },
-	{ id = "t1_deepsentinel", floor = 1, monster = "Deep Sentinel", count = 20, gold = 2900, points = 2, xp = 18000, killXp = 90000 },
 	{ id = "t2_hornedgrazer", floor = 2, monster = "Horned Grazer", count = 80, gold = 850, points = 1, xp = 3104, killXp = 15520 },
 	{ id = "t2_ridgecat", floor = 2, monster = "Ridge Cat", count = 80, gold = 910, points = 1, xp = 3584, killXp = 17920 },
 	{ id = "t2_duststrider", floor = 2, monster = "Dust Strider", count = 80, gold = 970, points = 1, xp = 4032, killXp = 20160 },

@@ -3,7 +3,7 @@
   "title": "The red dun pony's walk: the legs joined to the body",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "You said: \"the legs still look a little funny while walking.\" Same cause and same mend as the grulla: the body's coat now runs down into each leg, no straight row where they meet, and the body rises and falls in three levels as Tibia's horse does. Do the legs read right now? Weakest point: where the body rises a pixel a leg is a pixel longer for that frame; the leg poses themselves are the approved Fell Pony's and are not redrawn. Checks: the new leg-join check (it lists any straight edge of 4 pixels or more where a leg meets the body that the standing picture does not have) finds none; it finds three on the walk you sent back and none on the Steer you approved. Nothing left behind in any frame (ghost check: none). Not installed.",
   "recommend": "Approve if the legs read right",
   "old": [],
@@ -11,5 +11,9 @@
     ".local/review/hl10/lock/red_dun/sheet.png",
     ".local/review/hl10/lock/red_dun/walk_2x.gif"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "for all horses the legs are still messed up. its choppy, and there is a line almost seperating the leg from the body as it walks.",
+    "date": "2026-12-26"
+  }
 }

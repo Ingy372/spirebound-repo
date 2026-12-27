@@ -180,7 +180,6 @@ LOOKALIKES = {
     # HL9 Floor 2 Pass boss (2026-12-07): the closest bull-beasts and horned brutes in Tibia
     "horn_brute": [(199, "Mammoth"), (523, "Water Buffalo"), (25, "Minotaur"), (55, "Behemoth")],
     # FB12 (2026-12-23): every Floors 1 and 2 look nobody had asked for (ART_REQUESTS.md Batch FB12)
-    "deep_sentinel": [(67, "Stone Golem"), (95, "Gargoyle")],
     "iron_shade": [(48, "Ghost"), (298, "Skeleton Warrior")],
     "keep_warden": [(298, "Skeleton Warrior"), (131, "Knight (outfit)")],
     "vault_warden": [(298, "Skeleton Warrior"), (131, "Knight (outfit)")],

@@ -2691,16 +2691,16 @@
 		<monster name="Vault Warden" x="-1" y="-1" z="10" spawntime="1800" />
 	</monster>
 	<monster centerx="1231" centery="1256" centerz="10" radius="4">
-		<monster name="Deep Sentinel" x="-1" y="-1" z="10" spawntime="90" />
-		<monster name="Deep Sentinel" x="0" y="-1" z="10" spawntime="90" />
-		<monster name="Deep Sentinel" x="1" y="-1" z="10" spawntime="90" />
-		<monster name="Deep Sentinel" x="-1" y="0" z="10" spawntime="90" />
+		<monster name="Keep Warden" x="-1" y="-1" z="10" spawntime="90" />
+		<monster name="Keep Warden" x="0" y="-1" z="10" spawntime="90" />
+		<monster name="Keep Warden" x="1" y="-1" z="10" spawntime="90" />
+		<monster name="Keep Warden" x="-1" y="0" z="10" spawntime="90" />
 	</monster>
 	<monster centerx="1253" centery="1256" centerz="10" radius="4">
-		<monster name="Deep Sentinel" x="-1" y="-1" z="10" spawntime="90" />
-		<monster name="Deep Sentinel" x="0" y="-1" z="10" spawntime="90" />
-		<monster name="Deep Sentinel" x="1" y="-1" z="10" spawntime="90" />
-		<monster name="Deep Sentinel" x="-1" y="0" z="10" spawntime="90" />
+		<monster name="Keep Warden" x="-1" y="-1" z="10" spawntime="90" />
+		<monster name="Keep Warden" x="0" y="-1" z="10" spawntime="90" />
+		<monster name="Keep Warden" x="1" y="-1" z="10" spawntime="90" />
+		<monster name="Keep Warden" x="-1" y="0" z="10" spawntime="90" />
 	</monster>
 	<monster centerx="1231" centery="1269" centerz="10" radius="4">
 		<monster name="Vault Wraith" x="-1" y="-1" z="10" spawntime="90" />

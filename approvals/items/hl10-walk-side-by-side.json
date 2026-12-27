@@ -1,0 +1,17 @@
+{
+  "id": "hl10-walk-side-by-side",
+  "title": "Tibia's horse walking beside our pony, the Chime Hart and your Emberstag",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "fyi",
+  "ask": "You asked to see them side by side. First at walking speed, then slowed down, then the eight steps in a row. Look at the Fell Pony's front hooves in steps 2 to 4: some hang loose from the leg. That and the choppy walk come from the way I had the body held still. The horses are being redone the way the Emberstag was made, one pony facing east first.",
+  "recommend": "",
+  "old": [],
+  "new": [
+    ".local/review/hl10/walkcompare/walk.gif",
+    ".local/review/hl10/walkcompare/walk_slow.gif"
+  ],
+  "pictures": [
+    ".local/review/hl10/walkcompare/steps.png"
+  ]
+}

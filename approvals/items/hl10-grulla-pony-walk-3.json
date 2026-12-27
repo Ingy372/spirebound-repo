@@ -3,7 +3,7 @@
   "title": "The grulla pony's walk: no hard line at the legs",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "You said: \"i see a hard line.\" The body's shading stopped along one straight row where the legs began. Now the body's coat runs a few pixels down into each leg to an uneven depth, and the body's dark underline is painted out where a leg hangs under it. The far legs were also still the brown pony's brown; they are grey now. South neck joined and the body rising and falling in three levels, as before. Is the line gone? Weakest point: where the body rises a pixel a leg is a pixel longer for that frame. Checks: the new leg-join check (it lists any straight edge of 4 pixels or more where a leg meets the body that the standing picture does not have) finds none; it finds three on the walk you sent back and none on the Steer you approved. Nothing left behind in any frame (ghost check: none). Not installed.",
   "recommend": "Approve if you no longer see the line",
   "old": [],
@@ -11,5 +11,9 @@
     ".local/review/hl10/lock/grulla/sheet.png",
     ".local/review/hl10/lock/grulla/walk_2x.gif"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "for all horses the legs are still messed up. its choppy, and there is a line almost seperating the leg from the body as it walks.",
+    "date": "2026-12-26"
+  }
 }

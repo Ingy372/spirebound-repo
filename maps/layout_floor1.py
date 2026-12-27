@@ -763,7 +763,7 @@ def build(m):
         (3, ux, uy, 9, 60, 50, ["Trap Mimic", "Iron Shade"], 4, None),
         (4, ux - 55, uy + 5, 9, 50, 40, ["Keep Warden", "Iron Shade"], 6, None),
         (5, ux, uy, 10, 40, 40, ["Keep Warden", "Chain Ghoul"], 8, "Vault Warden"),
-        (6, ux + 45, uy, 10, 45, 40, ["Deep Sentinel", "Vault Wraith"], 10, "The Underkeeper"),
+        (6, ux + 45, uy, 10, 45, 40, ["Keep Warden", "Vault Wraith"], 10, "The Underkeeper"),
     ]
     prev_exit = {2: (ux + 69, uy + 25, uz)}
     for wid, wx, wy, wz, ww, wh, mons, req, boss in wings:

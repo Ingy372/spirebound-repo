@@ -92,7 +92,7 @@ Hours to climb each floor's levels for someone who always hunts with a task, by 
 
 | Floor | Without tasks | A task takes | 1 h a day | 2 h a day | 8 h a day | Target |
 |---|---|---|---|---|---|---|
-| 1 | 15.3 h | 10 min | 10.3 h | 11.4 h | 12.4 h | 12 h |
+| 1 | 15.3 h | 11 min | 10.2 h | 11.3 h | 12.4 h | 12 h |
 | 2 | 16.0 h | 19 min | 9.1 h | 10.9 h | 12.6 h | 16 h |
 | 3 | 16.0 h | 21 min | 10.1 h | 10.8 h | 12.5 h | 16 h |
 | 4 | 18.0 h | 22 min | 11.1 h | 11.9 h | 14.1 h | 18 h |

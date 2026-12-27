@@ -42,7 +42,6 @@ FOES = [
     ("Trap Mimic", 32, "the labyrinth"),
     ("Keep Warden", 38, "the labyrinth"),
     ("Vault Wraith", 40, "the labyrinth"),
-    ("Deep Sentinel", 42, "the labyrinth"),
     ("Vault Warden", 45, "the labyrinth's keeper"),
     ("The Dimming Prism", 33, "a Dusk elite (its real event is played apart)"),
     ("The Undermother", 33, "a Dusk elite"),
