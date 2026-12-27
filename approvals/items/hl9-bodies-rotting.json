@@ -1,0 +1,14 @@
+{
+  "id": "hl9-bodies-rotting",
+  "title": "The Wyrmling's and Sunscale's bodies: the rotting stages",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "The two bodies you approved, each with its two later stages, above Tibia's own stages of the draptor, the dragonling and the dragon, which were laid out first. As in Tibia's, the body never moves: in the middle stage the head is down to the skull, the hide has gone dull and has opened in patches with the ribs showing, and the blood has dried dark; in the last stage only bones lie in the body's outline: the skull, a spine, ribs, the leg and tail bones, and on Sunscale the rays of the sail. The approved fresh pictures were read and not written (they are the first picture of each row). Looked at in the row at game size first; no fresh-eye read was run. Weakest points: the bone stage is paler and thinner than Tibia's, its ribs are an even comb where Tibia's are chunky and uneven, and the leg bones are plain sticks; the Wyrmling's skull is a smooth lump with little shape; in the middle stage the open patches are regular ovals.",
+  "recommend": "Approve the stages, or say which one to send back; the bodies are installed after your yes",
+  "old": [],
+  "new": [
+    ".local/review/hl9/rot_row.png"
+  ],
+  "pictures": []
+}

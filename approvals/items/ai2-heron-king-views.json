@@ -1,0 +1,14 @@
+{
+  "id": "ai2-heron-king-views",
+  "title": "The Heron King: south, west and north, standing",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "The other three standing views of the Heron King, from the east picture you approved. East is the approved file itself (keep check: \"ok, 0 pixels changed\"). West is that same picture turned round. South and north are drawn new in its colours: from the front the pale breast between the folded wings, the beak coming down toward us, an eye each side and the crown with its jewels; from behind the black plume down the neck, the pale mantle, the slate wings meeting over the back and the dark tail hanging below. Tibia's flamingo, its closest bird, is underneath. Checks run: the construction study beside the flamingo printed that ours covers about twice the flamingo's area facing south and north (591 and 608 pixels against 316 and 305, as in the approved east), that the light turns round the body less (+24 in 100 brighter on the lit side, the flamingo +44), and that our legs carry no dark outline (so 51 to 67 in 100 of the edge is dark, the flamingo 100), as on the approved east. No fresh-eye read was run. Weakest points: south and north are simpler than the east picture (the wing feathers are a regular pattern, not hand-laid like the east wing) and stand straighter than Tibia's flamingo, which leans; west is a plain mirror, so its light falls from the other side; from the front the beak is short because it points at us.",
+  "recommend": "Approve, then the walk; or say which view to send back",
+  "old": [],
+  "new": [
+    ".local/review/season2/heron_king/views/sample.png"
+  ],
+  "pictures": []
+}
