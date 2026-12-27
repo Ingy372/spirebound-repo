@@ -339,7 +339,9 @@ FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("winter_flake", 80), ("winte
          # the next samples (2026-12-26 evening): attacks big, heals small with the green health sign
          ("shield_slam", 80), 
          # the third round (2026-12-26 night)
-         ("rally_pennant", 90), ("fork_arc", 70)]
+         ("rally_pennant", 90), ("fork_arc", 70),
+         # movers, small (2026-12-26 late)
+         ("blink_fold", 70), ("hawk_feathers", 90)]
 NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
                 ("thorn_dart", 106),
                 # Fable's rod sample (staging only until Jay's yes); 107, 109 to 111 and 113 are installed

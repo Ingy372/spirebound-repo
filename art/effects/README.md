@@ -35,3 +35,18 @@ python art/effects/make_fx.py                # all effects (about 20 s), or name
 7. **Every effect gets light** around it on the ground (`LIGHT` in `make_fx.py`) in its palette's colour.
 8. **Ids never change** once an effect is in the game; a new effect takes the next free id and a row in `EFFECTS`.
 9. **Test in the client before showing Jay**: the spell routes above, then look at the screenshots.
+
+## Spells that keep the game's own look (no drawing of ours)
+
+Jay, 2026-12-26, on the Mana Ward sample: "no need to add an effect for this spell. this is tibias native spell utamo vita."
+From that answer (the lead's call from his Mana Ward answer, Jay can veto), every spell of ours that is one of Tibia's
+own spells under a new name keeps the game's look and is never drawn:
+
+- Mana Ward and Mist Veil (the magic shield)
+- Swift Foot and Gale Step (haste)
+- Camouflage (invisibility)
+- Challenge (the challenge spell)
+- Conjure Fire Rune, Conjure Barrier Rune, Conjure Strike Rune, Conjure Healing Rune, Conjure Binding Rune
+- Summon Ember Sprite, Summon Wolf Companion
+
+Ours, and drawn: the party-haste spells (Rally Cry, Tailwind, Wayfarer's Stride), Blink and Hawk's Path.

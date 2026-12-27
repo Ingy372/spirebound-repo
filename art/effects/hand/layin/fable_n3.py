@@ -156,7 +156,76 @@ def arc_dart():
          ARC, frames, mark="missile " + " ".join(DIRS))
 
 
-ALL = {f.__name__: f for f in (shield_rush, shield_slam, recoil_bolt, arc_dart)}
+FOLD = {"o": "1a0c3a", "V": "5a34c0", "v": "9a78f4", "l": "d4c4ff", "w": "ffffff"}
+
+
+def blink_fold():
+    """Blink (a move, small): the air folds. A thin upright seam of violet light opens into a narrow lens the height
+    of a person, white down its middle, snaps shut to a point and leaves three motes. The same picture plays where
+    the Arcanist left and where they arrive."""
+    F, x, y = [], 42, 40
+    for i in range(7):
+        c = C()
+        wide = [.8, 3.2, 5.2, 4, 2, .7, 0][i]
+        tall = [9, 13, 15, 15, 12, 6, 0][i]
+        if wide:
+            m = c.oval(x, y, wide, tall)
+            c.lit(m, ["l", "v", "V"], "o", light=(0, -1))
+            c.flat(c.oval(x, y, max(.6, wide * .35), tall * .8) & m, "w")
+            if i in (2, 3):                                   # the seam's two bright ends
+                for sy in (-1, 1):
+                    c.flat(c.star(x, y + sy * tall, 3.2, 1, 4, 0), "l")
+        if i >= 4:
+            n = [0, 0, 0, 0, 3, 4, 3][i]
+            for q in range(n):
+                a = TAU * q / n + i
+                d = 4 + (i - 4) * 3.5
+                c.bit(x + d * math.cos(a), y + d * 1.2 * math.sin(a), "l" if q % 2 else "v", "V", 2 if i < 6 else 1)
+        F.append(c)
+    save("blink_fold", "Blink: a thin upright seam of violet light opens into a narrow lens, snaps shut and leaves three motes (Fable)", FOLD, F)
+
+
+HAWK = {"o": "20140c", "D": "5a3a1e", "t": "9a6a38", "p": "d8b88a", "w": "fff8ea", "k": "3a2a1c"}
+
+
+def feather(c, x, y, a, L, wide, bars=True, edge="o"):
+    """One hawk feather: a pointed leaf of pale brown round a white quill, two dark bars across it."""
+    ux, uy = math.cos(a), math.sin(a)
+    nx, ny = -uy, ux
+    P = lambda along, side=0: (x + ux * along + nx * side, y + uy * along + ny * side)
+    m = c.poly([P(-L), P(-L * .3, wide), P(L * .5, wide * .8), P(L), P(L * .5, -wide * .8), P(-L * .3, -wide)])
+    c.lit(m, ["p", "t", "D"], edge, light=(-.4, -1))
+    if bars:
+        for k in (-.1, .45):
+            c.flat(c.stroke([P(L * k, wide), P(L * k, -wide)], .9, .9) & m, "k")
+    c.flat(c.stroke([P(-L - 1.5), P(L * .8)], .7, .7), "w")   # the quill, its bare end past the vane
+
+
+def hawk_feathers():
+    """Hawk's Path (a move, small): the Ranger is gone in a burst of hawk feathers. Four barred feathers fly out from
+    the chest, hang turning, and drift down thinning to nothing. The same picture plays where they left and where
+    they land."""
+    F, x, y = [], 42, 40
+    spots = [(-10, -7, 200), (9, -9, -35), (-7, 5, 150), (11, 4, 30)]
+    for i in range(8):
+        c = C()
+        out = [.25, .7, 1, 1, 1, 1, 1, 1][i]
+        fall = max(0, i - 2) * 2.0
+        L = [3.5, 5, 5.5, 5.5, 5.5, 5, 4, 2.5][i]
+        if i == 0:                                            # the puff they leave from
+            c.lit(c.star(x, y, 7, 3, 6, 10), ["w", "p"], None)
+        for q, (dx, dy, rot) in enumerate(spots):
+            if i == 7 and q % 2:
+                continue
+            a = math.radians(rot + max(0, i - 1) * (16 if q % 2 else -13))
+            fx_ = x + dx * out + (math.sin(i * .9 + q) * 1.6 if i > 2 else 0)
+            fy = y + dy * out + fall
+            feather(c, fx_, fy, a, L, 2.4 if i < 6 else 1.5, bars=i < 6, edge="o" if i < 6 else None)
+        F.append(c)
+    save("hawk_feathers", "Hawk's Path: a burst of four barred hawk feathers that hang turning and drift down (Fable)", HAWK, F)
+
+
+ALL = {f.__name__: f for f in (shield_rush, shield_slam, recoil_bolt, arc_dart, blink_fold, hawk_feathers)}
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:
