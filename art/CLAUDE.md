@@ -41,6 +41,8 @@ Changed the same day: a session now puts its finished art on the approvals page 
 - **The ground is seen from straight above:** a circle lying on the floor is drawn round and centred on the wearer's tile, never as a flattened ellipse (the sunwheel, 2026-12-26).
 - **A finisher kills:** the body that falls stays on the floor, so the effect strikes the monster down; the monster never bursts, shatters or blooms (Jay, 2026-12-26).
 
+- **Nothing goes on the page unchecked (Jay, 2026-12-26: "are we sticking to the art rule guidelines? ... stop wasting usage and follow what is in place please"):** one piece at a time, in this order: one east picture, his yes, the other views, his yes, the walk. Every item names the checks that were run and what they said; a check that was loosened to get a pass is said so. An east picture is run through `art/workbench/onepic.py` beside its closest Tibia looks. An upright figure leans as Tibia's do, about 45 degrees; the Watchman, Cairn, herdsman and Slinger stood straight up. The lead looks at the results and the picture before the item is added.
+
 ## File map (art tools)
 
 | File | Purpose |
@@ -54,6 +56,7 @@ Changed the same day: a session now puts its finished art on the approvals page 
 | art/workbench/headsync.py | The walk rhythm check (2026-12-26, after Jay sent two mounts back: "the neck is moving in a different rhythm than the body"), printed by `construct.py motion`: how far head, neck and shoulders move in each frame beside the Tibia base, and any pixel touching the frame's edge. Run it on every walk before it goes on the approvals page; good to about a pixel |
 | art/workbench/legjoin.py | The leg join check (2026-12-26): lists straight edges of 4 pixels or more where a moving leg meets the locked body. The builder smooths what it lists, so look at the joins by eye as well |
 | art/shop/holes.py | The hole check (2026-12-26): fails any empty pixel enclosed inside a figure, true gaps allowed by hand |
+| art/workbench/onepic.py | The one-picture check (2026-12-26): angle, construction and lean of a single east picture beside Tibia's looks |
 | art/workbench/walksheet.py | The page sheet for a finished creature: game size first beside a player, then twice game size, every walk frame, and looping GIFs of the four directions (`<frames dir> <out dir> --title "..."`) |
 | art/workbench/headwalk.py | Carries an approved hand-drawn head from the standing frame into every walk frame after a walk is rendered again (style book P8), and clears what the render's own head leaves round it (`<name> --note "..."`, `--dry`) |
 | art/workbench/fxview.py | The effect viewer: effects, missiles and the signature spells' rank looks frame by frame (`effect`, `missile`, `ranks`, `selftest`); no spell look is changed without its strip having been looked at; pictures stay under `.local/` |

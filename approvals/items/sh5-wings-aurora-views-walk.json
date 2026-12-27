@@ -3,7 +3,7 @@
   "title": "Shop wings: Aurora facing west, the root moved onto his shoulder blades",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "held",
   "ask": "You said: 'that still not at is back. it looks like its floating away from his back.' You were right: facing west the wing began at the outer edge of his cape and touched only its outline. The root now sits on his shoulder blades, four pixels inside the cape's edge, so his back overlaps it as it does facing east, in the standing view and every walk frame. The first picture is before (left) and after (right). The wings themselves are the same pixels, moved 4 left and 2 up (proven frame by frame); east, south and north are byte for byte what you approved, and I looked at their roots again: all three start behind his back. Is west right now?",
   "recommend": "Yes. Weakest point: it is staged on grey; how the wings sit over other players and walls in the game is still to be filmed.",
   "old": [],
