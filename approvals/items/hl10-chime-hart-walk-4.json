@@ -1,0 +1,15 @@
+{
+  "id": "hl10-chime-hart-walk-4",
+  "title": "The Chime Hart's walk: no line at the chest",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You said: \"same hard line appearing at the chest as it walks.\" The line was where I cut every leg off along one straight row under the body. Now the body is still one locked picture, but each leg keeps its own shoulder or haunch: the join runs only where the standing picture and the walking leg are the same pixels, so there is nothing to see. Is the line gone for you? Weakest point: in two frames facing east the near foreleg is thin where it meets the chest. Checks: the new leg-join check (it lists any straight edge of 4 pixels or more where a leg meets the body that the standing picture does not have) finds none; it finds three on the walk you sent back and none on the Steer you approved. Nothing left behind in any frame (ghost check: none). Not installed.",
+  "recommend": "Approve if the chest reads as one piece",
+  "old": [],
+  "new": [
+    ".local/review/hl10/seam/chime_hart/sheet.png",
+    ".local/review/hl10/seam/chime_hart/walk_2x.gif"
+  ],
+  "pictures": []
+}

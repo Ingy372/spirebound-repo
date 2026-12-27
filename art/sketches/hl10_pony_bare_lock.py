@@ -21,6 +21,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "art" / "shop"))
 sys.path.insert(0, str(ROOT / "art" / "workbench"))
+import legjoin as LJ  # noqa: E402
 import lockwalk as LW  # noqa: E402
 import tack as T  # noqa: E402
 
@@ -49,28 +50,46 @@ def stand(v):
     return pic
 
 
+SEAM = 0      # rows above the belly line in which the join may follow the pixels both pictures share
+
+
 def walk(v, k):
+    """One walk frame. The body is the standing picture at Tibia's level for this frame (tack.BOB). The pony's own
+    walk frame is brought to that level from the knees up (the feet stay where they were, a leg a pixel longer or
+    shorter), and the join between the locked body and the legs then follows the pixels the two pictures share, so
+    each leg keeps its own shoulder or haunch and no line shows (Jay, 2026-12-26: "i see a hard line")."""
     side = "E" if v in "ES" else "W"
     turn = v in "SN"
     cut = T.CUT[side]
-    old = T._png(PONY[0] / f"{v}_0.png")                     # the standing view as it is today: where the legs hang from
+    old = T._png(PONY[0] / f"{v}_0.png")                    # the standing view as it is today: where the legs hang from
     up, step = stand(v), T._png(PONY[0] / f"{v}_{k}.png")
     if turn:
         old, up, step = old.transpose(1, 0, 2), up.transpose(1, 0, 2), step.transpose(1, 0, 2)
-    dx, dy0 = LW.H.match(old, step, LW.body_box(old, cut - 2))
+    dx, dy0 = (int(c) for c in LW.H.match(old, step, LW.body_box(old, cut - 2)))
     dy = T.BOB[side][k - 1]
-    o = step.copy()
-    o[:max(0, cut + dy0 + 1)] = 0
-    for y in range(cut + dy + 1, cut + dy0 + 1):            # the body is higher than the legs' tops: the legs reach up
-        o[y] = step[cut + dy0 + 1]
-    o[:max(0, cut + dy + 1)] = 0
-    up = up.copy()
-    up[cut + 1:] = 0
-    ys, xs = np.nonzero(up[..., 3])
-    ok = (ys + dy >= 0) & (ys + dy < 64) & (xs + dx >= 0) & (xs + dx < 64)
-    o[ys[ok] + dy, xs[ok] + dx] = up[ys[ok], xs[ok]]
+    s, r = dy - dy0, cut + dy0 + 4                          # everything down to just under the belly moves by s
+    fr = step.copy()
+    if s:
+        fr[:r + 1] = 0
+        for y in range(r + 1):
+            if 0 <= y + s < 64:
+                fr[y + s] = step[y]
+        for y in range(r + s + 1, r + 1):                   # the body is higher: the legs reach up to it
+            fr[y] = step[r + 1]
+    o, _ = LW.lock(up, fr, cut, (dx, dy), SEAM, coat=True)
     T._drop_loose(o)
-    return np.ascontiguousarray(o.transpose(1, 0, 2) if turn else o), (int(dx), int(dy), int(dy0))
+    LJ.mend(up, o, cut)                                     # what the leg-join check would still list is meshed
+    return np.ascontiguousarray(o.transpose(1, 0, 2) if turn else o), (dx, dy, dy0)
+
+
+def grey_far_legs(f):
+    """the grulla's far legs kept the brown pony's shadow brown: dark brown pixels become the same darkness in grey"""
+    c = f[..., :3].astype(int)
+    brown = (f[..., 3] > 0) & (c[..., 0] - c[..., 2] >= 8) & (c.max(-1) < 105) & (c[..., 0] - c[..., 1] < 40)
+    lum = (c[..., 0] * 3 + c[..., 1] * 4 + c[..., 2]) // 8
+    for i, add in enumerate((0, 1, 5)):
+        f[..., i][brown] = np.clip(lum + add, 0, 255)[brown]
+    return f
 
 
 def main():
@@ -79,11 +98,12 @@ def main():
         out = LOCK / name / "frames"
         out.mkdir(parents=True, exist_ok=True)
         for v in "ESWN":
-            Image.fromarray(stand(v)).save(out / f"{v}_0.png")
+            fix = grey_far_legs if name == "grulla" else (lambda a: a)
+            Image.fromarray(fix(stand(v))).save(out / f"{v}_0.png")
             moves = []
             for k in range(1, 9):
                 f, m = walk(v, k)
-                Image.fromarray(f).save(out / f"{v}_{k}.png")
+                Image.fromarray(fix(f)).save(out / f"{v}_{k}.png")
                 moves.append(m[1])
             print(name, v, "the locked body's level per frame:", moves)
         print(out)
