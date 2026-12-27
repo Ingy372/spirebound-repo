@@ -101,7 +101,7 @@ BOLT = {"o": "141210", "d": "5a3c22", "t": "b07c44", "k": "56606c", "s": "b4c0cc
 def recoil_bolt():
     """What Recoil Shot fires, second drawing (Jay: "it looks like thors hammer flying through the air lol"): a plain
     crossbow bolt the size Tibia's own fills its tile: a thin wooden shaft, a small pointed steel head, two short
-    green vanes at the back. No block at the front, nothing beside it."""
+    grey vanes at the back. No block at the front, nothing beside it."""
     frames = []
     for name, deg in DIRS.items():
         c = C()
@@ -109,7 +109,7 @@ def recoil_bolt():
         if deg is None:                                       # seen end on: the point and the vanes round it
             for a in (45, 135, 225, 315):
                 r = math.radians(a)
-                c.flat(c.stroke([(cx, cy), (cx + 3.2 * math.cos(r), cy + 3.2 * math.sin(r))], 1.2, .8), "m")
+                c.flat(c.stroke([(cx, cy), (cx + 3.2 * math.cos(r), cy + 3.2 * math.sin(r))], 1.2, .8), "k")
             c.lit(c.oval(cx, cy, 1.8, 1.8), ["w", "s"], "o")
             frames.append(c); continue
         t = math.radians(deg)
@@ -118,13 +118,13 @@ def recoil_bolt():
         P = lambda along, side=0: (cx + ux * along + nx * side, cy + uy * along + ny * side)
         for side in (2.6, -2.6):                              # two short vanes
             v = c.poly([P(-10, 0), P(-11, side), P(-7, side * .9), P(-5, 0)])
-            c.lit(v, ["l", "m"], "o", light=(-.5, -1))
+            c.lit(v, ["s", "k"], "o", light=(-.5, -1))            # grey goose vanes, as Tibia's own bolt wears
         shaft = c.stroke([P(-10), P(6)], 1.5, 1.5)            # thin wood
         c.lit(shaft, ["t", "d"], "o", light=(-.5, -1))
-        head = c.poly([P(5, 1.9), P(11, 0), P(5, -1.9)])      # a small point
+        head = c.poly([P(4, 2.6), P(12, 0), P(4, -2.6)])      # a small sharp point
         c.lit(head, ["w", "s", "k"], "o", light=(-.5, -1))
         frames.append(c)
-    save("recoil_bolt", "what Recoil Shot fires: a plain crossbow bolt, thin shaft, small steel point, two short green vanes (Fable)",
+    save("recoil_bolt", "what Recoil Shot fires: a plain crossbow bolt, thin shaft, small steel point, two short grey vanes (Fable)",
          BOLT, frames, mark="missile " + " ".join(DIRS))
 
 
@@ -133,7 +133,7 @@ ARC = {"o": "1a0c3a", "V": "5a34c0", "v": "9a78f4", "l": "d4c4ff", "w": "ffffff"
 
 def arc_dart():
     """Forked Arc's launch (Jay: "the initial launch is a little weird"; it was the stock energy ball): a short jagged
-    dart of the same violet lightning, white at the core, a small spark at its point. Every direction drawn."""
+    dart of the same violet lightning, white at the core, with a broad bright barb for a point. Every direction drawn."""
     frames = []
     for k, (name, deg) in enumerate(DIRS.items()):
         c, rng = C(), random.Random(70 + k)
@@ -144,13 +144,13 @@ def arc_dart():
         t = math.radians(deg)
         ux, uy = math.cos(t), -math.sin(t)
         nx, ny = -uy, ux
-        pts = []
-        for j, (along, side) in enumerate(((-12, 0), (-8, 2.6), (-4, -2.4), (0, 2.2), (4, -1.8), (8, 0))):
-            pts.append((cx + ux * along + nx * side, cy + uy * along + ny * side))
-        m = c.stroke(pts, 1.6, 3.0)
+        P = lambda along, side=0: (cx + ux * along + nx * side, cy + uy * along + ny * side)
+        tail = [P(-12, 0), P(-8, 3), P(-4, -3), P(1, 0)]      # two hard kinks of lightning behind the point
+        m = c.stroke(tail, 1.4, 3.2)
+        head = c.poly([P(0, 4.2), P(11, 0), P(0, -4.2), P(2.5, 0)])   # a broad bright barb: the front is plain
+        m = m | head
         c.lit(m, ["l", "v", "V"], "o", light=(0, -1))
-        c.flat(c.stroke(pts, .6, 1.2) & m, "w")
-        c.lit(c.star(cx + ux * 9, cy + uy * 9, 4.5, 1.6, 4, deg), ["w", "l"], "V")
+        c.flat((c.stroke(tail, .5, 1.4) | c.poly([P(2.5, 2), P(9, 0), P(2.5, -2)])) & m, "w")
         frames.append(c)
     save("arc_dart", "Forked Arc's launch: a short jagged dart of violet lightning, white at the core (Fable)",
          ARC, frames, mark="missile " + " ".join(DIRS))
