@@ -1,14 +1,14 @@
 {
   "id": "ai2-glass-fox-east-5",
-  "title": "The Glass Fox, a new start on the build of Tibia's small fox",
+  "title": "The Glass Fox, facing east",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "held",
-  "ask": "The jointed one is gone. This is one body inside one unbroken outline, in the stance of Tibia's small fox beside it (chest up, head high, slim legs, narrow muzzle, brush down behind), about one and a half times its size and wholly inside its tile. Five blue tone steps, lit from above. The glass is only this: four hard white glints along the back, one pale see-through patch in the brush, and the small ember in the chest. A fresh pair of eyes called it a blue fox of frosted crystal, one whole body. Does it belong now? Weak points: the same eyes said the front and back legs run together into one dark block at the bottom; the body is plain, close to one blue with flecks; it reads as frost as much as glass.",
-  "recommend": "Approve the build, then I separate the legs",
+  "status": "open",
+  "ask": "New shading on the same drawing: a harder light along the back and a darker belly. One picture; the other views come after your yes. Checked beside Tibia's small fox: same stance.",
+  "recommend": "Approve. Weakest point: his head is held higher and he is larger than Tibia's fox, on purpose, and the light side is brighter than Tibia draws it.",
   "old": [],
-  "new": [
-    ".local/review/season2/glass_fox/angle.png"
-  ],
-  "pictures": []
+  "new": [],
+  "pictures": [
+    ".local/review/season2/glass_fox/shade/sample.png"
+  ]
 }

@@ -1,0 +1,16 @@
+{
+  "id": "spells-n26-forked-arc",
+  "kind": "art",
+  "title": "Arcanist: Forked Arc, its own launch",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. The lightning is unchanged; what leaves the hand is now its own kinked white dart.",
+  "recommend": "Approve. Weakest point: the fork strikes while the dart is still in the air, and right next to a monster the dart is barely seen.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Forked Arc, its own launch - today and new.webp",
+    ".local/review/s2_samples/2 Forked Arc, its own launch - new, slow.webp",
+    ".local/review/s2_samples/3 Forked Arc, its own launch - stills.png"
+  ]
+}
