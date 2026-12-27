@@ -1383,10 +1383,14 @@ local function runZone(player, row, combat, tiles)
 	-- (row.ground: one loop on every tile; row.grounds: a list, each tile's loop chosen once by its place on the map)
 	local ground = false
 	local visAt = {}
+	local bare = player:getPosition()
 	for i, pos in ipairs(tiles) do
 		local loop = SpireSpells.groundLook(row, pos, SpireFxNext.ON)
 		visAt[i] = loop and setmetatable({ effect = loop }, { __index = vis }) or vis
 		ground = ground or loop ~= nil
+		if row.bareCentre and pos == bare then -- no picture on the tile the caster stands on (Caltrops: none under the Ranger)
+			visAt[i] = setmetatable({ effect = 0 }, { __index = vis })
+		end
 	end
 	for tick = 0, row.duration - 1 do
 		later(tick * 1000, pid, function(caster)

@@ -111,7 +111,7 @@ def empower_flare():
     save("empower_flare", "Arcane Empower: five violet motes drawn in to the hand close into a hard flare that beats twice; sparks lift off (Fable)", RUNE, F)
 
 
-ALL = {f.__name__: f for f in (truesight_pierce, force_shards, empower_flare)}
+ALL = {f.__name__: f for f in (truesight_pierce, empower_flare)}
 
 
 

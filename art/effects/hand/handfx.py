@@ -343,8 +343,8 @@ FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("winter_flake", 80), ("winte
          # movers, small (2026-12-26 late)
          ("blink_fold", 70), ("hawk_feathers", 90),
          # the fourth round (2026-12-26 late): the spells of ours learnt by level 60 that wore only stock pictures
-         ("truesight_pierce", 70), ("force_pop", 70), ("dust_kick", 90), ("caltrop_toss", 90), ("war_shout", 80), ("mercy_seal", 80),
-         ("tail_gust", 90), ("lance_wake", 70), ("hymn_notes", 100), ("eagle_mark", 100), ("volley_pins", 70), ("empower_flare", 90), ("force_shards", 70)]
+         ("truesight_pierce", 70), ("force_pop", 70), ("dust_kick", 90), ("caltrops_a", 100), ("caltrops_b", 100), ("caltrops_c", 100), ("war_shout", 80), ("mercy_seal", 80),
+         ("tail_gust", 90), ("lance_wake", 70), ("hymn_notes", 100), ("eagle_mark", 100), ("volley_pins", 70), ("empower_flare", 90), ("force_shards_a", 70), ("force_shards_b", 70), ("force_shards_c", 70)]
 NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
                 ("thorn_dart", 106),
                 # Fable's rod sample (staging only until Jay's yes); 107, 109 to 111 and 113 are installed

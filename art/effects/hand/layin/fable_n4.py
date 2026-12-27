@@ -215,7 +215,7 @@ def mercy_seal():
     save("mercy_seal", "Mercy Shot: one thin needle of pale light straight down through the target, a small gold flash at the heart, a drop of red (Fable)", MERCY, F)
 
 
-ALL = {f.__name__: f for f in (force_pop, dust_kick, caltrop_toss, war_shout)}
+ALL = {f.__name__: f for f in (dust_kick, war_shout)}
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:
