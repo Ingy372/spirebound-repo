@@ -67,9 +67,10 @@ NORTH = (22, 23, ["..____K_____K____",        # the back of the wolf's pelt: one
                   "...KewWWWWWaWwcagK",
                   "...KwecwWWWaWwcadK",       # no pinch at the neck: the hood runs on into the shoulders
                   "..............agd"])
+SDX, SDY = 77, -2                                                 # and facing south
 WDX, WDY = 75, -5                                                 # where the east weapon lands facing west: x -> WDX - x, y -> y + WDY
 TUFT = ((0, 0, "a"), (1, 1, "a"), (2, 1, "c"), (-1, 1, "c"), (1, 2, "g"))
-EDGE = {"S": lambda xx, yy: yy > 42, "N": lambda xx, yy: (yy > 37) & (xx + yy < 100), "W": lambda xx, yy: (xx > 38) & (yy > 38)}
+EDGE = {"S": lambda xx, yy: yy > 42, "N": lambda xx, yy: (yy > 36) & (yy < 58), "W": lambda xx, yy: (xx > 38) & (yy > 38)}
 BREATH = {"S": [(-1, 1), (-2, 2), (-3, 2), (-3, 3), (-4, 4)], "W": [(-1, 0), (-2, -1), (-3, -1), (-4, -2), (-5, -3)]}
 MOUTH = {"S": (31, 41), "W": (27, 40)}
 
@@ -107,70 +108,148 @@ def tufts(a, keep_out):
 def south():
     a = np.array(Image.open(SRC / "S_0.png").convert("RGBA"))
     put(a, SOUTH)
-    a[60, 34] = (0xdb, 0x3a, 0x3d, 255)                             # the spear's red binding, the red of the approved east one
+    # the weapon is the approved east one (the same blade, binding and shaft), held out to his right in the hand that
+    # held the model's long spear, which is gone
+    a[50:64, 27:37] = 0
+    e = np.array(Image.open(EAST).convert("RGBA"))
+    brown = {(0x95, 0x67, 0x3d), (0x81, 0x57, 0x32), (0x5a, 0x39, 0x1f), (0x49, 0x2e, 0x19)}
+    for y in range(42, 56):
+        for x in range(44, 64):
+            if e[y, x, 3] and ((x >= 53 and y <= 50) or tuple(int(q) for q in e[y, x][:3]) in brown):
+                a[y + SDY, SDX - x] = e[y, x]
+    for y in range(1, 63):                                          # an outline where the weapon and his arm stand over empty space
+        for x in range(1, 38):
+            if a[y, x, 3] == 0 and any(a[y + dy, x + dx, 3] and tuple(a[y + dy, x + dx][:3]) != P["K"][:3] for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0))):
+                a[y, x] = P["K"]
     tufts(a, lambda x, y: y < 43 and x < 41)
     return a
 
 
+BLADE = {(0xcb, 0xd3, 0xdf), (0xaa, 0xb3, 0xc4), (0x89, 0x94, 0xa9), (0x6c, 0x77, 0x8d), (0x53, 0x5c, 0x6f), (0x3b, 0x41, 0x52), (0x22, 0x26, 0x34)}
+NP = dict(P, N=(0x34, 0x42, 0x62, 255), M=(0x24, 0x2e, 0x46, 255), D=(0x16, 0x1c, 0x2c, 255), B=(0x7a, 0x55, 0x34, 255), b=(0x5a, 0x3c, 0x24, 255),
+          o=(0x30, 0x1e, 0x12, 255), T=(0x95, 0x67, 0x3d, 255), t=(0x5a, 0x39, 0x1f, 255), R=(0xdb, 0x3a, 0x3d, 255))
+
+
 def north():
-    """The model's north frame with a hand pass. NOT RIGHT YET (2026-12-27): three fresh readers took it for a white
-    animal or a heap, not a man seen from behind. A try built on the south view's outline read worse and was dropped."""
-    a = np.array(Image.open(SRC / "N_0.png").convert("RGBA"))
-    blk = a[12:25, 41:48].copy()                                    # the spear is the short one of the approved east view: its blade
-    a[12:33, 41:50] = 0                                             # and binding come down the shaft to just above his hand
-    for j in range(13):
-        for i in range(7):
-            if blk[j, i, 3]:
-                a[20 + j, 43 + i] = blk[j, i]
-    a[23:33, 43:50][(a[23:33, 43:50, 0] > 150) & (a[23:33, 43:50, 1] < 90)] = (0xdb, 0x3a, 0x3d, 255)   # the east binding's red
-    put(a, NORTH)
-    # the model's pelt ended in a point half way down his back, with an outline under it and a notch in his side, so
-    # hood and coat read as two lumps. The outline there becomes a soft fold and the notch is filled: one pelt.
-    for x, y, ch in ((23, 34, "_"), (24, 34, "_"), (24, 33, "_"),
-                     (28, 42, "e"), (28, 43, "w"), (29, 43, "c"),
-                     (28, 44, "w"), (29, 44, "e"), (30, 44, "c"), (31, 44, "a"), (37, 44, "d"),
-                     (28, 45, "K"), (29, 45, "w"), (32, 45, "g")):
-        a[y, x] = P[ch]
-    pale = lambda y, x: a[y, x, 3] > 0 and a[y, x, 0] > 195 and a[y, x, 1] > 200 and a[y, x, 2] > 215      # noqa: E731
-    x = 31
-    for y in range(35, 58):                                         # a darker line down his spine, following the lean of his back
-        near = [q for q in range(24, 50) if pale(y, q) and abs(q - x) <= 2]
-        if not near:
-            continue
-        x = min(near, key=lambda q: abs(q - (x + 0.5)))
-        a[y, x] = P["c" if y % 3 else "a"]
-    tufts(a, lambda x, y: y < 36 and x < 40)
-    for x in range(26, 38):                                         # the hood's shadow on his shoulders: a head on a body
-        for y, ch in ((35, "g"), (36, "a")):
-            if a[y, x, 3] and tuple(a[y, x][:3]) != P["K"][:3]:
-                a[y, x] = P[ch if x > 27 else "a"]
-    # The model's pelt hung to the ground and hid the man. It now ends in a hem above his knees, as it does facing
-    # east, and his legs show under it: dark trousers, a band of fur at the calf, brown boots. u runs down his body
-    # (toward the lower right), v across it.
-    NAVY, NAVY2, BOOT, BOOT2, BOOTD = (0x16, 0x1c, 0x2c, 255), (0x20, 0x29, 0x3d, 255), (0x5f, 0x41, 0x28, 255), (0x4d, 0x33, 0x1f, 255), (0x28, 0x18, 0x0e, 255)
-    HEM = 101
-    for y in range(40, 64):
-        for x in range(24, 64):
-            if x + y > HEM and not (x >= 55 and y <= 50):          # below the hem (his spear arm is above and right of it)
-                a[y, x] = 0
-    for y in range(40, 63):
-        for x in range(24, 63):
-            u, v = x + y, x - y
-            if -4 <= v <= -2 and HEM < u <= 114:                    # the dark between his legs
-                a[y, x] = P["K"]
-            if not (-12 <= v <= -5 or -1 <= v <= 6) or not HEM < u <= 114:
-                continue
-            lit = v in (-12, -11, -1, 0)                           # the light comes from the upper left
-            a[y, x] = (NAVY2 if lit else NAVY) if u <= 107 else (P["w"] if lit else P["a"]) if u <= 109 else BOOT if lit else BOOT2 if u < 113 else BOOTD
-    for y in range(40, 63):                                         # the hem's shadow on the pelt, and an outline round the legs
-        for x in range(24, 63):
-            if a[y, x, 3] and x + y in (HEM - 1, HEM) and tuple(a[y, x][:3]) != P["K"][:3]:
-                a[y, x] = P["d"]
-    for y in range(40, 64):
-        for x in range(24, 64):
-            if a[y, x, 3] == 0 and x + y > HEM - 1 and any(0 <= y + dy < 64 and 0 <= x + dx < 64 and a[y + dy, x + dx, 3] and tuple(a[y + dy, x + dx][:3]) != P["K"][:3]
-                                                       for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0))):
-                a[y, x] = P["K"]
+    """Drawn by hand on the proportions of Tibia's own north views (2026-12-27; the model's north frame hid the man
+    under his pelt, and a second render with a shorter pelt still did not read): an upright back view, 28 wide and
+    40 tall, then leaned up and to the left as every figure is. From behind a man reads by a head, shoulders wider
+    than the head, an arm each side with a hand, and two legs; so the hood is the head, the fur mantle the
+    shoulders, the pelt a strip down his spine narrower than his coat, and the spear stands in his right hand."""
+    W_, H_ = 28, 40
+    up = np.full((H_, W_), "_", dtype="<U1")
+
+    def box(r0, r1, c0, c1, tone):
+        for r in range(r0, r1 + 1):
+            for c in range(c0, c1 + 1):
+                up[r, c] = tone(r, c) if callable(tone) else tone
+
+    navy = lambda r, c: "M" if c < 9 else "D"                                    # noqa: E731
+    fur = lambda r, c: "W" if c < 9 else "w" if c < 13 else "c" if c < 17 else "a"                  # noqa: E731
+    # legs and boots
+    for c0 in (6, 14):
+        box(32, 35, c0, c0 + 4, lambda r, c, c0=c0: "N" if c == c0 else "M" if c < c0 + 3 else "D")
+        box(36, 36, c0 - 1, c0 + 5, lambda r, c, c0=c0: "w" if c < c0 + 2 else "c" if c < c0 + 4 else "a")       # the boots' fur tops
+        box(37, 38, c0 - 1, c0 + 5, lambda r, c, c0=c0: "B" if c < c0 + 1 else "b")
+        box(39, 39, c0 - 1, c0 + 5, "o")
+    box(32, 35, 11, 13, "K")
+    # the coat: its skirt, a fur hem, the belt
+    box(17, 30, 5, 19, navy)
+    box(26, 30, 4, 20, navy)
+    for c in (7, 16):                                                # two folds in the skirt
+        box(27, 30, c, c, "D")
+    box(31, 32, 4, 20, lambda r, c: ("w" if c < 9 else "c" if c < 15 else "a") if r == 31 else ("c" if c < 9 else "a" if c < 15 else "g"))
+    box(24, 24, 5, 19, "T")
+    box(25, 25, 5, 19, "t")
+    # the pelt down his spine, narrower than his coat, ending in the wolf's tail at his thighs
+    for r in range(17, 31):
+        hw = 3 if r < 26 else 2 if r < 29 else 1
+        box(r, r, 12 - hw, 12 + hw, lambda r, c: "w" if c < 11 else "g" if c == 12 else "c" if c < 14 else "a")
+        up[r, 12 - hw - 1] = "D"
+        up[r, 12 + hw + 1] = "K"                                     # its shadow on the coat
+    box(31, 34, 11, 13, lambda r, c: "c" if c == 11 else "g" if c == 12 else "a")      # the tail hangs below the hem
+    box(35, 35, 12, 12, "d")
+    up[34, 11] = up[34, 13] = "d"
+    for r, c in ((19, 10), (22, 14), (25, 10), (20, 13), (27, 11)):  # locks of fur
+        up[r, c] = "g"
+    # arms: the left hangs, the right is bent to the spear
+    box(15, 23, 1, 4, lambda r, c: "N" if c < 3 else "M")
+    box(15, 23, 5, 5, "K")
+    box(24, 25, 0, 4, lambda r, c: "w" if c < 3 else "c")            # fur cuff
+    box(26, 26, 1, 3, lambda r, c: "m" if c < 3 else "s")
+    box(15, 20, 20, 23, lambda r, c: "M" if c < 22 else "D")
+    box(15, 20, 19, 19, "K")
+    box(21, 22, 20, 23, lambda r, c: "c" if c < 22 else "a")
+    # the fur mantle over his shoulders, wider than the hood, ragged along its lower edge
+    box(12, 12, 5, 19, fur)
+    box(13, 16, 2, 22, fur)
+    box(13, 13, 2, 2, "_")
+    box(13, 13, 22, 22, "_")
+    for c in range(2, 23):
+        up[16, c] = "a" if c % 3 else "g"
+        if c % 4 == 1:
+            up[17, c] = "a"
+    for r, c in ((14, 4), (15, 8), (14, 18), (15, 21), (15, 14)):
+        up[r, c] = "a"
+    # the hood: the back of the wolf's head, its ears, a darker line down the middle, its shadow on the mantle
+    for r, (c0, c1) in {3: (9, 15), 4: (7, 17), 5: (6, 18), 6: (5, 19), 7: (5, 19), 8: (5, 19), 9: (5, 19), 10: (6, 18), 11: (7, 17), 12: (8, 16)}.items():
+        box(r, r, c0, c1, lambda r, c: ("W" if c < 9 else "w" if c < 12 else "e" if c < 14 else "c" if c < 16 else "a") if r < 10 else ("e" if c < 10 else "c" if c < 14 else "a"))
+        up[r, c1] = "g"
+        if r > 5:
+            up[r, c1 - 1] = "a" if r < 10 else "g"
+    for c0, tip in ((6, 0), (14, 4)):                                # two pricked ears, leaning apart
+        for r, cs in ((0, (tip,)), (1, (1, 2, 3) if tip else (0, 1, 2)), (2, (0, 1, 2, 3, 4)), (3, (0, 1, 2, 3, 4)), (4, (1, 2, 3))):
+            for i in cs:
+                up[r, c0 + i] = "W" if i < 2 else "e" if i < 4 else "a"
+        for r, i in ((2, 2), (3, 2), (3, 1 if tip else 3), (4, 2)):  # the ear's dark hollow
+            up[r, c0 + i] = "g"
+        up[1, c0 + (3 if tip else 1)] = "a"
+    for r, c in ((7, 4), (9, 4), (8, 20), (10, 19), (11, 6), (11, 18)):   # the ruff sticks out round the hood
+        up[r, c] = "c" if c < 12 else "a"
+    for r in range(4, 17):                                           # the wolf's dark back stripe, from the crown down to the tail
+        up[r, 12] = "g" if r % 4 else "a"
+        up[r, 11 if r % 2 else 13] = "a"
+    for r in range(5, 11):                                           # rows of short fur
+        for c in range(6 + r % 3, 19, 3):
+            if up[r, c] in "Wwe":
+                up[r, c] = "c"
+    for r, c in ((6, 9), (8, 15), (9, 8), (5, 14), (10, 11)):
+        up[r, c] = "c" if c < 12 else "a"
+    box(12, 12, 7, 17, "g")
+    box(13, 13, 8, 16, lambda r, c: "a" if c % 2 else "c")
+    # the spear: the approved east one, stood upright in his right hand
+    box(10, 31, 24, 24, "T")
+    box(10, 31, 25, 25, "t")
+    box(9, 10, 24, 25, "R")
+    box(21, 23, 23, 25, lambda r, c: "l" if r == 21 and c < 25 else "m" if c < 25 else "s")       # his fist closed round the shaft
+    # lean it: each row slides left the higher it is, about two pixels in every five
+    a = np.zeros((64, 64, 4), np.uint8)
+    X0, Y0, K_ = 36, 22, 0.42
+    sh = lambda r: int(round((H_ - 1 - max(r, 11)) * K_))            # noqa: E731  (the hood itself is not leaned: a head stays round)
+    for r in range(H_):
+        for c in range(W_):
+            if up[r, c] != "_":
+                a[Y0 + r, X0 + c - sh(r)] = NP[up[r, c]]
+    e = np.array(Image.open(EAST).convert("RGBA"))                   # the blade is the east view's own, turned to point up
+    ys, xs = np.nonzero(np.array([[bool(e[y, x, 3]) and tuple(int(q) for q in e[y, x][:3]) in BLADE for x in range(64)] for y in range(64)]))
+    blade = np.rot90(e[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 1)
+    keep = np.array([[tuple(int(q) for q in px[:3]) in BLADE and px[3] > 0 for px in row] for row in blade])
+    bh, bw = keep.shape
+    bx, by = X0 + 25 - sh(9) - bw // 2, Y0 + 9 - bh
+    for j in range(bh):
+        for i in range(bw):
+            if keep[j, i]:
+                a[by + j, bx + i] = blade[j, i]
+    solid = a[..., 3] > 0                                            # the outline goes on last, round the whole figure
+    out = np.zeros_like(solid)
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        out |= np.roll(np.roll(solid, dy, 0), dx, 1)
+    out[0], out[-1], out[:, 0], out[:, -1] = False, False, False, False
+    a[out & ~solid] = P["K"]
+    import holes                                                     # slivers shut in between shaft, arm and coat are shadow
+    for patch in holes.enclosed(a):
+        for x, y in patch:
+            a[y, x] = P["K"]
     return a
 
 
