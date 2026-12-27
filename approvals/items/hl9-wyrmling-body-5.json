@@ -1,14 +1,18 @@
 {
- "id": "hl9-wyrmling-body-5",
- "title": "The Mesa Wyrmling's body, in a row of Tibia's own bodies",
- "kind": "art",
- "date": "2026-12-27",
- "status": "open",
- "ask": "Drawn again from Tibia's bodies, laid out first: two dragon hatchlings, the wyvern, the draptor and the dragonling. Ours lies slumped on its belly facing left as they do, and since the first try it has been brought up to their weight: a bulkier trunk in six of the living animal's tones with rows of scales, deep shadow under the belly and between the limbs, the jaw fallen open with the tongue out, the eye a dark hollow, a long torn gash along the flank with blood running from it, and the frill torn and crushed under the neck. Freshly fallen only. Looked at in the row at game size first. A fresh pair of eyes, shown ours between the draptor and the dragonling without names, ranked ours the most convincing dead body of the three (\"reads as dead at a glance\": tongue, splayed legs, blood) and said all three could be from one game. Weakest points, from that read and mine: it has the least weight and fewest tones of the three; the crushed frill and wound were read as red patches on shell plates, not as a frill; it is smaller than the two beside it, as the living Wyrmling is.",
- "recommend": "Approve; the rotting stages follow",
- "old": [],
- "new": [
-  ".local/review/hl9/wyrmling_slump/row.png"
- ],
- "pictures": []
+  "id": "hl9-wyrmling-body-5",
+  "title": "The Mesa Wyrmling's body, in a row of Tibia's own bodies",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "answered",
+  "ask": "Drawn again from Tibia's bodies, laid out first: two dragon hatchlings, the wyvern, the draptor and the dragonling. Ours lies slumped on its belly facing left as they do, and since the first try it has been brought up to their weight: a bulkier trunk in six of the living animal's tones with rows of scales, deep shadow under the belly and between the limbs, the jaw fallen open with the tongue out, the eye a dark hollow, a long torn gash along the flank with blood running from it, and the frill torn and crushed under the neck. Freshly fallen only. Looked at in the row at game size first. A fresh pair of eyes, shown ours between the draptor and the dragonling without names, ranked ours the most convincing dead body of the three (\"reads as dead at a glance\": tongue, splayed legs, blood) and said all three could be from one game. Weakest points, from that read and mine: it has the least weight and fewest tones of the three; the crushed frill and wound were read as red patches on shell plates, not as a frill; it is smaller than the two beside it, as the living Wyrmling is.",
+  "recommend": "Approve; the rotting stages follow",
+  "old": [],
+  "new": [
+    ".local/review/hl9/wyrmling_slump/row.png"
+  ],
+  "pictures": [],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }

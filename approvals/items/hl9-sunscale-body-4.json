@@ -1,14 +1,18 @@
 {
- "id": "hl9-sunscale-body-4",
- "title": "Sunscale's body, on its belly as Tibia's dragon lies",
- "kind": "art",
- "date": "2026-12-27",
- "status": "open",
- "ask": "Drawn again the way the Wyrmling's body was, from Tibia's bodies laid out first: the green and red dead dragons, the draptor and the dragonling. Sunscale now lies sunk on its belly facing left, not on its back: a heavy scaled trunk in the living dragon's golds, the sail collapsed flat behind the back, the horned head (its own pixels) down on the ground with the jaw open and the eye dark, the tail limp with its end curled, legs buckled out with claws, deep shadow underneath, a long torn gash along the flank and a little blood at the mouth. No pool. Freshly fallen only. Looked at in the row at game size first. A fresh pair of eyes, shown it between Tibia's green dragon and the dragonling without names, ranked ours the most convincing dead body of the three (flat on its belly, mouth open, the most believable blood) and said it and the dragonling share one style; it still saw a red eye, which was then painted dark and not read again. Weakest points: the collapsed sail reads as shaggy orange tufts on the back, not as a wing; the tail's curled end is dark and dull; it is far more compact than Tibia's own dragon, which lies stretched out with its wings spread.",
- "recommend": "Approve; the rotting stages follow",
- "old": [],
- "new": [
-  ".local/review/hl9/sunscale_belly/row.png"
- ],
- "pictures": []
+  "id": "hl9-sunscale-body-4",
+  "title": "Sunscale's body, on its belly as Tibia's dragon lies",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "answered",
+  "ask": "Drawn again the way the Wyrmling's body was, from Tibia's bodies laid out first: the green and red dead dragons, the draptor and the dragonling. Sunscale now lies sunk on its belly facing left, not on its back: a heavy scaled trunk in the living dragon's golds, the sail collapsed flat behind the back, the horned head (its own pixels) down on the ground with the jaw open and the eye dark, the tail limp with its end curled, legs buckled out with claws, deep shadow underneath, a long torn gash along the flank and a little blood at the mouth. No pool. Freshly fallen only. Looked at in the row at game size first. A fresh pair of eyes, shown it between Tibia's green dragon and the dragonling without names, ranked ours the most convincing dead body of the three (flat on its belly, mouth open, the most believable blood) and said it and the dragonling share one style; it still saw a red eye, which was then painted dark and not read again. Weakest points: the collapsed sail reads as shaggy orange tufts on the back, not as a wing; the tail's curled end is dark and dull; it is far more compact than Tibia's own dragon, which lies stretched out with its wings spread.",
+  "recommend": "Approve; the rotting stages follow",
+  "old": [],
+  "new": [
+    ".local/review/hl9/sunscale_belly/row.png"
+  ],
+  "pictures": [],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }

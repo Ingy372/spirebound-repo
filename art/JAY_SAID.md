@@ -504,3 +504,16 @@ Forty-five answers, 26 December, about 18:05
 - [x] Lightning bolt finisher, timed: "approve"
 - [ ] Midnight wings, east: "still not quite. the color is right but the shape of the wings are off for the midnight wings. try again please. i would say make them more like the original shape, but i do like the dramatic flare you tried to give them. so if you could please mix it."
 - [ ] Aurora wings, west: "much closer. the wing thats closest to us needs to move a little closer to the other wing by maybe a pixel or a few. im not concerned about the cape, neither will most other people. i do notice on the new wings you drew, they arent as detailed in connecting to the back. if you could please fix that as well please."
+
+## 27 December 2026, third set (9 answers)
+
+- [ ] Starweaver, east, the redraw: "somethings going on with this artwork from this point on the page and lower? i feel like i already approved the old drawing and just needed the face to make sure it matched tibia faces. this is a total redraw."
+- [ ] Gilded Duelist, four views: "something super funky happened here. it was looking good and i had approved the outfit, but the face was off. now we have 2 faces and the outfit looks like it may have been changed as well."
+- [x] Mesa Wyrmling's body: "approve"
+- [x] Sunscale's body: "approve"
+- [ ] Riders sat further back: "let me see all three mounts walking side by side please. i think the horse is still off. i can let it go if it looks close enough at game size and walking."
+- [x] Heron King, east: "approve"
+- [x] Glass Fox, east: "approve"
+- [x] Frostpelt Hunter, east: "approve"
+- [x] Moonpelt Wolf, four standing views: "approve"
+(His Duelist picture: `.local/review/jay_notes/duelist_two_faces_2026-12-27.png`, the south view: the brown lump of hair and beard beside the face reads as a second face. The lead compared the files: the Starweaver was drawn from nothing; the Duelist's west view had 646 pixels changed, hat, plume and cape included, while his item said nothing else was touched.)
