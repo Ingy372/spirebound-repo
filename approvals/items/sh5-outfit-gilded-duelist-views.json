@@ -3,9 +3,9 @@
   "title": "Shop outfit: the Gilded Duelist, four standing views",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "held",
-  "ask": "Same four views; only his face is corrected (27 December), after the new face check was run on him. Before: a pale patch 12 pixels wide facing east (Tibia's faces are 5), blond hair facing south and brown facing east and west, skin averages 60 apart between views. Now: brown hair in every view, the same three skin tones in every view (averages 25 apart, under the limit of 30), a brow in the hat's shadow, one eye high in the face, a nose and a moustache. Face check: no fault found. Hole check: none in 4 views. Nothing else on him was touched.",
-  "recommend": "Approve, then the walk. Weakest points: facing east the moustache is a dark bar three pixels wide and can read as an open mouth at game size; facing west the light side is still slightly darker than it should be.",
+  "status": "open",
+  "ask": "Same four views; only his face is corrected (27 December), after the new face check was run on him. Before: a pale patch 12 pixels wide facing east (Tibia's faces are 5), blond hair facing south and brown facing east and west, skin averages 60 apart between views. Now: brown hair in every view, the same three skin tones in every view (averages 24 apart, under the limit of 30), a brow in the hat's shadow, one eye high in the face, a nose and a small moustache (facing east it is two mid-brown pixels under the nose with skin below; the dark bar that read as a shout is gone). Face check: no fault found. Hole check: none in 4 views. Nothing else on him was touched.",
+  "recommend": "Approve, then the walk. Weakest points: facing east the moustache is now so small it is easy to miss at game size; facing west the light side is still slightly darker than it should be.",
   "old": [],
   "new": [],
   "pictures": [

@@ -25,9 +25,9 @@ FACES = {
                    "khhhMLLMeM",
                    "khhkMLLLLL",
                    "khhkDMLLMM",
-                   "khhkDMbbbM",
+                   "khhkDMLHHM",      # the moustache: two mid-brown pixels under the nose, skin below (a dark bar read as a shout)
                    ".khkDDMLD.",
-                   "..kkDDMbD"]),
+                   "..kkDDMDD"]),
     # south: the fringe under the hat was blond while east and west have brown hair; it is brown now
     "S": (26, 33, ["kHHHkhhk",
                    "kHHHHhhhk",
