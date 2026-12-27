@@ -1,0 +1,17 @@
+{
+  "id": "spells-ranger-pinning-shot",
+  "title": "Ranger: Pinning Shot (was Snare), one more arrow of the family",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "By Claude Fable 5.2, filmed in the real game: the last look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. You suggested turning Snare into Pinning Shot so it is just another arrow, with no trap to draw. The spell is renamed and the noose and the vine arrow are gone. Its arrow belongs to the Ranger's family: ochre feathers tipped black, and a long black-iron spike for a head with a stop bar behind it, like a stake. Where it lands, a small arrow stands in the ground at the target's feet for a moment with a kick of earth.",
+  "recommend": "Checked: the arrow drawn in all eight directions and looked at at game size beside the family; the drawing checker passes; filmed on a rat four tiles away and the stills read. Weakest points: the arrow standing at the feet is small and in the film it is mostly hidden behind the game's own blood splash and the red target frame, so what you will notice is the arrow in flight; it also appears the moment the shot is loosed, a quarter of a second before the arrow arrives, as every hit does in the game today. The stop bar makes the head read a little like a dagger when enlarged.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/0 Pinning Shot's arrow and Arc Bolt's bolt.png",
+    ".local/review/s2_samples/1 Pinning Shot, was Snare (Ranger 14) - today and new.webp",
+    ".local/review/s2_samples/2 Pinning Shot, was Snare (Ranger 14) - new, slow.webp",
+    ".local/review/s2_samples/3 Pinning Shot, was Snare (Ranger 14) - stills.png"
+  ]
+}
