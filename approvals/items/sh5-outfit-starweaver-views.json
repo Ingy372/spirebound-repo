@@ -1,0 +1,14 @@
+{
+  "id": "sh5-outfit-starweaver-views",
+  "title": "Shop outfit: the Starweaver, four standing views",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "East is the picture you approved. South, north and west are new: the same crescent, lilac hair and star robe, with her face drawn for south and west. No holes in any view.",
+  "recommend": "Approve, then the walk. Weakest point: the faces are only a few pixels wide, so at game size the eyes are easy to miss.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shop/out/starweaver_views/sheet.png"
+  ]
+}
