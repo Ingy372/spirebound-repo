@@ -1,0 +1,14 @@
+{
+  "id": "sh5-moonpelt-wolf-views",
+  "title": "Shop mount: the Moonpelt Wolf, four standing views",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "You approved the wolf facing east. Here it stands in all four directions. East is the approved file, byte for byte. West is the same animal facing left, lit from the upper left. South and north are east and west turned about the diagonal, the way the pony and the Emberstag were done. Are the four views right, so the walk can be built?",
+  "recommend": "Yes. Weakest points: facing south and north the moon on the saddle cloth lies on its side with the animal; and the south view shows the wolf from its side turned, not its face, which is how Tibia's four-legged mounts are drawn but is plainer than a true front view.",
+  "old": [],
+  "new": [
+    "art/shop/out/moonpelt_wolf/film_four_stand.png"
+  ],
+  "pictures": []
+}

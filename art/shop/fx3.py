@@ -47,7 +47,27 @@ def ellipse(lay, cx, cy, rx, ry, c, a0=0.0, a1=2 * math.pi, skip=None):
 
 
 # ---------------------------------------------------------------- trails: footprints, laid where each foot comes down
-def steps(st, f, ages=3):
+# Jay, 2026-12-26, on the ice footprints: "love the effect, keep it the way it is. but match up the foot step and
+# inital foot print happening a bit better maybe. something about the start of it looks off." Measured on the
+# Vanguard's east walk: his near foot comes down in walk frame 5 at about (59, 62) of his picture and his far foot in
+# frame 1 at about (60, 56). The prints were born twelve pixels behind those places and half a stride out of time.
+# LANDED puts each print where and when its foot lands; only the ice trail uses it (the storm trail is approved as it is).
+LANDED = ((4, 0, 7, 4), (0, 1, 8, -2))                              # (walk frame it is born in, foot, dx, dy from st.feet)
+
+
+def steps(st, f, ages=3, landed=None):
+    if landed:
+        fx_, fy = st.feet
+        out = []
+        for born, foot, dx, dy in landed:
+            for j in range(ages):
+                age = (f - born) % 8 + 8 * j
+                out.append((fx_ + dx - 4.0 * age, fy + dy, age, foot))
+        return sorted(out, key=lambda s: -s[2])
+    return _steps_old(st, f, ages)
+
+
+def _steps_old(st, f, ages=3):
     """Every footprint in sight this frame: (x, y, age in frames, which foot). The walker stays put and the ground
     runs left 4 px a frame; a foot comes down every fourth frame, near foot and far foot in turn."""
     fx_, fy = st.feet
@@ -115,11 +135,11 @@ SHARDS = [(-4, 4, -1), (-2, 7, 0), (0, 9, 1), (2, 6, 1), (4, 4, 2), (-1, 4, -1),
 
 def trail_ice(n=8):
     """Ice closes over each footprint as the foot leaves it, stands a while, then sinks to a wet mark and is gone."""
-    st = X.trail_stage()
+    st = X.Stage(144, 96, 68, 22, walk=True)
     frames, alone = [], []
     for f in range(n):
         back, front = st.layer(), st.layer()
-        for (x, y, age, foot) in steps(st, f):
+        for (x, y, age, foot) in steps(st, f, landed=LANDED):
             if age > 19:
                 continue
             lay = front if (foot == 0 or age < 2) else back
@@ -157,28 +177,33 @@ def trail_ice(n=8):
     return frames, alone, 110
 
 
+SAKURA = X.pal("a8506e e48cac ffc0d6 ffe2ec ffffff")                # cherry blossom: paler and softer than the rose petals
+
+
 def trail_petals(n=8):
-    """Petals let go between waist and knee, about half as many as before, and settle behind the walker."""
+    """Jay, 2026-12-26: "make it a bit more feminine or maybe like samurai feeling. i dont like the big cluster of
+    flowers, gap, then big cluster." Cherry blossom drifting off a walker in a garden: one petal let go in every second frame,
+    so the flow is even and thin with no bunch and no gap; each drifts back on a slow sway, falling gently, turns as it
+    goes, lies on the path a while and is gone. Pale blossom pink, not rose."""
     st = X.trail_stage()
     cx, cy = st.chest
     fy = st.feet[1]
-    rnd = random.Random(9)
-    parts = [(e, rnd.uniform(-8, 6), rnd.uniform(3, 10), rnd.uniform(0.7, 1.2), fy - 5 + rnd.uniform(0, 8), rnd.randint(0, 3), rnd.uniform(0, 6.3)) for e in range(0, 8)]
-    parts = [p for i, p in enumerate(parts) if i != 3]             # seven let go in each stride
     frames, alone = [], []
     for f in range(n):
         back, front = st.layer(), st.layer()
-        for (e, dx, dy, vy, ground, turn, ph) in parts:
-            for age in ((f - e) % 8, (f - e) % 8 + 8):
-                x = cx - 12 + dx - 4.0 * age + 2 * math.sin(ph + age * 0.9)
-                y = cy + dy + vy * age
+        for e in (0, 2, 4, 6):                                     # the petal let go in frame e of each stride (8 px apart)
+            start = cy - 2 + (0, 5, 2, 7)[e // 2]                  # let go a little higher, a little lower, in turn
+            ground = fy - 4 + (0, 6, 3, 8)[e // 2]                        # they come to rest spread evenly across the path
+            for age in ((f - e) % 8, (f - e) % 8 + 8, (f - e) % 8 + 16):
+                x = cx - 11 - 4.0 * age + 3.0 * math.sin(e * 0.8 + age * 0.55)
+                y = start + 0.85 * age + 1.2 * math.sin(e * 1.7 + age * 0.4)
                 lay = front if ground >= fy else back
                 if y < ground:
-                    X.petal(lay, x, y, turn + age, PETAL)
-                elif age < 15 and not (age >= 13 and e % 2):
-                    X.petal(lay, cx - 12 + dx - 4.0 * age, ground, 1, PETAL)
+                    X.petal(lay, x, y, e + age // 2, SAKURA)        # turning slowly as it drifts
+                elif age < 22 and not (age >= 19 and (e + age) % 2):
+                    X.petal(lay, cx - 11 - 4.0 * age, ground, 1, SAKURA)
         man = st.man(f)
-        frames.append(F.over(back.rim(PETAL[0]).a, man, front.rim(PETAL[0]).a))
+        frames.append(F.over(back.rim(SAKURA[0]).a, man, front.rim(SAKURA[0]).a))
         alone.append(F.over(back.a, front.a))
     return frames, alone, 110
 
@@ -197,90 +222,78 @@ def feather(lay, x, y, lean, p, size=1.0):
             lay.px(cx_ + 1, y - k, p[2] if k % 2 else p[3])
 
 
-def lvl_rise(n=26):
-    """Soft light rises from the feet, a ring opens on the ground, feathers of light drift up, a bloom opens overhead."""
-    st = X.Stage(96, 116, 22, 50)
-    fx_, fy = st.feet
-    bx, gy = fx_ - 9, fy - 1                                       # the middle of the figure, on the ground
-    top = 14
-    rnd = random.Random(12)
-    fe = [(rnd.uniform(-13, 13), rnd.randint(4, 12), rnd.uniform(2.6, 3.6), rnd.choice([-1, 1]), rnd.random() < 0.5) for _ in range(6)]
+def lvl_rise(n=22):
+    """The last try (Jay, 2026-12-26: "its still weak. maybe this idea might not work. try one more time to clean it
+    up"). The noisy thread column is gone. Now: a round ring snaps open on his tile, ONE clean solid beam of light
+    shoots up through him (bright core, soft edges, no speckle), three bright chevrons climb it one after another,
+    a star bursts at its top, and the beam narrows to a line and is gone while the ring fades."""
+    st = X.Stage(112, 132, 22, 56)
+    tx, ty = 22 + 56, 56 + 56                                      # the centre of his tile: the ring lies round, on the floor
+    bx, gy, top = tx - 4, 56 + 58, 10                              # the beam stands on him
     frames, alone = [], []
     for f in range(n):
         back, front = st.layer(), st.layer()
-        fade = max(0.0, (f - (n - 6)) / 6.0)                       # everything thins out over the last frames
-        # the ring on the ground: opens slowly, a second one inside it
-        for lag, col in ((0, LIGHT[3]), (4, LIGHT[2])):
-            t = f - 1 - lag
-            if 0 <= t and fade < 0.9:
-                r = min(30.0, 3 + 27 * (1 - math.exp(-t / 6.0)))
-                ellipse(back, bx, gy, r, r * 0.42, col, skip=(lambda a, t=t: fade > 0 and int(a * 9 + t) % 2 == 0))
-                if t < 12:
-                    for k in range(8):                              # points of light ride the ring as it opens
-                        a = k * math.pi / 4 + t * 0.12
-                        back.px(bx + r * math.cos(a), gy + r * 0.42 * math.sin(a), LIGHT[4])
-        # the light itself: a soft column, densest low and in the middle, climbing
-        h = min(1.0, f / 11.0)
+        out = max(0.0, (f - 15) / 6.0)                             # 0 until frame 15, then closing down to 1
+        for lag, col, rmax in ((0, LIGHT[4], 17.0), (3, LIGHT[2], 12.0)):          # the rings on the floor
+            t = f - lag
+            if t >= 0 and out < 0.85:
+                r = rmax * (1 - math.exp(-t / 2.5))
+                ellipse(back, tx, ty, r, r, col, skip=(lambda a, t=t: out > 0.3 and int(a * 8 + t) % 2 == 0))
+                ellipse(back, tx, ty, r - 1, r - 1, LIGHT[1], skip=(lambda a, t=t: out > 0 and int(a * 8 + t) % 2 == 0))
+        h = min(1.0, (f + 1) / 5.0)                                # the beam: up in five frames
         ytop = gy - (gy - top) * h
+        half = 9.0 * (1 - out) ** 1.5 if out > 0 else min(9.0, 4 + f * 1.6)
         for y in range(int(ytop), gy + 1):
-            v = (gy - y) / (gy - top)                               # 0 at the ground, 1 at the top
-            half = 15 - 5 * v
-            for x in range(int(bx - half), int(bx + half) + 1):
-                u = abs(x - bx) / half
-                dens = (1 - u ** 1.5) * (0.62 - 0.42 * v) * (1 - fade)
-                if y - ytop < 5:
-                    dens *= (y - ytop + 1) / 6.0
-                if hsh(x, 0, 7) < dens * 1.5 and hsh(x, y + f, 1) < 0.9 or hsh(x, y + f // 2, 1) < dens * 0.35:
-                    back.px(x, y, LIGHT[3] if hsh(x, y, 2) < 0.25 * (1 - v) else LIGHT[2] if u < 0.5 else LIGHT[1])
-        for i, sx in enumerate((-12, -6, 5, 11)):                  # a few slow threads of brighter light in it
-            y0 = gy - ((f * 2.2 + i * 17) % (gy - top))
-            if f > 3 and fade < 0.7:
-                for k in range(7):
-                    if y0 + k >= ytop:
-                        (front if i % 2 else back).px(bx + sx, y0 + k, LIGHT[4] if k < 2 else LIGHT[3] if k < 5 else LIGHT[2])
-        # feathers of light, drifting up
-        for (dx, start, sp, lean, infront) in fe:
-            t = f - start
-            if t < 0:
-                continue
-            y = gy - 14 - sp * t
-            if y < top + 4 or fade > 0.8:
-                continue
-            x = bx + dx + 3 * math.sin(t * 0.5 + dx)
-            feather(front if infront else back, x, y, lean, LIGHT)
-        # the bloom overhead
-        t = f - 11
-        if t >= 0:
-            cx_, cy_ = bx - 6, top + 4
-            r = min(9.0, 1.5 + t * 0.9)
-            for dy in range(-12, 13):
-                for dx in range(-12, 13):
-                    d = math.hypot(dx, dy)
-                    if d <= r * 0.35:
-                        front.px(cx_ + dx, cy_ + dy, LIGHT[4])
-                    elif d <= r * 0.7 and hsh(dx, dy, 3) < 0.8 * (1 - fade):
-                        front.px(cx_ + dx, cy_ + dy, LIGHT[3])
-                    elif d <= r and hsh(dx, dy, 4) < 0.4 * (1 - fade):
-                        front.px(cx_ + dx, cy_ + dy, LIGHT[2])
-            for k in range(8):                                     # its rays, long and thin
+            v = (gy - y) / (gy - top)
+            hw = half * (1 - 0.25 * v)                             # a little narrower toward the top
+            for x in range(int(bx - hw) - 1, int(bx + hw) + 2):
+                u = abs(x - bx) / max(hw, 0.5)
+                if u > 1:
+                    continue
+                c = LIGHT[4] if u < 0.28 else LIGHT[3] if u < 0.6 else LIGHT[2] if u < 0.85 else LIGHT[1]
+                if u >= 0.85 and (x + y) % 2:                      # the outermost column is every other pixel: a soft edge
+                    continue
+                if y - ytop < 4 and u > 0.5 * (y - ytop + 1) / 4:  # a rounded head while it climbs
+                    continue
+                back.px(x, y, c)
+        for k in range(3):                                         # three chevrons climb the beam, in front of him
+            t = f - 4 - k * 3
+            if 0 <= t < 9 and out < 0.6:
+                y = gy - 12 - t * 10.5
+                if y > top + 4:
+                    for d in range(0, 7):
+                        for w in (0, 1):
+                            front.px(bx - d, y + d + w, LIGHT[1] if w == 0 else LIGHT[0])    # dark gold, to show on the bright core
+                            front.px(bx + d, y + d + w, LIGHT[1] if w == 0 else LIGHT[0])
+        t = f - 5                                                  # the star at the top
+        if t >= 0 and out < 0.9:
+            r = min(8.0, 2 + t * 1.5) * (1 - out)
+            for dy in range(-4, 5):
+                for dx in range(-4, 5):
+                    if math.hypot(dx, dy) <= r * 0.4:
+                        front.px(bx + dx, top + dy, LIGHT[4])
+            for k in range(8):
                 a = k * math.pi / 4
-                L = (r + 5) * (1.0 if k % 2 == 0 else 0.6) * (1 - fade)
-                for s in range(int(r * 0.4), int(L)):
-                    front.px(cx_ + s * math.cos(a), cy_ + s * math.sin(a), LIGHT[4] if s < L * 0.5 else LIGHT[3] if s < L * 0.8 else LIGHT[2])
+                L = (r + 6) * (1.0 if k % 2 == 0 else 0.55)
+                for s_ in range(int(L)):
+                    front.px(bx + s_ * math.cos(a), top + s_ * math.sin(a), LIGHT[4] if s_ < L * 0.55 else LIGHT[3] if s_ < L * 0.8 else LIGHT[2])
         man = st.man()
-        frames.append(F.over(back.a, man, front.a))
+        frames.append(F.over(back.rim(LIGHT[0]).a, man, front.a))
         alone.append(F.over(back.a, front.a))
-    return frames, alone, [110] * (n - 1) + [700]
+    return frames, alone, [100] * (n - 1) + [700]
 
 
 # ---------------------------------------------------------------- auras
 def aura_sunwheel(n=16):
     """A sunwheel on the ground under the feet, turning slowly: thin rims, eight spokes, flame points beyond the rim.
     It is ON the ground and stays under the wearer; it lays nothing down behind them."""
-    st = X.aura_stage()
-    fx_, fy = st.feet
-    cx, cy = fx_ - 9, fy - 2
-    RX, RY = 27.0, 11.5
+    # Jay, 2026-12-26: "the circle looks off underneath him." It was a flattened ellipse (27 by 11.5), drawn as if the
+    # floor were seen at a slant; Tibia's floor is seen from straight above, so a circle lying on it is ROUND, and it
+    # is centred on the wearer's own tile (the client draws a player 8 px up and left of his tile, so the tile's
+    # centre is at 56, 56 in his 64-px picture). The figure was checked and is right (he leans 40 degrees, Tibia 42 to 45).
+    st = X.Stage(112, 112, 18, 24)
+    cx, cy = 18 + 56, 24 + 56
+    RX = RY = 19.0
     frames, alone = [], []
     for f in range(n):
         back = st.layer()
@@ -466,10 +479,156 @@ def aura_snow(n=16):
     return frames, alone, 110
 
 
+# ---------------------------------------------------------------- finishers: the blow that kills, the body left lying
+# Jay, 2026-12-26: "the game leaves behind corpses. so the bust of flowers or breaking of glass from the creature when
+# it was a live to it laying on the floor dead looks odd"; of the lightning: "this one actually works better, it looks
+# like its striking it dead." So a finisher STRIKES the monster down and its body stays (art/CLAUDE.md, "A finisher
+# kills"). Staged on our own Gate Hound and its own body on the floor, both built here.
+HOUND = M.ROOT / "art" / "output" / "gate_hound" / "frames" / "E_0.png"
+HOUND_BODY = M.ROOT / "art" / "output" / "corpse_gate_hound" / "frames" / "E_0.png"
+STEEL = X.pal("34405c 7686a8 b4c2dc e4edf8 ffffff")
+TGT = (48, 54)                                                     # the monster's middle in the 96 x 96 picture
+
+
+def kill_stage(draw, n, kill, ms=100):
+    """The monster stands three beats; draw(f) is laid over it; at frame `kill` it flashes white and from then on its
+    body lies where it stood, to the end and a beat after."""
+    def centred(path):
+        a = np.array(Image.open(path).convert("RGBA"))
+        ys, xs = np.nonzero(a[..., 3])
+        out = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+        out.alpha_composite(Image.fromarray(a), (TGT[0] - int(xs.min() + xs.max()) // 2, TGT[1] - int(ys.min() + ys.max()) // 2))
+        return np.array(out)
+
+    stand, body = centred(HOUND), centred(HOUND_BODY)
+    white = stand.copy()
+    white[stand[..., 3] > 0] = (255, 255, 255, 255)
+    frames, alone = [stand, stand, stand], []
+    for f in range(n):
+        e = draw(f)
+        frames.append(F.over(stand if f < kill else white if f == kill else body, e))
+        alone.append(e)
+    frames.append(body)
+    return frames, alone, [260, 260, 260] + [ms] * n + [900]
+
+
+def fin_bolt_hold():
+    """The approved lightning finisher, its pixels untouched; the full bolt is held two frames longer (Jay's answer
+    read by the lead: hold the bolt a little longer, nothing else)."""
+    seq = [0, 1, 2, 3, 3, 3, 4, 4, 5, 6, 7]
+
+    def draw(i):
+        out = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+        out.alpha_composite(Image.fromarray(F.fin_bolt(seq[i], 8)), (48 - F.C[0], 54 - F.C[1]))
+        return np.array(out)
+    return kill_stage(draw, len(seq), 2, 110)
+
+
+def fin_blade(n=13):
+    """A great pale sword falls point first out of the air, runs the monster through and stands in it; a round ring
+    of force leaves the spot; the sword thins to nothing and the body is left lying."""
+    def sword(lay, tx, ty, thin=0):
+        def put(x, y, c):
+            if not thin or (x + y) % (2 if thin == 1 else 3) == 0:
+                lay.px(x, y, c)
+        for k in range(34):                                        # the blade, point at (tx, ty), fuller down the middle
+            y = ty - k
+            hw = 0 if k < 2 else 1 if k < 5 else 2
+            for dx in range(-hw, hw + 1):
+                put(tx + dx, y, STEEL[4] if dx == 0 and k % 9 < 7 else STEEL[3] if dx < 0 else STEEL[2] if dx < 2 else STEEL[1])
+        gy_ = ty - 34
+        for dx in range(-7, 8):                                    # the guard, its ends turned down
+            put(tx + dx, gy_, STEEL[3] if dx < 0 else STEEL[2])
+            put(tx + dx, gy_ - 1, STEEL[4] if abs(dx) < 6 else STEEL[2])
+        put(tx - 7, gy_ + 1, STEEL[2]); put(tx + 7, gy_ + 1, STEEL[1])
+        for k in range(2, 9):                                      # the grip and the pommel
+            put(tx, gy_ - k, STEEL[2] if k % 2 else STEEL[1]); put(tx - 1, gy_ - k, STEEL[3] if k % 2 else STEEL[2])
+        for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1)):
+            put(tx - 0 + dx, gy_ - 10 + dy, STEEL[4] if dx <= 0 and dy <= 0 else STEEL[2])
+
+    def draw(f):
+        lay = F.Layer(96, 96)
+        tx, land = TGT[0], TGT[1] + 5
+        if f < 3:                                                  # it falls: three frames, faster each
+            ty = land - (62, 34, 12)[f]
+            for k in range(1, 4):                                  # the air it cut
+                for y in range(ty - 46 - k * 6, ty - 46):
+                    if y % 2 == 0:
+                        lay.px(tx + (k - 2) * 3, y, STEEL[1])
+            sword(lay, tx, ty)
+        elif f < 9:                                                # it stands in the body, shivering once
+            sword(lay, tx + (1 if f == 4 else 0), land)
+        elif f < 12:
+            sword(lay, tx, land, thin=f - 8 if f < 11 else 2)
+        t = f - 3
+        if 0 <= t < 5:                                             # the ring of force, round on the floor
+            r = (5, 10, 14, 17, 19)[t]
+            ellipse(lay, tx, land, r, r, STEEL[4] if t < 2 else STEEL[3] if t < 4 else STEEL[1],
+                    skip=(lambda a, t=t: t >= 3 and int(a * 8) % 2 == 0))
+            if t < 3:
+                ellipse(lay, tx, land, r - 1, r - 1, STEEL[2])
+        if f == 3:
+            X.star(lay, tx, land - 2, 3, STEEL)
+        return lay.rim(STEEL[0]).a if f < 9 else lay.a
+    return kill_stage(draw, n, 3, 100)
+
+
+def fin_star(n=12):
+    """A falling star: it comes down out of the sky on a slant, strikes the monster and bursts; a round ring of fire
+    runs out over the floor, embers hop and die, and the body is left lying."""
+    E = X.EMB
+    rnd = random.Random(4)
+    emb = [(rnd.uniform(0, 6.283), rnd.uniform(1.6, 3.0), rnd.uniform(3, 6)) for _ in range(9)]
+
+    def draw(f):
+        lay = F.Layer(96, 96)
+        tx, ty = TGT[0], TGT[1] + 2
+        if f < 3:                                                  # the fall
+            u = (0.2, 0.55, 0.88)[f]
+            hx, hy = 8 + (tx - 8) * u, -6 + (ty + 6) * u
+            for k in range(22, 0, -1):                              # its tail, thinning behind it
+                x, y = hx - k * 0.62 - (3 if k < 10 else 1), hy - k * 0.86
+                w = 6 if k < 5 else 4 if k < 10 else 3 if k < 16 else 2
+                c = E[4] if k < 4 else E[3] if k < 9 else E[2] if k < 15 else E[1]
+                for d in range(w):
+                    lay.px(x + d, y, c)
+            for dy in range(-5, 6):                                 # a burning head, white at its heart
+                for dx in range(-5, 6):
+                    d = math.hypot(dx, dy)
+                    if d <= 5.2:
+                        lay.px(hx + dx, hy + dy, LIGHT[4] if d < 1.8 else E[4] if d < 3.0 else E[3] if d < 4.2 else E[2])
+        t = f - 3
+        if t == 0:                                                 # it strikes
+            for k in range(8):
+                a = k * math.pi / 4 + 0.39
+                L = 13 if k % 2 == 0 else 8
+                for s_ in range(2, L):
+                    lay.px(tx + s_ * math.cos(a), ty + s_ * math.sin(a), LIGHT[4] if s_ < L * 0.5 else E[3] if s_ < L * 0.8 else E[2])
+            lay.blob(tx, ty, [E[0], E[3], E[4], LIGHT[4], LIGHT[4]], 3)
+        if 0 <= t < 6:                                             # the ring of fire, round on the floor
+            r = (6, 11, 15, 18, 20, 21)[t]
+            col = (E[4], E[3], E[3], E[2], E[1], E[1])[t]
+            ellipse(lay, tx, ty + 3, r, r, col, skip=(lambda a, t=t: t >= 3 and int(a * 9 + t) % (2 if t < 5 else 3) != 0))
+            if t < 3:
+                ellipse(lay, tx, ty + 3, r - 1, r - 1, E[2])
+        if 1 <= t < 9:                                             # embers thrown up, falling back, dying
+            for i, (a, sp, up) in enumerate(emb):
+                if t > 5 and i % 2:
+                    continue
+                x = tx + math.cos(a) * sp * t * 1.6
+                y = ty + 3 + math.sin(a) * sp * t * 1.6 - up * math.sin(min(1.0, t / 6.0) * math.pi)
+                lay.blob(x, y, E, 2 if t < 4 else 1)
+        return lay.rim(E[0]).a if f < 8 else lay.a
+    return kill_stage(draw, n, 3, 100)
+
+
 FX = {
+    "fin_bolt": ("Finisher: the lightning fork, held a little longer", fin_bolt_hold),
+    "fin_blade": ("Finisher: the falling sword", fin_blade),
+    "fin_star": ("Finisher: the falling star", fin_star),
     "trail_storm": ("Trail: storm footprints", trail_storm),
     "trail_ice": ("Trail: ice footprints", trail_ice),
-    "trail_petals": ("Trail: petals, lower and fewer", trail_petals),
+    "trail_petals": ("Trail: drifting cherry blossom, an even thin flow", trail_petals),
     "lvl_rise": ("Level-up: the golden rise", lvl_rise),
     "aura_sunwheel": ("Aura: the sunwheel", aura_sunwheel),
     "aura_phoenix": ("Aura: the phoenix feather", aura_phoenix),

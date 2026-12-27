@@ -149,7 +149,42 @@ def gait(k, n=8, swing=15.0, bend=38.0):
     return out
 
 
-def _posed(pts, a, b, line=19.0):
+# Jay, 2026-12-26, on the Emberstag's walk: "the upper body is way to stiff. and leg motion is almost to shallow. its
+# taking really little steps." The first walk swung each leg 15 degrees about the belly line (a hoof travelled 7 px) and
+# cut the picture there, so nothing above it moved. Now each leg swings from its own shoulder or hip, twice as far (a
+# hoof travels about 14 px, the reach measured on Tibia's mounts), the shoulder and haunch turn with it under the same
+# coat, and the whole body sinks and rises through three levels a step (BOB, in whole pixels).
+BOB = (0, 1, 2, 1, 0, 1, 2, 1)
+
+
+def gait2(k, n=8, swing=23.0, bend=46.0, px=0.8):
+    """As gait(), but each pose is (swing, bend, rise): the leg turns about its top joint, and a leg on the ground is
+    stretched so its hoof stays on the ground while the body sinks BOB[k] pixels."""
+    return {key: (a, b, BOB[k] / px) for key, (a, b) in gait(k, n, swing, bend).items()}
+
+
+def _posed(pts, a, b, rise=None, line=19.0):
+    if rise is not None:
+        return _posed_hip(pts, a, b, rise)
+    return _posed_line(pts, a, b, line)
+
+
+def _posed_hip(pts, a, b, rise):
+    def rot(q, c, g):
+        g = math.radians(g)
+        dx, dy = q[0] - c[0], q[1] - c[1]
+        return (c[0] + dx * math.cos(g) - dy * math.sin(g), c[1] + dx * math.sin(g) + dy * math.cos(g))
+
+    c = pts[0]
+    out = [c] + [rot(q, c, a) for q in pts[1:]]
+    if b:
+        out = out[:2] + [rot(q, out[1], -b) for q in out[2:]]
+        return out
+    f = (c[1] - (pts[-1][1] + rise)) / (c[1] - out[-1][1])           # on the ground: the hoof stays down as the body sinks
+    return [c] + [(c[0] + (x - c[0]) * f, c[1] + (y - c[1]) * f) for x, y in out[1:]]
+
+
+def _posed_line(pts, a, b, line=19.0):
     """Swing a leg forward by a degrees about the point where it crosses the belly line (so nothing above that line
     moves), and fold its two lowest joints back by b degrees."""
     (x0, y0), (x1, y1) = pts[0], pts[1]
@@ -315,13 +350,13 @@ def locks(mo, centre, R, n_lat, n_lon, length, r0, rng, lat=(15, 165), lon=(-80,
             mo.limb([p, p + back * L], [r0 * rng.uniform(0.85, 1.15), 0.45], mat)
 
 
-def moonpelt():
+def moonpelt(west=False):
     """Drawn again from a wolf's stance (the lead, 2026-12-26: forelegs were two posts longer than the hind legs, the
     coat was noise, the ear a spike): a long low body, the head carried forward level with the back, four feet on one
     level, forelegs with a wrist, hind legs with a high hock, small ears, and the coat laid in a few large clumps that
     follow the body. Tibia's wolves were looked at for stance and proportion only."""
     rng = np.random.default_rng(7)
-    mo = Model(oy=59, ox=27, k=0.95)
+    mo = Model(oy=59, ox=35 if west else 27, k=0.95, mirror=west)
     fore = ([(10.5, 20), (10.0, 12.0), (11.2, 10.0), (10.6, 3)], [3.6, 2.0, 2.1, 1.6])            # elbow, forearm, a wrist that kinks forward, the foot
     hind = ([(-13, 21), (-8.5, 14.5), (-16.5, 10.0), (-14.0, 3)], [5.8, 3.8, 2.5, 2.0])           # thigh, stifle, a high hock well back, the foot
     for sd in (-1, 1):                                                                             # far pair first, a short step apart
@@ -398,6 +433,10 @@ def main():
         f = fn()
         (OUT / name).mkdir(parents=True, exist_ok=True)
         Image.fromarray(f).save(OUT / name / "E_0.png")
+        if name == "moonpelt_wolf":                                  # Jay approved the east view (2026-12-26): west is the same animal
+            w = fn(west=True)                                         # facing left, lit from the upper left; south and north are east
+            for v, im in (("W", w), ("S", f.transpose(1, 0, 2)), ("N", w.transpose(1, 0, 2))):     # and west turned about the diagonal
+                Image.fromarray(np.ascontiguousarray(im)).save(OUT / name / f"{v}_0.png")
         if name == "emberstag":                                      # its other three views: west is the same animal facing left, lit from the
             import json                                               # upper left; south and north are east and west turned about the diagonal
             tips = {"E": [list(map(int, t)) for t in emberstag.tips]}
@@ -407,15 +446,17 @@ def main():
             for v, im in (("W", w), ("S", f.transpose(1, 0, 2)), ("N", w.transpose(1, 0, 2))):
                 Image.fromarray(np.ascontiguousarray(im)).save(OUT / name / f"{v}_0.png")
             (OUT / name / "tips.json").write_text(json.dumps(tips))
-            # The walk, locked: above the belly line every frame IS the standing picture; only the legs are drawn per step.
+            # The walk: the body is ONE picture moved by whole pixels (BOB); each leg is drawn per step with its own
+            # shoulder or haunch, under the same coat, so no line shows where it joins (art/CLAUDE.md).
             cut = emberstag.cut
+            (OUT / name / "bob.json").write_text(json.dumps(list(BOB)))
             (OUT / name / "walk").mkdir(exist_ok=True)
             (OUT / name / "cut.txt").write_text(str(cut))
             for k in range(8):
                 for v, st, west in (("E", f, False), ("W", w, True)):
-                    step = fn(west=west, pose=gait(k))
-                    o = st.copy()
-                    o[cut + 1:] = step[cut + 1:]
+                    step = fn(west=west, pose=gait2(k))
+                    o = np.zeros_like(step)
+                    o[BOB[k]:] = step[:64 - BOB[k]]
                     Image.fromarray(o).save(OUT / name / "walk" / f"{v}_{k + 1}.png")
                     Image.fromarray(np.ascontiguousarray(o.transpose(1, 0, 2))).save(OUT / name / "walk" / f"{'S' if v == 'E' else 'N'}_{k + 1}.png")
         shopkit.sheet(f, title, OUT / name / "sheet.png")

@@ -1,20 +1,16 @@
 {
-  "id": "sh5-emberstag-walk",
-  "title": "Shop mount: the Emberstag walking in all four directions, antlers alight",
-  "kind": "art",
-  "date": "2026-12-26",
-  "status": "answered",
-  "ask": "The Emberstag's walk: east, south, north, west. Head, neck, body, saddle cloth and rack are one locked picture; only the legs step, in a four-beat walk, and the fire burns on in every frame. The ghost check passes in all four directions. Entirely our own work. Does it walk well?",
-  "recommend": "Close, not sure. Weakest points: the legs are dark and close together, so at game size a lifted leg merges with the one behind it, most of all facing west; there is no rise and fall of the body; and south and north are the side views turned on the diagonal, which looks as if the animal leans.",
-  "old": [],
-  "new": [
-    "art/shop/out/emberstag/film_four_walk.png"
-  ],
-  "pictures": [
-    "art/shop/out/emberstag/sheet_four_walk.png"
-  ],
-  "answer": {
-    "words": "the upper body is way to stiff. and leg motion is almost to shallow. its taking really little steps.",
-    "date": "2026-12-26"
-  }
+ "id": "sh5-emberstag-walk",
+ "title": "Shop mount: the Emberstag walking, longer steps and a moving body",
+ "kind": "art",
+ "date": "2026-12-26",
+ "status": "open",
+ "ask": "You said: 'the upper body is way to stiff. and leg motion is almost to shallow. its taking really little steps.' Redone. Each leg now swings from its own shoulder or hip, not from the belly line, and about twice as far: the hooves reach 37 pixels apart at the widest where they reached 31, and a lifted leg folds higher. The shoulder and haunch turn with the leg under the same coat, so there is no line where a leg joins. The body sinks and rises through three levels each step, with antlers, flames, cloth and tail moving with it as one picture. The four standing views you approved are byte for byte unchanged. Checks: nothing is left behind in any direction, and no ground shows through the body. Is this the walk?",
+ "recommend": "Yes. Weakest points: head and neck still do not nod on their own (they ride the body, by the rule that the upper body is one picture); the far legs are close in tone to the near ones, so at game size the four legs can read as three in two frames; and south and north are the east and west walk turned about the diagonal, as on the pony.",
+ "old": [],
+ "new": [
+  "art/shop/out/emberstag/film_four_walk.png"
+ ],
+ "pictures": [
+  "art/shop/out/emberstag/sheet_four_walk.png"
+ ]
 }

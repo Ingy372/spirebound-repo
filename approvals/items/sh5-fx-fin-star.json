@@ -1,0 +1,16 @@
+{
+  "id": "sh5-fx-fin-star",
+  "title": "New finisher idea: the falling star",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "open",
+  "ask": "The second new finisher. A burning star comes down out of the sky on a slant, strikes the monster and bursts; a round ring of fire runs out over the floor, embers hop and die, and the body is left lying. Staged on our own Gate Hound and its own body. One sample; is this a finisher worth building?",
+  "recommend": "Yes, as the second choice. Weakest points: the star's fall is only three frames, so it is quick; and it is close in feeling to a fire spell, where the sword is unlike anything a spell does.",
+  "old": [],
+  "new": [
+    "art/shop/out/fx3_fin_star/film.png"
+  ],
+  "pictures": [
+    "art/shop/out/fx3_fin_star/sheet.png"
+  ]
+}

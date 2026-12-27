@@ -57,7 +57,12 @@ def build(model_cls, facing):
         m.frustum(f"wrist_{k}", "coal", top_ratio=1.0, segments=10)
     m.box("cloak", "cloak", size=(0.030, 0.420, 0.600))
     m.box("cloakhem", "coal", size=(0.034, 0.428, 0.030))
-    m.ellipsoid("helm", "helm", radii=(0.128, 0.126, 0.112), segments=18, rings=10)
+    # Jay, 2026-12-26: "approve. i like the one with the closed helmet the best." The closed great helm he approved as a
+    # hand drawing on the east frame is now part of the model, so every view and the walk wear it: one round helm over
+    # the whole head, no horns, a ridge along the crown, and a slit down the face lit from within.
+    m.ellipsoid("helm", "helm", radii=(0.150, 0.146, 0.158), segments=18, rings=12)
+    m.ellipsoid("ridge", "plate", radii=(0.140, 0.014, 0.024), segments=12, rings=6)
+    m.box("slit", "coal", size=(0.040, 0.026, 0.130))
     for k in ("l", "r"):
         m.cone(f"horn_{k}", "horn", segments=8)
     m.capsule("blade", "blade")
@@ -85,10 +90,14 @@ def pose(m, t):
     m.objects["fringe"].location = head + Vector((0.050, 0, 0.116))
     m.objects["nape"].location = head + Vector((-0.085, 0, -0.030))
     m.objects["gorget"].location = Vector((0.010, 0, 0.862)) + up
-    m.objects["helm"].location = p["cap"] + Vector((0.0, 0, 0.006))
+    m.objects["helm"].location = head + Vector((0.0, 0, 0.010))
+    m.objects["ridge"].location = head + Vector((-0.010, 0, 0.100))    # inside the helm: the ridge is drawn by hand per view
+    m.objects["ridge"].scale = (0.001, 0.001, 0.001)
+    m.objects["slit"].location = head + Vector((0.140, 0, -0.005))
+    m.objects["nape"].scale = (0.001, 0.001, 0.001)
     m.objects["fringe"].scale = (0.001, 0.001, 0.001)
     for sign, k in ((1, "l"), (-1, "r")):
-        m.put_segment(f"horn_{k}", head + Vector((-0.030, 0.100 * sign, 0.080)), head + Vector((-0.075, 0.165 * sign, 0.215)), 0.040)
+        m.put_segment(f"horn_{k}", head + Vector((-0.030, 0.020 * sign, 0.020)), head + Vector((-0.030, 0.021 * sign, 0.021)), 0.001)
     m.set_tube("crack", [tuple(Vector(q) + up) for q in ((0.118, -0.050, 0.800), (0.126, -0.020, 0.750), (0.124, -0.045, 0.700),
                                                         (0.120, -0.015, 0.650), (0.112, -0.040, 0.600))], [0.001] * 5)
     H.frustum(m, "waist", Vector((0, 0, 0.548)) + up, (0.122, 0.170), 0.030)

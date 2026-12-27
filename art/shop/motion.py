@@ -140,10 +140,11 @@ def emberstag_views():
             a = np.array(Image.open(src / f"{v}_0.png").convert("RGBA"))
             if v == "E":                                          # east keeps the fire Jay approved, flame for flame
                 for x, y, s_ in TIPS:
-                    flame(a, x, y, f, s_, big=1 if s_ in (0, 1, 5) else 0)
+                    flame(a, x, y + bob[f], f, s_, big=1 if s_ in (0, 1, 5) else 0)
             else:
                 for s_, (x, y) in enumerate(tips[v]):
-                    flame(a, x, y - (1 if v == "W" else 0), f, s_, big=1 if s_ in (0, 4) else 0)
+                    dx_, dy_ = (0, bob[f]) if v == "W" else (bob[f], 0)          # south and north are turned: down becomes right
+                    flame(a, x + dx_, y + dy_ - (1 if v == "W" else 0), f, s_, big=1 if s_ in (0, 4) else 0)
             (d / v).mkdir(parents=True, exist_ok=True)
             Image.fromarray(a).save(d / v / f"f_{f:02d}.png")
             row[:, i * 70:i * 70 + 64] = a
@@ -161,7 +162,8 @@ def emberstag_walk():
     import headsync as H
     src = ROOT / "art" / "shop" / "base" / "emberstag"
     tips = json.loads((src / "tips.json").read_text())
-    cut = int((src / "cut.txt").read_text())
+    cut = int((src / "cut.txt").read_text()) - 12                    # the locked picture: head, neck, antlers, back, cloth and tail,
+    bob = json.loads((src / "bob.json").read_text())                 # above the shoulders and haunches that now turn with the legs
     raw = {v: [np.array(Image.open(src / f"{v}_0.png").convert("RGBA"))] + [np.array(Image.open(src / "walk" / f"{v}_{k}.png").convert("RGBA")) for k in range(1, 9)] for v in "NESW"}
     lines, ok = H.ghosts(types.SimpleNamespace(frames=raw), {v: cut for v in "NESW"})
     print(*lines, sep="\n")
@@ -183,6 +185,22 @@ def emberstag_walk():
     film(four, d / "film_four_walk.png", 100, z=3, title="The Emberstag walking: east, south, north, west")
     strip(four, d / "sheet_four_walk.png", z=1, title="The Emberstag walking: every frame")
     return ok
+
+
+def wolf_views():
+    """The Moonpelt Wolf standing in all four directions (east approved by Jay, 2026-12-26). The frames come from our
+    own model (art/sketches/sh5_mounts.py moonpelt_wolf): west is the same animal facing left, south and north are
+    east and west turned about the diagonal, as on the pony and the Emberstag."""
+    import shutil
+    src = ROOT / ".local" / "review" / "sh5_mounts" / "moonpelt_wolf"
+    d = OUT / "moonpelt_wolf"
+    row = np.zeros((64, 4 * 70, 4), np.uint8)
+    for i, v in enumerate("ESNW"):
+        if v != "E":
+            shutil.copyfile(src / f"{v}_0.png", d / f"{v}_0.png")
+        row[:, i * 70:i * 70 + 64] = np.array(Image.open(d / f"{v}_0.png").convert("RGBA"))
+    film([row, row], d / "film_four_stand.png", 600, z=3, title="The Moonpelt Wolf standing: east, south, north, west")
+    return d
 
 
 if __name__ == "__main__":

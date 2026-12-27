@@ -142,6 +142,65 @@ def ashen_helm(base, kind):
     return a
 
 
+def ashen_views():
+    """The Ashen Knight in his four standing views with the closed helm Jay chose (2026-12-26: "approve. i like the one
+    with the closed helmet the best"). The model now carries a plain round helm with no horns in every view; the helm's
+    look is the approved hand drawing: east is that drawing itself, west is it mirrored (slit on the side he faces),
+    south shows the slit down the middle of the face, north the back of the helm with only its ridge. Lit from the
+    upper left in every view."""
+    src = M.ROOT / "art" / "output" / "shop_ashen_knight" / "frames"
+    out = M.OUT / "ashen_knight"
+    slit, glow, lip = (255, 150, 40, 255), (255, 236, 150, 255), ASH[4]
+    tiles = []
+    for v, (cx, cy) in (("E", (33.5, 36.5)), ("S", (35.5, 36.5)), ("N", (33.5, 36.0)), ("W", (37.5, 37.0))):
+        a = np.array(Image.open(src / f"{v}_0.png").convert("RGBA"))
+        if v == "E":
+            a = ashen_helm(a, "closed")
+        else:
+            r = 5.6
+            for y in range(int(cy - 8), int(cy + 9)):
+                for x in range(int(cx - 8), int(cx + 9)):
+                    d2 = (x - cx) ** 2 + (y - cy) ** 2
+                    if d2 <= r * r:
+                        t = ((x - cx) + (y - cy)) / (2 * r)
+                        a[y, x] = ASH[0 if t < -0.55 else 1 if t < -0.2 else 2 if t < 0.2 else 3 if t < 0.55 else 4]
+                    elif d2 <= (r + 1.0) ** 2 and a[y, x, 3] == 0:
+                        a[y, x] = K_
+            ix, iy = int(cx), int(cy)
+            if v == "W":                                          # the east helm mirrored
+                m = lambda x: int(round(2 * cx - x + 0.0)) - 4    # 33.5 -> 37.5: east columns laid over on the west helm
+                for x in range(29, 36):
+                    a[36, m(x)] = ASH[0] if x < 33 else ASH[1]
+                for x, y in ((36, 33), (36, 34), (37, 35), (37, 36), (37, 37), (37, 38), (36, 39), (36, 40)):
+                    a[y + 1, m(x)] = slit
+                for x, y in ((37, 36), (37, 37)):
+                    a[y + 1, m(x)] = glow
+                for x, y in ((35, 33), (35, 34), (36, 35), (36, 36), (36, 37), (36, 38), (35, 39), (35, 40)):
+                    a[y + 1, m(x)] = lip
+            elif v == "S":                                        # facing us: the slit down the middle of the face
+                for y in range(iy - 5, iy - 1):
+                    a[y, ix] = ASH[0]
+                for y in range(iy - 1, iy + 5):
+                    a[y, ix] = slit
+                    a[y, ix - 1] = lip
+                    a[y, ix + 1] = lip
+                a[iy + 1, ix] = glow; a[iy + 2, ix] = glow
+                for dx in (-3, 3):
+                    a[iy + 3, ix + dx] = K_; a[iy + 4, ix + dx - (1 if dx < 0 else -1) * 0] = ASH[3]
+            else:                                                 # his back: the ridge runs down the crown
+                for y in range(iy - 5, iy + 2):
+                    a[y, ix] = ASH[0] if y < iy - 1 else ASH[1]
+        Image.fromarray(a).save(out / f"{v}_closed.png")
+        tiles.append(a)
+    row = np.zeros((64, 4 * 70, 4), np.uint8)
+    for i, t in enumerate(tiles):
+        row[:, i * 70:i * 70 + 64] = t
+    M.film([row, row], out / "film_four_closed.png", 600, z=3, title="The Ashen Knight, closed helm: east, south, north, west")
+    same = int((np.array(Image.open(M.OUT / "ashen_knight_helms" / "closed.png").convert("RGBA")) != tiles[0]).any(-1).sum())
+    print("east against the approved closed-helm drawing:", same, "pixels differ")
+    return out
+
+
 def ashen_helms():
     from PIL import Image, ImageDraw
     base = load("ashen_knight")
@@ -256,20 +315,57 @@ def duelist_face(a):
     a lit nose, a shaded jaw, and the hat's shadow over the back of it. Looked at beside Tibia's citizen and nobleman."""
     S = {"l": (246, 208, 168, 255), "m": (222, 170, 128, 255), "s": (170, 112, 84, 255), "d": (96, 58, 44, 255),
          "k": (24, 18, 20, 255), "h": (70, 44, 30, 255), "H": (104, 68, 42, 255)}
-    rows = {33: "  hHHm   ",
-            34: " hHmllm  ",
-            35: "hHmlllms ",
-            36: "hHmllddms",
-            37: "hHmllklls",
-            38: "hHmlllmls",
-            39: " hmmllmms",
-            40: " hsmmmdds",
-            41: "  hssssd "}
+    # Jay, 2026-12-26: "the face is really off. it doesnt look like a tibia face." Laid beside four Tibia men at 8x
+    # (citizen, nobleman, knight, mage): their head is mostly hair, a mass about six wide at the back; the face is a
+    # plain skin patch four wide and six tall at the front in two tones; the eye is ONE dark pixel low and forward
+    # with a pixel of shade under it; no brow line, no nose, no drawn jaw. Ours showed seven columns of face with a
+    # brow and a modelled jaw. Rebuilt to their build.
+    S["G"] = (140, 96, 58, 255)
+    rows = {33: "hHGGHmms  ",
+            34: "hHGGHmllm ",
+            35: "hHHGmllllm",
+            36: "hHHHmllllm",
+            37: "hHHHmlllkl",
+            38: "hHHHmllmml",
+            39: "hHHhmllllm",
+            40: " hHhsmllms",
+            41: "  hhssmms "}
     for y, row in rows.items():
         for i, c in enumerate(row):
             x = 30 + i
             if c != " " and a[y, x, 3] > 0:
                 a[y, x] = S[c]
+    return a
+
+
+def duelist_cape(a, old, f):
+    """Jay, 2026-12-26: "the cape is still kinda broken". The modelled cape came out as a ragged strip two pixels wide
+    that the sway then tore into pieces. It is taken out and drawn by hand as ONE shape in every frame: a half cape
+    hung from the shoulder, widening to its hem, lit from the left, under one outline; only the hem swings (whole
+    pixels, most at the bottom), so the shape never breaks."""
+    a = a.copy()
+    a[old] = 0
+    R = [(92, 14, 26, 255), (140, 22, 36, 255), (186, 36, 48, 255), (222, 70, 76, 255)]
+    lean = 2.0 * math.sin(2 * math.pi * f / N)
+    inside = np.zeros(a.shape[:2], bool)
+    for y in range(43, 61):
+        t = (y - 43) / 17
+        cx = 34.6 - 5.0 * t + lean * t * t
+        hw = 1.6 + 2.2 * t
+        for x in range(int(math.floor(cx - hw)), int(math.ceil(cx + hw)) + 1):
+            if cx - hw <= x <= cx + hw and (a[y, x, 3] == 0):
+                u = (x - (cx - hw)) / (2 * hw)
+                fold = 1 if int(round(x - cx + 40)) % 3 == 0 and t > 0.25 else 0       # two soft folds down its length
+                a[y, x] = R[max(0, min(3, (3 if u < 0.3 else 2 if u < 0.65 else 1) - fold))]
+                inside[y, x] = True
+    for y, x in zip(*np.nonzero(inside)):                              # one outline round it
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if a[y + dy, x + dx, 3] == 0:
+                a[y + dy, x + dx] = (24, 18, 20, 255)
+    import holes                                                       # no ground shows between cape and coat: that gap is the
+    for comp in holes.enclosed(a):                                     # cape's own shadowed inside
+        for x, y in comp:
+            a[y, x] = R[0]
     return a
 
 
@@ -284,21 +380,16 @@ def gilded_duelist():
     frames = []
     for f in range(N):
         a = sway(base, plume, f, 2.2, "x", wave=5.0, axis="y", anchor=34)       # the plume nods along its length
-        a = sway(a, cape, f, 2.0, "y", wave=4.0, axis="x", anchor=44)          # the cape's hem swings out and back
-        if f < 6:                                                 # a flash runs the whole length of the blade
-            i = f * 2
-            for k in (-1, 0, 1, 2):
+        a = duelist_cape(a, cape, f)                                # the cape: one drawn shape in every frame, its hem swinging
+        if f < 6:                                                 # Jay: "the flash of the sword needs to calm down some": a short
+            i = f * 2                                             # pale glint two pixels long slides up the blade's edge, one
+            for k in (0, 1):                                      # pixel thick, and ends in a single small spark at the point
                 if 0 <= i + k < len(blade):
                     x, y = blade[i + k]
-                    for dy in (-1, 0, 1):
-                        if a[y + dy, x, 3] > 0:
-                            a[y + dy, x] = WHITE
-        twinkle(a, 61, 44, (0, 0, 0, 0, 2, 3, 3, 1)[f])
-        if f in (5, 6):
-            for d in (3, 4):
-                for dx, dy in ((d, 0), (-d, 0), (0, d), (0, -d)):
-                    M.put(a, 61 + dx, 44 + dy, (214, 230, 255, 255))
-        for i, (x, y) in enumerate(((39, 47), (55, 52), (48, 60), (30, 24))):   # the gold catches the light in turn
+                    if a[y, x, 3] > 0:
+                        a[y, x] = (226, 236, 250, 255)
+        twinkle(a, 61, 44, (0, 0, 0, 0, 0, 1, 2, 1)[f])
+        for i, (x, y) in enumerate(((39, 47), (48, 60))):          # the gold catches the light in turn
             twinkle(a, x, y, (0, 1, 2, 1, 0, 0, 0, 0)[(f + i * 2) % N], core=(255, 255, 236, 255), ray=(255, 232, 140, 255), only_on=True)
         frames.append(a)
     return M.write("gilded_duelist_live", frames, "The Gilded Duelist (cooler), with both addons: plume, cape and blade", 120)
@@ -444,7 +535,7 @@ def starweaver(fit=False):
     return M.write("starweaver2_live" if fit else "starweaver_live", frames, "The Starweaver (pretty): stars that light in turn", 140)
 
 
-ALL = {"ashen_knight": ashen_knight, "frostpelt_hunter": frostpelt_hunter, "gilded_duelist": gilded_duelist, "starweaver": starweaver, "snowman_suit": snowman_suit, "ashen_helms": ashen_helms, "snowman_views": snowman_views, "starweaver_fit": lambda: starweaver(True)}
+ALL = {"ashen_views": ashen_views, "ashen_knight": ashen_knight, "frostpelt_hunter": frostpelt_hunter, "gilded_duelist": gilded_duelist, "starweaver": starweaver, "snowman_suit": snowman_suit, "ashen_helms": ashen_helms, "snowman_views": snowman_views, "starweaver_fit": lambda: starweaver(True)}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or list(ALL)):

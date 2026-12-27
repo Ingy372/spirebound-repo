@@ -1,20 +1,16 @@
 {
-  "id": "sh5-fx-trail-petals-3",
-  "title": "Trail: petals, lower and about half as many (staged)",
-  "kind": "art",
-  "date": "2026-12-26",
-  "status": "answered",
-  "ask": "Your words: 'pedals are falling from to high. also the trail is to thick. it should be calmed down just a bit.' They now let go between knee and waist, and there are about half as many. Entirely our own work. Calm enough?",
-  "recommend": "Yes. Weakest point: starting so low, most of them are already on the ground, so there is little fluttering left to see.",
-  "old": [],
-  "new": [
-    "art/shop/out/fx3_trail_petals/film.png"
-  ],
-  "pictures": [
-    "art/shop/out/fx3_trail_petals/sheet.png"
-  ],
-  "answer": {
-    "words": "make it a bit more feminine or maybe like samurai feeling. i dont like the big cluster of flowers, gap, then big cluster.",
-    "date": "2026-12-26"
-  }
+ "id": "sh5-fx-trail-petals-3",
+ "title": "Trail: drifting cherry blossom, an even thin flow",
+ "kind": "art",
+ "date": "2026-12-26",
+ "status": "open",
+ "ask": "You said: 'make it a bit more feminine or maybe like samurai feeling. i dont like the big cluster of flowers, gap, then big cluster.' Redone as cherry blossom drifting off someone walking through a garden: one single petal let go at an even beat, each about eight pixels behind the last, so there is no bunch and no gap. Each drifts back on a slow sway, turns as it falls, lies on the path a moment and is gone. The colour is pale blossom pink, not rose. Is this the petal trail?",
+ "recommend": "Yes. Weakest point: it is now so thin that at game size it is a quiet effect, a dozen small petals in sight at once; if you want it richer I would add a second, fainter line of petals, not go back to clusters.",
+ "old": [],
+ "new": [
+  "art/shop/out/fx3_trail_petals/film.png"
+ ],
+ "pictures": [
+  "art/shop/out/fx3_trail_petals/sheet.png"
+ ]
 }

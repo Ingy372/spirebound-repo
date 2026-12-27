@@ -1,20 +1,16 @@
 {
-  "id": "sh5-fx-lvl-rise",
-  "title": "Level-up, new idea: the golden rise (staged)",
-  "kind": "art",
-  "date": "2026-12-26",
-  "status": "answered",
-  "ask": "In place of the pillar ('to aggressive and not magnificent enough'). Slow and golden: a ring opens on the ground, shafts of soft light climb from the feet, a few feathers of light drift up, and a bloom opens overhead before it all thins away. About three seconds. Entirely our own work. Magnificent enough?",
-  "recommend": "Yes, I think so. Weakest point: the shafts are made of fine broken lines, which may shimmer more than glow at game size; in the game it will lie over the ground and the player, which this grey picture cannot show.",
-  "old": [],
-  "new": [
-    "art/shop/out/fx3_lvl_rise/film.png"
-  ],
-  "pictures": [
-    "art/shop/out/fx3_lvl_rise/sheet.png"
-  ],
-  "answer": {
-    "words": "its still weak. maybe this idea might not work. try one more time to clean it up.",
-    "date": "2026-12-26"
-  }
+ "id": "sh5-fx-lvl-rise",
+ "title": "Level-up: the golden rise, the last try",
+ "kind": "art",
+ "date": "2026-12-26",
+ "status": "open",
+ "ask": "You said: 'its still weak. maybe this idea might not work. try one more time to clean it up.' Rebuilt from nothing. The speckled column of thin threads is gone. Now a round ring snaps open on his tile, ONE solid beam of light shoots up from it in half a second (white core, gold edges, no speckle), three chevrons climb it, a star bursts at the top, and the beam narrows to a line and goes out while the ring fades. Keep it or drop it?",
+ "recommend": "Keep it, but only just, and I would not argue if you drop it. It is no longer weak: it is clean and bright and reads at game size. Weakest points: it is a plain pillar of light, the kind many games have; the beam stands on his tile, so it rises beside his body, not through his head; and the chevrons are thin.",
+ "old": [],
+ "new": [
+  "art/shop/out/fx3_lvl_rise/film.png"
+ ],
+ "pictures": [
+  "art/shop/out/fx3_lvl_rise/sheet.png"
+ ]
 }
