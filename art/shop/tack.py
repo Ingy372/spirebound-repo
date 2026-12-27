@@ -499,6 +499,26 @@ REIN_COLS = {"parade": (GOLD[3], ramp((44, 14, 70), (116, 44, 160), (190, 120, 2
              "barding": (ramp((12, 22, 70), (40, 72, 170), (110, 150, 236))[3], ramp((12, 22, 70), (40, 72, 170), (110, 150, 236))[0])}
 
 
+def _close_neck(pic):
+    """Jay, 2026-12-26: "the south drawing still has a gap at the neck". Facing south the mane's crest stood clear of
+    the back with a notch of empty pixels between them (x 27 to 30, y 30 to 35), so the neck looked hung on by its
+    underside. The notch is filled: the crest now runs up into the withers under one outline."""
+    line = {27: 33, 28: 32, 29: 31, 30: 30}                          # the new top edge, column by column
+    dark, mane, coat = tuple(pic[34, 27]), tuple(pic[36, 25]), tuple(pic[38, 31])
+    for x, top in line.items():
+        for y in range(top, 37):
+            if pic[y, x, 3] == 0 or y <= 35:
+                if pic[y, x, 3] == 0 or tuple(pic[y, x]) == dark:
+                    pic[y, x] = dark if y == top else mane if y <= top + 2 else coat
+
+
+# How the locked picture rises and falls through the stride, in pixels below its standing place. Measured on Tibia's
+# horse (look 392; body_box match, 2026-12-26): east and south -1, 0, +1, 0 twice a stride; west and north +1, +2,
+# +1, 0. Ours had only two levels (0, 1, 1, 1), which is what read as stiff (Jay: "the upper body looks weirdly
+# stiff"). The same three-level cycle is given here, set so the body never has to leave the legs.
+BOB = {"E": (0, 1, 2, 1, 0, 1, 2, 1), "W": (0, 1, 0, -1, 0, 1, 0, -1)}
+
+
 def stand(key, v, f):
     """One standing frame of a tack set in any direction (frame f of its loop)."""
     side = "E" if v in "ES" else "W"
@@ -510,6 +530,8 @@ def stand(key, v, f):
     if v in "SN":
         bare = _png(BARE if side == "E" else BARE_W)
         pic = np.ascontiguousarray(_fix(v, pic, (pic != bare).any(-1)).transpose(1, 0, 2))
+    if v == "S":
+        _close_neck(pic)
     hand, bit = HANDS[v], BITS[key][v]                               # the reins of this view, drawn after the turn
     n = max(abs(bit[0] - hand[0]), abs(bit[1] - hand[1]))
     for d, col in ((0, REIN_COLS[key][0]), (1, REIN_COLS[key][1])):
@@ -523,6 +545,30 @@ def stand(key, v, f):
 
 def loop_frames(key):
     return list(range(8)) if key != "barding" else [0, 1, 2, 3, 4, 7]
+
+
+def _drop_loose(a, small=12):
+    """A lifted hoof whose leg joins the body above the belly line is left as a loose bit once the locked picture
+    covers that join (west and north, frame 7). Nothing is left hanging in the air: a loose bit under 12 px goes."""
+    op = a[..., 3] > 0
+    seen = np.zeros_like(op)
+    for y0, x0 in zip(*np.nonzero(op)):
+        if seen[y0, x0]:
+            continue
+        stack, comp = [(y0, x0)], []
+        seen[y0, x0] = True
+        while stack:
+            y, x = stack.pop()
+            comp.append((y, x))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < 64 and 0 <= xx < 64 and op[yy, xx] and not seen[yy, xx]:
+                        seen[yy, xx] = True
+                        stack.append((yy, xx))
+        if len(comp) < small:
+            for y, x in comp:
+                a[y, x] = 0
 
 
 def walk_frame(key, v, k, f):
@@ -539,14 +585,19 @@ def walk_frame(key, v, k, f):
     if turn:
         up, step = up.transpose(1, 0, 2), step.transpose(1, 0, 2)
         bare = _fix(v, bare, np.zeros((64, 64), bool))
-    dx, dy = LW.H.match(bare, step, LW.body_box(bare, cut - 2))
+    dx, dy0 = LW.H.match(bare, step, LW.body_box(bare, cut - 2))     # where the pony's own body is in this step: the legs hang from there
+    dy = BOB[side][k - 1]                                            # where the locked picture goes: Tibia's rise and fall
     o = step.copy()
+    o[:max(0, cut + dy0 + 1)] = 0
+    for y in range(cut + dy + 1, cut + dy0 + 1):                     # the body is higher than the legs' tops: the legs reach up to it
+        o[y] = step[cut + dy0 + 1]
     o[:max(0, cut + dy + 1)] = 0
     up = up.copy()
     up[cut + 1:] = 0
     ys, xs = np.nonzero(up[..., 3])
     ok = (ys + dy >= 0) & (ys + dy < 64) & (xs + dx >= 0) & (xs + dx < 64)
     o[ys[ok] + dy, xs[ok] + dx] = up[ys[ok], xs[ok]]
+    _drop_loose(o)
     return np.ascontiguousarray(o.transpose(1, 0, 2) if turn else o), (int(dx), int(dy))
 
 

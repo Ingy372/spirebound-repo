@@ -1,21 +1,17 @@
 {
-  "id": "sh5-wings-aurora-views-walk",
-  "title": "Shop wings: Aurora in all four directions, standing and walking (staged)",
-  "kind": "art",
-  "date": "2026-12-26",
-  "status": "answered",
-  "ask": "You approved the Aurora wings ('NICE'). Here they are from every side, first standing, then walking: east, south, north, west. In the walk the root rides on the same place on his back in every frame while the wings keep beating. Entirely our own work. Good from every side, and while walking?",
-  "recommend": "Yes. Weakest point: facing north and south the two wings spread wide and level and hide most of the shoulders; and this is staged on grey, so how they sit over other players and walls in the game is still to be filmed.",
-  "old": [],
-  "new": [
-    "art/shop/out/wings_aurora/film_four.png"
-  ],
-  "pictures": [
-    "art/shop/out/wings_aurora/film_walk.png",
-    "art/shop/out/wings_aurora/sheet_walk.png"
-  ],
-  "answer": {
-    "words": "everything looks good minute the west walk. the wings are slightly off on that one. they look amazing though, please dont change them other than placement.",
-    "date": "2026-12-26"
-  }
+ "id": "sh5-wings-aurora-views-walk",
+ "title": "Shop wings: Aurora, the west walk's placement corrected (nothing else changed)",
+ "kind": "art",
+ "date": "2026-12-26",
+ "status": "open",
+ "ask": "You said: 'everything looks good minute the west walk. the wings are slightly off on that one. they look amazing though, please dont change them other than placement.' Found it: facing west, the spot where I read his back also held his swinging sword arm, so in seven of the eight west walk frames the wings sat one pixel too low and to the right of his back (two in the last frame). They now ride on his back in every west frame, read from his head, shoulders and chest as the east walk already was. Not one pixel of the wings is redrawn: each west frame's wings are the same pixels moved, and the east, south and north files are byte for byte what you approved (both proven). Is the west walk right now?",
+ "recommend": "Yes. Weakest point: this is staged on grey; how the wings sit over other players and walls in the game is still to be filmed.",
+ "old": [],
+ "new": [
+  "art/shop/out/wings_aurora/film_four.png"
+ ],
+ "pictures": [
+  "art/shop/out/wings_aurora/film_walk.png",
+  "art/shop/out/wings_aurora/sheet_walk.png"
+ ]
 }

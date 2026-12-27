@@ -170,6 +170,14 @@ def walk():
             step = np.array(Image.open(X.VAN / f"{v}_{k + 1}.png").convert("RGBA"))
             (nx, ny) = r["near"][0]
             dx, dy = H.match(stand, step, (max(0, nx - 7), max(0, ny - 7), min(63, nx + 7), min(63, ny + 7)), reach=4)
+            if v == "W":
+                # Jay, 2026-12-26: "everything looks good minute the west walk. the wings are slightly off on that one ...
+                # please dont change them other than placement." Facing west the small box round the root also holds his
+                # swinging sword arm, which pulled the reading a pixel down and right of his back in seven frames of
+                # eight. His whole upper body (head, shoulders, chest) is read instead, as it already agrees with the
+                # root box in the east walk. Only the root's place changes: the wings are the same pixels, moved.
+                ys_, xs_ = np.nonzero(stand[..., 3])
+                dx, dy = H.match(stand, step, (int(xs_.min()), int(ys_.min()), int(xs_.max()), int(ys_.min()) + 22), reach=4)
             moves.setdefault(v, []).append((int(dx), int(dy)))
             man = np.zeros((H_, W_, 4), np.uint8)
             man[OY:OY + 64, OX:OX + 64] = step
