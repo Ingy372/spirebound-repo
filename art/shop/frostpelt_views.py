@@ -159,41 +159,43 @@ def north():
     for c in (7, 16):                                                # two folds in the skirt
         box(27, 30, c, c, "D")
     box(31, 32, 4, 20, lambda r, c: ("w" if c < 9 else "c" if c < 15 else "a") if r == 31 else ("c" if c < 9 else "a" if c < 15 else "g"))
-    box(24, 24, 5, 19, "T")
-    box(25, 25, 5, 19, "t")
+    box(24, 24, 6, 18, "T")
+    box(25, 25, 6, 18, "t")
     # the pelt down his spine, narrower than his coat, ending in the wolf's tail at his thighs
     for r in range(17, 31):
-        hw = 3 if r < 26 else 2 if r < 29 else 1
-        box(r, r, 12 - hw, 12 + hw, lambda r, c: "w" if c < 11 else "g" if c == 12 else "c" if c < 14 else "a")
+        hw = 5 if r < 20 else 4 if r < 24 else 3 if r < 27 else 2 if r < 30 else 1      # wide over his shoulders, as east and west show it
+        box(r, r, 12 - hw, 12 + hw, lambda r, c: "W" if c < 9 else "w" if c < 11 else "g" if c == 12 else "c" if c < 15 else "a")
         up[r, 12 - hw - 1] = "D"
         up[r, 12 + hw + 1] = "K"                                     # its shadow on the coat
     box(31, 34, 11, 13, lambda r, c: "c" if c == 11 else "g" if c == 12 else "a")      # the tail hangs below the hem
     box(35, 35, 12, 12, "d")
     up[34, 11] = up[34, 13] = "d"
-    for r, c in ((19, 10), (22, 14), (25, 10), (20, 13), (27, 11)):  # locks of fur
+    for r, c in ((19, 10), (22, 14), (25, 10), (20, 15), (27, 11), (18, 8), (21, 9), (18, 16), (23, 8)):  # locks of fur
         up[r, c] = "g"
     # arms: the left hangs, the right is bent to the spear
-    box(15, 23, 1, 4, lambda r, c: "N" if c < 3 else "M")
+    box(15, 23, 1, 4, lambda r, c: "N" if c < 4 else "M")
     box(15, 23, 5, 5, "K")
     box(24, 25, 0, 4, lambda r, c: "w" if c < 3 else "c")            # fur cuff
     box(26, 26, 1, 3, lambda r, c: "m" if c < 3 else "s")
-    box(15, 20, 20, 23, lambda r, c: "M" if c < 22 else "D")
+    box(15, 20, 20, 23, lambda r, c: "N" if c < 22 else "M")
     box(15, 20, 19, 19, "K")
     box(21, 22, 20, 23, lambda r, c: "c" if c < 22 else "a")
     # the fur mantle over his shoulders, wider than the hood, ragged along its lower edge
     box(12, 12, 5, 19, fur)
-    box(13, 16, 2, 22, fur)
-    box(13, 13, 2, 2, "_")
-    box(13, 13, 22, 22, "_")
-    for c in range(2, 23):
+    box(13, 16, 5, 19, fur)
+    for c in range(5, 20):
         up[16, c] = "a" if c % 3 else "g"
         if c % 4 == 1:
             up[17, c] = "a"
-    for r, c in ((14, 4), (15, 8), (14, 18), (15, 21), (15, 14)):
+    for r, c in ((14, 6), (15, 8), (14, 18), (15, 14)):
         up[r, c] = "a"
+    # his own shoulders show either side of the mantle, in the coat's navy: a man's back, wider than the hood
+    box(13, 14, 1, 4, lambda r, c: "_" if (r, c) == (13, 1) else "N")
+    box(13, 14, 20, 23, lambda r, c: "_" if (r, c) == (13, 23) else "N" if c < 22 else "M")
+    up[13, 2] = up[13, 3] = "c"                                      # a rim of light on the near shoulder
     # the hood: the back of the wolf's head, its ears, a darker line down the middle, its shadow on the mantle
-    for r, (c0, c1) in {3: (9, 15), 4: (7, 17), 5: (6, 18), 6: (5, 19), 7: (5, 19), 8: (5, 19), 9: (5, 19), 10: (6, 18), 11: (7, 17), 12: (8, 16)}.items():
-        box(r, r, c0, c1, lambda r, c: ("W" if c < 9 else "w" if c < 12 else "e" if c < 14 else "c" if c < 16 else "a") if r < 10 else ("e" if c < 10 else "c" if c < 14 else "a"))
+    for r, (c0, c1) in {3: (9, 15), 4: (8, 16), 5: (7, 17), 6: (6, 18), 7: (6, 18), 8: (6, 18), 9: (6, 18), 10: (7, 17), 11: (8, 16), 12: (8, 16)}.items():
+        box(r, r, c0, c1, lambda r, c: ("W" if c < 9 else "w" if c < 11 else "c" if c < 14 else "a" if c < 16 else "g") if r < 9 else ("c" if c < 10 else "a" if c < 14 else "g"))
         up[r, c1] = "g"
         if r > 5:
             up[r, c1 - 1] = "a" if r < 10 else "g"
@@ -204,7 +206,7 @@ def north():
         for r, i in ((2, 2), (3, 2), (3, 1 if tip else 3), (4, 2)):  # the ear's dark hollow
             up[r, c0 + i] = "g"
         up[1, c0 + (3 if tip else 1)] = "a"
-    for r, c in ((7, 4), (9, 4), (8, 20), (10, 19), (11, 6), (11, 18)):   # the ruff sticks out round the hood
+    for r, c in ((7, 5), (9, 5), (8, 19), (10, 18), (11, 7), (11, 17)):   # the ruff sticks out round the hood
         up[r, c] = "c" if c < 12 else "a"
     for r in range(4, 17):                                           # the wolf's dark back stripe, from the crown down to the tail
         up[r, 12] = "g" if r % 4 else "a"
@@ -222,10 +224,10 @@ def north():
     box(10, 31, 25, 25, "t")
     box(9, 10, 24, 25, "R")
     box(21, 23, 23, 25, lambda r, c: "l" if r == 21 and c < 25 else "m" if c < 25 else "s")       # his fist closed round the shaft
-    # lean it: each row slides left the higher it is, about two pixels in every five
+    # lean it: each row slides left the higher it is, about three pixels in every five
     a = np.zeros((64, 64, 4), np.uint8)
-    X0, Y0, K_ = 36, 22, 0.42
-    sh = lambda r: int(round((H_ - 1 - max(r, 11)) * K_))            # noqa: E731  (the hood itself is not leaned: a head stays round)
+    X0, Y0, K_ = 37, 22, 0.62                                        # the lean of the approved east view
+    sh = lambda r: int(round((H_ - 1 - max(r, 8)) * K_))             # noqa: E731  (the top of the hood is not leaned: a head stays round)
     for r in range(H_):
         for c in range(W_):
             if up[r, c] != "_":
