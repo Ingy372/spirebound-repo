@@ -356,7 +356,6 @@ def _maker():
 
 def _unpack(game):
     """The packed sheets read back the way the client reads them: every 64x64 frame, in order."""
-    import json
     import lzma
     m = json.loads((game / "effects.json").read_text())
     frames = []
@@ -437,7 +436,6 @@ def build(out_dir, game_dir, new=False):
         make_fx.OUT, make_fx.GAME, paints.EFFECTS = keep
         make_fx.PACK_ALL_HAND = False
     if new:                                                 # staged: every one of ours drawn over the engine's hit mark
-        import json
         p = game_dir / "effects.json"
         m = json.loads(p.read_text())
         for e in m["effects"]:
@@ -465,6 +463,8 @@ def prove(game_dir):
     bad = 0
     strips = []
     for e in m["effects"]:
+        if not (HERE / f"{e['name']}.txt").exists():        # another session's ready-made frames (fx_extra): no letters to prove
+            continue
         _, fs = load(e["name"])
         built = frames[e["first"]:e["first"] + e["frames"]]
         same = len(built) == len(fs) and all(np.array_equal(a, b) for a, b in zip(built, fs))
@@ -496,7 +496,6 @@ if __name__ == "__main__":
             raise SystemExit("install puts the hand effects into the game's files; the lead runs it on Jay's yes: "
                              "handfx.py install --yes-jay-approved")
         make_fx, _ = _maker()
-        import json
         table = build(make_fx.OUT, make_fx.GAME)
         if prove(make_fx.GAME):
             raise SystemExit("the built frames do not match the letters: nothing more was done")

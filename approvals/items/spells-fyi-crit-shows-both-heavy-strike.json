@@ -1,0 +1,16 @@
+{
+  "id": "spells-fyi-crit-shows-both-heavy-strike",
+  "title": "A critical hit now shows the spell's own picture and the CRIT! mark (Heavy Strike)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "fyi",
+  "ask": "For information: the same change on a second melee spell: the white slash and red burst play at the hit, the CRIT! mark follows.",
+  "recommend": "Filmed in the real game on a test copy with every hit made critical. Weakest point: one case is left. If a plain weapon swing was itself critical a moment before the spell, its mark is already on the tile and a busy game client can still drop the spell's picture (seen once, on Rending Blow, with every swing forced critical; rare in real play).",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/s2_samples/1 Heavy Strike on a critical hit - today and new.webp",
+    ".local/review/s2_samples/2 Heavy Strike on a critical hit - new, slow.webp",
+    ".local/review/s2_samples/3 Heavy Strike on a critical hit - stills.png"
+  ]
+}
