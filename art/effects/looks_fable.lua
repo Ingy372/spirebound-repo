@@ -6,7 +6,7 @@
 -- Swift Foot, Gale Step, Camouflage, Challenge, the five Conjure Rune spells, the two Summons.
 do
 	local N = {}
-	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "spore_burst", "recoil_blast", "shield_slam", "rally_pennant", "fork_arc", "blink_fold", "hawk_feathers", "truesight_pierce", "force_pop", "dust_kick", "caltrop_toss", "war_shout", "mercy_seal", "tail_gust", "lance_wake", "hymn_notes", "eagle_mark", "volley_pins", "rune_wheel" }) do
+	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "seed_burst", "recoil_blast", "shield_slam", "rally_pennant", "fork_arc", "blink_fold", "hawk_feathers", "truesight_pierce", "force_pop", "dust_kick", "caltrop_toss", "war_shout", "mercy_seal", "tail_gust", "lance_wake", "hymn_notes", "eagle_mark", "volley_pins", "rune_wheel" }) do
 		N[name] = 509 + i
 	end
 	local NONE = false

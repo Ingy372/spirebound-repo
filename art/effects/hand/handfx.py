@@ -330,7 +330,7 @@ SP3_MS = {"cinder_heart": 200, "star_bow": 100, "world_tree": 130, "peak_split":
 FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("winter_flake", 80), ("winter_gale", 90), ("winter_gale_b", 90),
          ("elder_tree", 110), ("elder_crown", 110), ("gold_leaves", 100), ("root_surge", 90),
          # Floor 1 samples still waiting: the rod's hit and Rending Blow (the approved ones are in paints.py HAND_ONLY)
-         ("spore_burst", 80),
+         ("seed_burst", 70),
          # the next samples (2026-12-26): four Ranger, two Arcanist, four Mystic
          ("recoil_blast", 70), 
          
@@ -348,7 +348,7 @@ FABLE = [("blossom_burst", 90), ("petal_pop", 90), ("winter_flake", 80), ("winte
 NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
                 ("thorn_dart", 106),
                 # Fable's rod sample (staging only until Jay's yes); 107, 109 to 111 and 113 are installed
-                ("spore_puff", 108),
+                ("thorn_seed", 108),
                 ("recoil_bolt", 112), ("shield_rush", 114), ("arc_dart", 115)]                         # staged as nine pictures; art/effects/pack_missiles.py packs them
 
 
