@@ -3,12 +3,13 @@
   "title": "Gilded Duelist: the approved four views back, only the faces corrected",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "held",
   "ask": "You said: \"it was looking good and i had approved the outfit, but the face was off. now we have 2 faces and the outfit looks like it may have been changed as well.\" You were right: my west view of this morning had been redrawn, hat, plume and cape with it, and my note said otherwise. That was wrong. Every view is now the 26 December picture itself with only the face area changed; the sheet shows approved beside new for each view, game size first, heads enlarged below. East: the face of this morning (brow, one eye, nose, two-pixel moustache). South: the approved face, a little shading added, and the brown hair on his shoulder that read as a second face is now dark hair with an outline between it and his cheek. West: the approved profile in the same skin, one eye, the moustache. North: the approved picture, not touched. Keep check, approved against new: east ok, 34 pixels changed, all inside the face; south ok, 35 pixels, all inside the face and the hair beside it; west ok, 26 pixels, all inside the face; north ok, 0 pixels changed. Face check: no fault found, skin averages 11 apart across the three views; I had to point it at the face by hand in each view, because left alone it also read his glove and the hat's cream trim as skin. Hole check: none in 4 pictures. Is this him?",
   "recommend": "Weakest points, plainly: the south fix is small, so look at game size whether the dark hair still pulls your eye as a second face; the east face is the widest of the three and the most changed from what you approved; the west eye is one dark pixel and can be lost under the brim. His live loop (the cape and sword flash) is not rebuilt on these yet.",
   "old": [],
   "new": [],
   "pictures": [
     "art/shop/out/gilded_duelist_views/approved_new.png"
-  ]
+  ],
+  "held_why": "Held by the lead, 2026-12-27: the face was drawn by eye and not built from the approved head (art/heads/library.py). No drawing until Jay has had his explanation and says go on."
 }

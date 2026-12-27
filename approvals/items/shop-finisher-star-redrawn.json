@@ -3,7 +3,7 @@
   "title": "Finisher: the falling star, drawn again",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "By Claude Fable 5.2, filmed in the real game: the last look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. You accepted the timing and agreed the look was still cartoony, without words for how to tighten it. So it is drawn again after Tibia's own fire and stone effects: a small dark rock, lit only along the edge it leads with, dragging a thin ragged tail of flame; it strikes in a short ragged burst of fire, the rock breaks into shards and embers that fly out and land, and brown dust rolls up and thins. The clean gold ring is gone. The strike is still at three tenths of a second and the body stays on the floor.",
   "recommend": "Checked: its twelve frames laid out at game size and enlarged beside Tibia's explosion, fire and stone effects; filmed in the real game: the rat stands until the rock lands, and the body lies there after. Weakest points: the rock is small, about five pixels across at game size, so the fall is quick and easy to miss; the dust cloud is the plainest part and its tones are a little speckled when enlarged; the shards lie still for half a second and then go all at once. The red CRIT mark in the film is the game's own.",
   "old": [],
@@ -13,5 +13,9 @@
     ".local/review/s2_samples/1 Finisher, a falling star, redrawn - today and new.webp",
     ".local/review/s2_samples/2 Finisher, a falling star, redrawn - new, slow.webp",
     ".local/review/s2_samples/3 Finisher, a falling star, redrawn - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }

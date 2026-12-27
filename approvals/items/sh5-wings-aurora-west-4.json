@@ -3,12 +3,16 @@
   "title": "Aurora wings, west: near wing closer to the far one, and a joint at the back",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Old, last and new side by side, game size first, then all 12 standing and all 8 walking pictures of each. You said: \"the wing thats closest to us needs to move a little closer to the other wing by maybe a pixel or a few ... on the new wings you drew, they arent as detailed in connecting to the back.\" The near wing is moved up 2 pixels, so both wings now leave his back at the same height. Where it leaves his back it now has a joint in every standing and walking picture: a small round knob, three short covert feathers fanned over the root with a dark edge under each, and the wing's shadow on his back. Checks: the near wing in all 12 beat pictures equals the last one moved 2 up, pixel for pixel (the joint is added on top); the knob sits on his body, 7 body pixels on the chest side of it; east, south and north pictures are unchanged (not one file differs); hole check: 2 to 6 enclosed empty pixels per picture, which are the gaps between the blades of light and are the same in the approved east pictures (east 70 in 20 pictures, last west 62, new west 66). No check was loosened. Staged on grey, not in the game. Is the west view right now?",
   "recommend": "Weakest points, plainly: the joint is about 8 pixels across, so at game size it reads as a little shading at the root, not as separate feathers; the three coverts take the wing's moving colours, so in some pictures of the beat they are pale and in others pink; the near wing now covers more of the far wing's root. I moved it 2 pixels; 1 or 3 is a one-number change if you want it.",
   "old": [],
   "new": [],
   "pictures": [
     "art/shop/out/wings_aurora/west_old_new.png"
-  ]
+  ],
+  "answer": {
+    "words": "i pasted two pictures for the aurora wings. its getting worse not better. the placement of the second image is more right, but it doesnt connect to the back smooth and has hard lines and edges. it needs to be more smooth like the first image, just directly on his back, covering some or all of the cape.",
+    "date": "2026-12-27"
+  }
 }

@@ -3,12 +3,16 @@
   "title": "Starweaver: the approved figure kept, only her face corrected (east, south, west)",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "You said: \"i feel like i already approved the old drawing and just needed the face to make sure it matched tibia faces. this is a total redraw.\" The redraw is dropped. This is the figure you approved, with only the face changed in the three views that show it; approved beside new, game size first, heads enlarged below. Her skin is the brown of the approved east picture in every view (south and west had been drawn pale), and her lilac hair, crescent and robe are not touched. East: a profile with brow, one eye, a lit nose and a mouth where there was a strip of tones. South: two eyes, a lit nose, a mouth. West: one eye and a lit nose. Keep check, approved against new: east ok, 23 pixels changed, all inside the face; south ok, 28 pixels; west ok, 15 pixels; north ok, 0 pixels; all 8 pictures of her approved live loop ok, 23 pixels each, all inside the face. Face check beside Tibia's three and our four class outfits: no fault found, skin averages 17 apart across the views; pointed at the face by hand, as her pale hair confuses it. Hole check: none in the 4 views or the 8 live pictures. Is the face right now?",
   "recommend": "Weakest points, plainly: her face is small (4 pixels wide facing east, 5 facing west) and dark, so the eyes are harder to see than on Tibia's pale faces; facing south her eyes are near-black on brown and may not read at game size. If you would rather she had the pale skin of the old south and west faces, say so and all three change together. On the extra detail you asked for this morning: I have not touched the outfit. My idea, in words only: a thin silver embroidered border on the hem and cuffs, and one more constellation on the back of the robe. I will only draw it if you say yes, on top of this figure.",
   "old": [],
   "new": [],
   "pictures": [
     "art/shop/out/starweaver_views/approved_new.png"
-  ]
+  ],
+  "answer": {
+    "words": "im getting pissed. at this point on the approval page everything starts going to hell. we had the facework down for people at one point and we were just trying to create some cool outfits. why in the hell am i getting faces from totally different games. im tired of wasting usage when this is something weve already been through. i need an explaination as to whats happening before continuing.",
+    "date": "2026-12-27"
+  }
 }

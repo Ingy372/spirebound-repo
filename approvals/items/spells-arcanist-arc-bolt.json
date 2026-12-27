@@ -3,7 +3,7 @@
   "title": "Arcanist: Arc Bolt (was Forked Arc), a tighter bolt",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "By Claude Fable 5.2, filmed in the real game: the last look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. You renamed Forked Arc to Arc Bolt and said: tighten up the bolt and make it look more electric, it doesn't have to have an arrow head. The flying bolt is now one tight jagged streak of lightning, white-hot down its middle with a violet edge, a small side branch and stray sparks, and no head. Where it lands, the strike and its eight forks now appear together and go together (in the last film the lower forks lagged behind the upper ones).",
   "recommend": "Checked: the bolt drawn in all eight directions and looked at at game size; the drawing checker passes; filmed with three rats touching the target, and in the stills the target takes 155 and the rats 95, 92 and 90 while all eight forks show in the same frames. Weakest points: at game size the bolt is about a tile long, so its kinks read as a zigzag more than as wild lightning; the three rats stand at the right edge of the film and are partly cut off; the web of forks covers the monsters under it for about a third of a second.",
   "old": [],
@@ -13,5 +13,9 @@
     ".local/review/s2_samples/1 Arc Bolt, the tighter bolt (Arcanist 12) - today and new.webp",
     ".local/review/s2_samples/2 Arc Bolt, the tighter bolt (Arcanist 12) - new, slow.webp",
     ".local/review/s2_samples/3 Arc Bolt, the tighter bolt (Arcanist 12) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }
