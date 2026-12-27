@@ -68,26 +68,91 @@ def outline_last(a, ink):
     return a
 
 
+INK = (16, 10, 8)
+NEAR = [(48, 33, 24), (68, 46, 32), (95, 66, 44)]                     # the pony's own leg tones: shade, coat, light
+FAR = [(33, 22, 17), (48, 33, 24), (58, 40, 28)]
+HOOF = [(124, 110, 90), (182, 166, 136), (232, 220, 190)]
+FARHOOF = [(74, 66, 60), (118, 106, 96), (150, 136, 112)]
+BELLY = 46            # the body picture is the standing view down to this row; below it everything is drawn per step
+STRIDE = 6            # a hoof on the ground travels from +STRIDE to -STRIDE about its place under the joint
+LIFT = (4, 4)         # how high the lifted hoof is in its two steps in the air
+#        name         joint (x, y)  hoof under it (x, bottom row)  first step of its cycle  knee bends
+LEGS = (("far hind", (15.0, 43.0), (14.0, 58), 4, -1, FAR, FARHOOF),
+        ("far front", (44.0, 43.0), (46.0, 59), 6, +1, FAR, FARHOOF),
+        ("near hind", (10.5, 44.0), (10.0, 61), 0, -1, NEAR, HOOF),
+        ("near front", (40.5, 45.0), (42.5, 62), 2, +1, NEAR, HOOF))
+
+
+def hoof_at(c):
+    """the pony's own hoof table, one leg's cycle of eight steps: (x from its place, lift). Six steps on the ground,
+    going back by equal amounts; two in the air coming forward in an arc; step 8 leads into step 1 like any other."""
+    if c <= 5:
+        return STRIDE - c * (2 * STRIDE / 5), 0
+    return -STRIDE + (c - 5) * (2 * STRIDE / 3), LIFT[c - 6]
+
+
+def table():
+    """[(leg name, [(x, y) of the hoof's bottom middle in steps 1..8])]"""
+    out = []
+    for name, _, (hx, hy), off, *_ in LEGS:
+        out.append((name, [(round(hx + hoof_at((i + off) % 8)[0]), hy - hoof_at((i + off) % 8)[1]) for i in range(8)]))
+    return out
+
+
+def seg_dist(px, py, a, b):
+    ax, ay = a
+    bx, by = b
+    vx, vy = bx - ax, by - ay
+    t = max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy + 1e-9)))
+    cx, cy = ax + t * vx, ay + t * vy
+    return ((px - cx) ** 2 + (py - cy) ** 2) ** 0.5, t, px - cx
+
+
+def draw_leg(a, joint, hoof, bend, lifted, tones, hooftones, top):
+    """one leg from its joint inside the body to its hoof: thigh and shank as tapering limbs, lit from the left, the
+    coat running up to the joint with no line; a planted hoof stays where it is and the leg is stretched to it."""
+    jx, jy = joint
+    hx, hb = hoof
+    ankle = (hx, hb - 3.0)
+    mx, my = (jx + ankle[0]) / 2, (jy + ankle[1]) / 2
+    knee = (mx + bend * (5.0 if lifted else 1.6), my - (2.0 if lifted else 0.0))
+    for y in range(max(0, top), 64):
+        for x in range(64):
+            best = None
+            for (p, q, w0, w1) in ((joint, knee, 4.3, 2.6), (knee, ankle, 2.6, 2.0)):
+                d, t, side = seg_dist(x + 0.5, y + 0.5, p, q)
+                w = w0 + (w1 - w0) * t
+                if d <= w and (best is None or d / w < best[0]):
+                    best = (d / w, side / w)
+            if best is None:
+                continue
+            sd = best[1]
+            a[y, x] = (*(tones[2] if -0.75 < sd < -0.25 else tones[0] if sd > 0.3 else tones[1]), 255)
+    x0 = int(round(hx)) - 3
+    for yy, row in ((hb - 2, (1, 1, 1, 0, 0, 0)), (hb - 1, (2, 2, 1, 1, 0, 0)), (hb, (2, 2, 1, 1, 0, 0))):
+        for i, t in enumerate(row):
+            a[yy, x0 + i] = (*hooftones[t], 255)
+
+
 def frame(k, stand):
-    step = png(SRC / f"E_{k}.png")
-    dx, dy = (int(v) for v in LW.H.match(stand, step, LW.body_box(stand, 46)))     # where this frame's shoulders are
-    moved = np.zeros_like(stand)
-    ys, xs = np.nonzero(stand[..., 3])
-    ok = (ys + dy >= 0) & (ys + dy < 64) & (xs + dx >= 0) & (xs + dx < 64)
-    moved[ys[ok] + dy, xs[ok] + dx] = stand[ys[ok], xs[ok]]
-    last = LW.seam_line(moved, step, NECK[1] + dy, REACH)             # the join across the neck's base
-    out = step.copy()
-    for x in range(NECK[0] + dx, 64):
-        out[:last[x] + 1, x] = moved[:last[x] + 1, x]                 # the frame's own head is gone; the standing one sits there
-    s = BOB[k - 1] - dy                                               # the whole animal to Tibia's level for this step
-    if s:
-        o = np.zeros_like(out)
-        if s > 0:
-            o[s:] = out[:-s]
-        else:
-            o[:s] = out[-s:]
-        out = o
-    return outline_last(out, tuple(int(v) for v in stand[14, 46, :3])), (dx, dy, s)
+    i = k - 1
+    bob = BOB[i]
+    body = np.zeros_like(stand)
+    body[bob:BELLY + 1 + bob] = stand[:BELLY + 1]
+    for y in range(BELLY - 2 + bob, BELLY + 1 + bob):                 # the old underline and leg tops: coat, not ink
+        for x in range(5, 39):
+            if body[y, x, 3] and dark(body[y, x]):
+                body[y, x, :3] = NEAR[0]
+    out = np.zeros_like(stand)
+    for n, (name, joint, hoof, off, bend, tones, hooftones) in enumerate(LEGS):
+        if n == 2:
+            m = body[..., 3] > 0
+            out[m] = body[m]                                          # the far legs lie behind the body, the near ones on it
+        c = (i + off) % 8
+        dx, lift = hoof_at(c)
+        draw_leg(out, (joint[0], joint[1] + bob), (hoof[0] + dx, hoof[1] - lift), bend, lift > 0, tones, hooftones,
+                 0 if n < 2 else BELLY - 1 + bob)
+    return outline_last(out, INK), (0, bob, 0)
 
 
 def share(a, b):
@@ -132,6 +197,10 @@ def main():
         Image.fromarray(f).save(OUT / "frames" / f"E_{k}.png")
         ours.append(f)
         print(f"step {k}: shoulders at {mv[:2]}, whole animal moved {mv[2]} px, pieces {pieces(f)}, bottom row {int((f[63, :, 3] > 0).sum())} px")
+    print("the pony's own hoof table (x, bottom row of each hoof in steps 1 to 8):")
+    for name, cells in table():
+        js = [max(abs(cells[(n + 1) % 8][0] - cells[n][0]), abs(cells[(n + 1) % 8][1] - cells[n][1])) for n in range(8)]
+        print(f"  {name:10s} " + " ".join(f"({x:2d},{y:2d})" for x, y in cells) + "   jumps " + " ".join(str(j) for j in js))
     print("share of the picture that changes from step to step:", [share(ours[i], ours[(i + 1) % 8]) for i in range(8)])
     with contextlib.redirect_stdout(io.StringIO()):
         import construct as C
