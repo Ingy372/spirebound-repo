@@ -3,7 +3,7 @@
   "title": "Arcanist sample: Cinder Burst",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. Cinder Burst (level 6) is an area attack. Today each tile gets a lick of flame. New: on each tile a clutch of live coals bursts out of the ground on tails of flame, hangs, and drops back as dull cinders.",
   "recommend": "Weakest point: the stock fire on the target's own tile (the game's fire damage mark) sits over the coals there, so the coals read best on the eight tiles round it. The dark cinders at the end are plain.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Cinder Burst (Arcanist 6) - today and new.webp",
     ".local/review/s2_samples/2 Cinder Burst (Arcanist 6) - new, slow.webp",
     ".local/review/s2_samples/3 Cinder Burst (Arcanist 6) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

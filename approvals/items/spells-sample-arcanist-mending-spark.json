@@ -3,7 +3,7 @@
   "title": "Arcanist sample: Mending Spark",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. Mending Spark (level 4) is a self heal, so it is small. Today it is the stock purple energy. New: a white spark runs down and then across, leaving a thin green cross of light at the chest; violet motes snap off its four ends and it is gone.",
   "recommend": "Weakest point: it is the thinnest of the heal signs, two lines only, and lasts under half a second; on a busy screen it could be missed.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Mending Spark (Arcanist 4) - today and new.webp",
     ".local/review/s2_samples/2 Mending Spark (Arcanist 4) - new, slow.webp",
     ".local/review/s2_samples/3 Mending Spark (Arcanist 4) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

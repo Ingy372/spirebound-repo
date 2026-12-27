@@ -3,7 +3,7 @@
   "title": "Mystic sample: Dewfall",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. Dewfall (level 2) is the Mystic's first self heal, so it is small. Today it is the stock green rings. New: two drops of dew slide down onto the shoulders, and where they meet a small green health cross opens with a wet white glint, then beads away.",
   "recommend": "Weakest point: the two drops are small and gone in a fifth of a second; what stays in the eye is the green cross, which is close to Mass Mend's.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Dewfall (Mystic 2) - today and new.webp",
     ".local/review/s2_samples/2 Dewfall (Mystic 2) - new, slow.webp",
     ".local/review/s2_samples/3 Dewfall (Mystic 2) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

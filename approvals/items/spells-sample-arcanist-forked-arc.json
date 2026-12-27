@@ -3,7 +3,7 @@
   "title": "Spell sample: Forked Arc (Arcanist, level 12)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this the look for Forked Arc? One bolt forks in two above the target and both tines stab in.",
   "recommend": "Drawn by Claude Fable 5.2, filmed in the real game at game size. Nothing is installed. Weakest point: the stock blue lightning ball still plays on the target under our bolt (it belongs to the spell's chain and was left alone), so the fork is partly covered at its foot.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Forked Arc (Arcanist 12) - today and new.webp",
     ".local/review/s2_samples/2 Forked Arc (Arcanist 12) - new, slow.webp",
     ".local/review/s2_samples/3 Forked Arc (Arcanist 12) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "the lightning looks ok, but the initial launch is a little weird.",
+    "date": "2026-12-26"
+  }
 }

@@ -382,3 +382,23 @@ Forty-five answers, 26 December, about 18:05
 - [ ] ai2-heron-king-views-walk: "does it look like it belongs? the art style almost looks different to me."
 - [ ] ai2-glass-fox-east-2: "still looks like something from a different game."
 (The Gilded Duelist's note came without a name; the lead matched it by its place in his list and its feather and cape. The Chime Hart picture he sent: `.local/review/jay_notes/chime_hart_second_deer_2026-12-26.png`, a piece of another frame at the left edge.)
+
+### 26 December 2026, late evening (17 answers)
+
+- [x] Weapon skins, all twelve (typed under the Glass Fox, meant for the skins). Order is now 1 Verdigris, 2 Crownfire, 3 Stormvein, 4 Cinderseam. Approved: no drawing changes: "sorry i keep switch the tiers. make 2nd tier the new 1st tier. and swap 3rd tier and 4th tier. all weapons look good with the ascension skins. nothing needs rework."
+- [ ] Shield Bash: "there should be a shield that pops up that surges forward or something along those lines. not a fan of it currently."
+- [x] Second Wind: "approve"
+- [ ] Rally Cry: "its to brief. the flag needs to present about 1 second longer."
+- [x] Crescent Cut: "approve"
+- [ ] Recoil Shot's bolt: "it looks like thors hammer flying through the air lol. please try again."
+- [x] Keen Sight: "approve"
+- [x] Field Dressing: "approve"
+- [x] Purify: "approve"
+- [x] Hailshards: "approve"
+- [x] Dewfall: "approve"
+- [x] Mending Spark: "approve"
+- [x] Mana Ward: keeps the game's own look, our drawing is dropped: "no need to add an effect for this spell. this is tibias native spell utamo vita."
+- [ ] Forked Arc: "the lightning looks ok, but the initial launch is a little weird."
+- [x] Cinder Burst: "approve"
+- [ ] Aurora wings, west walk: placement only, not one pixel of the wings redrawn: "everything looks good minute the west walk. the wings are slightly off on that one. they look amazing though, please dont change them other than placement."
+- [ ] Parade tack on the Fell Pony: "the upper body looks weirdly stiff. the south drawing still has a gap at the neck."

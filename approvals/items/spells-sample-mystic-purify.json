@@ -3,7 +3,7 @@
   "title": "Spell sample: Purify (Mystic, level 13)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this the look for Purify? A clear drop and a ring of clean water wash down the body.",
   "recommend": "Drawn by Claude Fable 5.2, filmed in the real game at game size. Nothing is installed. A help, so kept small. Weakest point: it is faint; the ring is thin and pale on grass and nearly lost against the Mystic's light robe.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Purify (Mystic 13) - today and new.webp",
     ".local/review/s2_samples/2 Purify (Mystic 13) - new, slow.webp",
     ".local/review/s2_samples/3 Purify (Mystic 13) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

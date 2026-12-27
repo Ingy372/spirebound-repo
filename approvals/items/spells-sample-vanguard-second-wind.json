@@ -3,7 +3,7 @@
   "title": "Vanguard sample: Second Wind",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "A sample by Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. Second Wind (level 3) is a self heal, so it is small and on the person. Today it is a stock yellow burst. New: three green chevrons of light climb the body from the feet, and a small pale health cross winks out above them, in about half a second.",
   "recommend": "Weakest point: it is green on green grass, held apart by its dark outline; and for two or three frames it covers the chest.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Second Wind (Vanguard 3) - today and new.webp",
     ".local/review/s2_samples/2 Second Wind (Vanguard 3) - new, slow.webp",
     ".local/review/s2_samples/3 Second Wind (Vanguard 3) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

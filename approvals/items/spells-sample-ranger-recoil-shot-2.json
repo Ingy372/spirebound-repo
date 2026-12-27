@@ -3,7 +3,7 @@
   "title": "Ranger sample: Recoil Shot, second try (our own bolt)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "By Claude Fable 5.2, filmed in the real game: the first try on the left, the new one on the right, then slow motion and stills. Not in the game. You asked: 'looks like its using a flaming arrow that already exists in tibia? ... if the red arrow is the recoil shot then it needs to be swapped to something else'. It was the spell's own shot (Tibia's burst arrow), so it is swapped: a short heavy knocking bolt with a blunt steel head like a hammer's face, thick wood, green fletching and two streaks of driven air. The hit you saw before (the white knock and green tongues of air) is unchanged.",
   "recommend": "Weakest point: the bolt is small in flight and its blunt head is the only thing that sets it apart from an ordinary arrow at a glance.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Recoil Shot, our own bolt - today and new.webp",
     ".local/review/s2_samples/2 Recoil Shot, our own bolt - new, slow.webp",
     ".local/review/s2_samples/3 Recoil Shot, our own bolt - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "it looks like thors hammer flying through the air lol. please try again.",
+    "date": "2026-12-26"
+  }
 }

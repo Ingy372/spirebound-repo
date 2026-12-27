@@ -3,7 +3,7 @@
   "title": "Spell sample: Keen Sight (Ranger, level 13)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this the look for Keen Sight? A small gold eye opens beside the Ranger's shoulder, glints and closes.",
   "recommend": "Drawn by Claude Fable 5.2, filmed in the real game at game size. Nothing is installed. A help, so kept small. Weakest point: the eye sits just under the spoken words and its left corner touches the Ranger's hood; a hidden monster it uncovers still gets the stock blue flash (not filmed: no hidden monster on the test ground).",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Keen Sight (Ranger 13) - today and new.webp",
     ".local/review/s2_samples/2 Keen Sight (Ranger 13) - new, slow.webp",
     ".local/review/s2_samples/3 Keen Sight (Ranger 13) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }
