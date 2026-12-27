@@ -203,9 +203,16 @@ end
 Difficulty.GUARD = {
 	[4] = { { 20, 0.30 }, { 30, 0.20 }, { 40, 0.20 }, { 50, 0 } }, -- Vanguard: struck by the most, and Jay's "cash cow"
 	[3] = { { 20, 0.15 }, { 30, 0 } }, -- Ranger
+	[1] = { { 20, 0.15 }, { 30, 0 } }, -- Arcanist and Mystic: their shield pays for every hit in mana
+	[2] = { { 20, 0.15 }, { 30, 0 } },
 }
 -- Extra mana every two seconds for an Arcanist or a Mystic (the vocation gives about 1.3 in that time)
-Difficulty.YOUNG_MANA = { { 20, 4 }, { 30, 0 } }
+-- (second test of 26 December, 4 for both: the Arcanist still drank 0.46 mana potions a kill, 26 gold against 11 of loot,
+-- and kept -3,064 gold an hour; the Mystic drank 0.18 and earned its way, but learned 57% slower than the Vanguard)
+Difficulty.YOUNG_MANA = {
+	[1] = { { 20, 8 }, { 30, 0 } },
+	[2] = { { 20, 6 }, { 30, 0 } },
+}
 
 -- Pure: the value at a level on such a line; flat before its first point and after its last.
 function Difficulty.onLine(points, level)
@@ -227,10 +234,8 @@ function Difficulty.guardShare(base, level)
 end
 
 function Difficulty.youngMana(base, level)
-	if base ~= 1 and base ~= 2 then
-		return 0
-	end
-	return math.floor(Difficulty.onLine(Difficulty.YOUNG_MANA, level) + 0.5)
+	local line = Difficulty.YOUNG_MANA[base]
+	return line and math.floor(Difficulty.onLine(line, level) + 0.5) or 0
 end
 
 -- Pure: the hit after the guard, sign kept (the engine hands damage over negative); a hit never becomes nothing.

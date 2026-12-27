@@ -2,31 +2,31 @@
 
 Written by `tools/nightrun/night.py` after each night run; every Claude session reads it after PLAYTEST.md (CLAUDE.md rule 1) and treats it as evidence to check, never as orders.
 
-Full report: [docs/playtests/night/2026-12-26_1328.md](docs/playtests/night/2026-12-26_1328.md)
+Full report: [docs/playtests/night/2026-12-26_1705.md](docs/playtests/night/2026-12-26_1705.md)
 
 ## Where they got to
 
-- Vanguard: level 26, 4.6 hours played, 6 deaths; reached weapon Average sword , level 10, level 10 weapon, level 15, tier 2, level 20, level 25.
-- Ranger: level 25, 4.7 hours played, 3 deaths; reached level 10, level 10 weapon, tier 1, level 15, level 20, tier 3, level 25.
-- Arcanist: level 16, 4.6 hours played, 21 deaths; reached level 10, level 10 weapon, weapon wand of dragonbreath, level 15.
-- Mystic: level 15, 4.3 hours played, 13 deaths; reached level 10, level 10 weapon, level 15.
+- Vanguard: level 20, 1.7 hours played, 0 deaths; reached level 10, level 15, level 20.
+- Ranger: level 20, 1.7 hours played, 2 deaths; reached level 10, level 15, level 20.
+- Arcanist: level 17, 1.6 hours played, 5 deaths; reached level 10, level 15.
+- Mystic: level 16, 1.7 hours played, 3 deaths; reached level 10, level 15.
 
 ## Open trouble (worst first)
 
-1. death x9 (arcanist): killed by a meadow wolf at levels 14-16 (server records)
-2. deadly x5 (arcanist, mystic, vanguard): two deaths in 20 minutes (Burrow Hills hunt)
-3. death x5 (mystic): killed by a hopper toad at levels 12-13 (server records)
-4. death x4 (arcanist): killed by a meadow wasp at levels 13-16 (server records)
-5. death x4 (arcanist): killed by an elder sproutling at level 15 (server records)
-6. death x3 (mystic): killed by a bristle boar at levels 11-13 (server records)
-7. death x3 (mystic): killed by a meadow wolf at levels 11-15 (server records)
-8. deadly x2 (arcanist): two deaths in 20 minutes (Waspgrass Fields hunt)
-9. deadly x2 (arcanist): two deaths in 20 minutes (Wolf Copse hunt)
-10. deadly x2 (arcanist, mystic): two deaths in 20 minutes (The Bramble Run hunt)
-11. death x2 (vanguard): killed by a burrow mole at levels 15-16 (server records)
-12. death x2 (ranger): killed by a bandit captain at levels 22-23 (server records)
-13. death x2 (arcanist): killed by a bristle boar at level 15 (server records)
-14. death x2 (mystic): killed by a sproutling at levels 11-15 (server records)
-15. deadly x1 (arcanist): two deaths in 20 minutes (!upgrade)
+1. death x2 (arcanist): killed by a burrow mole at levels 15-17 (server records)
+2. deadly x1 (mystic): two deaths in 20 minutes (Sproutling Glade hunt)
+3. deadly x1 (arcanist): two deaths in 20 minutes (The Bramble Run walk)
+4. death x1 (ranger): killed by moonhowl at level 16 (server records)
+5. death x1 (ranger): killed by a meadow wolf at level 20 (server records)
+6. death x1 (arcanist): killed by a meadow wolf at level 12 (server records)
+7. death x1 (arcanist): killed by a ruin sentinel at level 17 (server records)
+8. death x1 (arcanist): killed by a grey alpha at level 17 (server records)
+9. death x1 (mystic): killed by an elder sproutling at level 12 (server records)
+10. death x1 (mystic): killed by a sproutling at level 14 (server records)
+11. death x1 (mystic): killed by a hedge hexer at level 15 (server records)
+12. no_next_step x1 (vanguard): !upgrade gave no 'Next' line
+13. stuck x4 (mystic): Thornsnap Hollow hunt: 3338.7  STUCK at (1197, 1141, 7) trying to reach (1161, 1168, 7)
+14. stuck x1 (mystic): up to the surface: 2568.2  TIMEOUT walking to (1358, 1203, 8), stopped at (1341, 1270, 8)
+15. stuck x1 (mystic): to town: 3943.6  STUCK at (1143, 1151, 7) trying to reach (1232, 1285, 7)
 
-Against the run before: 0 fixed, 57 still there, 0 new.
+Against the run before: 46 fixed, 11 still there, 21 new.

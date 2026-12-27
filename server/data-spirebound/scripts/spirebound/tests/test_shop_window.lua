@@ -58,7 +58,7 @@ SpireTest.add("shop window: categories, pictures, one honest line, buy and try-o
 			SpireTest.eq(seen[e.id], true, e.id .. " is in a category")
 		end
 	end
-	SpireTest.eq(cats.outfits, 8, "eight outfits")
+	SpireTest.eq(cats.outfits, 9, "nine outfits (the Snowman Suit joined on 26 December)")
 	SpireTest.eq((cats.mounts or 0) >= 8, true, "five mounts and three tack sets")
 	local duelist = SpireShopWindow.row(p, SpireShop.get("outfit_gilded_duelist"), 1000000)
 	SpireTest.eq(duelist.pic.outfit, 132, "a man previews the Duelist's placeholder look")
