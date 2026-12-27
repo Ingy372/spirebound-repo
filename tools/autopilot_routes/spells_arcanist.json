@@ -171,11 +171,11 @@
   {
    "do": "say",
    "text": "/pilot spawn Bristle Boar, 6, 60000",
-   "note": "Forked Arc"
+   "note": "Arc Bolt"
   },
   {
    "do": "cast",
-   "text": "forked arc",
+   "text": "arc bolt",
    "target": true,
    "face": null,
    "shots": [
@@ -183,8 +183,8 @@
     0.35
    ],
    "gap": 2.4,
-   "name": "spell_forked_arc",
-   "note": "Forked Arc"
+   "name": "spell_arc_bolt",
+   "note": "Arc Bolt"
   },
   {
    "do": "cast",

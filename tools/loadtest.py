@@ -588,9 +588,13 @@ REVIEW_CASES = [
          logins=_sp2([("set", "cluster"), ("say", "worldfire", 4), ("set", "cluster"), ("say", "elemental chaos", 4)]),
          check=_sp2_check([dict(hit=(0, 1), spent=(0, 30)), dict(hit=6, spent=(800, 830))], "the old words cast nothing (the wand alone touches one rat); the new ones hit all six")),
     # Jay, 2026-12-27: the dart lands, then lightning forks over the eight tiles around it (it jumped from rat to rat before)
-    dict(name="SP4 Arcanist: Forked Arc strikes the target and everything around it, once its dart lands", voc=1, level=12, stay=4,
-         logins=_sp2([("set", "cluster"), ("aimsay", "forked arc"), ("state", 1)]),
+    dict(name="SP4 Arcanist: Arc Bolt strikes the target and everything around it, once its dart lands", voc=1, level=12, stay=4,
+         logins=_sp2([("set", "cluster"), ("aimsay", "arc bolt"), ("state", 1)]),
          check=_sp2_check([dict(hit=(0, 5), mult=100), dict(lasthit=0)], "the target and the four beside it, not the far rat")),
+    # Jay, 2026-12-27: Snare became Pinning Shot: an arrow that strikes and holds; the old word casts nothing
+    dict(name="SP4b Ranger: Pinning Shot strikes and holds its target; the word snare is gone", voc=3, level=14, stay=4,
+         logins=_sp2([("set", "single"), ("aimsay", "pinning shot"), ("set", "single"), ("aimsay", "snare")]),
+         check=_sp2_check([dict(hit=1, held=1), dict(held=0)], "the shot hits and holds one rat; the old word holds nothing")),
     # Jay, 2026-12-27: with a finisher the monster stays standing until the picture strikes it dead
     dict(name="SH4 a finisher holds the fall until it strikes", voc=4, level=30, stay=4,
          logins=[[(3, "say", "/s0 jump 1246 1180 7"), (1, "say", "/rv spset single"), (0.5, "say", "/rv spclear"),

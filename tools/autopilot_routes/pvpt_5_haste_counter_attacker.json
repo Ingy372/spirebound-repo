@@ -24,51 +24,51 @@
   },
   {
    "do": "cast",
-   "text": "snare",
+   "text": "pinning shot",
    "target": "player",
    "face": null,
    "shots": [
     0.0
    ],
    "gap": 10.5,
-   "name": "pvpt_snare_0",
-   "note": "snare"
+   "name": "pvpt_pinning_shot_0",
+   "note": "pinning shot"
   },
   {
    "do": "cast",
-   "text": "snare",
+   "text": "pinning shot",
    "target": "player",
    "face": null,
    "shots": [
     0.0
    ],
    "gap": 10.5,
-   "name": "pvpt_snare_1",
-   "note": "snare"
+   "name": "pvpt_pinning_shot_1",
+   "note": "pinning shot"
   },
   {
    "do": "cast",
-   "text": "snare",
+   "text": "pinning shot",
    "target": "player",
    "face": null,
    "shots": [
     0.0
    ],
    "gap": 10.5,
-   "name": "pvpt_snare_2",
-   "note": "snare"
+   "name": "pvpt_pinning_shot_2",
+   "note": "pinning shot"
   },
   {
    "do": "cast",
-   "text": "snare",
+   "text": "pinning shot",
    "target": "player",
    "face": null,
    "shots": [
     0.0
    ],
    "gap": 10.5,
-   "name": "pvpt_snare_3",
-   "note": "snare"
+   "name": "pvpt_pinning_shot_3",
+   "note": "pinning shot"
   },
   {
    "do": "wait",

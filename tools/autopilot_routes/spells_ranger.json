@@ -202,7 +202,7 @@
   },
   {
    "do": "cast",
-   "text": "snare",
+   "text": "pinning shot",
    "target": true,
    "face": null,
    "shots": [
@@ -210,8 +210,8 @@
     0.35
    ],
    "gap": 2.4,
-   "name": "spell_snare",
-   "note": "Snare"
+   "name": "spell_pinning_shot",
+   "note": "Pinning Shot"
   },
   {
    "do": "cast",

@@ -99,7 +99,7 @@ cool visual unlock". On the direction: "sounds good to me on spells".
 | 12 | Skystep (every class) | Floats you up or down a level (say up or down) |
 | 13 | Keen Sight | Shows hidden creatures nearby |
 | 14 | Hearth Ration (every class) | Makes food |
-| 14 | Snare | Strikes your target with physical; pins it in place |
+| 14 | Pinning Shot | Strikes your target with physical; pins it in place |
 | 16 | **Scatter Shot** (signature) | Hits every monster in an area with physical |
 | 18 | Piercing Shot learns **Ambush** | it hits half again as hard on a monster nothing has touched yet |
 | 22 | Tracker's Mark | Marks your target: everyone hits it harder |
@@ -131,7 +131,7 @@ cool visual unlock". On the direction: "sounds good to me on spells".
 | 10 | Wayfinder (every class) | Tells you where a player is (say the name) |
 | 12 | Cleanse (every class) | Removes poison, burns and other bad effects |
 | 12 | Skystep (every class) | Floats you up or down a level (say up or down) |
-| 12 | Forked Arc | Strikes your target with energy; forks onto everything around it |
+| 12 | Arc Bolt | Strikes your target with energy; forks onto everything around it |
 | 14 | Hearth Ration (every class) | Makes food |
 | 14 | Quickstep (every class) | Makes you faster for a while, and frees you from slows and roots |
 | 14 | **Fireburst Wave** (signature) | Hits every monster in an area with fire |
@@ -212,7 +212,7 @@ its own; the sword-skill bar is separate (`client/modules/game_spirebound`).
 Cleanse, Skystep, Hearth Ration, Quickstep, Beacon), then Vanguard 12, Ranger 12, Arcanist 11, Mystic 11 of their own
 (2 Lost Arts each). Vanguard: Heavy Strike 8, Second Wind 10, Whirlwind 16, Rally Cry 20, Charge 25, Iron Hide 30,
 Intimidate 35, Battle Hymn 45, Guardian Stance 50, Bulwark Aura 60, Recovery 70, Iron Will 80. Ranger: Piercing Shot
-8, Keen Sight 13, Field Dressing 15, Scatter Shot 16, Tracker's Mark 20, Hawk's Retreat 25, Swift Foot 30, Snare 35,
+8, Keen Sight 13, Field Dressing 15, Scatter Shot 16, Tracker's Mark 20, Hawk's Retreat 25, Swift Foot 30, Pinning Shot 35,
 Radiant Shot 40, Camouflage 45, Eagle Eye 55, Sanctified Ground 70. Arcanist: Ember Strike 8, Volt Strike 12, Mana
 Ward 14, Fireburst Wave 23, Conjure Fire Rune 27, Arc Beam 35, Blink 40, Conjure Strike Rune 45, Summon Ember Sprite
 50, Arcane Empower 60. Mystic: Frost Strike 8, Thorn Strike 14, Mend Other 18, Purify 20, Conjure Healing Rune 24,
@@ -295,7 +295,7 @@ second every story quest on Floor 8 and level 250 (levels moved from 100/150 to 
   softer (Frost Wave also slows) but heals itself and others very well.
 - **Ranger (easiest solo).** Its attack spells scale with distance skill, which Rangers train fast, so Scatter Shot is
   the strongest early area spell; it heals itself (Field Dressing), and it has the best kiting kit in the game
-  (Quickstep at 10, Snare 20, Hawk's Retreat 24, Swift Foot 32, Camouflage 50) so it rarely has to stand and take hits.
+  (Quickstep at 10, Pinning Shot 20, Hawk's Retreat 24, Swift Foot 32, Camouflage 50) so it rarely has to stand and take hits.
   Its weakness is party value: its buffs are smaller and its heals are single-target.
 
 The in-game test `spells: the Vanguard has one weak area attack...` fails the build if the Vanguard's area spell ever
@@ -367,7 +367,7 @@ second area attack is Faultline at 170, a line, still under half the strength of
 
 The PvP rules for spells are `DESIGN.md` 6.7 (Jay's decision). New for it: **Vinewall** (Mystic 34), **Breach Arrow**
 (Ranger 34), **Conjure Barrier Rune** (Arcanist 34, 3 runes from a blank rune), **Tailwind** (Arcanist 40, party
-haste +40% for 10 s that frees from slows and roots). Changed: **Iron Reach** and **Snare** now strike first (light
+haste +40% for 10 s that frees from slows and roots). Changed: **Iron Reach** and **Pinning Shot** now strike first (light
 damage) so the normal PvP rules decide who they may touch; Iron Reach and Shield Bash move players.
 Checked in the real client with two test characters at once (Iron Reach pulled a player 3 tiles, Shield Bash knocked
 it back), and the walls with `tools/autopilot_routes/pvp_terrain_*.json`.
@@ -423,7 +423,7 @@ impact; "—" means that layer is not used.
 | 10 | Field Dressing | field dressing | healing | 40 | 1 s (healing) | ML 1.2–1.9 +15 | you or a named ally | heal | — → small holy → sparkles |
 | 13 | Keen Sight | keen sight | utility | 40 | 10 s (support) | — | radius 6 | reveals invisible monsters | white burst → — → blue sparkle |
 | 16 | Scatter Shot | scatter shot | attack | 45 | 4 s (attack) | Dist 0.7–1.3 +5 | wave in front | spread of arrows (power spike) | green whirl → — → green hits |
-| 20 | Snare | snare | support | 60 | 10 s (support) | root 3 s (players 1 s, slowed) | target, 7 | pins a monster | — → earth arrow → roots |
+| 20 | Pinning Shot | pinning shot | support | 60 | 10 s (support) | root 3 s (players 1 s, slowed) | target, 7 | pins a monster (was Snare; Jay, 2026-12-27) | — → arrow → arrow hit; its own arrow is being drawn |
 | 24 | Hawk's Retreat | hawks retreat | utility | 60 | 12 s (support) | — | 2 tiles | leap away from your target | green whirl → — → poff |
 | 28 | Tracker's Mark | trackers mark | support | 60 | 15 s (support) | +10% damage taken, 15 s | target, 7 | party deals more to it | — → flash arrow → red smoke |
 | 32 | Swift Foot | swift foot | utility | 100 | 2 s (support) | haste +70%, 22 s | self | strong haste | green whirl |
@@ -527,7 +527,7 @@ Numbers use the same notation as above. "Look" names our own effects (section 6)
 
 | Lvl | Spell | What it does | Look |
 |---|---|---|---|
-| 16 | Forked Arc | a dart of lightning; where it lands, forks strike the eight tiles around it for 60% (Jay, 2026-12-27) | energy, violet sparks |
+| 16 | Arc Bolt (was Forked Arc) | a bolt of lightning; where it lands, forks strike the eight tiles around it for 60% (Jay, 2026-12-27) | energy, violet sparks |
 | 20 | Ember Barrage | four fire bolts in a row | fire |
 | 32 | Emberfield | the target's 3×3 burns for 6 s | **fire column** |
 | 38 | Repulse | blasts everything next to you 2 tiles away | violet energy |

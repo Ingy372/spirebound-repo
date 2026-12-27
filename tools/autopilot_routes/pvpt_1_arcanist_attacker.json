@@ -48,15 +48,15 @@
   },
   {
    "do": "cast",
-   "text": "forked arc",
+   "text": "arc bolt",
    "target": "player",
    "face": null,
    "shots": [
     0.0
    ],
    "gap": 3.0,
-   "name": "pvpt_forked_arc",
-   "note": "forked arc"
+   "name": "pvpt_arc_bolt",
+   "note": "arc bolt"
   },
   {
    "do": "cast",

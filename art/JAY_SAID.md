@@ -493,3 +493,14 @@ Forty-five answers, 26 December, about 18:05
 - [ ] Heron King, east: "looks good art wise but its turned weird. i approve the artwork"
 - [ ] Glass Fox, east: "why is it drawn sitting? is this a monster or is this a decoration for a house?"
 (His Aurora picture: `.local/review/jay_notes/aurora_west_circle_2026-12-27.png`; the circle is on the middle of his back, about 6 game pixels in front of where the wings now join. "the course" is read as "the horseman", his rider.)
+
+## 27 December 2026, second set (8 answers; he is still going through the page)
+
+- [x] Rally Cry, larger flag: "approve"
+- [x] Hawk's Retreat: "approve"
+- [x] The Ranger's arrow family, all but Snare: "approve (only spell not approved is snare. i agree this still needs work. i suggest changing the spell snare for "pinning shot" that way its just another arrow animation instead of having to draw a trap to tibia specs.)"
+- [ ] Forked Arc: "changing forked lightning to arc bolt. tighten up the bolt and make it look more electric. it doesnt have to have an arrow head."
+- [ ] Falling star finisher, timing accepted, look still to tighten: "agreed with your recommendation. i dont have words for how to tighten up the animation. the timing is much better"
+- [x] Lightning bolt finisher, timed: "approve"
+- [ ] Midnight wings, east: "still not quite. the color is right but the shape of the wings are off for the midnight wings. try again please. i would say make them more like the original shape, but i do like the dramatic flare you tried to give them. so if you could please mix it."
+- [ ] Aurora wings, west: "much closer. the wing thats closest to us needs to move a little closer to the other wing by maybe a pixel or a few. im not concerned about the cape, neither will most other people. i do notice on the new wings you drew, they arent as detailed in connecting to the back. if you could please fix that as well please."

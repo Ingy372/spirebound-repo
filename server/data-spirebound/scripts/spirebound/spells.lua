@@ -1344,7 +1344,7 @@ local function castTarget(player, row, combat, var)
 		end)
 		return true
 	end
-	if row.fork then -- Forked Arc: the dart flies, lands, and lightning forks out of it over the tiles around
+	if row.fork then -- Arc Bolt: the dart flies, lands, and lightning forks out of it over the tiles around
 		later(SpireSpells.flightTime(player:getPosition(), lastPos), pid, function(caster)
 			local t = Creature(tid)
 			local at = lastPos

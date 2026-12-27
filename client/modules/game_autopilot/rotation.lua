@@ -3,6 +3,7 @@
 -- of a spell is that of the highest band at or below the character's level.
 NightRotation = { bands = { 5, 10, 15, 20, 25, 30, 40, 50 }, spells = {
     ["arc beam"] = { dpm = { 0.14, 0.18, 0.22, 0.26, 0.30, 0.34, 0.42, 0.50 }, cap = 3, area = true, shape = "beam", roles = { Arcanist = { "-", "-", "-", "-", "area", "area", "area", "area" } } },
+    ["arc bolt"] = { dpm = { 0.20, 0.27, 0.33, 0.40, 0.47, 0.53, 0.67, 0.80 }, cap = 1, area = false, shape = "target", roles = { Arcanist = { "-", "-", "other", "other", "other", "other", "other", "other" } } },
     ["arc cataclysm"] = { dpm = { 0.10, 0.11, 0.13, 0.14, 0.15, 0.16, 0.19, 0.21 }, cap = 6, area = true, shape = "bigbeam", roles = { Arcanist = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
     ["bloodoath strike"] = { dpm = { 0.96, 1.11, 1.27, 1.42, 1.58, 1.73, 2.04, 2.36 }, cap = 1, area = false, shape = "target", roles = { Vanguard = { "-", "-", "-", "-", "-", "other", "other", "other" } } },
     ["cinder lance"] = { dpm = { 0.29, 0.32, 0.35, 0.38, 0.41, 0.44, 0.51, 0.57 }, cap = 1, area = false, shape = "target", roles = { Arcanist = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
@@ -18,7 +19,6 @@ NightRotation = { bands = { 5, 10, 15, 20, 25, 30, 40, 50 }, spells = {
     ["faultline"] = { dpm = { 0.31, 0.35, 0.39, 0.42, 0.46, 0.50, 0.57, 0.65 }, cap = 3, area = true, shape = "beam", roles = { Vanguard = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
     ["final verdict"] = { dpm = { 0.62, 0.70, 0.77, 0.84, 0.92, 0.99, 1.14, 1.28 }, cap = 1, area = false, shape = "target", roles = { Vanguard = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
     ["fireburst wave"] = { dpm = { 0.15, 0.20, 0.25, 0.30, 0.35, 0.39, 0.49, 0.59 }, cap = 6, area = true, shape = "wave", roles = { Arcanist = { "-", "-", "area", "area", "area", "area", "area", "area" } } },
-    ["forked arc"] = { dpm = { 0.20, 0.27, 0.33, 0.40, 0.47, 0.53, 0.67, 0.80 }, cap = 1, area = false, shape = "target", roles = { Arcanist = { "-", "-", "other", "other", "other", "other", "other", "other" } } },
     ["frost strike"] = { dpm = { 0.58, 0.77, 0.95, 1.13, 1.32, 1.50, 1.87, 2.23 }, cap = 1, area = false, shape = "target", roles = { Mystic = { "everyday", "everyday", "everyday", "everyday", "everyday", "everyday", "everyday", "everyday" } } },
     ["glacier core"] = { dpm = { 0.12, 0.14, 0.15, 0.17, 0.18, 0.20, 0.22, 0.25 }, cap = 16, area = true, shape = "ring2", roles = { Mystic = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
     ["hailshards"] = { dpm = { 0.39, 0.54, 0.68, 0.83, 0.98, 1.12, 1.42, 1.71 }, cap = 1, area = false, shape = "target", roles = { Mystic = { "-", "-", "-", "big", "big", "big", "big", "big" } } },
@@ -31,6 +31,7 @@ NightRotation = { bands = { 5, 10, 15, 20, 25, 30, 40, 50 }, spells = {
     ["mountainbreaker"] = { dpm = { 0.51, 0.57, 0.63, 0.68, 0.74, 0.80, 0.91, 1.03 }, cap = 1, area = false, shape = "target", roles = { Vanguard = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
     ["overgrowth"] = { dpm = { 0.11, 0.13, 0.14, 0.15, 0.17, 0.18, 0.21, 0.23 }, cap = 24, area = true, shape = "ring3", roles = { Mystic = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
     ["piercing shot"] = { dpm = { 2.06, 2.40, 2.74, 3.07, 3.41, 3.75, 4.42, 5.10 }, cap = 1, area = false, shape = "target", roles = { Ranger = { "everyday", "everyday", "other", "other", "other", "other", "other", "other" } } },
+    ["pinning shot"] = { dpm = { 0.16, 0.20, 0.24, 0.28, 0.31, 0.35, 0.42, 0.50 }, cap = 1, area = false, shape = "target", roles = { Ranger = { "-", "-", "other", "other", "other", "other", "other", "other" } } },
     ["pinning volley"] = { dpm = { 0.35, 0.40, 0.44, 0.48, 0.53, 0.57, 0.66, 0.74 }, cap = 6, area = true, shape = "wave", roles = { Ranger = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
     ["rapid volley"] = { dpm = { 0.96, 1.14, 1.31, 1.49, 1.66, 1.84, 2.19, 2.55 }, cap = 1, area = false, shape = "target", roles = { Ranger = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
     ["recoil shot"] = { dpm = { 0.86, 1.00, 1.14, 1.29, 1.43, 1.57, 1.86, 2.15 }, cap = 1, area = false, shape = "target", roles = { Ranger = { "-", "-", "other", "other", "other", "other", "other", "other" } } },
@@ -43,7 +44,6 @@ NightRotation = { bands = { 5, 10, 15, 20, 25, 30, 40, 50 }, spells = {
     ["shield bash"] = { dpm = { 1.02, 1.20, 1.38, 1.56, 1.74, 1.92, 2.28, 2.64 }, cap = 1, area = false, shape = "target", roles = { Vanguard = { "other", "other", "other", "other", "other", "other", "other", "other" } } },
     ["skybrand"] = { dpm = { 0.20, 0.23, 0.25, 0.28, 0.31, 0.33, 0.39, 0.44 }, cap = 9, area = true, shape = "target1", roles = { Arcanist = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
     ["skyrend"] = { dpm = { 0.81, 0.90, 0.99, 1.09, 1.18, 1.27, 1.46, 1.65 }, cap = 1, area = false, shape = "target", roles = { Vanguard = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
-    ["snare"] = { dpm = { 0.16, 0.20, 0.24, 0.28, 0.31, 0.35, 0.42, 0.50 }, cap = 1, area = false, shape = "target", roles = { Ranger = { "-", "-", "other", "other", "other", "other", "other", "other" } } },
     ["storm lash"] = { dpm = { 0.14, 0.15, 0.17, 0.18, 0.20, 0.21, 0.24, 0.27 }, cap = 1, area = false, shape = "target", roles = { Arcanist = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
     ["stormcall"] = { dpm = { 0.12, 0.13, 0.15, 0.17, 0.19, 0.21, 0.25, 0.29 }, cap = 16, area = true, shape = "ring2", roles = { Arcanist = { "-", "-", "-", "-", "-", "-", "-", "-" } } },
     ["sunder"] = { dpm = { 0.63, 0.73, 0.84, 0.94, 1.05, 1.15, 1.36, 1.57 }, cap = 1, area = false, shape = "target", roles = { Vanguard = { "-", "-", "-", "-", "-", "-", "other", "other" } } },

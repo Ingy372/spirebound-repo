@@ -3,7 +3,7 @@
   "title": "Arcanist: Forked Arc strikes the area round the dart",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "By Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. You said the dart looked weird with the old spell and that forked lightning should strike an area around the dart, to give the dart a purpose. The spell now does that: the dart flies to the target, and only when it lands does one hard strike burst on the target with a fork of lightning thrown outward onto each of the eight tiles round it (monsters there take six tenths of the damage). All eight forks grow out of the one strike.",
   "recommend": "Checked: the strike and its eight forks laid together as the game places them and read frame by frame; the drawing checker passes; filmed with the target four tiles away and three rats standing on the tiles behind it, touching it. In the stills the target takes 157 and the three rats beside it take 103, 92 and 100 as the forks reach them. Weakest points: the three rats stand at the right edge of the film, so they are partly cut off; the web of lightning is three tiles wide and covers the monsters under it for about a third of a second; the forks' second flicker shows after the strike has gone, so for a moment the forks stand without their middle.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Forked Arc, forks round the dart (Arcanist 12) - today and new.webp",
     ".local/review/s2_samples/2 Forked Arc, forks round the dart (Arcanist 12) - new, slow.webp",
     ".local/review/s2_samples/3 Forked Arc, forks round the dart (Arcanist 12) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "changing forked lightning to arc bolt. tighten up the bolt and make it look more electric. it doesnt have to have an arrow head.",
+    "date": "2026-12-27"
+  }
 }

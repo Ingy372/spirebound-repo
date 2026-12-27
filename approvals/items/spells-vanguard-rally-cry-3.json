@@ -3,7 +3,7 @@
   "title": "Vanguard: Rally Cry, a slightly larger flag",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "By Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. You asked for the flag a little bigger and pointed out two rectangles flashing under the Vanguard's left foot. The cloth is a fifth longer and deeper and the pole two pixels taller. The two rectangles were part of my own drawing: two short gold strokes at the heels meant as a sign of speed, which flashed each time the flag's loop came round. They are gone; nothing is drawn but the pennant.",
   "recommend": "Checked: the strip read frame by frame, the drawing checker passes, filmed on clear ground and the stills looked at: no rectangles in any frame. Weakest point: the change in size is small, as you asked, so side by side it is easy to miss.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Rally Cry, larger flag (Vanguard 15) - today and new.webp",
     ".local/review/s2_samples/2 Rally Cry, larger flag (Vanguard 15) - new, slow.webp",
     ".local/review/s2_samples/3 Rally Cry, larger flag (Vanguard 15) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }

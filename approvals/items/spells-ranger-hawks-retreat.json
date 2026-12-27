@@ -3,7 +3,7 @@
   "title": "Ranger: Hawk's Retreat (was Disengage)",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "By Claude Fable 5.2, filmed in the real game: today's look on the left, the new one on the right, then the new one in slow motion, then six stills. Not in the game until you say yes. You asked for Disengage to become Hawk's Retreat, with feathers like Hawk's Path pushing the Ranger backwards. The spell is renamed. New look: a wing-beat of five barred hawk feathers opens on the tile the Ranger leaves and sweeps the way he goes, follows him over the next tile, then breaks apart; where he lands he wears Hawk's Path's own feathers. There is one drawing for each of the eight ways he can go.",
   "recommend": "Checked: all eight directions drawn and read frame by frame, the drawing checker passes, filmed going west. Weakest point: it is small (a move, kept to its tiles), so the push reads from the two wing-beats following him rather than from any one picture; only the westward jump is filmed. The white arrow in the film is the Ranger's ordinary bow shot.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Hawk's Retreat (Ranger 25) - today and new.webp",
     ".local/review/s2_samples/2 Hawk's Retreat (Ranger 25) - new, slow.webp",
     ".local/review/s2_samples/3 Hawk's Retreat (Ranger 25) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }

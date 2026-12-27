@@ -72,14 +72,14 @@ BACK = [jump(ATK), wait(1.5)]
 
 SCENARIOS = {
  "1_arcanist": (target_route("Spell Vanguard", 120), attacker("Spell Arcanist", [
-     "ember strike", "volt strike", "forked arc", ">fireburst wave", "ember barrage", ">arc beam", "emberfield",
+     "ember strike", "volt strike", "arc bolt", ">fireburst wave", "ember barrage", ">arc beam", "emberfield",
      "searing brand", "gravity well", "stormcall", "skybrand", "inferno core", "cinder lance", "meteor rain",
      ">arc cataclysm", "storm lash", "elemental chaos", *ADJ, cast("repulse", "repulse", target=False, note="Repulse must not move a player"), *BACK],
      extra_end=[say("/pilot give 3147, 2"), cast("conjure barrier rune", "conjure_barrier", target=False),
                 {"do": "cast", "text": "turn", "dir": "south", "shots": [], "gap": 0.5, "name": "turn", "note": "face south"},
                 {"do": "rune", "id": 3180, "ahead": 2, "note": "Arcanist uses the barrier rune"}, {"do": "shot", "name": "pvpt_barrier_arcanist"}])),
  "2_ranger": (target_route("Spell Vanguard", 110), attacker("Spell Ranger", [
-     "piercing shot", "double nock", ">scatter shot", "recoil shot", "snare", "ambush shot", "ricochet", "radiant shot",
+     "piercing shot", "double nock", ">scatter shot", "recoil shot", "pinning shot", "ambush shot", "ricochet", "radiant shot",
      "mercy shot", "sunburst volley", "rapid volley", "falling star", ">dawnpiercer", ">pinning volley", "lightrain",
      "constellation", *ADJ, cast("scatterwind", "scatterwind", target=False, note="Scatterwind must not move a player"), *BACK],
      extra_end=[say("/pilot give 3180, 1"),
@@ -96,7 +96,7 @@ SCENARIOS = {
  "5_haste_counter": ({"character": "Spell Vanguard", "steps": [jump(TGT, "target"), say("/pilot clear"), say("/pilot pardon"),
                       {"do": "heal"}, say("/pilot trace on"), {"do": "react", "text": "quickstep", "seconds": 60},
                       say("/pilot trace off"), say("/pilot logout")]},
-                     attacker("Spell Ranger", [cast("snare", "snare_" + str(i), gap=10.5) for i in range(4)])),
+                     attacker("Spell Ranger", [cast("pinning shot", "snare_" + str(i), gap=10.5) for i in range(4)])),
  "6_undying": ({"character": "Spell Vanguard", "noPotions": True, "steps": [jump(TGT, "target"), say("/pilot clear"), say("/pilot pardon"), {"do": "heal"},
                 wait(9), say("undying oath"), say("/pilot hp 60"), wait(1), {"do": "heal"},
                 wait(4), say("/pilot logout")]},

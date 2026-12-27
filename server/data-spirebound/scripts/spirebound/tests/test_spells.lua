@@ -493,9 +493,9 @@ SpireTest.add("pvp spells: only the Vanguard's spells move players; Lifeseed is 
 	SpireTest.eq(table.concat(moversOfPlayers, ","), "Iron Reach,Shield Bash", "the two player-movers")
 	local snare
 	for _, row in ipairs(SpireSpells.list) do
-		if row.name == "Snare" then snare = row end
+		if row.name == "Pinning Shot" then snare = row end
 	end
-	SpireTest.eq(snare.kind .. "/" .. tostring(snare.root), "attack_target/3", "Snare roots through a real hit")
+	SpireTest.eq(snare.kind .. "/" .. tostring(snare.root), "attack_target/3", "Pinning Shot roots through a real hit")
 end)
 
 SpireTest.add("pvp spells: vine walls, fire burns them, Breach Arrow breaks walls, haste cures slows", function()
