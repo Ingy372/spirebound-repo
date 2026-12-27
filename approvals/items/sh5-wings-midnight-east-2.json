@@ -1,0 +1,14 @@
+{
+  "id": "sh5-wings-midnight-east-2",
+  "title": "Midnight wings, east: the original shape with the drama mixed in",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "One east picture, game size first. You said: \"the color is right but the shape of the wings are off ... make them more like the original shape, but i do like the dramatic flare ... please mix it.\" This is the night-sky pair's shape again (two wings, the far one raised behind, the near one spread, feather tips fanning) with a taller arched shoulder, longer feathers and outer feathers that curve over and droop. Colours and the few one-pixel stars are the last drawing's. Checks: 60 x 52 pixels (night-sky 50 x 49, last midnight 47 x 31, Aurora 45 x 46); 17 tones; average brightness 26 (night-sky 87, Aurora 136); hole check: 2 enclosed pixels found and filled, now none; outline shared with Aurora 0.57 (the night-sky pair shared 0.75), 764 of its 1,784 pixels lie outside Aurora's outline; shared with the night-sky pair 0.73, with the last midnight drawing 0.33. No check was loosened. Not animated and not in the game. Is this the shape?",
+  "recommend": "Weakest points, plainly: at game size it is a dark mass and the single feathers only show when enlarged; only four of the five stars show (one is behind him) and they are easy to miss; the moonlit edge on the arch is short and partly behind his head; the far wing is very dark and may be lost on a dark floor. If the shape is right I would brighten the feather edges a step before drawing the beat.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shop/out/wings_midnight2/sheet.png"
+  ]
+}

@@ -3,12 +3,16 @@
   "title": "Shop wings: Aurora facing west, moved to the place you circled",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "You circled the middle of his back and asked to see the wings more there. The wings now leave his back at that place: five pixels toward his chest and three lower than before, in all 12 standing and all 8 walking pictures. To show there, the near wing is now laid over his back instead of behind him (the far wing stays behind; his hips and legs stay in front). Old is the upper row of each pair, new the lower. Check: in all 20 pictures the wings alone are the old ones moved, pixel for pixel; not one pixel of them was redrawn.",
   "recommend": "Approve if this is the place you meant. Weakest point: the near wing now covers most of his cape and back facing west, so less of him shows than before.",
   "old": [],
   "new": [],
   "pictures": [
     "art/shop/out/wings_aurora/west_old_new.png"
-  ]
+  ],
+  "answer": {
+    "words": "much closer. the wing thats closest to us needs to move a little closer to the other wing by maybe a pixel or a few. im not concerned about the cape, neither will most other people. i do notice on the new wings you drew, they arent as detailed in connecting to the back. if you could please fix that as well please.",
+    "date": "2026-12-27"
+  }
 }

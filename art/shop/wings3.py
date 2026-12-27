@@ -203,5 +203,115 @@ def midnight():
     return d
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Midnight wings, second drawing (2026-12-27). Jay on the first: "the color is right but the shape of the wings are
+# off ... i would say make them more like the original shape, but i do like the dramatic flare you tried to give them.
+# so if you could please mix it." So: the night-sky pair's shape (two wings, the far one raised behind, the near one
+# spread, feather tips fanning out from an arm on his back), with the first midnight drawing's drama: a tall arched
+# wrist, longer primaries, and outer feathers that curve and droop at their ends. Colours and the few one-pixel stars
+# are the first midnight drawing's. One east picture.
+def bent_feather(lay, b0, a, L, w, col, vein, droop, dark=None):
+    """A feather whose shaft curves: it leaves the arm at angle a and has turned down by `droop` degrees at its tip."""
+    n = 8
+    pts, x, y = [], b0[0], b0[1]
+    for i in range(n + 1):
+        s = i / n
+        ang = a - math.radians(droop) * s * s
+        pts.append((x, y, ang, s))
+        x += -math.cos(ang) * L / n
+        y += -math.sin(ang) * L / n
+    prof = lambda s: w * (min(1.0, s / 0.3) if s < 0.3 else (1.0 - 0.15 * (s - 0.3) / 0.5 if s < 0.8 else 0.85 * (1.0 - s) / 0.2))  # noqa: E731
+    cl = lambda q: (max(1, min(A.W_ - 2, q[0])), max(1, min(A.H_ - 2, q[1])))                                                    # noqa: E731
+    up = [cl((x + math.sin(g) * prof(s), y - math.cos(g) * prof(s))) for x, y, g, s in pts]
+    dn = [cl((x - math.sin(g) * prof(s), y + math.cos(g) * prof(s))) for x, y, g, s in pts]
+    mid = [cl((x, y)) for x, y, g, s in pts]
+    lay.poly(up + dn[::-1], col)
+    lay.poly(mid + dn[::-1], A.shade(col, 0.62))                    # the under half of each feather is in shadow
+    if dark:                                                        # the long feathers go to black at their ends
+        k = int(n * 0.72)
+        lay.poly(up[k:] + dn[k:][::-1], dark)
+    lay.line(mid[1:-1], vein, 1)
+
+
+def mid_wing2(lay, root, far=False, base=24.0):
+    k = 0.84 if far else 1.0
+    b = math.radians(base)
+    wrist = (root[0] - math.cos(b + 0.6) * 12 * k, root[1] - math.sin(b + 0.6) * 12 * k)    # the arm climbs steeply to a wrist,
+    tip = (wrist[0] - math.cos(b - 0.12) * 11 * k, wrist[1] - math.sin(b - 0.12) * 11 * k)    # then levels out: an arched shoulder
+    def arm(t):
+        if t < 0.55:
+            u = t / 0.55
+            return (root[0] + (wrist[0] - root[0]) * u, root[1] + (wrist[1] - root[1]) * u)
+        u = (t - 0.55) / 0.45
+        return (wrist[0] + (tip[0] - wrist[0]) * u, wrist[1] + (tip[1] - wrist[1]) * u)
+    hang = 84.0
+    rows = ((11, 15, 25, 3.4, 0), (9, 9, 12, 3.0, 1), (7, 4, 5, 2.4, 2))     # feathers, shortest, extra length, width, row
+    for n, l0, l1, w, r in rows:
+        for i in range(n):
+            t = i / (n - 1)
+            b0 = arm(t)
+            a = b - math.radians(hang - (hang - 14) * t)            # by the body they hang down his back; at the end they stand out behind him
+            L = (l0 + l1 * t ** 0.8) * k
+            droop = (12 + 46 * t) if r == 0 else (8 + 24 * t if r == 1 else 6 * t)   # the outer feathers curve over and droop
+            tone = MID[min(4, r + 1 + (1 if (i + r) % 3 == 0 else 0))] if not far else MID[min(4, r + (1 if i % 3 == 0 else 0))]
+            bent_feather(lay, b0, a, L, w * k, tone + (255,), (20, 26, 76, 255) if far else (34, 44, 116, 255), droop,
+                         dark=(MID[0] + (255,)) if r == 0 else None)
+    pts = [arm(i / 14) for i in range(15)]
+    lay.line(pts, MOONLIT[0] if not far else (40, 50, 110, 255), 2)                         # the arm
+    if not far:
+        for i in range(10, 34):                                                             # moonlight on the top of the arch
+            x, y = arm(i / 36)
+            lay.px(x, y - 1, MOONLIT[1])
+        x, y = arm(0.55)
+        lay.px(x, y, MOONLIT[2]); lay.px(x - 1, y, MOONLIT[2])
+    # where the wing joins his back: a small dark shoulder with three short covert feathers over the root
+    for j, (ox, oy) in enumerate(((-1, 1), (-2, 3), (0, 3))):
+        lay.poly([(root[0] + ox + 1, root[1] + oy - 2), (root[0] + ox - 3, root[1] + oy), (root[0] + ox - 1, root[1] + oy + 3), (root[0] + ox + 2, root[1] + oy + 1)],
+                 MID[3 if j == 0 else 2] + (255,) if not far else MID[1] + (255,))
+
+
+def midnight2():
+    from PIL import ImageDraw
+    d = M.OUT / "wings_midnight2"
+    d.mkdir(parents=True, exist_ok=True)
+    r = A.ROOTS["E"]
+    man = np.zeros((A.H_, A.W_, 4), np.uint8)
+    man[A.OY:A.OY + 64, A.OX:A.OX + 64] = np.array(Image.open(X.VAN / "E_0.png").convert("RGBA"))
+    a, b = F.Layer(A.W_, A.H_), F.Layer(A.W_, A.H_)
+    (xy, flip, base) = r["far"]
+    mid_wing2(a, (A.OX + xy[0], A.OY + xy[1]), far=True, base=base + 4)
+    (nx, ny), flip, base = r["near"]
+    mid_wing2(b, (A.OX + nx, A.OY + ny), base=base)
+    for dx, dy, c in ((-10, 2, 2), (-19, -1, 1), (-15, 9, 1), (-27, 4, 0), (-7, 13, 1)):   # five stars, one pixel each, one of them bright
+        x, y = A.OX + nx + dx, A.OY + ny + dy
+        if b.a[y, x, 3]:
+            b.px(x, y, MOONLIT[c])
+    wings = F.over(a.rim(MRIM).a, b.rim(MRIM).a)
+    import holes
+    for patch in holes.enclosed(wings):                             # no empty pixel shut inside the feathers
+        for (x, y) in patch:
+            wings[y, x] = MID[1] + (255,)
+    st = F.over(wings, man)
+    Image.fromarray(wings[:, :118]).save(d / "f_00.png")
+    Image.fromarray(np.ascontiguousarray(st[:, :118])).save(d / "E_still.png")
+    z, tiles = 4, [("new: midnight wings, mixed shape", Image.open(d / "E_still.png").convert("RGBA")),
+                   ("last: midnight wings (shape sent back)", Image.open(M.OUT / "wings_midnight" / "E_still.png").convert("RGBA")),
+                   ("the original shape: night-sky wings", Image.open(M.OUT / "wings_night" / "E_still.png").convert("RGBA")),
+                   ("for the outline: Aurora wings", Image.fromarray(np.ascontiguousarray(A.view("E", 3)[1][:, :118])))]
+    c = (0, 14, 118, 108)
+    w, h = c[2] - c[0], c[3] - c[1]
+    sh = Image.new("RGBA", (2 * (w + w * z + 24) + 12, 2 * (28 + h * z + 12)), M.GREY)
+    dr = ImageDraw.Draw(sh)
+    for i, (label, im) in enumerate(tiles):
+        x, y = 12 + (i % 2) * (w + w * z + 24), (i // 2) * (28 + h * z + 12)
+        im = im.crop(c)
+        dr.text((x, y + 8), label + "  - game size, then large", fill=(20, 20, 20, 255))
+        sh.alpha_composite(im, (x, y + 28))
+        sh.alpha_composite(im.resize((w * z, h * z), Image.NEAREST), (x + w + 8, y + 28))
+    sh.save(d / "sheet.png")
+    return d
+
+
 if __name__ == "__main__":
-    print(midnight() if "midnight" in sys.argv[1:] else night())
+    arg = sys.argv[1:]
+    print(midnight2() if "midnight2" in arg else midnight() if "midnight" in arg else night())

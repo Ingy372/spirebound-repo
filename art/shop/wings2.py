@@ -91,7 +91,12 @@ ROOTS = {
     # three lower than the old root, on the body itself, where a wing drawn behind him cannot show. The root moves
     # there, and facing west the near wing is laid over his back (the far one stays behind him), so the wing is seen
     # leaving the circled place. Placement and layer order only: the wings are the same pixels.
-    "W": dict(near=((38, 44), -1, 24), far=((37, 42), -1, 52), front=False, near_front=True),
+    # Jay, 2026-12-27 (fourth note): "much closer. the wing thats closest to us needs to move a little closer to the
+    # other wing by maybe a pixel or a few ... on the new wings you drew, they arent as detailed in connecting to the
+    # back." The near wing goes up two pixels, to the height of the far one, and where it leaves his back it now has
+    # a joint: a shoulder knob, three short covert blades over the root, and its shadow on his back (joint()).
+    "W": dict(near=((38, 42), -1, 24), far=((37, 42), -1, 52), front=False, near_front=True, joint=True),
+    "W_last": dict(near=((38, 44), -1, 24), far=((37, 42), -1, 52), front=False, near_front=True),   # as he last saw it
     "W_before": dict(near=((43, 41), -1, 24), far=((42, 39), -1, 52), front=False),      # as he last saw it, for the old-beside-new sheet
     "S": dict(near=((32, 42), 1, 40), far=((42, 41), -1, 40), front=False, pair=True),
     "N": dict(near=((36, 46), 1, 34), far=((40, 45), -1, 34), front=True, pair=True),
@@ -101,11 +106,45 @@ ROOTS = {
 HIP = 5        # rows below the wing's root where his hips begin (facing west)
 
 
-def stage(r, man, a, b, hip=H_):
+def joint(lay, root, f, flip=-1, base=24.0):
+    """Where the near wing leaves his back (facing west, where it lies over him): three short covert blades fanned
+    over the root in deeper tones, so the root is not one flat patch of light, and a round shoulder knob they grow from."""
+    beat = math.sin(2 * math.pi * f / N)
+    arm_a = math.radians(base + 8 * beat)
+    for j, (off, L) in enumerate(((74, 6.0), (44, 7.5), (14, 7.0))):
+        a = arm_a - math.radians(off)
+        dx, dy = -math.cos(a) * flip, -math.sin(a)
+        px, py = -dy, dx
+        b0 = (root[0] + dx * 1.5, root[1] + dy * 1.5)
+        col = hue(0.1 * j - f / N)
+        mid = (b0[0] + dx * L * 0.45, b0[1] + dy * L * 0.45)
+        tip = (b0[0] + dx * L, b0[1] + dy * L)
+        lay.poly([b0, (mid[0] + px * 1.8, mid[1] + py * 1.8), tip, (mid[0] - px * 1.8, mid[1] - py * 1.8)], col)
+        lay.poly([b0, (mid[0] + px * 1.8, mid[1] + py * 1.8), tip], shade(col, 0.74))                 # each covert's under half
+        lay.line([b0, (mid[0] + px * 2.4, mid[1] + py * 2.4), tip], (64, 70, 168, 255), 1)             # and a dark edge under it, so the three part
+        lay.line([(b0[0] + dx, b0[1] + dy), (b0[0] + dx * L * 0.7, b0[1] + dy * L * 0.7)], (255, 255, 255, 255), 1)
+        lay.px(tip[0], tip[1], (255, 255, 255, 255))
+    x, y = int(round(root[0])), int(round(root[1]))
+    for ox, oy, c in ((0, -1, (255, 255, 255, 255)), (1, -1, (236, 250, 255, 255)), (-1, 0, (236, 250, 255, 255)), (0, 0, (255, 255, 255, 255)),
+                      (1, 0, (170, 206, 250, 255)), (-1, 1, (150, 176, 236, 255)), (0, 1, (120, 140, 214, 255)), (1, 1, (96, 110, 190, 255))):
+        lay.px(x + ox, y + oy, c)                                    # the knob: lit from the upper left like him
+
+
+def stage(r, man, a, b, hip=H_, root=None, f=0):
     """The wings alone, and laid with the man: behind him, over him, or (near_front) the far wing behind and the near over."""
+    if r.get("joint") and root is not None:
+        joint(b, root, f, flip=r["near"][1], base=r["near"][2])
     wings = F.over(a.rim(RIM).a, b.rim(RIM).a)
     if r.get("near_front"):                                        # the near wing lies over his back, but his hips and legs
-        st = F.over(F.over(a.rim(RIM).a, man), b.rim(RIM).a)        # stay in front of the feathers that hang behind them
+        near = b.rim(RIM).a
+        body = man.copy()
+        if r.get("joint") and root is not None:                     # the wing's shadow on his back: his own pixels, darkened,
+            x0, y0 = int(round(root[0])), int(round(root[1]))        # one pixel out from the wing on the chest side and under the root
+            for y in range(y0 - 5, y0 + 9):
+                for x in range(x0 - 7, x0 + 3):
+                    if body[y, x, 3] and not near[y, x, 3] and (near[y, x + 1, 3] or near[y - 1, x, 3] or near[y - 1, x + 1, 3]):
+                        body[y, x, :3] = (body[y, x, :3] * 0.55).astype(np.uint8)
+        st = F.over(F.over(a.rim(RIM).a, body), near)               # stay in front of the feathers that hang behind them
         low = np.zeros_like(man)
         low[hip:] = man[hip:]
         return wings, F.over(st, low)
@@ -122,7 +161,7 @@ def view(v, f, roots=None):
     wing(a, (OX + xy[0], OY + xy[1]), f, far=not r.get("pair"), flip=flip, base=base)
     (xy, flip, base) = r["near"]
     wing(b, (OX + xy[0], OY + xy[1]), f, flip=flip, base=base)
-    return stage(r, man, a, b, hip=OY + xy[1] + HIP)
+    return stage(r, man, a, b, hip=OY + xy[1] + HIP, root=(OX + xy[0], OY + xy[1]), f=f)
 
 
 def aurora():
@@ -221,7 +260,7 @@ def walk(west=None, save=True):
             wing(a, (OX + xy[0] + dx, OY + xy[1] + dy), f, far=not r.get("pair"), flip=flip, base=base)
             (xy, flip, base) = r["near"]
             wing(b, (OX + xy[0] + dx, OY + xy[1] + dy), f, flip=flip, base=base)
-            wings, st = stage(r, man, a, b, hip=OY + xy[1] + dy + HIP)
+            wings, st = stage(r, man, a, b, hip=OY + xy[1] + dy + HIP, root=(OX + xy[0] + dx, OY + xy[1] + dy), f=f)
             vd = d / v
             vd.mkdir(exist_ok=True)
             if save:
@@ -244,27 +283,27 @@ def walk(west=None, save=True):
 
 
 def west_old_new():
-    """Facing west, old beside new (Jay's circle, 2026-12-27): standing at game size and three times, then all twelve
-    standing and all eight walking pictures of each, old in the upper row and new in the lower."""
+    """Facing west: old, last and new (Jay, 2026-12-27, fourth note): standing at game size and three times, then all
+    twelve standing and all eight walking pictures of each, one row each."""
     from PIL import ImageDraw
     d = M.OUT / "wings_aurora"
     c = (40, 0, 164, 108)
     cut = lambda st: Image.fromarray(np.ascontiguousarray(st[c[1]:c[3], c[0]:c[2]]))
-    stand = {k: [cut(view("W", f, roots=r)[1]) for f in range(N)] for k, r in (("old", "W_before"), ("new", None))}
-    walks = {"old": [Image.fromarray(np.ascontiguousarray(t[:, :124])) for t in walk(west="W_before", save=False)],
-             "new": [Image.fromarray(np.ascontiguousarray(t[:, :124])) for t in walk(save=False)]}
+    sets = (("old", "W_before"), ("last", "W_last"), ("new", None))
+    stand = {k: [cut(view("W", f, roots=r)[1]) for f in range(N)] for k, r in sets}
+    walks = {k: [Image.fromarray(np.ascontiguousarray(t[:, :124])) for t in walk(west=r, save=False)] for k, r in sets}
     w, h, z = 124, 108, 3
-    sh = Image.new("RGBA", (max(2 * (w + w * z + 30) + 20, 12 * (w + 4) + 20), 30 + h * z + 4 * (h + 22) + 30), M.GREY)
+    sh = Image.new("RGBA", (max(3 * (w + w * z + 30) + 20, 12 * (w + 4) + 20), 30 + h * z + 6 * (h + 22) + 30), M.GREY)
     dr = ImageDraw.Draw(sh)
     x = 10
-    for k in ("old", "new"):
+    for k, _ in sets:
         dr.text((x, 8), f"{k}: game size, then large", fill=(20, 20, 20, 255))
         sh.alpha_composite(stand[k][3], (x, 26))
         sh.alpha_composite(stand[k][3].resize((w * z, h * z), Image.NEAREST), (x + w + 10, 26))
         x += w + w * z + 30
     y = 30 + h * z
     for label, rows in (("standing, all 12 pictures", stand), ("walking, all 8 pictures", walks)):
-        for k in ("old", "new"):
+        for k, _ in sets:
             dr.text((10, y + 2), f"{label}: {k}", fill=(20, 20, 20, 255))
             for i, im in enumerate(rows[k]):
                 sh.alpha_composite(im, (10 + i * (w + 4), y + 16))
