@@ -610,6 +610,136 @@ def duelist_face_south(a):
     return a
 
 
+DK = (30, 20, 17, 255)                                        # the model's own outline colour
+TEAL = [(24, 50, 56, 255), (47, 87, 94, 255), (66, 112, 116, 255), (96, 142, 144, 255)]
+PLUME = [(110, 10, 30, 255), (175, 25, 49, 255), (228, 52, 76, 255), (246, 117, 125, 255)]
+STEEL = [(150, 162, 184, 255), (195, 206, 220, 255), (232, 238, 246, 255)]
+
+
+def reline(a):
+    """One dark line wherever colour now touches empty ground (after something was cut away or drawn by hand)."""
+    op = a[..., 3] > 0
+    dark = (a[..., :3].astype(int).sum(-1) < 110) & op
+    for y, x in zip(*np.nonzero(op & ~dark)):
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if 0 <= x + dx < 64 and 0 <= y + dy < 64 and a[y + dy, x + dx, 3] == 0:
+                a[y + dy, x + dx] = DK
+    return a
+
+
+def _rows(a, x0, rows, pal):
+    for y, row in rows.items():
+        for i, c in enumerate(row):
+            if c == ".":
+                a[y, x0 + i] = (0, 0, 0, 0)
+            elif c != " ":
+                a[y, x0 + i] = pal[c]
+
+
+def duelist_west(a):
+    """His head in profile facing west (the lead, 2026-12-26: the plume and hat covered nearly all of the face, "he
+    reads as a hat with a sword"). Redrawn by hand beside three Tibia men facing west: the brim juts forward over a
+    brow, one dark eye, a lit cheek, nose and chin clear under it, hair behind the ear; the plume leaves the cheek
+    and sweeps back from the crown over the far side; and the rapier, which the model held level with his nose, is
+    held lower and angled out from the hand as in the east view."""
+    r, g, b = (a[..., i].astype(int) for i in range(3))
+    pink = (a[..., 3] > 0) & (r > 100) & (r - g > 70) & (b < 140)
+    for y in range(32, 41):                                       # the plume off his cheek, with its outline
+        for x in range(31, 52):
+            if pink[y, x] or (y >= 34 and x >= 38 and y <= 39):
+                a[y, x] = (0, 0, 0, 0)
+    a[33:40, 11:31] = 0                                           # the rapier and hand from in front of the face
+    a[31:42, 26:38] = 0                                           # the old head under the crown
+    pal = {"K": DK, "t": TEAL[1], "T": TEAL[2], "d": TEAL[0], "g": (214, 160, 40, 255), "l": (250, 212, 180, 255), "m": (222, 170, 128, 255),
+           "s": (170, 112, 84, 255), "e": (24, 18, 20, 255), "H": (104, 68, 42, 255), "h": (70, 44, 30, 255)}
+    _rows(a, 26, {31: "  KKKTTtttttt",
+                  32: " KTTttttttttd",
+                  33: "KdddggggggddK",
+                  34: " KmllmHHHHhK ",
+                  35: " KllllmHHHhK ",
+                  36: "KlleellmHHhK ",
+                  37: " KllllmsHhhK ",
+                  38: " KmlllmshhK  ",
+                  39: "  KmmmsshK   ",
+                  40: "   KKKKsK    "}, pal)
+    for x in range(29, 35):                                       # the sword arm: a sleeve from the shoulder, a cuff, the hand
+        for y in (42, 43, 44):
+            a[y, x] = TEAL[2] if y == 42 else TEAL[1] if y == 43 else TEAL[0]
+    a[42:45, 28] = (236, 232, 222, 255)
+    a[42:45, 27] = (250, 212, 180, 255)
+    a[41:46, 26] = (214, 160, 40, 255)                            # the guard
+    a[42:45, 25] = (250, 214, 90, 255)
+    for x in range(11, 25):                                       # the rapier, angled out and a little up, clear of the face
+        y = 43 - round((24 - x) * 0.22)
+        a[y, x] = STEEL[2]
+        a[y + 1, x] = STEEL[1] if x % 5 else STEEL[0]
+    return reline(a)
+
+
+def duelist_west_plume(a):
+    """The plume, drawn after the cape so a dark line parts the two reds."""
+    mine = set()
+    for cx, cy, rad in ((38, 27, 2.2), (40, 25, 2.4), (43, 24, 2.5), (46, 24, 2.3), (49, 25, 1.9), (51, 27, 1.3)):   # the plume, back over the far side
+        for y in range(int(cy - 3), int(cy + 4)):
+            for x in range(int(cx - 3), int(cx + 4)):
+                d = math.hypot(x - cx, y - cy)
+                if d <= rad and y < 31 and (a[y, x, 3] == 0 or (x, y) in mine or tuple(a[y, x]) in CRIMSON or tuple(a[y, x]) in GILT or tuple(a[y, x]) == K_):
+                    t = ((x - cx) + (y - cy)) / (2 * rad)
+                    a[y, x] = PLUME[3 if t < -0.45 else 2 if t < 0.0 else 1 if t < 0.5 else 0]
+                    mine.add((x, y))
+    for x, y in mine:
+        for dx, dy in ((0, 1), (1, 0), (-1, 0), (0, -1)):
+            if (x + dx, y + dy) not in mine and tuple(a[y + dy, x + dx]) != DK and (a[y + dy, x + dx, 3] == 0 or tuple(a[y + dy, x + dx]) in CRIMSON or tuple(a[y + dy, x + dx]) in GILT or tuple(a[y + dy, x + dx]) == K_):
+                a[y + dy, x + dx] = DK
+    return a
+
+
+def duelist_south(a):
+    """Facing south the rapier hung straight down like a post in front of him: it is angled out from the hand, away
+    from his body, as in the east view."""
+    a[52:64, 29:36] = 0
+    for i in range(12):
+        x, y = 31 - round(i * 0.62), 51 + i
+        if y < 63:
+            a[y, x] = STEEL[2]
+            a[y, x + 1] = STEEL[1] if i % 4 else STEEL[0]
+    return reline(duelist_face_south(a))
+
+
+def duelist_north(a):
+    """From behind: the model showed his brow over the top of the hat and a plume as long as an arm. The crown is
+    closed over the head, so it reads as a hat from behind, and the plume is a feather on it, not a limb."""
+    r, g, b = (a[..., i].astype(int) for i in range(3))
+    for y in range(29, 36):
+        for x in range(26, 39):
+            if a[y, x, 3] > 0 and r[y, x] > 110 and r[y, x] > b[y, x] + 25:        # skin, hair and fringe showing over the crown
+                a[y, x] = TEAL[3] if (x + y) < 61 else TEAL[2] if (x + y) < 65 else TEAL[1]
+    pink = (a[..., 3] > 0) & (r > 100) & (r - g > 70) & (b < 140)
+    a[pink] = 0                                                   # the model's plume goes, with the outline that hung round it
+    for _ in range(2):
+        for y in range(30, 55):
+            for x in range(17, 31):
+                if a[y, x, 3] > 0 and int(a[y, x, :3].astype(int).sum()) < 110 and not any(
+                        a[y + dy, x + dx, 3] > 0 and int(a[y + dy, x + dx, :3].astype(int).sum()) >= 110
+                        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    a[y, x] = (0, 0, 0, 0)
+    a = reline(a)
+    mine = set()                                                  # a feather from the crown, swept back toward us over the hat's near side
+    for cx, cy, rad in ((31, 33, 1.9), (28, 35, 2.3), (25, 38, 2.4), (23, 41, 2.2), (22, 44, 1.8), (22, 47, 1.2)):
+        for y in range(int(cy - 3), int(cy + 4)):
+            for x in range(int(cx - 3), int(cx + 4)):
+                d = math.hypot(x - cx, y - cy)
+                if d <= rad:
+                    t = ((x - cx) + (y - cy)) / (2 * rad)
+                    a[y, x] = PLUME[3 if t < -0.45 else 2 if t < 0.0 else 1 if t < 0.5 else 0]
+                    mine.add((x, y))
+    for x, y in mine:
+        for dx, dy in ((0, 1), (1, 0), (-1, 0), (0, -1)):
+            if (x + dx, y + dy) not in mine:
+                a[y + dy, x + dx] = DK
+    return a
+
+
 def duelist_views():
     """The Gilded Duelist standing in his four views. East is the approved drawing (the live sample's first frame).
     South is the model with his face drawn by hand. North and west had the model's cape as one flat slab that ran off
@@ -624,11 +754,14 @@ def duelist_views():
         if v == "E":
             a = np.array(Image.open(M.OUT / "gilded_duelist_live" / "f_00.png").convert("RGBA"))
         elif v == "S":
-            a = duelist_face_south(np.array(Image.open(src / "S_0.png").convert("RGBA")))
+            a = duelist_south(np.array(Image.open(src / "S_0.png").convert("RGBA")))
         else:
             a = np.array(Image.open(body / f"{v}_0.png").convert("RGBA"))
+            a = duelist_west(a) if v == "W" else duelist_north(a)
             tl, tr, bl, br, folds, behind, seed = DUEL_CAPE[v]
             hand_cloak(a, tl, tr, bl, br, folds, behind, seed, ramp=CRIMSON, gold=GILT)
+            if v == "W":
+                a = duelist_west_plume(a)
         a = close_holes(a)
         Image.fromarray(a).save(out / f"{v}_0.png")
         row[:, i * 70:i * 70 + 64] = a
