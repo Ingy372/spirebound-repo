@@ -130,18 +130,21 @@ def sample():
     OUT.mkdir(parents=True, exist_ok=True)
     r = rider()
     Image.fromarray(r).save(OUT / "E_0.png")
-    at, bridle = R.ON_PONY, OLD.PONY_BRIDLE
-    c = Image.new("RGBA", (96, 96), (128, 128, 128, 255))
-    c.alpha_composite(Image.fromarray(om.frames["E"][0]), (24, 24))
-    reins = OLD.with_reins(np.zeros_like(r), (bridle[0] - at[0], bridle[1] - at[1]), hand=R.HAND)
-    c.alpha_composite(Image.fromarray(reins), (24 + at[0], 24 + at[1]))
-    c.alpha_composite(Image.fromarray(r), (24 + at[0], 24 + at[1]))
-    pony = c.crop((16, 12, 92, 88))
+    def seated(at, bridle):
+        c = Image.new("RGBA", (96, 96), (128, 128, 128, 255))
+        c.alpha_composite(Image.fromarray(om.frames["E"][0]), (24, 24))
+        reins = OLD.with_reins(np.zeros_like(r), (bridle[0] - at[0], bridle[1] - at[1]), hand=R.HAND)
+        c.alpha_composite(Image.fromarray(reins), (24 + at[0], 24 + at[1]))
+        c.alpha_composite(Image.fromarray(r), (24 + at[0], 24 + at[1]))
+        return c.crop((16, 12, 92, 88))
+
+    before = seated(R.OLD_ON_PONY, OLD.PONY_BRIDLE)
+    pony = seated(R.ON_PONY, R.PONY_NOSE)       # Jay, 2026-12-27: three pixels back, the rein to the red noseband
     x0, y0, x1, y1 = Image.fromarray((np.array(tib)[..., :3] != 128).any(-1).astype(np.uint8) * 255).getbbox()
     cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
     tib = tib.crop((cx - 38, cy - 38, cx + 38, cy + 38))
-    cells = [("NEW: our Arcanist on the Fell Pony", pony), ("Tibia's mage on Tibia's horse", tib)]
-    im = Image.new("RGBA", (2 * 480, 76 + 30 + 76 * 6 + 20), (128, 128, 128, 255))
+    cells = [("BEFORE", before), ("NEW: 3 back, rein to the red noseband", pony), ("Tibia's mage on Tibia's horse", tib)]
+    im = Image.new("RGBA", (3 * 480, 76 + 30 + 76 * 6 + 20), (128, 128, 128, 255))
     d = ImageDraw.Draw(im)
     d.text((12, 6), "The Arcanist riding, facing east. Game size first, then enlarged.", fill=(255, 255, 255))
     for i, (label, cimg) in enumerate(cells):

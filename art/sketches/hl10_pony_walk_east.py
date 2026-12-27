@@ -83,6 +83,35 @@ LEGS = (("far hind", (15.0, 43.0), (15.0, 58), 4, -1, FAR, FARHOOF),
         ("near front", (40.5, 45.0), (42.5, 62), 2, +1, NEAR, HOOF))
 
 
+LIGHT = 1              # +1: the legs are lit from the left (east, south); -1 from the right (the west picture turned round)
+# the west picture turned to face east: its own legs stand elsewhere and its belly is lower
+LEGS_W = (("far hind", (17.0, 45.0), (17.5, 58), 4, -1, FAR, FARHOOF),
+          ("far front", (40.0, 45.0), (41.0, 58), 6, +1, FAR, FARHOOF),
+          ("near hind", (12.5, 45.0), (13.0, 61), 0, -1, NEAR, HOOF),
+          ("near front", (36.0, 47.0), (36.5, 61), 2, +1, NEAR, HOOF))
+BELLY_W = 48
+TO_EAST = {"E": lambda a: a, "S": lambda a: a.transpose(1, 0, 2), "W": lambda a: a[:, ::-1], "N": lambda a: a.transpose(1, 0, 2)[:, ::-1]}
+FROM_EAST = {"E": lambda a: a, "S": lambda a: a.transpose(1, 0, 2), "W": lambda a: a[:, ::-1], "N": lambda a: a[:, ::-1].transpose(1, 0, 2)}
+
+
+def view_frames(v):
+    """the eight steps of one direction, drawn the same way as east: the standing picture of that direction is turned
+    to face east (south is east turned about the diagonal, north is west turned the same way, as Tibia builds a
+    horse), its legs are drawn per step, and the result is turned back"""
+    global LEGS, BELLY, LIGHT
+    keep = LEGS, BELLY, LIGHT
+    if v in "WN":
+        LEGS, BELLY, LIGHT = LEGS_W, BELLY_W, -1
+    try:
+        stand = np.ascontiguousarray(TO_EAST[v](png(SRC / f"{v}_0.png")))
+        return [np.ascontiguousarray(FROM_EAST[v](frame(k, stand)[0])) for k in range(1, 9)]
+    finally:
+        LEGS, BELLY, LIGHT = keep
+
+
+HIDDEN = {}            # per step and far leg: how many of its pixels show in the five rows above its hoof
+
+
 def hoof_at(c):
     """the pony's own hoof table, one leg's cycle of eight steps: (x from its place, lift). Six steps on the ground,
     going back by equal amounts; two in the air coming forward in an arc; step 8 leads into step 1 like any other."""
@@ -129,11 +158,11 @@ def draw_leg(a, joint, hoof, bend, lifted, tones, hooftones, top, reach=0.0):
                     best = (d / w, side / w)
             if best is None:
                 continue
-            sd = best[1]
+            sd = best[1] * LIGHT
             a[y, x] = (*(tones[2] if -0.7 < sd < -0.35 else tones[0] if sd > 0.45 else tones[1]), 255)
     x0 = int(round(hx)) - 3
     for yy, row in ((hb - 2, (1, 1, 1, 0, 0, 0)), (hb - 1, (2, 2, 1, 1, 0, 0)), (hb, (2, 2, 1, 1, 0, 0))):
-        for i, t in enumerate(row):
+        for i, t in enumerate(row if LIGHT > 0 else row[::-1]):
             a[yy, x0 + i] = (*hooftones[t], 255)
 
 
@@ -143,19 +172,42 @@ def frame(k, stand):
     body = np.zeros_like(stand)
     body[bob:BELLY + 1 + bob] = stand[:BELLY + 1]
     for y in range(BELLY - 2 + bob, BELLY + 1 + bob):                 # the old underline and leg tops: coat, not ink
-        for x in range(5, 39):
+        for x in range(5, 44):
             if body[y, x, 3] and dark(body[y, x]):
                 body[y, x, :3] = NEAR[0]
     out = np.zeros_like(stand)
+    owner = np.full(stand.shape[:2], -1)
+    hoofrow, legmask = {}, {}
     for n, (name, joint, hoof, off, bend, tones, hooftones) in enumerate(LEGS):
         if n == 2:
             m = body[..., 3] > 0
             out[m] = body[m]                                          # the far legs lie behind the body, the near ones on it
+            owner[m] = 9
         c = (i + off) % 8
         dx, lift = hoof_at(c)
+        if n < 2:
+            lift = min(lift, 2)                                       # a far hoof lifted to the belly is a clump under it: its shank must show
+        before = out.copy()
         draw_leg(out, (joint[0], joint[1] + bob), (hoof[0] + dx, hoof[1] - lift), bend, lift > 0, tones, hooftones,
                  0 if n < 2 else (BELLY - 4 if n == 2 else BELLY - 1) + bob, reach=0.0 if lift else dx)   # the haunch turns with the hind leg
-    return outline_last(out, INK), (0, bob, 0)
+        owner[(out != before).any(-1)] = n
+        legmask[n] = (out != before).any(-1)
+        hoofrow[n] = hoof[1] - lift
+    # Jay, 2026-12-27: "a weird pixel clump at the bottom of the foot on the right side". A far hoof that shows
+    # beside a near leg with no leg of its own above it is a clump: every hoof hangs on a whole leg, so a far leg
+    # shows only when its shank shows in each of the rows above its hoof; otherwise it is wholly behind the near one.
+    for n in (0, 1):
+        mine = owner == n
+        hb = hoofrow[n]
+        shank = [int(mine[y].sum()) for y in range(hb - 5, hb - 2)]
+        apart = abs((LEGS[n][2][0] + hoof_at((i + LEGS[n][3]) % 8)[0]) - (LEGS[n + 2][2][0] + hoof_at((i + LEGS[n + 2][3]) % 8)[0]))
+        gone = apart <= 4 or min(shank) < 2
+        HIDDEN[(k, LEGS[n][0])] = (shank, round(apart, 1), gone)
+        if gone:
+            out[mine & (np.arange(64)[:, None] > hb - 9)] = 0      # from the knee down; the thigh stays as the dark behind the near leg
+    out = outline_last(out, INK)
+    out[:BELLY - 6 + bob] = body[:BELLY - 6 + bob]                    # above the legs the standing picture stands, to the pixel
+    return out, (0, bob, 0)
 
 
 def share(a, b):
@@ -200,6 +252,8 @@ def main():
         Image.fromarray(f).save(OUT / "frames" / f"E_{k}.png")
         ours.append(f)
         print(f"step {k}: shoulders at {mv[:2]}, whole animal moved {mv[2]} px, pieces {pieces(f)}, bottom row {int((f[63, :, 3] > 0).sum())} px")
+    for (k, name), (sh, apart, gone) in HIDDEN.items():
+        print(f"  step {k} {name}: {apart} px from the near hoof, shank showing above the hoof {sh}" + ("  -> behind the near leg, not drawn" if gone else ""))
     print("the pony's own hoof table (x, bottom row of each hoof in steps 1 to 8):")
     for name, cells in table():
         js = [max(abs(cells[(n + 1) % 8][0] - cells[n][0]), abs(cells[(n + 1) % 8][1] - cells[n][1])) for n in range(8)]
@@ -232,6 +286,16 @@ def main():
     for i, f in enumerate(ours):
         big.paste(on_grey(f, 6), ((i % 4) * 390, (i // 4) * 390))
     big.save(OUT / "big.png")
+    for v in "SWN":
+        Image.fromarray(png(SRC / f"{v}_0.png")).save(OUT / "frames" / f"{v}_0.png")
+        fs = view_frames(v)
+        for k, f in enumerate(fs, 1):
+            Image.fromarray(f).save(OUT / "frames" / f"{v}_{k}.png")
+        print(f"facing {v}: pieces per step {[pieces(f) for f in fs]}, share changing {[share(fs[i], fs[(i + 1) % 8]) for i in range(8)]}")
+        sheet = Image.new("RGB", (8 * 64 * 4, 64 * 4), (128, 128, 128))
+        for i, f in enumerate(fs):
+            sheet.paste(on_grey(f, 4), (i * 256, 0))
+        sheet.save(OUT / f"steps_{v}.png")
     print(OUT / "steps.png")
 
 

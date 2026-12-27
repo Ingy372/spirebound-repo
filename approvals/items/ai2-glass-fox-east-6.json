@@ -1,0 +1,14 @@
+{
+  "id": "ai2-glass-fox-east-6",
+  "title": "The Glass Fox standing on four legs",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "It is a monster you fight, in the Shard Fields at night, not a decoration. It now stands on four legs, back level, head carried forward, in the stance of Tibia's fox, ready to walk. Kept: the head, ears and eye pixel for pixel, the crystal blues and their shading, the warm light at its heart. New: the trunk, the four legs, the tail out behind, small shards along the back. Checks run: the one-picture check beside Tibia's fox and wolf printed that ours holds its head higher (15 px above the back, the wolf 4), has no lighter top half on the body (the wolf's is 28 in 100 lighter) and is 0.69 as tall as long (the wolf 0.58). A fresh pair of eyes shown it beside Tibia's fox, without names, said it stands, counted four legs, and found it the more convincing stand; it called the legs thin and stiff, the feet blobby, and the heart light a blemish, which was then made smaller with a pale ring and not read again. Weakest points: the legs and feet; the pale panel on the thigh; the tail blades read as fins.",
+  "recommend": "Approve the stance, or send the legs back",
+  "old": [],
+  "new": [
+    ".local/review/season2/glass_fox/stand/sample.png"
+  ],
+  "pictures": []
+}

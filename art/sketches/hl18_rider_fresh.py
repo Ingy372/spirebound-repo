@@ -135,7 +135,9 @@ def rider():
 
 HAND = (36, 37)        # between his two hands, in the rider's own frame
 SEAT = (31, 41)        # his hips, in the rider's own frame
-ON_PONY = (0, -3)      # the rider's frame on the Fell Pony's: his hands come to the rule's hand point (36, 34)
+OLD_ON_PONY = (0, -3)  # where both samples had him until 2026-12-27
+ON_PONY = (-3, -3)     # Jay, 2026-12-27: "our rider needs to be slide back a few pixels"
+PONY_NOSE = (56, 26)   # the red noseband on the Fell Pony's muzzle: "the horses red reign needs to connect at the red on its nose"
 
 
 def cell(img, z):
@@ -159,35 +161,38 @@ def sample():
     r = rider()
     Image.fromarray(r).save(OUT / "E_0.png")
 
-    def seated(mount, at, bridle):
+    def seated(mount, at, bridle, ring=True):
         """the mount, its own reins from its bridle to the hand point, then the rider over both"""
         c = Image.new("RGBA", (96, 96), (128, 128, 128, 255))
         c.alpha_composite(Image.fromarray(mount), (24, 24))
         reins = OLD.with_reins(np.zeros_like(r), (bridle[0] - at[0], bridle[1] - at[1]), hand=HAND)
         c.alpha_composite(Image.fromarray(reins), (24 + at[0], 24 + at[1]))
-        ImageDraw.Draw(c).rectangle([24 + bridle[0] - 1, 24 + bridle[1] - 1, 24 + bridle[0], 24 + bridle[1]], fill=(*GOLD[2], 255))   # the bit ring
+        if ring:
+            ImageDraw.Draw(c).rectangle([24 + bridle[0] - 1, 24 + bridle[1] - 1, 24 + bridle[0], 24 + bridle[1]], fill=(*GOLD[2], 255))   # the bit ring
         c.alpha_composite(Image.fromarray(r), (24 + at[0], 24 + at[1]))
         return c.crop((16, 12, 92, 88))
 
-    pony = seated(om.frames["E"][0], ON_PONY, OLD.PONY_BRIDLE)
-    at = (CALF.tx(35) - SEAT[0] + 2, CALF.ty(34) - SEAT[1] + 3)      # hips down into the saddle, thigh over the cloth
+    pony = seated(om.frames["E"][0], ON_PONY, PONY_NOSE, ring=False)
+    old_at = (CALF.tx(35) - SEAT[0] + 2, CALF.ty(34) - SEAT[1] + 3)  # where he sat on the calf until 2026-12-27
+    at = (old_at[0] - 3, old_at[1] - 2)                              # Jay: "slide back a few pixels ... and maybe rise up one or two"
+    old_calf = seated(calf, old_at, CALF.CALF_BRIDLE)
     on_calf = seated(calf, at, CALF.CALF_BRIDLE)
     x0, y0, x1, y1 = Image.fromarray((np.array(tib)[..., :3] != 128).any(-1).astype(np.uint8) * 255).getbbox()
     cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
     tib = tib.crop((cx - 38, cy - 38, cx + 38, cy + 38))
-    cells = [("Tibia's knight on Tibia's horse", tib), ("our Vanguard on the Fell Pony", pony),
-             ("our Vanguard on the Crowned Calf", on_calf)]
-    W = 3 * 480
+    cells = [("BEFORE: on the Crowned Calf", old_calf), ("NEW: 3 back, 2 up", on_calf),
+             ("NEW: on the Fell Pony, 3 back", pony), ("Tibia's knight on Tibia's horse", tib)]
+    W = 4 * 480
     im = Image.new("RGBA", (W, 76 + 30 + 76 * 6 + 60), (128, 128, 128, 255))
     d = ImageDraw.Draw(im)
-    d.text((12, 6), "The Vanguard riding, drawn fresh over Tibia's own mounted pose. Game size first, then enlarged.", fill=(255, 255, 255))
+    d.text((12, 6), "The Vanguard riding, facing east: sat further back. Game size first, then enlarged.", fill=(255, 255, 255))
     for i, (label, c) in enumerate(cells):
         im.alpha_composite(c, (12 + i * 480, 26))
         d.text((100 + i * 480, 56), label, fill=(255, 255, 255))
         im.alpha_composite(cell(c, 6), (12 + i * 480, 116))
     im.convert("RGB").save(OUT / "sample.png")
     ours = Image.new("RGBA", (2 * 480, 76 * 6 + 20), (128, 128, 128, 255))       # the same without Tibia's: for a fresh eye
-    for i, (_, c) in enumerate(cells[1:]):
+    for i, (_, c) in enumerate(cells[1:3]):
         ours.alpha_composite(cell(c, 6), (10 + i * 480, 10))
     ours.convert("RGB").save(OUT / "ours_only.png")
     print(OUT / "sample.png")

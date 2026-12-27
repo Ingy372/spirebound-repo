@@ -1,0 +1,14 @@
+{
+  "id": "ai2-heron-king-east-3",
+  "title": "The Heron King stood over his feet",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "The drawing you approved is kept pixel for pixel. Changed: the body now lies nearly level, as Tibia's flamingo carries its body facing east, with the tail lifted off the ground, and two thin wader's legs come down under him instead of being thrown forward. Checks run: the one-picture check beside the flamingo printed that ours stands lower on its legs (13 px of leg for 21 of body, the flamingo 22 for 8) and holds its head higher. A fresh pair of eyes shown him beside the flamingo, without names, said he is standing and stands the more convincingly of the two, but that the dark rump and tail hang behind the legs so he looks top-heavy; the legs were moved three pixels back after that and not read again. Weakest points: the legs are short for a heron, because the picture has no room below him; the feet are small.",
+  "recommend": "Approve the stance; the other views follow",
+  "old": [],
+  "new": [
+    ".local/review/season2/heron_king/stand/sample.png"
+  ],
+  "pictures": []
+}
