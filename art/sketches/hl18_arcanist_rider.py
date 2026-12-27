@@ -39,14 +39,14 @@ def material(k, x, y):
         return None
     head = y <= 35 and x <= 25
     if k == "y":
-        return HAIR if head else CLOAK                # Tibia's long hair down the back: our hair, then our cloak
+        return CLOAK                                  # Tibia's long hair down the back: our cloak; our own head is laid over it below
     if k == "p":
         return SKIN
     if k in "on":
         if x >= 36 and y <= 34:
             return SKIN                               # the two hands at the reins
-        if y >= 39 and x <= 36:
-            return SASH                               # the belt and what hangs from it: our gold sash
+        if 40 <= y <= 41 and x <= 36:
+            return SASH                               # the belt: gold
         return RED                                    # sleeves
     if k == "b":
         return RED
@@ -79,8 +79,8 @@ def rider():
         lo, hi = ls.min(), ls.max()
         for (y, x, ramp), l in zip(cells, ls):
             i = 1 if hi == lo else int(round((l - lo) / (hi - lo) * (len(ramp) - 1)))
-            if ramp is HAIR:                                          # hair, not a helm: strands running back from the brow
-                i = max(0, min(3, i + (1 if (x + 2 * y) % 4 == 0 else -1 if (x + 2 * y) % 4 == 2 else 0)))
+            if ramp is RED:
+                i = min(i, 2)                                         # calm cloth: three clean steps, no glints
             out[y, x] = (*ramp[i], 255)
     op = out[..., 3] > 0
 
@@ -102,9 +102,17 @@ def rider():
         x, y = 33 + n, 46 + n // 2
         if op[y, x] and not inked(y, x):
             out[y, x] = (*RED[0], 255)
-    for x, y, c in ((29, 34, GEM), (30, 34, (120, 200, 230)), (28, 33, GOLD[2]), (29, 33, GOLD[2]), (30, 33, GOLD[1])):
+    for x, y, c in ((29, 34, GEM), (30, 34, (120, 200, 230))):
         if op[y, x] and not inked(y, x):
             out[y, x] = (*c, 255)
+    # ---- our own approved Arcanist's head (art/output/arcanist/frames/E_0.png: the dark hair, its parting, the face
+    # in profile), laid where Tibia's rider carries the head, one pixel lower toward the back as the rider leans
+    a = np.array(Image.open(ROOT / "art" / "output" / "arcanist" / "frames" / "E_0.png").convert("RGBA"))
+    for y in range(30, 43):
+        for x in range(27, 41):
+            if a[y, x, 3]:
+                tx, ty = x - 15, y - 6 + (1 if x < 32 else 0)
+                out[ty, tx] = a[y, x]
     return out
 
 

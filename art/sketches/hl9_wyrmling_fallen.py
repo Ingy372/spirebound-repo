@@ -46,6 +46,10 @@ def fallen():
         if out[y, x, 3] and not pool[y, x]:
             out[y, x] = (*BLOOD[2], 255)                               # blood at the jaw
     del eye
+    out[43, 55] = out[43, 54]                                         # the eye shut: its glint gone, a short dark line
+    out[43, 56] = out[43, 57]
+    for x in range(54, 58):
+        out[42, x] = (*LINE, 255)
     return out, a
 
 
