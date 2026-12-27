@@ -19,9 +19,10 @@ HERE = Path(__file__).resolve().parent
 OUT, STAGE = HERE / "out", HERE / "stage"
 PIECES = [
     # name, source folder, kind, ms per frame (or [min, max] pairs), note
-    ("fin_petals", "fx2_fin_petals", "effect", 110, "on the tile of a monster as it dies"),
-    ("fin_glass", "fx2_fin_glass", "effect", 110, "on the tile of a monster as it dies"),
-    ("fin_bolt", "fx2_fin_bolt", "effect", 110, "on the tile of a monster as it dies"),
+    # Night of 2026-12-26: the petals and the glass came off (Jay: a finisher kills, the monster never blooms or
+    # shatters); the falling star takes the petals' numbers and the bolt is the redrawn one (fx3), on its old numbers.
+    ("fin_star", "fx3_fin_star", "effect", 100, "on the tile of a monster as it dies"),
+    ("fin_bolt", "fx3_fin_bolt", "effect", 100, "on the tile of a monster as it dies"),
     ("aura_snow", "fx3_aura_snow", "aura", 110, "worn by a standing character; 96 x 96, the wearer's tile in the middle"),
     ("tack_barding", "tack_barding", "mount idle", [[110, 110]] * 5 + [[15000, 20000]], "the Fell Pony standing in its war barding"),
 ]
@@ -41,7 +42,7 @@ PIECES_AT = {"a": ((0, 0), (0, 0, 64, 64)), "b": ((1, 0), (64, 0, 96, 64)), "c":
 # its Winter's Breath (one storm sent as nine tile effects in the same instant), the four pieces share one frame count
 # and one frame time and are sent together, one per tile. Real numbers are taken from the top of HAND_ONLY in
 # art/effects/paints.py only when Jay approves a finisher (the spell session holds that file: ask it).
-NUMBERS = {f"{n}_{k}": 700 + i * 4 + j for i, n in enumerate(("fin_petals", "fin_glass", "fin_bolt")) for j, k in enumerate("abcd")}
+NUMBERS = {f"{n}_{k}": 700 + i * 4 + j for i, n in enumerate(("fin_star", "unused_704", "fin_bolt")) for j, k in enumerate("abcd")}
 
 
 def split(name, d):

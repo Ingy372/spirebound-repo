@@ -759,6 +759,47 @@ def fin_star(n=12):
     return kill_stage(draw, n, 3, 100)
 
 
+def aura_halo(n=16):
+    """The fourth aura, one sample (night of 2026-12-26): a halo. Jay turned down embers, gold motes, fireflies and a
+    circling feather, and liked snow, spirit wisps and the sunwheel: "it must read at a glance and stay small" (the
+    lead). One thin ring of light floating over the wearer's head, nothing circling him and nothing on the ground: it
+    is in the air, so it is seen as a flat ring from the side. It rises and sinks a pixel, a glint of white travels
+    round it once a loop, and now and then a spark lifts off it and goes out."""
+    st = X.aura_stage()
+    hx, hy = st.head
+    G = X.pal("7a5a14 b88a22 e8be48 ffe488 fff6cc ffffff")
+    rx, ry = 7.0, 2.4
+    frames, alone = [], []
+    for f in range(n):
+        bob = round(0.9 * math.sin(2 * math.pi * f / n))
+        cx, cy = hx - 1, hy - 9 + bob
+        glint = 2 * math.pi * f / n
+        back, front = st.layer(), st.layer()
+        for i in range(120):
+            th = 2 * math.pi * i / 120
+            x, y = cx + rx * math.cos(th), cy + ry * math.sin(th)
+            near = math.sin(th) > 0                                 # the half toward us
+            d = abs((th - glint + math.pi) % (2 * math.pi) - math.pi)
+            c = G[5] if d < 0.28 else G[4] if d < 0.7 else (G[3] if near else G[2]) if math.cos(th) < 0.4 else (G[2] if near else G[1])
+            (front if near else back).px(x, y, c)
+            if near and d < 0.7:                                    # the ring is two pixels thick where the glint is
+                front.px(x, y + 1, G[3])
+        back.rim(G[0]); front.rim(G[0])
+        k = (f - 5) % n                                            # one spark off the ring, up and out, once a loop
+        if k < 5:
+            sx, sy = cx + 5 + k * 0.6, cy - 3 - k * 1.6
+            front.px(sx, sy, G[5] if k < 3 else G[3])
+            if k < 2:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    front.px(sx + dx, sy + dy, G[3])
+            else:                                                  # never a lone speck (STYLE_BOOK): two pixels to the end
+                front.px(sx + 1, sy, G[2])
+        man = st.man()
+        frames.append(F.over(back.a, man, front.a))
+        alone.append(F.over(back.a, front.a))
+    return frames, alone, 110
+
+
 FX = {
     "fin_bolt": ("Finisher: the lightning fork, a rougher surface", fin_bolt_hold),
     "fin_blade": ("Finisher: the falling sword", fin_blade),
@@ -770,6 +811,7 @@ FX = {
     "aura_sunwheel": ("Aura: the sunwheel", aura_sunwheel),
     "aura_phoenix": ("Aura: the phoenix feather", aura_phoenix),
     "aura_spirits": ("Aura: spirit wisps", aura_spirits),
+    "aura_halo": ("Aura: a halo", aura_halo),
     "aura_snow": ("Aura: snowfall, drawn in to one tile", aura_snow),
 }
 

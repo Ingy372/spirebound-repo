@@ -27,6 +27,8 @@ WHITE = (255, 255, 255, 255)
 
 def load(name):
     p = ROOT / "art" / "shop" / "out" / name / "E_0.png" if name == "starweaver" else ROOT / "art" / "output" / f"shop_{name}" / "frames" / "E_0.png"
+    if name == "frostpelt_hunter":                                # his east with its hand pass (art/shop/frostpelt_hand.py)
+        p = ROOT / "art" / "shop" / "out" / "frostpelt_hunter2" / "E_0.png"
     return np.array(Image.open(p).convert("RGBA"))
 
 
