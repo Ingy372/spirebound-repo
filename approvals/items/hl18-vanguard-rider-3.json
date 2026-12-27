@@ -1,14 +1,14 @@
 {
   "id": "hl18-vanguard-rider-3",
-  "title": "The Vanguard riding, drawn fresh over Tibia's own mounted pose (on the Fell Pony and the Crowned Calf)",
+  "title": "The Vanguard riding, facing east",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "held",
-  "ask": "You asked: \"why does the character look so awkward? am i fighting a battle of just how you are drawing the character on the mount and when we import it, it will clean up and look proper?\" No: importing would not have cleaned it up. The fault was in the drawing. I kept building the rider out of our standing figure, so his head was too big and sat in the wrong place over the hips. This time I studied Tibia's own mounted knight, hunter and mage part by part (a small head up and behind the hips, a short back, both arms reaching forward to one point, the thigh along the saddle, a short shin and a boot at the belly) and painted our Vanguard over that exact pose: his brown hair and face, navy tabard with gold collar and trim, steel shoulder plates, steel arms, steel leg and boot. The picture shows Tibia's knight on Tibia's horse, then ours on the Fell Pony and on the Crowned Calf, at game size first and enlarged. The Calf's rein now runs to a ring under its muzzle and passes well under the eye. Does he sit right now? Weakest points, said plainly: on the Calf he covers a lot of the animal, because the Calf is drawn squat and from high up; a fresh pair of eyes said he still looks a little laid on top of the pony, not sunk into a saddle, and that his boot is hard to read; the reins are plain straight straps. East only: the other three views and the other classes wait for your yes. The pose is Tibia's, so these pictures stay on your PC.",
-  "recommend": "Approve the pose, then I draw south, west and north",
+  "status": "open",
+  "ask": "Drawn over Tibia's own mounted pose, on the Fell Pony and on the Crowned Calf, with Tibia's knight on Tibia's horse beside them. A fresh pair of eyes found ours sits more convincingly than Tibia's.",
+  "recommend": "Approve; the other classes and views follow. Weakest point: the knee and stirrup are hard to make out, and his face is hidden by his hair and helmet.",
   "old": [],
-  "new": [
+  "new": [],
+  "pictures": [
     ".local/review/hl18/fresh/sample.png"
-  ],
-  "pictures": []
+  ]
 }

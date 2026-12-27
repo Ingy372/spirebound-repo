@@ -1,16 +1,14 @@
 {
   "id": "sh5-outfit-gilded-duelist-views",
-  "title": "Shop outfit: the Gilded Duelist in four standing views",
+  "title": "Shop outfit: the Gilded Duelist, four standing views",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "held",
-  "ask": "You said: 'approve (face still looks a little off to me. when drawing all 4 directions just give it an extra scan and make sure its right)'. East is the drawing you approved. For the other three I laid his head beside three Tibia men in every direction (second picture, his head on the left of each row). South: the model gave a smear with no eyes, so the face is drawn by hand to their build, a plain skin patch under the fringe with two dark eye pixels and shade down the far side; his rapier, which hung straight down like a post, is angled out from the hand as in the east view. West: the plume and the sword hand covered his face, so the head is redrawn in profile, the brim jutting over a brow, one eye, cheek, nose and chin, hair behind; the plume sweeps back from the crown and the rapier is held below the chin. North: the hat is closed over the head and the plume is a feather swept back over it, so it reads as a head from behind. Facing north and west the gold-lined cape is drawn by hand, in folds with a gilt hem above the boots. Every view is inside the tile and the hole check finds none. Are the four views right, so I can start his walk?",
-  "recommend": "Yes. Weakest point: his west face shows more skin than Tibia's own men do facing west (theirs is mostly hair with a sliver of face), because you asked for the face to read in every direction.",
+  "status": "open",
+  "ask": "You asked for his face to be right in all four directions. West is redrawn: his face in front, hair, and the feathered cap behind, the same cap as facing east. North shows the cap from behind. The rapier is held the same way in every view.",
+  "recommend": "Approve, then the walk. Weakest point: facing west the light side is still slightly darker than it should be.",
   "old": [],
-  "new": [
-    "art/shop/out/gilded_duelist_views/film_four_stand.png"
-  ],
+  "new": [],
   "pictures": [
-    ".local/review/sh5/duelist_heads_beside_tibia.png"
+    "art/shop/out/gilded_duelist_views/film_four_stand.png"
   ]
 }

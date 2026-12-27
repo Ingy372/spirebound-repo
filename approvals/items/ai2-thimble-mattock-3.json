@@ -1,14 +1,15 @@
 {
   "id": "ai2-thimble-mattock-3",
-  "title": "Thimble and Mattock, third pass",
+  "title": "Mattock and Thimble, drawn from above",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "held",
-  "ask": "Thimble (left): each quill now has its own dark line under it and a lit tip, and the pixels under her mouth and nose are gone. Mattock (right): he now carries his mattock strapped across the pack (pick and blade in steel), and his grey coat has short grizzled strokes. Game size first, then enlarged. Good now? Weak points: Thimble's quills are still short and many, more a bristle coat than long spines; Mattock is small, so the tool and pack crowd his back and the fur strokes barely show at game size.",
-  "recommend": "Approve both, or say which to redo",
+  "status": "open",
+  "ask": "Both are drawn again on the build of Tibia's badger, seen from above. Mattock: a badger with a pack, bedroll, pick and lantern. Thimble: a hedgehog with the thimble now on its head and quills in uneven rows. One picture each; the other views come after your yes.",
+  "recommend": "Approve both. Weakest points: Mattock's pack hides part of his back; Thimble's eye is a single dot and the quills read a little like scales.",
   "old": [],
-  "new": [
-    ".local/review/season2/thimble_mattock_3.png"
-  ],
-  "pictures": []
+  "new": [],
+  "pictures": [
+    ".local/review/season2/mattock/above/sample.png",
+    ".local/review/season2/thimble/above/sample.png"
+  ]
 }
