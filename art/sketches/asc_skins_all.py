@@ -3,10 +3,14 @@ same colours and same order, on the other eleven. Every weapon's outline is kept
 art/output/item_<name>/icon.png); nothing is stamped: each pattern is laid along the weapon's own run and across its
 own width, measured pixel by pixel, so a chevron climbs a bow limb round its curve and a crack follows a staff.
 
-  1  Crownfire    crimson and bright gold: chevrons climbing to the tip
-  2  Verdigris    old bronze and sea-green: water-grain bands
-  3  Cinderseam   charcoal iron and molten orange: a glowing crack
-  4  Stormvein    deep indigo and blue-white: a forked bolt, and a lit butt
+  1  Verdigris    old bronze and sea-green: water-grain bands
+  2  Crownfire    crimson and bright gold: chevrons climbing to the tip
+  3  Stormvein    deep indigo and blue-white: a forked bolt, and a lit butt
+  4  Cinderseam   charcoal iron and molten orange: a glowing crack
+
+FINAL ORDER (Jay, 2026-12-26, approving all twelve: "make 2nd tier the new 1st tier. and swap 3rd tier and 4th
+tier. all weapons look good with the ascension skins. nothing needs rework."): 1 Verdigris, 2 Crownfire,
+3 Stormvein, 4 Cinderseam. Only the order changed; not one pixel of any icon.
 
 Second pass (Jay, 2026-12-26: "do one more pass and try to refine detail a bit more. with some of the color schemes
 its hard to track what the weapon is."). The pattern ran over blade, guard and handle alike, so the weapon broke
@@ -37,7 +41,7 @@ WEAPONS = [("hearthguard_sword", "Hearthguard Sword", None), ("briarguard_sabre"
            ("trailwarden_bow", "Trailwarden Bow", None), ("trailwarden_crossbow", "Trailwarden Crossbow", None),
            ("reedroot_rod", "Reedroot Rod", 0.60), ("thornward_rod", "Thornward Rod", 0.62),
            ("wand_of_ember_script", "Wand of Ember Script", 0.62), ("wand_of_hearth_sparks", "Wand of Hearth Sparks", 0.60)]
-ORDER = ["Crownfire", "Verdigris", "Cinderseam", "Stormvein"]
+ORDER = ["Verdigris", "Crownfire", "Stormvein", "Cinderseam"]     # Jay's final order, 2026-12-26
 COLS = {n: c for n, _, _, c in S.SKINS}
 
 

@@ -160,6 +160,63 @@ SpireTest.add("WA9 ascension: every Floor 1 class weapon ascends onto its own it
 	SpireTest.eq(n >= 8, true, n .. " weapons have an ascended item")
 end)
 
+SpireTest.add("WA9 ascension: a stand-in boss's kill puts the ascended item in the holder's hand, with the carving, power and name", function()
+	local savedLive, before = A.LIVE, #(kv.scoped(A.KV):get("list") or {})
+	local spot, n = WorldPoints.temple_hearthgate, 0
+	for _, w in ipairs(SpireGearData.weapons) do
+		if w.ascendedItem then
+			n = n + 1
+			local hero = holder("in-hand-again", nil)
+			-- the hand is a place in the world (a bag's only slot in use), read afresh each time as a player's hand is
+			local bag = Game.createItem(2854, 1)
+			function hero:getSlotItem(slot) return slot == CONST_SLOT_LEFT and bag:getItem(0) or nil end
+			local item = bag:addItem(w.base, 1)
+			item:setCustomAttribute("sb_gear", w.id)
+			item:setCustomAttribute("sb_bond", hero:getGuid())
+			SpireGear.setState(item, { tier = 5, awakened = true, famPoints = A.pointsFor(10, w.floor), quality = "average" })
+			local old = SpireGear.state(SpireGear.mainWeapon(hero))
+			local oldPower = SpireGear.power(old)
+			local boss = Game.createMonster("Pen Rat", Position(spot.x + 3, spot.y + 3, spot.z), true, true)
+			A.standIn(boss, w.floor + 1)
+			local out = A.onBossKill(boss:getName(), A.standIns[boss:getId()], { hero.name }, { [hero.name] = 1 },
+				function(name) return name == hero.name and hero or nil end)
+			A.standIns[boss:getId()] = nil
+			boss:remove()
+
+			local hand = SpireGear.mainWeapon(hero)
+			SpireTest.eq(hand ~= nil, true, w.id .. ": a weapon is still in hand")
+			SpireTest.eq(bag:getSize(), 1, w.id .. ": one weapon, not a copy beside the old one")
+			SpireTest.eq(hand:getId(), w.ascendedItem, w.id .. ": the item in hand is the ascended one")
+			local name = "Fine " .. w.awakenedName .. ", Ascended"
+			SpireTest.eq(hand:getName(), name, w.id .. ": its name")
+			SpireTest.eq(out[hero.name], name, w.id .. ": the name the kill reports")
+			local carving = string.format("Ascended by %s at the Floor %d boss, Season ", hero.name, w.floor + 1)
+			SpireTest.eq(hand:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION):find(carving, 1, true) ~= nil, true, w.id .. ": the carving is in it")
+			local s = SpireGear.state(hand)
+			SpireTest.eq(s.id, old.id, w.id .. ": still the same weapon")
+			SpireTest.eq(s.tier, old.tier, w.id .. ": the tier it had")
+			SpireTest.eq(s.awakened, old.awakened, w.id .. ": awakened as it was")
+			SpireTest.eq(s.famPoints, old.famPoints, w.id .. ": the familiarity it had")
+			SpireTest.eq(s.bond, old.bond, w.id .. ": the owner it had")
+			SpireTest.eq(s.quality, "fine", w.id .. ": Fine")
+			local up = SpireGearData.ascend[w.floor]
+			local want = (1 + up.base + 5 * up.step + up.awaken) * (1 + SpireGearData.FAM_BONUS * 10) * SpireGearData.QUALITY.fine
+				* (1 + SpireGearData.ASCEND_SPEED)
+			SpireTest.eq(math.abs(SpireGear.power(s) - want) < 1e-6, true, w.id .. ": the ascended power")
+			SpireTest.eq(SpireGear.power(s) > oldPower, true, w.id .. ": stronger than before it ascended")
+			bag:remove()
+		end
+	end
+	SpireTest.eq(n, 12, "all twelve Floor 1 weapons")
+	local list = kv.scoped(A.KV):get("list") or {}
+	SpireTest.eq(#list, before + n, "each one is on record")
+	while #list > before do
+		table.remove(list)
+	end
+	kv.scoped(A.KV):set("list", list)
+	SpireTest.eq(A.LIVE, savedLive, "the live switch was not touched")
+end)
+
 SpireTest.add("WA6 ascension: the live switch is off until the real Floor 2 boss", function()
 	SpireTest.eq(A.LIVE, false, "off")
 	local spot = WorldPoints.temple_hearthgate
