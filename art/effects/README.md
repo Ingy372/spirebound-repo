@@ -48,5 +48,6 @@ own spells under a new name keeps the game's look and is never drawn:
 - Challenge (the challenge spell)
 - Conjure Fire Rune, Conjure Barrier Rune, Conjure Strike Rune, Conjure Healing Rune, Conjure Binding Rune
 - Summon Ember Sprite, Summon Wolf Companion
+- The six everyone learns: Kindle (light), Wayfinder (find person), Cleanse (cure), Skystep (levitate), Hearth Ration (food), Quickstep (haste)
 
 Ours, and drawn: the party-haste spells (Rally Cry, Tailwind, Wayfarer's Stride), Blink and Hawk's Path.
