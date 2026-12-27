@@ -36,12 +36,12 @@ P = {"K": (30, 20, 17, 255), "W": (246, 248, 251, 255), "w": (236, 241, 248, 255
      "h": (56, 59, 77, 255), "_": (0, 0, 0, 0)}
 
 # rows of letters from (x0, y0); "." leaves the pixel as the model has it, "_" empties it
-SOUTH = (23, 24, ["....___K______K__",
-                  "....__KwK____KwK_",
-                  "______KwcK__KcwK_",
-                  "______KwwcKKcwwK.",
-                  "_____KwwWWWWWWwcK",
-                  "_____KwIhWWWWhIcK",        # the hood's two ice eyes
+SOUTH = (23, 24, ["...._K______K____",        # the wolf's head leans up and to the left, as he does facing east
+                  "....KwK____KwK___",
+                  "____KwcK__KcwK___",
+                  "____KwwcKKcwwK_..",
+                  "____KwwWWWWWWwcK.",
+                  "____KwIhWWWWhIcK.",        # the hood's two ice eyes
                   "_____KeeWWWWWWcaK",
                   "______KecWnnWcaK.",        # its nose
                   "______KKaFccFaKK.",        # two fangs
@@ -54,21 +54,22 @@ SOUTH = (23, 24, ["....___K______K__",
                   "_______Kwwmmwc...",
                   "_______KwwWWwc...",        # the ruff under his chin
                   "_______KwWWwac..."])
-NORTH = (22, 23, ["..____K_____K____",
-                  ".._._KwK___KwK___",
-                  "..___KwcK_KcaK___",
-                  "..___KwwcKcwaK___",
-                  "..__KwwwwcwwcaK__",
-                  "..__KwWWwcwWcaK__",
-                  "..._KwWWWwcWWcagK_"[:17],
-                  "..._KwWaWWcWWcagK"[:17],
-                  "...KeWWWcWWaWcagK"[:17],
-                  "...KeeWWWcWWWcagK"[:17],
-                  "____KecWWaWWccaK.",
-                  "_____KKeccccaKKg.",
-                  "...KK............"])
+NORTH = (22, 23, ["..____K_____K____",        # the back of the wolf's pelt: one piece from the ears down over his shoulders,
+                  "..___KwK___KwK___",        # plain white with one darker line down the middle (the wolf's spine), so it
+                  "..___KwcK_KcwK___",        # cannot be read as a face
+                  "..___KwwcKcwwK___",
+                  "..__KwwwwawwwcK__",
+                  "..__KwWWWaWWwcK__",
+                  "..._KwWWWWaWWwcaK",
+                  "..._KwWWWWaWWwcaK",
+                  "...KwWWWWWaWWwcaK",
+                  "...KwWWWWWWaWWcaK",
+                  "...KewWWWWWaWwcagK",
+                  "...KwecwWWWaWwcadK",       # no pinch at the neck: the hood runs on into the shoulders
+                  "..............agd"])
+WDX, WDY = 75, -5                                                 # where the east weapon lands facing west: x -> WDX - x, y -> y + WDY
 TUFT = ((0, 0, "a"), (1, 1, "a"), (2, 1, "c"), (-1, 1, "c"), (1, 2, "g"))
-EDGE = {"S": lambda xx, yy: yy > 42, "N": lambda xx, yy: yy > 37, "W": lambda xx, yy: (xx > 38) & (yy > 38)}
+EDGE = {"S": lambda xx, yy: yy > 42, "N": lambda xx, yy: (yy > 37) & (xx + yy < 100), "W": lambda xx, yy: (xx > 38) & (yy > 38)}
 BREATH = {"S": [(-1, 1), (-2, 2), (-3, 2), (-3, 3), (-4, 4)], "W": [(-1, 0), (-2, -1), (-3, -1), (-4, -2), (-5, -3)]}
 MOUTH = {"S": (31, 41), "W": (27, 40)}
 
@@ -92,20 +93,84 @@ def tufts(a, keep_out):
             for dx, dy, ch in TUFT:
                 a[y + dy, x + dx] = P[ch]
             done.append((x, y))
+    grey = (a[..., 3] > 0) & (a[..., 0] > 150) & (a[..., 0] <= 195) & (a[..., 2] > a[..., 0])      # fur in shadow gets darker tufts
+    for y in range(8, 60, 5):
+        for x in range(8 + (y // 5 % 2) * 3, 60, 6):
+            if keep_out(x, y) or not grey[y - 1:y + 4, x - 2:x + 4].all():
+                continue
+            for dx, dy, ch in ((0, 0, "g"), (1, 1, "g"), (2, 1, "c"), (-1, 1, "c"), (1, 2, "d")):
+                a[y + dy, x + dx] = P[ch]
+            done.append((x, y))
     return done
 
 
 def south():
     a = np.array(Image.open(SRC / "S_0.png").convert("RGBA"))
     put(a, SOUTH)
+    a[60, 34] = (0xdb, 0x3a, 0x3d, 255)                             # the spear's red binding, the red of the approved east one
     tufts(a, lambda x, y: y < 43 and x < 41)
     return a
 
 
 def north():
+    """The model's north frame with a hand pass. NOT RIGHT YET (2026-12-27): three fresh readers took it for a white
+    animal or a heap, not a man seen from behind. A try built on the south view's outline read worse and was dropped."""
     a = np.array(Image.open(SRC / "N_0.png").convert("RGBA"))
+    blk = a[12:25, 41:48].copy()                                    # the spear is the short one of the approved east view: its blade
+    a[12:33, 41:50] = 0                                             # and binding come down the shaft to just above his hand
+    for j in range(13):
+        for i in range(7):
+            if blk[j, i, 3]:
+                a[20 + j, 43 + i] = blk[j, i]
+    a[23:33, 43:50][(a[23:33, 43:50, 0] > 150) & (a[23:33, 43:50, 1] < 90)] = (0xdb, 0x3a, 0x3d, 255)   # the east binding's red
     put(a, NORTH)
+    # the model's pelt ended in a point half way down his back, with an outline under it and a notch in his side, so
+    # hood and coat read as two lumps. The outline there becomes a soft fold and the notch is filled: one pelt.
+    for x, y, ch in ((23, 34, "_"), (24, 34, "_"), (24, 33, "_"),
+                     (28, 42, "e"), (28, 43, "w"), (29, 43, "c"),
+                     (28, 44, "w"), (29, 44, "e"), (30, 44, "c"), (31, 44, "a"), (37, 44, "d"),
+                     (28, 45, "K"), (29, 45, "w"), (32, 45, "g")):
+        a[y, x] = P[ch]
+    pale = lambda y, x: a[y, x, 3] > 0 and a[y, x, 0] > 195 and a[y, x, 1] > 200 and a[y, x, 2] > 215      # noqa: E731
+    x = 31
+    for y in range(35, 58):                                         # a darker line down his spine, following the lean of his back
+        near = [q for q in range(24, 50) if pale(y, q) and abs(q - x) <= 2]
+        if not near:
+            continue
+        x = min(near, key=lambda q: abs(q - (x + 0.5)))
+        a[y, x] = P["c" if y % 3 else "a"]
     tufts(a, lambda x, y: y < 36 and x < 40)
+    for x in range(26, 38):                                         # the hood's shadow on his shoulders: a head on a body
+        for y, ch in ((35, "g"), (36, "a")):
+            if a[y, x, 3] and tuple(a[y, x][:3]) != P["K"][:3]:
+                a[y, x] = P[ch if x > 27 else "a"]
+    # The model's pelt hung to the ground and hid the man. It now ends in a hem above his knees, as it does facing
+    # east, and his legs show under it: dark trousers, a band of fur at the calf, brown boots. u runs down his body
+    # (toward the lower right), v across it.
+    NAVY, NAVY2, BOOT, BOOT2, BOOTD = (0x16, 0x1c, 0x2c, 255), (0x20, 0x29, 0x3d, 255), (0x5f, 0x41, 0x28, 255), (0x4d, 0x33, 0x1f, 255), (0x28, 0x18, 0x0e, 255)
+    HEM = 101
+    for y in range(40, 64):
+        for x in range(24, 64):
+            if x + y > HEM and not (x >= 55 and y <= 50):          # below the hem (his spear arm is above and right of it)
+                a[y, x] = 0
+    for y in range(40, 63):
+        for x in range(24, 63):
+            u, v = x + y, x - y
+            if -4 <= v <= -2 and HEM < u <= 114:                    # the dark between his legs
+                a[y, x] = P["K"]
+            if not (-12 <= v <= -5 or -1 <= v <= 6) or not HEM < u <= 114:
+                continue
+            lit = v in (-12, -11, -1, 0)                           # the light comes from the upper left
+            a[y, x] = (NAVY2 if lit else NAVY) if u <= 107 else (P["w"] if lit else P["a"]) if u <= 109 else BOOT if lit else BOOT2 if u < 113 else BOOTD
+    for y in range(40, 63):                                         # the hem's shadow on the pelt, and an outline round the legs
+        for x in range(24, 63):
+            if a[y, x, 3] and x + y in (HEM - 1, HEM) and tuple(a[y, x][:3]) != P["K"][:3]:
+                a[y, x] = P["d"]
+    for y in range(40, 64):
+        for x in range(24, 64):
+            if a[y, x, 3] == 0 and x + y > HEM - 1 and any(0 <= y + dy < 64 and 0 <= x + dx < 64 and a[y + dy, x + dx, 3] and tuple(a[y + dy, x + dx][:3]) != P["K"][:3]
+                                                       for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0))):
+                a[y, x] = P["K"]
     return a
 
 
@@ -113,13 +178,32 @@ def west():
     """The approved east head, turned the other way, on the model's west body."""
     a = np.array(Image.open(SRC / "W_0.png").convert("RGBA"))
     e = np.array(Image.open(EAST).convert("RGBA"))
+    a[26:39, :27] = 0                                               # the model's spear, held at head height on his far side
     a[26:37, 27:41] = 0                                             # the model's head (a dome and a strip of ice)
     a[37:42, 27:34] = 0                                             # and his face under it
     for y in range(26, 42):
-        for x in (range(24, 46) if y < 37 else range(34, 41)):      # the head, then the face under it
+        for x in (range(24, 46) if y < 36 else range(24, 42) if y == 36 else range(34, 41)):   # the head, then the face under it
             if e[y, x, 3]:
                 a[y, 67 - x] = e[y, x]
     tufts(a, lambda x, y: y < 42 and x < 44)
+    a[43, 28] = P["K"]                                              # one empty pixel shut in between chin and arm
+    # the weapon is the approved east one (the same blade, binding and shaft), turned the other way and held at chest
+    # height in his near hand, clear of the head
+    brown = {(0x95, 0x67, 0x3d), (0x81, 0x57, 0x32), (0x5a, 0x39, 0x1f), (0x49, 0x2e, 0x19)}
+    hand = {(0xc7, 0x89, 0x69), (0xd8, 0xa2, 0x82), (0x72, 0x43, 0x33)}
+    for y in range(42, 56):
+        for x in range(36, 64):
+            c = tuple(int(q) for q in e[y, x][:3])
+            if not e[y, x, 3]:
+                continue
+            blade = x >= 53 and y <= 50
+            if blade or c in brown or (c in hand and 43 <= x <= 47 and 49 <= y <= 51):
+                a[y + WDY, WDX - x] = e[y, x]
+    for y in range(1, 63):                                          # an outline round the weapon where it stands over empty space
+        for x in range(1, 30):
+            if a[y, x, 3] == 0 and any(a[y + dy, x + dx, 3] and tuple(a[y + dy, x + dx][:3]) != P["K"][:3] for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0))):
+                if y < 50:
+                    a[y, x] = P["K"]
     return a
 
 
