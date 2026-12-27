@@ -3,7 +3,7 @@
   "title": "Ranger: Truesight Arrow (level 10)",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. A long white needle goes through the target and two gold wedges snap in on it.",
   "recommend": "Approve. Weakest point: the hit shows just before the arrow lands.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Truesight Arrow (Ranger 10) - today and new.webp",
     ".local/review/s2_samples/2 Truesight Arrow (Ranger 10) - new, slow.webp",
     ".local/review/s2_samples/3 Truesight Arrow (Ranger 10) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }

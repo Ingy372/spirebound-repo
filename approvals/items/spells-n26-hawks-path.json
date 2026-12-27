@@ -3,7 +3,7 @@
   "kind": "art",
   "title": "Ranger: Hawk's Path (level 120)",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. Three pale feathers drift and fade where you leave and where you land. Kept small.",
   "recommend": "Approve. Weakest point: at game size the feathers could be taken for pale leaves.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Hawk's Path (Ranger 120) - today and new.webp",
     ".local/review/s2_samples/2 Hawk's Path (Ranger 120) - new, slow.webp",
     ".local/review/s2_samples/3 Hawk's Path (Ranger 120) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }

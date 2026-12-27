@@ -3,7 +3,7 @@
   "kind": "art",
   "title": "Vanguard: Shield Bash, second drawing",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. A shield now leaves the Vanguard, flies at the monster and slams into it, as you asked.",
   "recommend": "Approve. Weakest point: the monster is one tile away, so the flight is very quick (a tenth of a second).",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Shield Bash, second drawing - today and new.webp",
     ".local/review/s2_samples/2 Shield Bash, second drawing - new, slow.webp",
     ".local/review/s2_samples/3 Shield Bash, second drawing - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }

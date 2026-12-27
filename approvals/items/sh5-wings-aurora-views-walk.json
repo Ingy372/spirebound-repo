@@ -3,12 +3,16 @@
   "title": "Shop wings: Aurora facing west, seated on his back",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "You said it looked like it was floating away from his back. The wings now touch his back in all 12 standing and all 8 walking pictures, with no gap between wing and body in any of them. The other three directions are as you saw them.",
   "recommend": "Approve.",
   "old": [],
   "new": [],
   "pictures": [
     "art/shop/out/wings_aurora/west_stand_and_walk.png"
-  ]
+  ],
+  "answer": {
+    "words": "i sent a picture. you may have it correct but it still looks off to me. can i see the wings more at the place i circled in the picture?",
+    "date": "2026-12-27"
+  }
 }

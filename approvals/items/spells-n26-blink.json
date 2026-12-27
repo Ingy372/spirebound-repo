@@ -3,7 +3,7 @@
   "kind": "art",
   "title": "Arcanist: Blink (level 29)",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. A sliver of violet light where you leave and where you land. Kept small.",
   "recommend": "Approve. Weakest point: very plain.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Blink (Arcanist 29) - today and new.webp",
     ".local/review/s2_samples/2 Blink (Arcanist 29) - new, slow.webp",
     ".local/review/s2_samples/3 Blink (Arcanist 29) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }

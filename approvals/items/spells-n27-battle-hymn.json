@@ -3,7 +3,7 @@
   "title": "Vanguard: Battle Hymn (level 49)",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. Small red notes rise at the hip for under two seconds. Kept small, because it is a buff.",
   "recommend": "Approve. Weakest point: easy to miss in a busy fight, and at a glance the red notes could be taken for cherries. The red splashes nearby are old blood on the ground, not the spell.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Battle Hymn (Vanguard 49) - today and new.webp",
     ".local/review/s2_samples/2 Battle Hymn (Vanguard 49) - new, slow.webp",
     ".local/review/s2_samples/3 Battle Hymn (Vanguard 49) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }

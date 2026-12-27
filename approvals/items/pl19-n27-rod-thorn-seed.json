@@ -3,7 +3,7 @@
   "title": "The rod's shot: a thorn seed",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. A dark seed with a pale point flies out and splits into splinters, husks and spores.",
   "recommend": "Approve. Weakest point: the burst starts just before the seed lands (the game's own timing).",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 The rod's shot, a thorn seed - today and new.webp",
     ".local/review/s2_samples/2 The rod's shot, a thorn seed - new, slow.webp",
     ".local/review/s2_samples/3 The rod's shot, a thorn seed - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve (tighten up with your recommendation please)",
+    "date": "2026-12-27"
+  }
 }

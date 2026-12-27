@@ -3,7 +3,7 @@
   "title": "Shop finisher: the falling star, less cartoony",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Filmed in the real game. You liked it but found it cartoony. It is now a small burning rock with a smoky tail that bursts on the monster, smaller than before and closer to Tibia's own fire. The body stays on the floor.",
   "recommend": "Approve. Weakest point: the rock itself is small.",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/s2_samples/2 Finisher, a falling star - new, slow.webp",
     ".local/review/s2_samples/3 Finisher, a falling star - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "it needs to happen a little quicker, that way the rock is striking about the time of death. im not sure if its possible but maybe for those who have finishers activated, could we delay the monster falling over by about a half second to second to give time for the animation to hit at the right time? if this is to big of a task i totally understand and we can just play with the animation speed.",
+    "date": "2026-12-27"
+  }
 }

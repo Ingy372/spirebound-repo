@@ -3,7 +3,7 @@
   "title": "Ranger: Rapid Volley (level 58)",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. Arrow after arrow in a quick stream, each with its own hit.",
   "recommend": "Approve. Weakest point: the arrows themselves are plain.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Rapid Volley (Ranger 58) - today and new.webp",
     ".local/review/s2_samples/2 Rapid Volley (Ranger 58) - new, slow.webp",
     ".local/review/s2_samples/3 Rapid Volley (Ranger 58) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "arrow is to basic, there are no tail feathers on it either.",
+    "date": "2026-12-27"
+  }
 }

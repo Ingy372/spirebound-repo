@@ -3,12 +3,16 @@
   "title": "The Vanguard riding, facing east",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Drawn over Tibia's own mounted pose, on the Fell Pony and on the Crowned Calf, with Tibia's knight on Tibia's horse beside them. A fresh pair of eyes found ours sits more convincingly than Tibia's.",
   "recommend": "Approve; the other classes and views follow. Weakest point: the knee and stirrup are hard to make out, and his face is hidden by his hair and helmet.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/hl18/fresh/sample.png"
-  ]
+  ],
+  "answer": {
+    "words": "approved the crowned calf. the course needs to slide back a few pixels like i said above and maybe rise up one or two.",
+    "date": "2026-12-27"
+  }
 }

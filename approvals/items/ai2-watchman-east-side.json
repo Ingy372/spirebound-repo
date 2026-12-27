@@ -3,12 +3,16 @@
   "title": "The Unrelieved Watchman, facing east",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Drawn again: he now leans and is seen from above the way Tibia's ghost is, instead of standing straight up. Helm, dark face with one eye, halberd and lantern. Someone who had never seen him named the hood, halberd and lantern, and found him clearer than Tibia's ghost.",
   "recommend": "Approve. Weakest point: the face is very dark, and the hand on the halberd is small.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/season2/watchman/lean/sample.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }

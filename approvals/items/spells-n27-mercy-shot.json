@@ -3,7 +3,7 @@
   "title": "Ranger: Mercy Shot (level 36)",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. One hard gold flash on the target, then three pale motes lift away.",
   "recommend": "Approve. Weakest point: the grey puff beside the target is the game's own, not part of the spell.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Mercy Shot (Ranger 36) - today and new.webp",
     ".local/review/s2_samples/2 Mercy Shot (Ranger 36) - new, slow.webp",
     ".local/review/s2_samples/3 Mercy Shot (Ranger 36) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "im pretty sure this arrow is a pre existing arrow in tibia already? if its not, then i accept this spell",
+    "date": "2026-12-27"
+  }
 }

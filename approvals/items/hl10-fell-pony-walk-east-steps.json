@@ -3,7 +3,7 @@
   "title": "The Fell Pony walking east, beside Tibia's horse",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "You said the walk was choppy and a line showed between leg and body. The legs are now drawn with their shoulder and haunch for every step, so no line shows (the leg join check passes), and the steps are even. East only; the other three directions, the other coats and the tack follow your yes.",
   "recommend": "Approve. Weakest points: in the fourth picture the near front knee still bends slightly the wrong way, and his steps are a little shorter than Tibia's.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/hl10/whole/fell_pony_c/steps.png",
     ".local/review/hl10/whole/fell_pony_c/walk.gif",
     ".local/review/hl10/whole/fell_pony_c/walk_slow.gif"
-  ]
+  ],
+  "answer": {
+    "words": "steps looks great, our horse has a weird pixel clump at the bottom of the foot on the right side.",
+    "date": "2026-12-27"
+  }
 }

@@ -3,12 +3,16 @@
   "title": "The Heron King, facing east",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Standing the way Tibia's flamingo does, with new shading: a light back, dark wing and grey breast instead of flat white. One picture; the other views come after your yes. Checked beside Tibia's flamingo.",
   "recommend": "Approve. Weakest point: more colours than Tibia uses (49 against 19), and the feet are plain.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/season2/heron_king/shade/sample.png"
-  ]
+  ],
+  "answer": {
+    "words": "looks good art wise but its turned weird. i approve the artwork",
+    "date": "2026-12-27"
+  }
 }

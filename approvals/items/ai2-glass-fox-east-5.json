@@ -3,12 +3,16 @@
   "title": "The Glass Fox, facing east",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "New shading on the same drawing: a harder light along the back and a darker belly. One picture; the other views come after your yes. Checked beside Tibia's small fox: same stance.",
   "recommend": "Approve. Weakest point: his head is held higher and he is larger than Tibia's fox, on purpose, and the light side is brighter than Tibia draws it.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/season2/glass_fox/shade/sample.png"
-  ]
+  ],
+  "answer": {
+    "words": "why is it drawn sitting? is this a monster or is this a decoration for a house?",
+    "date": "2026-12-27"
+  }
 }

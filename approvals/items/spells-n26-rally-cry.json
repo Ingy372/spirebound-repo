@@ -3,7 +3,7 @@
   "kind": "art",
   "title": "Vanguard: Rally Cry, the flag stays longer",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. The same flag, standing a second longer.",
   "recommend": "Approve. Weakest point: it is small and only flutters.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Rally Cry, the flag a second longer - today and new.webp",
     ".local/review/s2_samples/2 Rally Cry, the flag a second longer - new, slow.webp",
     ".local/review/s2_samples/3 Rally Cry, the flag a second longer - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "make the flag a little bigger, not a lot. and there are two rectangles flashing under the vanguards left foot.",
+    "date": "2026-12-27"
+  }
 }

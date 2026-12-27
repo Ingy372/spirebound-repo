@@ -3,7 +3,7 @@
   "title": "Shop finisher: the lightning bolt, rougher",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Filmed in the real game. The same bolt you said was not too bad, with a rougher surface and more tones, in the size of Tibia's lightning. The body stays on the floor.",
   "recommend": "Approve. Weakest point: in this film the monster's own squeak is written over part of it.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Finisher, a lightning bolt - today and new.webp",
     ".local/review/s2_samples/2 Finisher, a lightning bolt - new, slow.webp",
     ".local/review/s2_samples/3 Finisher, a lightning bolt - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "same thing here, the body is already on the ground as the animation is beginning.",
+    "date": "2026-12-27"
+  }
 }

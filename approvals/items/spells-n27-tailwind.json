@@ -3,7 +3,7 @@
   "title": "Arcanist: Tailwind (level 40)",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. Streaks of pale violet wind at the feet. Kept small, because it is a buff.",
   "recommend": "Approve. Weakest point: it can read as sparks more than wind.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Tailwind (Arcanist 40) - today and new.webp",
     ".local/review/s2_samples/2 Tailwind (Arcanist 40) - new, slow.webp",
     ".local/review/s2_samples/3 Tailwind (Arcanist 40) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }

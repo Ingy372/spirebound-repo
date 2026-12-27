@@ -3,12 +3,16 @@
   "title": "The Arcanist riding, facing east",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "One picture: he sits on Tibia's own mounted mage pose, wearing the head of the Arcanist you approved, beside Tibia's mage on Tibia's horse. A fresh pair of eyes called him a robed caster seated upright on the horse.",
   "recommend": "Approve; the other views and the Mystic follow. Weakest point: his leg and boot do not show under the robe, and the robe is dark.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/hl18/arcanist/sample.png"
-  ]
+  ],
+  "answer": {
+    "words": "our rider needs to be slide back a few pixels. the horses red reign needs to connect at the red on its nose.",
+    "date": "2026-12-27"
+  }
 }

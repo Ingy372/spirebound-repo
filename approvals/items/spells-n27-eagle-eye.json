@@ -3,7 +3,7 @@
   "title": "Ranger: Eagle Eye (level 55)",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. A small eagle's head shows beside the Ranger for a moment. Kept small, because it is a buff.",
   "recommend": "Approve. Weakest point: it covers the Ranger's hand while it shows.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Eagle Eye (Ranger 55) - today and new.webp",
     ".local/review/s2_samples/2 Eagle Eye (Ranger 55) - new, slow.webp",
     ".local/review/s2_samples/3 Eagle Eye (Ranger 55) - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "pretty sure i already accepted this artwork with just an eye?",
+    "date": "2026-12-27"
+  }
 }

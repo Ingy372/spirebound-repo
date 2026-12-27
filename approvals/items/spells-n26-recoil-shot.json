@@ -3,7 +3,7 @@
   "kind": "art",
   "title": "Ranger: Recoil Shot, a plain bolt",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Filmed in the real game: today's look beside the new one, then slow motion, then stills. The shot is now a plain crossbow bolt.",
   "recommend": "Approve. Weakest point: the bolt is small, and the game shows the hit just before it lands.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 Recoil Shot, a plain bolt - today and new.webp",
     ".local/review/s2_samples/2 Recoil Shot, a plain bolt - new, slow.webp",
     ".local/review/s2_samples/3 Recoil Shot, a plain bolt - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "the rangers spells should be either a full arrow set or full bolt set. it shouldnt switch between them just because.",
+    "date": "2026-12-27"
+  }
 }
