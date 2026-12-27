@@ -3,12 +3,16 @@
   "title": "Sunscale's body, built like Tibia's dead dragon, in three stages",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "I laid Tibia's dead dragon, hydra and hellhound side by side in every stage first. They are all seen from straight above, sprawled flat: one long line of tail, spine, neck and head, limbs splayed out, wings open as fans; fresh in living colour with blood along the body, then brown and tattered with ribs showing, then bones lying where the body lay. Ours is Sunscale laid out that way, in its own pose and gold: fresh, rotting, bones. Is this it? Weak points: the head is a blunt snout without much face; the wings are plain fans; the rotting stage is the busiest and muddy at game size; three stages, where Tibia's dragon has three and the hellhound four.",
   "recommend": "Approve, or say which stage to redo",
   "old": [],
   "new": [
     ".local/review/hl9/sunscale_stages/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "that doesnt match how it looks when it was alive does it? it doesnt have to be exact but i think the anatomy is wrong.",
+    "date": "2026-12-26"
+  }
 }

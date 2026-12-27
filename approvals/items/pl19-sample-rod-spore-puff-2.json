@@ -3,7 +3,7 @@
   "title": "The rod's shot, refined",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "By Claude Fable 5.2, filmed in the real game: the one you saw on the left, the refined one on the right, then slow motion and stills. Not in the game. You said: 'much better!! now refine it and make it look a little nicer.' Same round green cloud, better made: soft lobes round a full middle, a light crown and a dark underside whichever way it flies (every direction is drawn, none is a turned copy), three loose spores behind it, and a smaller puff where it lands.",
   "recommend": "Weakest point: at game size the lobes turn only a step from one direction to the next, so the turning is slight; and the landing puff starts as the shot leaves the hand, as every shot's hit does in this game.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/s2_samples/1 The rod's shot, refined - today and new.webp",
     ".local/review/s2_samples/2 The rod's shot, refined - new, slow.webp",
     ".local/review/s2_samples/3 The rod's shot, refined - stills.png"
-  ]
+  ],
+  "answer": {
+    "words": "it looks to cartoony and not tough enough.",
+    "date": "2026-12-26"
+  }
 }

@@ -1,17 +1,21 @@
 {
- "id": "sh5-fx-fin-bolt",
- "title": "Finisher: a lightning fork, on a monster dying IN THE GAME",
- "kind": "art",
- "date": "2026-12-26",
- "status": "open",
- "ask": "The lightning finisher, on an actual monster in the game as you asked for the petals. Filmed in the real game client on a test server: a Field Rat stands two tiles from the Vanguard, takes its last hit and dies, and the finisher plays where it falls, over its body. First film: real speed. Second: a third of the speed. Then six stills. The picture is larger than one tile, so the game sends it as four tile pieces at once; they join with no seam. Not installed in the live game. A jagged bolt strikes the rat, bursts in sparks and they scatter. Is this the lightning finisher?",
- "recommend": "Not sure. Weakest point: it is the shortest and thinnest of the three; the bolt shows for about a fifth of a second and the sparks after it are small. I would make the bolt thicker and hold it longer.",
- "old": [],
- "new": [
-  ".local/review/sh5/films/finisher lightning.webp"
- ],
- "pictures": [
-  ".local/review/sh5/films/finisher lightning, slow.webp",
-  ".local/review/sh5/films/finisher lightning, stills.png"
- ]
+  "id": "sh5-fx-fin-bolt",
+  "title": "Finisher: a lightning fork, on a monster dying IN THE GAME",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "answered",
+  "ask": "The lightning finisher, on an actual monster in the game as you asked for the petals. Filmed in the real game client on a test server: a Field Rat stands two tiles from the Vanguard, takes its last hit and dies, and the finisher plays where it falls, over its body. First film: real speed. Second: a third of the speed. Then six stills. The picture is larger than one tile, so the game sends it as four tile pieces at once; they join with no seam. Not installed in the live game. A jagged bolt strikes the rat, bursts in sparks and they scatter. Is this the lightning finisher?",
+  "recommend": "Not sure. Weakest point: it is the shortest and thinnest of the three; the bolt shows for about a fifth of a second and the sparks after it are small. I would make the bolt thicker and hold it longer.",
+  "old": [],
+  "new": [
+    ".local/review/sh5/films/finisher lightning.webp"
+  ],
+  "pictures": [
+    ".local/review/sh5/films/finisher lightning, slow.webp",
+    ".local/review/sh5/films/finisher lightning, stills.png"
+  ],
+  "answer": {
+    "words": "this one actually works better, it looks like its striking it dead.",
+    "date": "2026-12-26"
+  }
 }

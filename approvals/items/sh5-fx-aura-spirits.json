@@ -3,7 +3,7 @@
   "title": "Aura: spirit wisps (staged)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Your name and your words: 'instead of simple orbs try to make it look nicer.' Three small spirits, each with a head, two eyes, a trailing tail and a soft glow, wandering round you at different heights. They stay in the air. Entirely our own work. Nicer?",
   "recommend": "Yes. Weakest point: the eyes are two pixels and vanish at game size, so there they read as little comets with tails.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/fx3_aura_spirits/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

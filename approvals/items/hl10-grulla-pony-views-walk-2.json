@@ -3,7 +3,7 @@
   "title": "The grulla pony's walk: one locked body",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "The same fix as the red dun: body, neck and head are one locked picture, only the legs move; the dark tuft on the neck mended the same way. Good? Weak points: the same as the red dun; the grulla is dark, so its legs merge a little. UPDATED 2026-12-26 late, same two fixes as the Parade tack you sent back: facing south the gap between the mane and the back is closed (the neck was open right through), and the locked body now rises and falls through three levels as Tibia's horse does, where it had two, so the upper body is less stiff. Checks: nothing left behind in any frame (ghost check: none). Two check lines say FAIL and are explained: facing west in frames 5 and 6 a hind hoof touches the tile's edge, as it does in the pony walk already in the game; and the seam check marks the straight side of the saddle cloth where the joined neck now meets it.",
   "recommend": "Approve if nothing looks broken",
   "old": [],
@@ -11,5 +11,9 @@
     ".local/review/hl10/lock/grulla/walk_2x.gif",
     ".local/review/hl10/lock/grulla/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "almost something is happening with the legs when its walking. i see a hard line.",
+    "date": "2026-12-26"
+  }
 }

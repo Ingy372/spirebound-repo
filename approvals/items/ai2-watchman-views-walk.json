@@ -3,7 +3,7 @@
   "title": "The Unrelieved Watchman: the other three views and his walk",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "East is the picture you approved, untouched. West is the same drawing mirrored and leaned the same way; south has the face square to us; north is from behind, the face closed by the back of the helm. He has no feet, so he drifts: he sinks and rises a pixel and the rags of his hem swing. Approve for the game? Weak points, plainly: south is almost the same picture as east (only the eyes move); north still reads much like west without eyes; the walk is small, a one-pixel drift, so he may look like he slides; he stands further left in his tile facing west and north than facing east.",
   "recommend": "Say if south and north need a real redraw before install",
   "old": [],
@@ -11,5 +11,9 @@
     ".local/review/season2/watchman/walk/sheet.png",
     ".local/review/season2/watchman/walk/walk_2x.gif"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "we have stopped following the art directions. almost every drawing is looking at the camera instead a side view of it facing the proper way.",
+    "date": "2026-12-26"
+  }
 }

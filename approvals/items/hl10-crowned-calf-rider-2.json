@@ -3,12 +3,16 @@
   "title": "The Crowned Calf drawn larger, with its own reins and the new rider",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "The calf is now about the pony's body size, so under the Vanguard its saddle cloth, its short horns and its woolly neck all show round him; it is still the Aurochs' young (beside it at game size, top left). Its own reins run from its halter to the point where his hands close. Right for the calf? Weak points, plainly: it is now 85 parts in 100 of the Aurochs' length, so it is a big calf; the reins cross its near horn on the way down to its nose; made larger from the same drawing, a few of its outline steps are coarser than before.",
   "recommend": "Approve, or say smaller or larger",
   "old": [],
   "new": [
     ".local/review/hl10/calf/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "i think the mount looks ok besides the reign almost going into its eye lol. but why does the character look so awkward? am i fighting a battle of just how you are drawing the character on the mount and when we import it, it will clean up and look proper? somethings going on with it",
+    "date": "2026-12-26"
+  }
 }

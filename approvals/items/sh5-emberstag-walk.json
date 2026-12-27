@@ -3,7 +3,7 @@
   "title": "Shop mount: the Emberstag walking in all four directions, antlers alight",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "The Emberstag's walk: east, south, north, west. Head, neck, body, saddle cloth and rack are one locked picture; only the legs step, in a four-beat walk, and the fire burns on in every frame. The ghost check passes in all four directions. Entirely our own work. Does it walk well?",
   "recommend": "Close, not sure. Weakest points: the legs are dark and close together, so at game size a lifted leg merges with the one behind it, most of all facing west; there is no rise and fall of the body; and south and north are the side views turned on the diagonal, which looks as if the animal leans.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/emberstag/sheet_four_walk.png"
-  ]
+  ],
+  "answer": {
+    "words": "the upper body is way to stiff. and leg motion is almost to shallow. its taking really little steps.",
+    "date": "2026-12-26"
+  }
 }

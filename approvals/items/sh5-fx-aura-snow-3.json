@@ -1,19 +1,23 @@
 {
- "id": "sh5-fx-aura-snow-3",
- "title": "Aura: drifting snow, worn IN THE GAME (standing and walking)",
- "kind": "art",
- "date": "2026-12-26",
- "status": "open",
- "ask": "You said of the snow aura: 'i would have to see it in game'. Here it is on the Vanguard in the real game client on a test server. First films: standing, real speed and slow. The snow falls from over his head and is gone by his knees; nothing lies on the ground. Further down: walking. Is the standing aura right?",
- "recommend": "Standing: yes. Walking: NOT right yet, and I am showing it so you see why. The game can only put a plain effect on a tile, so when he walks the snow stays behind on the tile where it started until its loop ends. A real aura has to be attached to the player so it travels with him; the client has a part for that which our game does not use yet. That is a small build job, not an art fix. Weakest point of the art itself: over grass the smallest flakes are hard to see.",
- "old": [],
- "new": [
-  ".local/review/sh5/films/snow aura standing.webp"
- ],
- "pictures": [
-  ".local/review/sh5/films/snow aura standing, slow.webp",
-  ".local/review/sh5/films/snow aura standing, stills.png",
-  ".local/review/sh5/films/snow aura walking.webp",
-  ".local/review/sh5/films/snow aura walking, stills.png"
- ]
+  "id": "sh5-fx-aura-snow-3",
+  "title": "Aura: drifting snow, worn IN THE GAME (standing and walking)",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "answered",
+  "ask": "You said of the snow aura: 'i would have to see it in game'. Here it is on the Vanguard in the real game client on a test server. First films: standing, real speed and slow. The snow falls from over his head and is gone by his knees; nothing lies on the ground. Further down: walking. Is the standing aura right?",
+  "recommend": "Standing: yes. Walking: NOT right yet, and I am showing it so you see why. The game can only put a plain effect on a tile, so when he walks the snow stays behind on the tile where it started until its loop ends. A real aura has to be attached to the player so it travels with him; the client has a part for that which our game does not use yet. That is a small build job, not an art fix. Weakest point of the art itself: over grass the smallest flakes are hard to see.",
+  "old": [],
+  "new": [
+    ".local/review/sh5/films/snow aura standing.webp"
+  ],
+  "pictures": [
+    ".local/review/sh5/films/snow aura standing, slow.webp",
+    ".local/review/sh5/films/snow aura standing, stills.png",
+    ".local/review/sh5/films/snow aura walking.webp",
+    ".local/review/sh5/films/snow aura walking, stills.png"
+  ],
+  "answer": {
+    "words": "you hit the nail on the head. fix it please.",
+    "date": "2026-12-26"
+  }
 }

@@ -3,7 +3,7 @@
   "title": "Trail, new idea: storm footprints (staged)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "In place of the sparks trail ('not quite'). A short bright fork of lightning jumps from your last footprint to the new one, and each print is left as a scorch ringed with light whose cracks cool from white to blue and fade. Entirely our own work. Is this one worth buying?",
   "recommend": "Closer, not certain. Weakest point: the fork lasts three frames and the scorch marks are small and dark, so on dark ground only the flash will show.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/fx3_trail_storm/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-26"
+  }
 }

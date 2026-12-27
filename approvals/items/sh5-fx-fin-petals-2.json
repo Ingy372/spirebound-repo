@@ -1,17 +1,21 @@
 {
- "id": "sh5-fx-fin-petals-2",
- "title": "Finisher: a bloom of petals, on a monster dying IN THE GAME",
- "kind": "art",
- "date": "2026-12-26",
- "status": "open",
- "ask": "You asked: 'please add the bloom of petals in game and show me it on an actual monster in game'. Here it is. Filmed in the real game client on a test server: a Field Rat stands two tiles from the Vanguard, takes its last hit and dies, and the finisher plays where it falls, over its body. First film: real speed. Second: a third of the speed. Then six stills. The picture is larger than one tile, so the game sends it as four tile pieces at once; they join with no seam. Not installed in the live game. A pink bloom opens on the rat as it dies and its petals scatter and fall. Is this the petal finisher?",
- "recommend": "Yes. Weakest points: it is over in under a second, and the game's own red blood pool under the body competes with the pink.",
- "old": [],
- "new": [
-  ".local/review/sh5/films/finisher petals.webp"
- ],
- "pictures": [
-  ".local/review/sh5/films/finisher petals, slow.webp",
-  ".local/review/sh5/films/finisher petals, stills.png"
- ]
+  "id": "sh5-fx-fin-petals-2",
+  "title": "Finisher: a bloom of petals, on a monster dying IN THE GAME",
+  "kind": "art",
+  "date": "2026-12-26",
+  "status": "answered",
+  "ask": "You asked: 'please add the bloom of petals in game and show me it on an actual monster in game'. Here it is. Filmed in the real game client on a test server: a Field Rat stands two tiles from the Vanguard, takes its last hit and dies, and the finisher plays where it falls, over its body. First film: real speed. Second: a third of the speed. Then six stills. The picture is larger than one tile, so the game sends it as four tile pieces at once; they join with no seam. Not installed in the live game. A pink bloom opens on the rat as it dies and its petals scatter and fall. Is this the petal finisher?",
+  "recommend": "Yes. Weakest points: it is over in under a second, and the game's own red blood pool under the body competes with the pink.",
+  "old": [],
+  "new": [
+    ".local/review/sh5/films/finisher petals.webp"
+  ],
+  "pictures": [
+    ".local/review/sh5/films/finisher petals, slow.webp",
+    ".local/review/sh5/films/finisher petals, stills.png"
+  ],
+  "answer": {
+    "words": "really not sure if this idea is going to work. the game leaves behind corpses. so the bust of flowers or breaking of glass from the creature when it was a live to it laying on the floor dead looks odd.",
+    "date": "2026-12-26"
+  }
 }

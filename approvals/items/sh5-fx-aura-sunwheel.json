@@ -3,7 +3,7 @@
   "title": "Aura, new idea: the sunwheel (staged)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "In place of the gold aura ('looks lame'). A sunwheel on the ground under your feet, finely drawn: thin rims, eight spokes, long flame points, turning slowly while the hub brightens and dims. It stays under you and leaves nothing behind. Entirely our own work. Would you pay for this one?",
   "recommend": "Yes. Weakest point: it is thin by design, so on bright sand or snow it will be faint; and it turns only one spoke's width per loop, so the turning is gentle.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/fx3_aura_sunwheel/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "is the character at to far of a 45 tilt? if not then please correct me. but the circle looks off underneath him.",
+    "date": "2026-12-26"
+  }
 }

@@ -3,7 +3,7 @@
   "title": "Level-up, new idea: the golden rise (staged)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "In place of the pillar ('to aggressive and not magnificent enough'). Slow and golden: a ring opens on the ground, shafts of soft light climb from the feet, a few feathers of light drift up, and a bloom opens overhead before it all thins away. About three seconds. Entirely our own work. Magnificent enough?",
   "recommend": "Yes, I think so. Weakest point: the shafts are made of fine broken lines, which may shimmer more than glow at game size; in the game it will lie over the ground and the player, which this grey picture cannot show.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/fx3_lvl_rise/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "its still weak. maybe this idea might not work. try one more time to clean it up.",
+    "date": "2026-12-26"
+  }
 }

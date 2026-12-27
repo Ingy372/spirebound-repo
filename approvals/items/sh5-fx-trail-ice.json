@@ -3,7 +3,7 @@
   "title": "Trail: ice footprints that close over the foot and melt (staged)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Your words: 'can we do cooler? make the footstep look like ice is engulfing the foot and slowly melts towards the end?' Crystals close over each print as the foot leaves it, stand a while, then sink to a wet mark and go. Entirely our own work. Cooler?",
   "recommend": "Yes. Weakest point: the crystals of one print stand about nine pixels tall, so on a busy floor a line of them is quite a lot; say if they should be lower.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/fx3_trail_ice/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "love the effect, keep it the way it is. but match up the foot step and inital foot print happening a bit better maybe. something about the start of it looks off.",
+    "date": "2026-12-26"
+  }
 }

@@ -3,7 +3,7 @@
   "title": "Shop outfit, COOLER: the Gilded Duelist, leftover outlines gone and the face redrawn (east, short loop)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "Your words: 'im seeing an outline of where the feather and cape are suppose to be. also does the face look tibian?' You were right on both. The plume and cape now carry their own dark outline with them as they move, so nothing is left behind. The face is redrawn by hand the way Tibia draws a man facing east at this size: a small light face, a brow, one dark eye, a lit nose and a short dark beard, with the hat's shadow behind. Entirely our own work. Better?",
   "recommend": "Yes on the two faults. Weakest point, unchanged: the cape still shows as narrow red strips more than a full cape, and the rapier is short.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/gilded_duelist_live/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "the outfit is much better but the flash of the sword needs to calm down some, the cape is still kinda broken, and the face is really off. it doesnt look like a tibia face.",
+    "date": "2026-12-26"
+  }
 }

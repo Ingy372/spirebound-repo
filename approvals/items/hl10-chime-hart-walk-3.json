@@ -3,7 +3,7 @@
   "title": "The Chime Hart's walk: one locked body, only the legs move",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "The second deer is gone, and it cannot come back: I found it (the new front had been laid over the old without clearing it: a second nose, bell and back line) and built a check that fails any walk frame holding a pixel above the legs that is not the standing picture. The walk is also built differently now. Head, antlers, neck, chest, back and saddle are ONE picture, your approved standing view, moved as a whole by whole pixels; only the legs are drawn per frame. Nothing above the legs can twitch or go out of step. The four directions in the moving picture now stand apart with grey between them. Does it walk right? Weak points: the body no longer tilts through the leap, so the hart is stiffer; where a moving leg meets the still thigh you can see a small step in some frames; the antler tips touch the top of the frame, as before.",
   "recommend": "Approve if nothing looks broken",
   "old": [],
@@ -11,5 +11,9 @@
     ".local/review/hl10/lock/chime_hart/walk_2x.gif",
     ".local/review/hl10/lock/chime_hart/sheet.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "same hard line appearing at the chest as it walks.",
+    "date": "2026-12-26"
+  }
 }

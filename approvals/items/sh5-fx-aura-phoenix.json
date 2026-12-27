@@ -3,7 +3,7 @@
   "title": "Aura, new idea: the phoenix feather (staged)",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "In place of the ember aura ('coolish, but not enough to charge money'). One feather of fire circles you at waist height, passing behind you and in front in turn, with its own glow, a bright eye near its end and sparks that die in the air. Entirely our own work. Worth money now?",
   "recommend": "Not sure. Weakest point: at game size it can read as a leaf of flame more than a feather, and it is hidden for a moment each time it passes behind the body.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     "art/shop/out/fx3_aura_phoenix/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "good thought but it looks really weird just circling the player. going to have to say no.",
+    "date": "2026-12-26"
+  }
 }

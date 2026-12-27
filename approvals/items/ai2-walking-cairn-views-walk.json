@@ -3,7 +3,7 @@
   "title": "The Walking Cairn: the other three views and its walk",
   "kind": "art",
   "date": "2026-12-26",
-  "status": "open",
+  "status": "answered",
   "ask": "East is the picture you approved, untouched. West is mirrored and leaned the same way; south has the eyes square to us; north is from behind with no face. In the walk the two foot stones and leg stones step in turn and the stack rocks a pixel. Approve for the game? Weak points, plainly: south is almost the same picture as east; the arms do not swing; the steps are small for so heavy a thing; it fills its tile to the right and bottom edge, as the approved east picture does.",
   "recommend": "Say if south and north need a real redraw before install",
   "old": [],
@@ -11,5 +11,9 @@
     ".local/review/season2/walking_cairn/walk/sheet.png",
     ".local/review/season2/walking_cairn/walk/walk_2x.gif"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "same as last answer.",
+    "date": "2026-12-26"
+  }
 }
