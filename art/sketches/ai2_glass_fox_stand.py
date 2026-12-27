@@ -28,7 +28,7 @@ LINE = (10, 16, 34)
 DOWN = 6       # the head is carried this many rows lower than when it sat
 
 
-def limb(t, pts, widths, far=False):
+def limb(t, pts, widths, far=False, cap=4, fade=None):
     """a rounded crystal limb through the points, as tone numbers: light on top, a tone darker underneath, the cut
     faces a tone apart; a far limb is two tones darker"""
     for (x0, y0), (x1, y1), w0, w1 in zip(pts, pts[1:], widths, widths[1:]):
@@ -42,35 +42,46 @@ def limb(t, pts, widths, far=False):
                         v = (y + .5 - cy) / w - (x + .5 - cx) / w * 0.35       # lit from above and a little from the left
                         i = 4 if v < -0.55 else 3 if v < -0.1 else 2 if v < 0.5 else 1
                         i -= ((x * 3 + y * 5) // 7) % 2 if 1 < i < 4 else 0
+                        i = min(i, cap)
+                        if fade and y > fade[0]:                      # a fox's legs darken toward the feet
+                            i -= int(round(2 * min(1.0, (y - fade[0]) / (fade[1] - fade[0]))))
                         t[y, x] = max(0, i - (2 if far else 0))
 
 
-def layer(a, fn):
+def layer(a, fn, edged=True):
     """draw one part and lay it on the picture with its own deep-blue edge, so legs and tail read apart"""
     t = np.full((64, 64), -1)
     fn(t)
     op = t >= 0
     for y, x in zip(*np.nonzero(op)):
-        edge = any(not (0 <= y + dy < 64 and 0 <= x + dx < 64) or not op[y + dy, x + dx] for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)))
+        edge = edged and any(not (0 <= y + dy < 64 and 0 <= x + dx < 64) or not op[y + dy, x + dx] for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)))
         a[y, x] = (*FOX[(0 if t.max() <= 2 else 1) if edge else t[y, x]], 255)   # a far part's edge is the deepest blue, a near one's a tone lighter
 
 
 def fox():
     src = np.array(Image.open(SRC).convert("RGBA"))
     a = np.zeros_like(src)
-    # the tail, carried out behind and a little down: three crystal blades close together
-    layer(a, lambda t: (limb(t, [(22, 43), (14, 46), (6, 50)], [3.4, 3.0, 1.2]), limb(t, [(22, 44), (15, 49), (9, 54)], [3.0, 2.6, 1.0]),
-                        limb(t, [(22, 42), (15, 43), (8, 45)], [2.6, 2.2, 1.0])))
-    # the far legs: the hind one set back, the fore one forward
-    layer(a, lambda t: (limb(t, [(27, 49), (30, 55), (28, 61)], [2.8, 2.0, 1.6], far=True), limb(t, [(48, 49), (52, 55), (53, 61)], [2.6, 1.9, 1.6], far=True)))
+    # the tail: one brush carried out behind and a little down, fullest in the middle, its tip pale
+    layer(a, lambda t: limb(t, [(23, 43), (15, 47), (7, 52)], [2.8, 3.7, 1.6]))
+    for y in range(46, 57):
+        for x in range(3, 11):
+            if a[y, x, 3] and tuple(int(v) for v in a[y, x, :3]) in FOX[2:]:
+                a[y, x] = (*FOX[5 if x < 8 else 4], 255)
+    # the far legs, thin and dark, with no line of their own (the dark line round the animal is theirs): the hind
+    # one set back with its hock bent, the fore one reaching forward
+    F = (51, 60)
+    layer(a, lambda t: (limb(t, [(29, 48), (31, 52.5), (28.5, 56), (30, 60.8)], [2.0, 1.2, 0.9, 0.9], far=True, fade=F),
+                        limb(t, [(30, 61.2), (31.6, 61.2)], [0.8, 0.8], far=True, fade=F),
+                        limb(t, [(49, 48), (52.5, 53.5), (52, 57), (53, 60.8)], [1.9, 1.1, 0.9, 0.9], far=True, fade=F),
+                        limb(t, [(53, 61.2), (54.6, 61.2)], [0.8, 0.8], far=True, fade=F)), edged=False)
     # the trunk: level back, deep chest, tucked belly
     layer(a, lambda t: limb(t, [(25, 44.5), (34, 44), (44, 45), (48, 44)], [5.6, 5.2, 6.2, 5.6]))
-    # the near hind leg: thigh, hock bent back, the foot under it
-    layer(a, lambda t: limb(t, [(25, 46), (22, 52), (19, 55.5), (20.5, 61)], [4.2, 2.8, 1.9, 1.7]))
-    layer(a, lambda t: limb(t, [(20, 61.3), (23, 61.3)], [1.6, 1.4]))
-    # the near fore leg, set a little forward
-    layer(a, lambda t: limb(t, [(44, 48), (45.5, 55), (46.5, 61)], [3.4, 2.1, 1.7]))
-    layer(a, lambda t: limb(t, [(46.5, 61.3), (49.5, 61.3)], [1.6, 1.4]))
+    # the near hind leg: a shaded thigh, the stifle forward, the hock bent sharply back, a thin shank, a small paw
+    layer(a, lambda t: (limb(t, [(25.5, 46), (25, 51), (20, 55), (21.5, 60.8)], [3.4, 1.9, 1.0, 0.9], cap=2, fade=F),
+                        limb(t, [(21.5, 61.2), (23.4, 61.2)], [0.9, 0.8], fade=F)), edged=False)
+    # the near fore leg, set a little forward, the knee showing, a small paw
+    layer(a, lambda t: (limb(t, [(44, 48), (45.5, 53.5), (44.6, 57), (45.5, 60.8)], [2.4, 1.2, 0.9, 0.9], cap=3, fade=F),
+                        limb(t, [(45.5, 61.2), (47.4, 61.2)], [0.9, 0.8], fade=F)), edged=False)
     # the neck: from the shoulders up to where the head now sits
     layer(a, lambda t: limb(t, [(45, 43), (50, 37), (53, 33)], [5.4, 4.6, 4.0]))
     # the head, ears and eye he saw, pixel for pixel, carried lower and forward of the chest

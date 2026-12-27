@@ -113,6 +113,17 @@ def rider():
             if a[y, x, 3]:
                 tx, ty = x - 15, y - 6 + (1 if x < 32 else 0)
                 out[ty, tx] = a[y, x]
+    # ---- the back of the hood and cloak (the lead, 2026-12-27): it ended in a straight cut with no line and stray
+    # gold. The corners are rounded off, a dark line closes the back, and the gold stays at belt and robe hem only
+    for y in range(22, 48):
+        for x in range(10, 24):
+            if out[y, x, 3] and int(out[y, x, 0]) > 170 and int(out[y, x, 1]) > 120 and int(out[y, x, 2]) < 110:
+                out[y, x] = (*LINE, 255)
+    out[:48, :13] = 0
+    for x, y in ((13, 25), (13, 26), (13, 36), (13, 37), (14, 37), (14, 25)):
+        out[y, x] = 0
+    for x, y in ((14, 26), (15, 25), (14, 36), (15, 37)) + tuple((13, y) for y in range(27, 36)):
+        out[y, x] = (*LINE, 255)
     return out
 
 

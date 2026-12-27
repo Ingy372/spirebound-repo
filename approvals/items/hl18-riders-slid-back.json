@@ -1,15 +1,15 @@
 {
-  "id": "hl18-riders-slid-back",
-  "title": "The riders sat further back, facing east",
-  "kind": "art",
-  "date": "2026-12-27",
-  "status": "held",
-  "ask": "Both riders are slid back three pixels, as you asked; the Vanguard on the Crowned Calf is also two pixels higher. The Arcanist's rein now runs to the red band on the pony's nose with no gap. Each picture shows before, new, and Tibia's rider on Tibia's horse. Checks run: the seat check (how far along the mount he sits, 0 is the rump, 1 the nose) printed Vanguard 0.40 (before 0.45), Arcanist 0.37 (before 0.42), Tibia's knight and mage 0.34. Looked at at game size and enlarged. Weakest points: on the calf the rein still crosses its face on the way to the bit under its muzzle; the Arcanist's leg and boot still do not show under the robe, and the robe's hem hangs below the pony's belly.",
-  "recommend": "Approve the seats; the other views follow",
-  "old": [],
-  "new": [
-    ".local/review/hl18/arcanist/sample.png",
-    ".local/review/hl18/fresh/sample.png"
-  ],
-  "pictures": []
+ "id": "hl18-riders-slid-back",
+ "title": "The riders sat further back, facing east",
+ "kind": "art",
+ "date": "2026-12-27",
+ "status": "open",
+ "ask": "Both riders are slid back three pixels, as you asked; the Vanguard on the Crowned Calf is also two pixels higher. The Arcanist's rein now runs to the red band on the pony's nose with no gap. Since the first try the back of the Arcanist's hood and cloak has been rounded off and closed with a dark line (it ended in a straight cut), and the stray gold pixels behind him are gone; gold is at his belt and robe hem only. Each picture shows before, new, and Tibia's rider on Tibia's horse. Checks run: the seat check (how far along the mount he sits, 0 is the rump, 1 the nose) printed Vanguard 0.40 (before 0.45), Arcanist 0.37 (before 0.42), Tibia's knight and mage 0.34. Looked at at game size and enlarged; no fresh-eye read was run after the hood fix. Weakest points: on the calf the rein still crosses its face on the way to the bit under its muzzle; the Arcanist's leg and boot still do not show under the robe, and the robe's hem hangs below the pony's belly.",
+ "recommend": "Approve the seats; the other views follow",
+ "old": [],
+ "new": [
+  ".local/review/hl18/arcanist/sample.png",
+  ".local/review/hl18/fresh/sample.png"
+ ],
+ "pictures": []
 }

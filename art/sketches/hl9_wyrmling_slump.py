@@ -47,81 +47,138 @@ def inked(layer):
     return out
 
 
+def ramp_of(live, keep, n=6):
+    """n tones of the living animal's own colours, dark to light, from the pixels keep() accepts"""
+    cs = sorted({tuple(int(v) for v in p[:3]) for p in live.reshape(-1, 4) if p[3] and keep(p)},
+                key=lambda c: c[0] * 3 + c[1] * 4 + c[2])
+    return [cs[int(i * (len(cs) - 1) / (n - 1))] for i in range(n)]
+
+
+def scaled(t, pts, widths, ramp, deep, low=0.45):
+    """a body part with weight: five bands of the animal's own tones from the lit top down, rows of scales breaking
+    each band, and a deep shadow along the underside where it lies on the ground"""
+    for (x0, y0), (x1, y1), w0, w1 in zip(pts, pts[1:], widths, widths[1:]):
+        n = int(max(abs(x1 - x0), abs(y1 - y0)) * 2) + 1
+        for k in range(n + 1):
+            u = k / n
+            cx, cy, w = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, w0 + (w1 - w0) * u
+            for y in range(int(cy - w) - 1, int(cy + w) + 2):
+                for x in range(int(cx - w) - 1, int(cx + w) + 2):
+                    if not (0 <= x < 64 and 0 <= y < 64) or (x + .5 - cx) ** 2 + (y + .5 - cy) ** 2 > w * w:
+                        continue
+                    v = (y + .5 - cy) / w
+                    if v > low + 0.25:
+                        c = deep
+                    else:
+                        i = 5 if v < -0.7 else 4 if v < -0.4 else 3 if v < -0.05 else 2 if v < 0.25 else 1 if v < low else 0
+                        if (x + 2 * (y // 2)) % 4 == 0 and (y % 2 == 0):       # a scale's shaded edge
+                            i = max(0, i - 1)
+                        elif (x + 2 * (y // 2)) % 4 == 2 and (y % 2 == 1) and i < 5 and v < 0:
+                            i += 1                                               # and its lit middle, on the upper side only
+                        c = ramp[i]
+                    t[y, x] = (*c, 255)
+
+
 def fallen():
     live = np.array(Image.open(LIVE).convert("RGBA"))
     a = np.zeros_like(live)
     px = lambda x, y: tuple(int(v) for v in live[y, x, :3])
-    TAN = [px(41, 50), px(31, 46), px(27, 46)]          # the trunk's shade, coat and light
-    PALE = [px(22, 49), px(20, 44), px(21, 36)]         # the tail's
-    DARK = [tuple(int(c * .72) for c in t) for t in TAN]
+    warm = lambda p: int(p[0]) > int(p[1]) * 1.6
+    lum = lambda p: (int(p[0]) * 3 + int(p[1]) * 4 + int(p[2])) / 8
+    TAN = ramp_of(live, lambda p: not warm(p) and 60 < lum(p) < 215)
+    RED = ramp_of(live, lambda p: warm(p) and lum(p) > 50, 4)
+    DEEP = tuple(int(c * .5) for c in TAN[0])
+    FAR = [tuple(int(c * .62) for c in t) for t in TAN]
+    PALE = px(21, 36)
 
     def put(layer):
         layer = inked(layer)
         m = layer[..., 3] > 0
         a[m] = layer[m]
 
-    # ---- the tail, limp on the ground behind it with its end curled, the pale tip last
+    # ---- the tail, limp on the ground with its end curled, the pale tip last
     t = np.zeros_like(a)
-    limb(t, [(27, 53), (20, 57.5), (13, 58), (9, 54.5)], [4.0, 3.2, 2.5, 1.8], TAN)
-    limb(t, [(10, 56), (8.5, 53)], [2.0, 1.7], PALE)
+    scaled(t, [(26, 54), (19, 57.5), (12, 58.2), (8, 54.5)], [4.6, 3.6, 2.7, 1.9], TAN, DEEP)
+    for y in range(50, 57):
+        for x in range(5, 11):
+            if t[y, x, 3] and y < 56:
+                t[y, x] = (*PALE, 255)
     put(t)
-    # ---- the far legs, lying out from under the belly
+    # ---- the far legs in the dark under the belly
     t = np.zeros_like(a)
-    limb(t, [(31, 57), (33, 61), (36, 62)], [2.2, 1.9, 1.5], DARK)
+    scaled(t, [(31, 57), (33, 61), (36.5, 62)], [2.3, 2.0, 1.5], FAR, DEEP)
+    scaled(t, [(24, 57), (22, 60.5)], [2.2, 1.7], FAR, DEEP)
     put(t)
-    # ---- the trunk on its side, drawn new: one rounded body from hip to shoulder, the belly on the ground, lit
-    # from above, with the living animal's dark bands across its back
+    # ---- the trunk: a heavy body from hip to shoulder, sunk on the ground
     t = np.zeros_like(a)
-    limb(t, [(27, 55.5), (33, 54.3), (40, 54.6)], [5.4, 6.6, 6.2], TAN)
-    BAND = px(33, 44)
-    for bx in (28, 32, 36):
-        for y in range(47, 53):
-            for x in (bx + (y - 47) // 3, bx + 1 + (y - 47) // 3):
+    scaled(t, [(27, 53.8), (34, 52.2), (41, 53.0)], [7.3, 8.9, 8.0], TAN, DEEP)
+    for bx in (27, 31, 35, 39):                                       # the living animal's dark bands across the back
+        for y in range(43, 50):
+            for x in (bx + (y - 43) // 3, bx + 1 + (y - 43) // 3):
                 if t[y, x, 3]:
-                    t[y, x] = (*(DARK[1] if y < 50 else DARK[2]), 255)
+                    t[y, x] = (*TAN[1 if y < 47 else 0], 255)
     put(t)
-    # ---- the frill, fallen open behind the head: a round red fan with its ribs, in the living frill's reds
-    RED = [px(47, 52), px(44, 49), px(41, 45)]
+    # ---- the frill, torn and crushed flat under the neck: a low ragged fan with a split in it, its ribs bent
     t = np.zeros_like(a)
     for y in range(64):
         for x in range(64):
-            dx, dy = (x + .5 - 44.5) / 6.2, (y + .5 - 53.5) / 7.6
+            dx, dy = (x + .5 - 44.5) / 7.6, (y + .5 - 52.6) / 7.2
             r = dx * dx + dy * dy
-            if r <= 1:
-                rib = int((np.arctan2(dy, dx) + np.pi) * 9 / np.pi) % 3 == 0
-                t[y, x] = (*(RED[0] if rib and r > .15 else RED[2] if y < 51 and r < .8 else RED[1]), 255)
+            ragged = 1.0 - 0.22 * ((x * 7 + y * 13) % 5 == 0) - 0.12 * ((x + y) % 3 == 0)
+            if r <= ragged and not (abs((x - 44) + (y - 50) * 0.7) < 0.8 and y < 54):      # the tear
+                ang = int((np.arctan2(dy, dx) + np.pi) * 10 / np.pi)
+                i = 0 if ang % 3 == 0 and r > .12 else 3 if y < 51 and r < .6 else 2 if y < 55 else 1
+                t[y, x] = (*RED[i], 255)
     put(t)
-    # ---- the head, dropped to the ground in front of the frill
+    # ---- the head on the ground in front of the frill, the jaw fallen open
     t = np.zeros_like(a)
     for y in range(42, 54):
         for x in range(49, 63):
             if live[y, x, 3]:
-                t[y + 8, x - 1] = live[y, x]
+                jaw = y >= 50 and x >= 52                              # the lower jaw: two rows lower at the snout
+                t[y + 7 + (2 if jaw else 0), x - 1] = live[y, x]
+    for x in range(52, 61):                                           # the mouth's dark inside, and the tongue
+        for y in (57, 58):
+            if not t[y, x, 3] or True:
+                t[y, x] = (*(BLOOD[0] if y == 57 else (36, 4, 6)), 255)
+    for x, y in ((58, 58), (59, 58), (60, 59), (61, 59)):
+        t[y, x] = (196, 84, 84, 255)
     put(t)
-    # ---- the near legs, lying forward along the ground in front of the belly, claws at their ends
+    # ---- the near legs, buckled out along the ground, claws at their ends
     t = np.zeros_like(a)
-    limb(t, [(29, 57.5), (25, 61), (20.5, 62.3)], [2.7, 2.3, 1.7], TAN)
-    limb(t, [(37, 57.5), (40, 61), (44.5, 62.3)], [2.6, 2.2, 1.7], TAN)
+    scaled(t, [(29, 57.5), (25, 61), (20.5, 62.3)], [2.9, 2.4, 1.7], TAN, DEEP, low=0.6)
+    scaled(t, [(38, 57.5), (41, 61), (45.5, 62.3)], [2.8, 2.3, 1.7], TAN, DEEP, low=0.6)
     put(t)
-    for x, y in ((18, 62), (18, 63), (19, 63), (46, 62), (46, 63), (45, 63)):
+    for x, y in ((18, 62), (18, 63), (19, 63), (47, 62), (47, 63), (46, 63)):
         a[y, x] = (238, 232, 214, 255)
     op = a[..., 3] > 0
     ink = (a[..., :3] == np.array(LINE)).all(-1) & op
-    # ---- dead: the eye shut, two gashes on the flank, a little blood by the mouth
-    for y in range(48, 62):
+    # ---- dead: the eye a dark hollow, not a closed curve
+    for y in range(47, 60):
         for x in range(48, 62):
             p = a[y, x]
-            if p[3] and int(p[0]) + int(p[1]) + int(p[2]) < 110 and not ink[y, x]:
-                a[y, x] = (*px(56, 47), 255)                          # the open eye is painted out
-    for x in range(53, 56):
-        a[53, x] = (*LINE, 255)
-    for n in range(4):
-        a[52 + n, 29 + n] = (*BLOOD[1 if n % 2 else 0], 255)
-        a[53 + n, 34 + n // 2] = (*BLOOD[0], 255)
-    a[53, 30] = a[55, 32] = (*BLOOD[2], 255)
-    for x, y, t in ((60, 61, 1), (61, 61, 0), (61, 62, 1), (62, 62, 0), (59, 62, 2), (60, 62, 1), (63, 61, 0), (58, 62, 0)):
-        if 0 <= x < 64:
-            a[y, x] = (*BLOOD[t], 255)
+            if p[3] and int(p[0]) + int(p[1]) + int(p[2]) < 110 and not ink[y, x] and y < 56:
+                a[y, x] = (*px(56, 47), 255)
+    for x, y in ((54, 52), (55, 52), (54, 53), (55, 53)):
+        a[y, x] = (*LINE, 255)
+    a[52, 56] = (*TAN[1], 255)
+    for y in range(47, 62):
+        for x in range(48, 63):
+            if a[y, x, 3] and min(int(v) for v in a[y, x, :3]) > 200:
+                a[y, x] = (*TAN[4], 255)                              # no bright glint left on a dead head
+    # ---- the wound: a long torn gash along the flank, dark inside with a wet red lip, blood running down from it
+    for n in range(11):
+        x, y = 23 + n, 47 + (n * 3) // 10 + (1 if n in (3, 7) else 0)
+        a[y, x] = (*BLOOD[2], 255)
+        a[y + 1, x] = (36, 4, 6, 255)
+        a[y + 2, x] = (*BLOOD[0 if n % 3 else 1], 255)
+        if n in (2, 5, 6, 9):
+            for d in range(3, 6 + n % 3):
+                if a[y + d, x, 3]:
+                    a[y + d, x] = (*BLOOD[1 if d % 2 else 0], 255)
+    for x, y, t in ((27, 62, 0), (28, 62, 1), (29, 63, 0), (30, 63, 1), (31, 63, 0), (28, 63, 0), (32, 63, 0),
+                    (59, 61, 1), (60, 61, 0), (61, 62, 1), (62, 62, 0), (60, 62, 2), (59, 62, 0), (63, 62, 0), (58, 62, 0), (61, 63, 0), (60, 63, 0)):
+        a[y, x] = (*BLOOD[t], 255)
     return np.ascontiguousarray(a[:, ::-1]), live      # facing left, as Tibia's corpses do
 
 
