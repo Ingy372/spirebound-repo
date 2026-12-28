@@ -1,0 +1,15 @@
+{
+  "id": "sh4-levelup-spire-2",
+  "title": "Shop level-up: the Spire rises, second drawing with a better tower",
+  "kind": "art",
+  "date": "2026-12-28",
+  "status": "open",
+  "ask": "Your words: 'we can try once more. the quality of the tower needs to improve.' The tower is now built, not sketched in light: a round tower of pale blue stone in four storeys, lit from the left and in shadow on the right, laid in courses with staggered joints, a ledge with a bright edge and a shadow under each storey, arched windows with a lit jamb and a dark recess, a blue slate roof in rows of tiles with a gold ball and spike. It rises out of the ground behind the player, now centred on him, with dust at its foot; its windows light gold storey by storey; a beacon flares at the top; it lets go from the ground upward. Drawn by Claude Fable 5.2, our own design; Tibia's pictures were studied beside it on this PC and no pixel was taken. Not seen in the game.",
+  "recommend": "Weakest: the lowest storey's windows are hidden behind the player; it is about 100 pixels tall, three tiles, so for under three seconds it stands over whatever is north of the player; the way it dissolves at the end is a plain break-up into dots. Checks run: plays once: 30 drawn frames, 3310 ms on the film with its still beats; pixels still drawn in the last frame: 0; cover: at most 0% of the wearer's own pixels are drawn over (frame 0).",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shopfx/out/sh4_lvl_spire2/film.png",
+    "art/shopfx/out/sh4_lvl_spire2/sheet.png"
+  ]
+}

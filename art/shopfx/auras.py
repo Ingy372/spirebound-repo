@@ -85,15 +85,20 @@ SIGNS = [                                                          # eight angul
 ]
 
 
+RUNE2 = {"rim": (22, 70, 118, 255), "dim_e": (30, 92, 142, 255), "dim_c": (70, 146, 196, 255), "lit_e": (60, 170, 224, 255),
+         "lit_c": (176, 236, 255, 255), "hot_e": (140, 222, 255, 255), "hot_c": (255, 255, 255, 255), "teal": (70, 224, 196, 255)}
+
+
 def aura_runes(n=32):
-    """Runes in a ring underfoot, lighting one after another. Eight angular signs of our own lie dim on the ground in
-    a round ring round his tile (the floor is seen from straight above). A light takes the first; a thin line of light
-    runs on along the ring to the next, which takes light in its turn, and so round, each sign staying lit; when the
-    line comes home the circle is whole and flashes white once, then all of it cools back to dim and it begins again.
-    Nothing is drawn over the body or the name."""
-    st = Stage(128, 128, 26, 30)
-    cx, cy = 26 + 56, 30 + 56
-    R = 21.0
+    """Runes in a ring underfoot, lighting one after another, redrawn in the manner of Tibia's own drawings of light
+    on a floor (its astral glyphs and its glowing rune, studied beside ours): every stroke two to three pixels thick,
+    a bright core with an edge of the same colour one step darker, and an outline that is a deep blue, not black; small
+    teal studs between the signs. Eight angular signs of our own lie dim in a round ring round his tile; a light takes
+    the first, a line of light runs on along the ring to the next, and so round, each staying lit; when the line comes
+    home the circle is whole and flashes white once, then cools and begins again. Nothing is drawn over the body."""
+    st = Stage(136, 136, 30, 34)
+    cx, cy = 30 + 56, 34 + 56
+    R = 24.0
     frames, alone = [], []
 
     def ang(k):
@@ -101,41 +106,48 @@ def aura_runes(n=32):
 
     for f in range(n):
         lay, line = st.layer(), st.layer()
-        run = f / 3.0                                              # how many signs the light has reached, and how far on
-        flash = f - 24                                             # 0, 1, 2: the whole circle flashes; then it cools
-        cool = max(0, f - 27)                                      # 1..4
+        run = f / 3.0
+        flash = f - 24
+        cool = max(0, f - 27)
         for k in range(8):
             gx, gy = int(round(cx + R * math.cos(ang(k)))), int(round(cy + R * math.sin(ang(k))))
             lit = run >= k
             fresh = lit and run - k < 1
-            if flash >= 0:
-                tone = 4 if flash < 3 else (3, 3, 2, 2, 1)[min(cool, 4)]
+            if 0 <= flash < 3 or fresh:
+                core, edge = RUNE2["hot_c"], RUNE2["hot_e"]
+            elif (flash >= 3 and cool < 3) or (flash < 0 and lit):
+                core, edge = RUNE2["lit_c"], RUNE2["lit_e"]
             else:
-                tone = 4 if fresh else 3 if lit else 1
-            halo = fresh or 0 <= flash < 3
+                core, edge = RUNE2["dim_c"], RUNE2["dim_e"]
             cells = set()
             for (x0, y0, x1, y1) in SIGNS[k]:
-                m = max(abs(x1 - x0), abs(y1 - y0)) or 1
+                x0, x1, y0, y1 = x0 * 8 / 6.0, x1 * 8 / 6.0, y0 * 10 / 8.0, y1 * 10 / 8.0
+                m = int(max(abs(x1 - x0), abs(y1 - y0)) * 2) or 1
                 for i in range(m + 1):
-                    cells.add((gx - 3 + round(x0 + (x1 - x0) * i / m), gy - 4 + round(y0 + (y1 - y0) * i / m)))
-            if halo:
-                for (x, y) in cells:
-                    for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                        lay.px(x + d[0], y + d[1], RUNE[2])
+                    cells.add((gx - 4 + round(x0 + (x1 - x0) * i / m), gy - 5 + round(y0 + (y1 - y0) * i / m)))
+            for (x, y) in cells:                                   # the edge: one step darker, right and below, so a stroke is two thick
+                for d in ((1, 0), (0, 1)):
+                    lay.px(x + d[0], y + d[1], edge)
             for (x, y) in cells:
-                lay.px(x, y, RUNE[tone])
-        reach = min(8.0, run) if flash < 0 else 8.0                # the line of light along the ring, between the signs
+                lay.px(x, y, core)
+            sa = ang(k) + math.pi / 8                              # a teal stud between this sign and the next
+            sx, sy = int(round(cx + R * math.cos(sa))), int(round(cy + R * math.sin(sa)))
+            on = (flash >= 0 and cool < 3) or (flash < 0 and run >= k + 0.5)
+            for (dx, dy) in ((0, -1), (-1, 0), (0, 0), (1, 0), (0, 1)):
+                lay.px(sx + dx, sy + dy, RUNE2["hot_c"] if on and dx == 0 and dy == 0 else RUNE2["teal"] if on else RUNE2["dim_e"])
+        reach = min(8.0, run) if flash < 0 else 8.0
         if cool < 4:
-            for i in range(int(reach * 40)):
-                u = i / 40.0
-                k, part = int(u), u - int(u)
-                if part < 0.17 or part > 0.83:
-                    continue                                       # it stops short of each sign
+            for i in range(int(reach * 60)):
+                u = i / 60.0
+                part = u - int(u)
+                if part < 0.2 or part > 0.8 or 0.42 < part < 0.58:
+                    continue                                       # it stops short of each sign and each stud
                 a = ang(0) + u * math.pi / 4
                 head = flash < 0 and reach - u < 0.25
-                c = RUNE[4] if head or 0 <= flash < 3 else RUNE[3] if cool < 2 else RUNE[2]
-                line.px(cx + R * math.cos(a), cy + R * math.sin(a), c)
-        lay.rim(RUNE[0]); line.rim(RUNE[0])
+                hot = head or 0 <= flash < 3
+                line.px(cx + (R + 1) * math.cos(a), cy + (R + 1) * math.sin(a), RUNE2["hot_e"] if hot else RUNE2["lit_e"] if cool < 2 else RUNE2["dim_e"])
+                line.px(cx + R * math.cos(a), cy + R * math.sin(a), RUNE2["hot_c"] if hot else RUNE2["lit_c"] if cool < 2 else RUNE2["dim_c"])
+        lay.rim(RUNE2["rim"]); line.rim(RUNE2["rim"])
         frames.append(over(line.a, lay.a, st.man()))
         alone.append(over(line.a, lay.a))
     return frames, alone, 110

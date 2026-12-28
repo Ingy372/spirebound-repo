@@ -240,86 +240,133 @@ def fin_anvil(n=13):
 SPI = pal("16244c 34508e 7092dc bcd2ff ffffff")
 
 
+STONE = pal("121830 28335a 465684 6a7cab 94a6cc c2cfe8 eef4ff")
+SLATE = pal("0e1638 1e3078 3854b0 6688de a4c0ff")
+TW, TSTO, TROOF = 46, [(34, 22), (30, 20), (26, 20), (22, 18)], 22
+TH = sum(h for _, h in TSTO) + TROOF + 8
+
+
+def tower(lit, flash=-1):
+    """The Spire as a picture of its own, TW x TH: a round tower of pale blue stone in four storeys, each narrower
+    than the one below. The stone is lit from the left and falls into shadow on the right, laid in courses with
+    staggered joints; under each storey's top runs a ledge with a bright upper edge and a shadow beneath it; arched
+    windows with a lit jamb and a dark recess, gold when their storey is in `lit`; a blue slate roof in rows of tiles,
+    an eave, a gold ball and a spike."""
+    lay = F.Layer(TW, TH)
+    cx = TW // 2
+    ramp = [3, 4, 5, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1]
+    y0 = TH - 1
+    for i, (w, h) in enumerate(TSTO):
+        x0 = cx - w // 2
+        top = y0 - h + 1
+        for y in range(top, y0 + 1):
+            course = (y - top) // 4
+            for x in range(x0, x0 + w):
+                u = (x - x0) / (w - 1.0)
+                t = ramp[min(13, int(u * 14))]
+                if (y - top) % 4 == 3:
+                    t -= 1                                         # the mortar under each course
+                elif (x - x0 + (course % 2) * 3) % 6 == 0:
+                    t -= 1                                         # the joints, staggered
+                elif hsh(x // 6 + course * 7 + (course % 2), course, 5 + i) > 0.82:
+                    t += 1                                         # a paler stone here and there
+                elif hsh(x // 6 + course * 7 + (course % 2), course, 9 + i) > 0.85:
+                    t -= 1
+                lay.px(x, y, STONE[max(1, min(6, t))])
+        for x in range(x0 - 1, x0 + w + 1):                        # the ledge
+            u = (x - x0 + 1) / (w + 1.0)
+            lay.px(x, top - 2, STONE[6] if u < 0.55 else STONE[4])
+            lay.px(x, top - 1, STONE[4] if u < 0.55 else STONE[2])
+            lay.px(x, top, STONE[1] if u > 0.15 else STONE[2])     # its shadow on the wall
+        if i == 0:
+            for x in range(x0 - 2, x0 + w + 2):                    # the footing
+                lay.px(x, y0, STONE[2] if x < cx else STONE[1]); lay.px(x, y0 - 1, STONE[4] if x < cx else STONE[2])
+        on = i in lit
+        for wu in ((0.3, 0.7) if w > 28 else (0.5,)):              # the windows
+            wx = int(round(x0 + wu * (w - 1)))
+            wy = top + 6
+            for dy in range(0, 9):
+                for dx in (-2, -1, 0, 1):
+                    if dy == 0 and dx in (-2, 1):
+                        continue                                   # the arch
+                    if dx == -2 or (dy == 0):
+                        c = STONE[6] if wu < 0.6 else STONE[4]     # the lit jamb and arch
+                    elif on:
+                        c = GOLD[4] if (flash == i) else GOLD[3] if dx == -1 and dy < 6 else GOLD[2] if dy < 7 else GOLD[1]
+                    else:
+                        c = STONE[0]
+                    lay.px(wx + dx, wy + dy, c)
+            for dx in (-3, -2, -1, 0, 1, 2):
+                lay.px(wx + dx, wy + 9, STONE[5] if dx < 0 else STONE[3])                 # the sill
+            if on:
+                lay.px(wx - 1, wy + 4, GOLD[1]); lay.px(wx, wy + 4, GOLD[1])              # a bar across the light
+        y0 = top - 3
+    rw = TSTO[-1][0] + 4                                           # the roof
+    for k in range(TROOF):
+        hw = (rw / 2.0) * (1 - k / float(TROOF)) ** 0.9
+        for x in range(int(round(cx - hw)), int(round(cx + hw)) + 1):
+            u = (x - (cx - hw)) / max(1.0, 2 * hw)
+            t = 4 if u < 0.25 else 3 if u < 0.5 else 2 if u < 0.78 else 1
+            if k % 3 == 2:
+                t = max(0, t - 1)                                  # a row of tiles
+            if k == 0:
+                t = min(4, t + 1)                                  # the eave
+            lay.px(x, y0 - k, SLATE[t])
+    ty = y0 - TROOF
+    for (dx, dy, c) in ((-1, 0, 3), (0, 0, 2), (-1, 1, 4), (0, 1, 3), (1, 1, 1), (-1, 2, 3), (0, 2, 2), (0, -1, 4), (0, -2, 4), (0, -3, 3)):
+        lay.px(cx + dx, ty + dy - 1, GOLD[c])
+    lay.rim(STONE[0])
+    return lay.a, (cx, ty - 4)
+
+
 def lvl_spire(n=30):
-    """Level-up: the Spire rises. A tall spectral tower of pale blue light climbs out of the ground behind the player,
-    four storeys narrowing to a pointed roof; its windows light gold storey by storey from the ground up, as floors
-    are climbed; when the top one lights, a beacon flares white at the roof's point; then the tower lets go from the
-    ground upward and is gone. It stands behind the player and never covers them."""
-    st = Stage(128, 160, 30, 66)
-    bx, base = st.feet[0] - 14, st.feet[1] + 4                    # it stands behind him, a little to his rear
-    ST = [(34, 20), (28, 20), (22, 20), (16, 18)]                  # storeys: width, height
-    ROOF = 16
-    total = sum(h for _, h in ST) + ROOF
+    """Level-up: the Spire rises, second drawing (Jay, 2026-12-28: "we can try once more. the quality of the tower
+    needs to improve"). A round stone tower, properly built (see `tower`), climbs out of the ground behind the player,
+    centred on him; its windows light gold storey by storey from the ground up; when the top one lights a beacon
+    flares at the roof's point; then the tower lets go from the ground upward and is gone."""
+    st = Stage(144, 190, 46, 100)
+    man = st.man()
+    ys, xs = np.nonzero(man[..., 3])
+    bx, base = int(round((xs.min() + xs.max()) / 2)), int(ys.max()) - 3
     frames, alone = [], []
     for f in range(n):
-        lay, lit = st.layer(), st.layer()
+        lit = [i for i in range(4) if f >= 8 + i * 3]
+        flash = next((i for i in range(4) if 0 <= f - (8 + i * 3) < 2), -1)
+        img, (px_, py_) = tower(lit, flash)
         rise = min(1.0, (f + 1) / 8.0)
         rise = 1 - (1 - rise) ** 2
-        sunk = int(round(total * (1 - rise)))                      # how much of it is still under the ground
+        sunk = int(round(TH * (1 - rise)))
         fade = max(0.0, (f - 22) / 7.0)
-
-        def put(layer_, x, y, c, solid=False):
-            yy = y + sunk
-            if yy > base:
-                return
-            if fade:
-                up = (base - yy) / total
-                if up < fade * 1.25 - 0.1 or hsh(x, yy, 3) < fade * 0.7:
-                    return
-                yy -= int(fade * 6)
-            layer_.px(x, yy, c)
-
-        y0 = base
-        for i, (w, h) in enumerate(ST):
-            x0, x1 = bx - w // 2, bx + w // 2 - 1
-            for y in range(y0 - h + 1, y0 + 1):
-                for x in range(x0, x1 + 1):
-                    edge = x in (x0, x1) or y == y0 - h + 1
-                    if edge:
-                        put(lay, x, y, SPI[3] if x == x0 or y == y0 - h + 1 else SPI[2])
-                    elif (x + y) % 2 == 0:
-                        put(lay, x, y, SPI[1] if x < bx + 3 else SPI[0])   # a wall of light: every other pixel
-            for x in range(x0 - 1, x1 + 2):                         # the ledge under each storey's top
-                put(lay, x, y0 - h, SPI[4] if x < bx else SPI[3])
-            on = f - (8 + i * 3)                                    # this storey's windows take light
-            for wx in ((-w // 4, w // 4) if w > 18 else (0,)):
-                for dy in range(0, 7):
-                    for dx in (-1, 0, 1):
-                        if dy == 0 and dx:
-                            continue
-                        c = SPI[0]
-                        if on >= 0:
-                            c = GOLD[4] if on < 2 else GOLD[3] if dx < 1 else GOLD[2]
-                        put(lit, bx + wx + dx, y0 - h + 6 + dy, c)
-                if 0 <= on < 2:
-                    for d in ((-3, 3), (3, 3), (0, -2)):
-                        put(lit, bx + wx + d[0], y0 - h + 6 + d[1], GOLD[3])
-            y0 -= h
-        for k in range(ROOF):                                       # the pointed roof
-            hw = int(round((ROOF - k) * 9.0 / ROOF))
-            for x in range(bx - hw, bx + hw):
-                if x in (bx - hw, bx + hw - 1) or k == 0:
-                    put(lay, x, y0 - k, SPI[4] if x < bx else SPI[2])
-                elif (x + k) % 2 == 0:
-                    put(lay, x, y0 - k, SPI[2] if x < bx else SPI[1])
-        top = y0 - ROOF
-        for q in range(5):
-            put(lay, bx - 1, top - q, SPI[4])
-        b = f - 19                                                  # the beacon
+        lay, fx_ = st.layer(), st.layer()
+        ox, oy = bx - TW // 2, base - TH + 1 + sunk
+        for y in range(TH - sunk):
+            up = (TH - 1 - y) / float(TH)                          # 0 at the foot, 1 at the top (of the whole tower)
+            for x in range(TW):
+                if img[y, x, 3] == 0:
+                    continue
+                if fade and ((TH - sunk - 1 - y) / float(TH) < fade * 1.25 - 0.1 or hsh(x, y, 3) < fade * 0.7):
+                    continue
+                lay.px(ox + x, oy + y - int(fade * 6), tuple(int(v) for v in img[y, x]))
+        if sunk and f < 8:                                         # dust where it breaks the ground
+            for k in range(10):
+                dx = (k - 4.5) * 4 + (hsh(k, f, 1) - 0.5) * 4
+                fx_.px(bx + dx, base - 1 - hsh(k, f, 2) * 4, (200, 196, 190, 255)); fx_.px(bx + dx + 1, base - hsh(k, f, 2) * 3, (150, 146, 140, 255))
+        b = f - 19
         if 0 <= b < 8 and not sunk:
             r = (3, 6, 9, 8, 6, 5, 3, 2)[b]
+            tx_, ty_ = ox + px_, oy + py_ - int(fade * 6)
             for k in range(8):
                 a_ = k * math.pi / 4
                 L = r * (1.0 if k % 2 == 0 else 0.6)
                 for q in range(int(L) + 1):
-                    lit.px(bx - 1 + q * math.cos(a_), top - 5 - int(fade * 6) + q * math.sin(a_), GOLD[4] if q < L * 0.6 else GOLD[3])
+                    fx_.px(tx_ + q * math.cos(a_), ty_ + q * math.sin(a_), GOLD[4] if q < L * 0.6 else GOLD[3])
             if b < 4:
                 for k in range(40):
                     a_ = k * math.pi / 20
                     if (k + b) % 2:
-                        lit.px(bx - 1 + (r + 5) * math.cos(a_), top - 5 + (r + 5) * math.sin(a_), SPI[3])
-        frames.append(over(lay.a, lit.a, st.man()))
-        alone.append(over(lay.a, lit.a))
+                        fx_.px(tx_ + (r + 5) * math.cos(a_), ty_ + (r + 5) * math.sin(a_), STONE[5])
+        frames.append(over(lay.a, fx_.a, man))
+        alone.append(over(lay.a, fx_.a))
     return frames, alone, [90] * (n - 1) + [700]
 
 
@@ -411,4 +458,4 @@ FX = {"lvl_banners": ("Level-up: a ring of banners", lvl_banners, None),
 if __name__ == "__main__":
     for key in (sys.argv[1:] or list(FX)):
         title, fn, kill = FX[key]
-        build_once("sh4_" + key, title, fn, kill)
+        build_once("sh4_" + {"lvl_spire": "lvl_spire2"}.get(key, key), title, fn, kill)
