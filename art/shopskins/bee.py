@@ -20,7 +20,7 @@ WING = [(150, 196, 232), (200, 230, 248), (240, 250, 255)]
 BOOT = [(18, 16, 22), (36, 32, 42), (58, 54, 68)]
 HEAD_AT = (25, 24)
 BUZZ = (0, 1, 0, 1, 0, 1, 0, 1)
-DROOP = (0, 0, 1, 1, 0, 0, -1, -1)
+DROOP = (0, 1, 2, 3, 3, 3, -1, 0)           # it sags, hangs, then springs back up past level once a loop
 SPRING = (0, 1, 0, -1, 0, 1, 0, -1)
 BOB = (0, 0, 0, 1, 1, 1, 0, 0)
 
@@ -39,8 +39,9 @@ def frame(i):
             f.ell(-8.5 - k * 2.5, 14.5 + bob + k * 1.5, 2.2, 4.4, WING, group=f"wing{k}")
         else:
             f.ell(-10.0 - k * 1.5, 16.5 + bob + k * 2.5, 4.6, 2.0, WING, group=f"wing{k}")
-    f.poly([(-9.5, 26 + bob), (-7, 30.5 + bob), (-11.5 + dr * 0.5, 33.5 + bob), (-14.5 + dr, 39 + bob), (-16 + dr, 39.5 + bob), (-14 + dr * 0.5, 32 + bob)],
-           [(70, 50, 30), (120, 88, 50), (168, 130, 80)], group="sting")   # the stinger, off the back of the suit, drooping
+    tip = 26.5 + bob + dr * 1.3                                        # the stinger: short, black, pointed, off the lower back above the legs
+    f.poly([(-7.5, 24.5 + bob), (-7.5, 28.5 + bob), (-11.5, 27.6 + bob + dr * 0.7), (-14.5, tip + 0.6), (-14.5, tip - 0.4), (-11.5, 25.6 + bob + dr * 0.5)],
+           BLK, group="sting")
     for side in (-2.6, 2.6):                                           # legs in black hose, boots
         f.box(side - 1.6, 31, side + 1.6, 35.5, BLK, group="leg")
         f.ell(side + 1.0, 36, 3.0, 1.7, BOOT, group="boot")
