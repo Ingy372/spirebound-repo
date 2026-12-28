@@ -86,7 +86,7 @@ SIGNS = [                                                          # eight angul
 
 
 RUNE2 = {"rim": (22, 70, 118, 255), "dim_e": (30, 92, 142, 255), "dim_c": (70, 146, 196, 255), "lit_e": (60, 170, 224, 255),
-         "lit_c": (176, 236, 255, 255), "hot_e": (140, 222, 255, 255), "hot_c": (255, 255, 255, 255), "teal": (70, 224, 196, 255)}
+         "lit_c": (150, 222, 255, 255), "hot_e": (96, 196, 248, 255), "hot_c": (196, 240, 255, 255), "teal": (70, 224, 196, 255)}
 
 
 def aura_runes(n=32):
@@ -97,7 +97,9 @@ def aura_runes(n=32):
     the first, a line of light runs on along the ring to the next, and so round, each staying lit; when the line comes
     home the circle is whole and flashes white once, then cools and begins again. Nothing is drawn over the body."""
     st = Stage(136, 136, 30, 34)
-    cx, cy = 30 + 56, 34 + 56
+    import numpy as _np
+    _ys, _xs = _np.nonzero(st.man()[..., 3])
+    cx, cy = int(round((_xs.min() + _xs.max()) / 2)), int(_ys.max()) - 5      # centred on his feet, as the banner ring is (the lead, 2026-12-28)
     R = 24.0
     frames, alone = [], []
 

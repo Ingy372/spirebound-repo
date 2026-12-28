@@ -177,6 +177,22 @@ SpireFx = {
 	-- Arc Bolt's forks, one drawing for the tile on each side of the target
 	FORK_TINE_E = 541, FORK_TINE_NE = 542, FORK_TINE_N = 543, FORK_TINE_NW = 544, FORK_TINE_W = 545, FORK_TINE_SW = 546, FORK_TINE_S = 547, FORK_TINE_SE = 548,
 	FIN_STAR_A = 549, FIN_STAR_B = 550, FIN_STAR_C = 551, FIN_STAR_D = 552, -- the falling star finisher, four tile pieces (finisher.lua)
+	-- 553 to 573: the shop pieces Jay approved on 2026-12-28 (art/shopfx/stage.py). Only the two finishers are played yet.
+	FIN_SCYTHE_A = 553, FIN_SCYTHE_B = 554, FIN_SCYTHE_C = 555, FIN_SCYTHE_D = 556, -- the scythe finisher, four tile pieces (finisher.lua)
+	FIN_ANVIL_A = 557, FIN_ANVIL_B = 558, FIN_ANVIL_C = 559, FIN_ANVIL_D = 560, -- the falling anvil finisher, four tile pieces
+	AURA_CRYSTALS = 561, -- the aura of snow crystals: on the wearer's own tile, 24 frames of 110 ms, played again as it ends
+	-- footprints and the comet's tail: once on the tile the wearer has just left, by the way he stepped (east, west, south, north)
+	TRAIL_FLOWERS_E = 562, TRAIL_FLOWERS_W = 563, TRAIL_FLOWERS_S = 564, TRAIL_FLOWERS_N = 565,
+	TRAIL_MOLTEN_E = 566, TRAIL_MOLTEN_W = 567, TRAIL_MOLTEN_S = 568, TRAIL_MOLTEN_N = 569,
+	TRAIL_COMET_E = 570, TRAIL_COMET_W = 571, TRAIL_COMET_S = 572, TRAIL_COMET_N = 573,
+}
+
+-- 574 to 591: the level-up ring of banners (Jay, 2026-12-28: "approve"), cut tile by tile. Each row: effect, tiles east,
+-- tiles south of the player; all are sent in the same instant (26 frames of 90 ms). Nothing plays it yet: the shop is off.
+SpireFxBanners = {
+	{ 574, -2, -3 }, { 575, -1, -3 }, { 576, 0, -3 }, { 577, 1, -3 }, { 578, -2, -2 }, { 579, -1, -2 }, { 580, 0,
+	-2 }, { 581, 1, -2 }, { 582, -2, -1 }, { 583, -1, -1 }, { 584, 0, -1 }, { 585, 1, -1 }, { 586, -2, 0 }, { 587,
+	-1, 0 }, { 588, 0, 0 }, { 589, 1, 0 }, { 590, -1, 1 }, { 591, 0, 1 },
 }
 
 -- Hand-drawn looks Jay approved on 2026-12-23 (installed by art/effects/hand/handfx.py install). ON = false puts

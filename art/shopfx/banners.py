@@ -236,7 +236,120 @@ def rally():
     print("\n".join(lines))
 
 
+SMALL_EMB = ["..#..", "..#..", ".###.", ".#o#.", "#####", "#####"]
+
+
+def standard(lay, gx, gy, up=1.0, cloth=16, wave=0.0):
+    """Rally Cry's banner (Jay, 2026-12-28: "use a banner instead of a flag like from the level up"): the level-up
+    banner's own make at the size a buff may have. A pole 30 tall, two wide, lit on its left, a gold band, a steel
+    point on a gold collar; a gold crossbar with a knob at each end; the crimson cloth hangs from the bar across the
+    pole, eleven wide, in folds, gold-bordered, a small gold spire on it, two tails with gold fringe."""
+    H = int(round(30 * up))
+    top = gy - H
+    for y in range(top, gy + 1):
+        band = (gy - y) in (4, 5)
+        lay.px(gx, y, GOLDS[4] if band else WOODS[4] if (gy - y) % 6 == 0 else WOODS[3]); lay.px(gx + 1, y, GOLDS[2] if band else WOODS[1])
+    for dx in (-1, 0, 1, 2):
+        lay.px(gx + dx, top, GOLDS[4] if dx < 1 else GOLDS[2])
+    for k, hw in enumerate((1, 1, 0, 0)):
+        for dx in range(-hw, hw + 2):
+            lay.px(gx + dx, top - 1 - k, STEELS[4] if dx <= 0 and k else STEELS[3] if dx <= 0 else STEELS[1])
+    if cloth <= 0:
+        return
+    by = top + 3
+    W = 11
+    x0 = gx - 5
+    for x in range(x0 - 1, x0 + W + 1):                            # the crossbar and its knobs
+        lay.px(x, by, GOLDS[2]); lay.px(x, by - 1, GOLDS[5] if x == x0 + 2 else GOLDS[4])
+    for x in (x0 - 2, x0 + W + 1):
+        lay.px(x, by - 1, GOLDS[3]); lay.px(x, by, GOLDS[2]); lay.px(x, by - 2, GOLDS[4]); lay.px(x, by + 1, GOLDS[1])
+    L = 16
+    for row in range(int(cloth)):
+        u = row / float(L)
+        sway = int(round(math.sin(row / 3.5 + wave) * u * 1.4))
+        for col in range(W):
+            notch = row - (L - 4)
+            if notch >= 0 and abs(col - 5) <= notch:
+                continue
+            fold = math.sin(col * 1.05 + wave * 0.8 + row * 0.2)
+            t = 3 + (1 if fold > 0.55 else 0) + (1 if fold > 0.9 else 0) - (1 if fold < -0.35 else 0) - (1 if fold < -0.8 else 0)
+            t += (1 if col < 2 else 0) - (1 if col > W - 3 else 0) - (1 if u > 0.75 else 0) - (1 if row == 0 else 0)
+            c = CRIM[max(0, min(5, t))]
+            edge = col in (0, W - 1) or row == L - 1 or (notch >= 0 and abs(col - 5) == notch + 1)
+            if edge:
+                c = GOLDS[4] if fold > 0.2 and col < W - 2 else GOLDS[3] if fold > -0.5 else GOLDS[2]
+            er, ec = row - 3, col - 3
+            if 0 <= er < len(SMALL_EMB) and 0 <= ec < 5 and row < cloth - 1:
+                ch = SMALL_EMB[er][ec]
+                if ch == "#":
+                    c = GOLDS[5] if ec < 2 and er < 3 else GOLDS[4] if ec < 3 else GOLDS[3]
+                elif ch == "o":
+                    c = CRIM[0]
+            lay.px(x0 + col + sway, by + 1 + row, c)
+    if cloth >= L:
+        sway = int(round(math.sin(L / 3.5 + wave) * 1.4))
+        for col in (0, 2, 8, 10):
+            lay.px(x0 + col + sway, by + 1 + L, GOLDS[3])
+
+
+def rally_banner_frames():
+    """Twenty frames on the approved flag's own beat: the pole rises in two, the cloth unrolls, it flies, it sinks and
+    is gone in sparks on the last. Its foot stands where the flag's stood (55, 56)."""
+    out = []
+    for i in range(20):
+        lay = F.Layer(64, 64)
+        if i == 19:
+            for q in range(6):
+                x, y = 50 + q * 2, 34 + (q % 3) * 6
+                lay.px(x, y, GOLDS[4] if q % 2 else CRIM[4])
+                if q % 2:
+                    lay.px(x + 1, y, GOLDS[3]); lay.px(x, y + 1, GOLDS[3])
+            out.append(lay.a)
+            continue
+        up = (0.4, 0.8)[i] if i < 2 else 0.8 if i == 18 else 1.0
+        cloth = 0 if i == 0 else 5 if i == 1 else 11 if i == 2 else 16 if i < 18 else 9
+        standard(lay, 55, 56, up, cloth, i * 0.8)
+        lay.rim(OUTL)
+        out.append(lay.a)
+    return out
+
+
+def rally_banner():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "effects" / "hand"))
+    import handfx
+    _, old = handfx.load("rally_pennant")
+    new = rally_banner_frames()
+    man = X.Stage(64, 64, 0, 0).man()
+    d = OUT / "sh4_rally_banner"
+    d.mkdir(parents=True, exist_ok=True)
+    for o in d.glob("*.png"):
+        o.unlink()
+    for i, a in enumerate(new):
+        Image.fromarray(a).save(d / f"f_{i:02d}.png")
+    both = []
+    for o, nw in zip(old, new):                                    # the flag in the game today on the left, the banner on the right
+        fr = np.zeros((64, 140, 4), np.uint8)
+        fr[:, :64] = over(man, o)
+        fr[:, 76:] = over(man, nw)
+        both.append(fr)
+    title = "Rally Cry: the flag in the game today (left), the banner (right)"
+    film(both, d / "film.png", 90, title)
+    sheet(both, d / "sheet.png", title, z=3, pick=[0, 1, 2, 3, 6, 10, 18, 19])
+    mp = man[..., 3] > 0
+    cov = max(int(((a[..., 3] > 0) & mp).sum()) for a in new) * 100 // int(mp.sum())
+    bo = np.nonzero(old[3][..., 3]); bn = np.nonzero(new[3][..., 3])
+    lines = [f"frames: the flag {len(old)}, the banner {len(new)}, 90 ms each",
+             f"flying: the flag reaches x {bo[1].min()} to {bo[1].max()}, y {bo[0].min()} to {bo[0].max()}; the banner x {bn[1].min()} to {bn[1].max()}, y {bn[0].min()} to {bn[0].max()}",
+             f"cover: at most {cov}% of the Vanguard's own pixels are drawn over",
+             f"pixels still drawn after the last frame's sparks: {int((new[-1][..., 3] > 0).sum())} (the sparks themselves)"]
+    (d / "checks.txt").write_text("\n".join(lines) + "\n", encoding="utf8")
+    print("\n".join(lines))
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["rally_banner"]:
+        rally_banner()
+        sys.exit(0)
     for key in (sys.argv[1:] or ["lvl_banners", "rally"]):
         if key == "rally":
             rally()

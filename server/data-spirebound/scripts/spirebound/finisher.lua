@@ -17,6 +17,9 @@ SpireFinisher.LOOKS = SpireFinisher.LOOKS or {}
 SpireFinisher.LOOKS.lightning = { pieces = { SpireFx.FIN_BOLT_A, SpireFx.FIN_BOLT_B, SpireFx.FIN_BOLT_C, SpireFx.FIN_BOLT_D }, land = 200 }
 -- The falling star (Jay, 2026-12-27: "the timing is much better"; the redrawn look: "approve"): the rock lands three tenths of a second in
 SpireFinisher.LOOKS.star = { pieces = { SpireFx.FIN_STAR_A, SpireFx.FIN_STAR_B, SpireFx.FIN_STAR_C, SpireFx.FIN_STAR_D }, land = 300 }
+-- The scythe and the falling anvil (Jay, 2026-12-28: "approve" to both): the scythe cuts four tenths of a second in, the anvil lands three tenths in
+SpireFinisher.LOOKS.scythe = { pieces = { SpireFx.FIN_SCYTHE_A, SpireFx.FIN_SCYTHE_B, SpireFx.FIN_SCYTHE_C, SpireFx.FIN_SCYTHE_D }, land = 400 }
+SpireFinisher.LOOKS.anvil = { pieces = { SpireFx.FIN_ANVIL_A, SpireFx.FIN_ANVIL_B, SpireFx.FIN_ANVIL_C, SpireFx.FIN_ANVIL_D }, land = 300 }
 
 -- Pure: how long the fall is held for a look
 function SpireFinisher.holdFor(look)

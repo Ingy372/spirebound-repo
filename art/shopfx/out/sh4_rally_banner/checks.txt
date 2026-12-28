@@ -1,0 +1,4 @@
+frames: the flag 20, the banner 20, 90 ms each
+flying: the flag reaches x 53 to 63, y 29 to 57; the banner x 47 to 63, y 21 to 57
+cover: at most 17% of the Vanguard's own pixels are drawn over
+pixels still drawn after the last frame's sparks: 12 (the sparks themselves)

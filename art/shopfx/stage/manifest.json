@@ -1,0 +1,356 @@
+{
+ "about": "Approved shop pieces in the game's form (Jay, 2026-12-28); nothing here is installed and the shop is off",
+ "pieces": [
+  {
+   "name": "fin_scythe_a",
+   "staging_id": 720,
+   "frames": 13,
+   "ms": 100,
+   "where": "piece a: on the tile 0 east and 0 south of the dying monster's; the blow lands 400 ms in"
+  },
+  {
+   "name": "fin_scythe_b",
+   "staging_id": 721,
+   "frames": 13,
+   "ms": 100,
+   "where": "piece b: on the tile 1 east and 0 south of the dying monster's; the blow lands 400 ms in"
+  },
+  {
+   "name": "fin_scythe_c",
+   "staging_id": 722,
+   "frames": 13,
+   "ms": 100,
+   "where": "piece c: on the tile 0 east and 1 south of the dying monster's; the blow lands 400 ms in"
+  },
+  {
+   "name": "fin_scythe_d",
+   "staging_id": 723,
+   "frames": 13,
+   "ms": 100,
+   "where": "piece d: on the tile 1 east and 1 south of the dying monster's; the blow lands 400 ms in"
+  },
+  {
+   "name": "fin_anvil_a",
+   "staging_id": 724,
+   "frames": 13,
+   "ms": 100,
+   "where": "piece a: on the tile 0 east and 0 south of the dying monster's; the blow lands 300 ms in"
+  },
+  {
+   "name": "fin_anvil_b",
+   "staging_id": 725,
+   "frames": 13,
+   "ms": 100,
+   "where": "piece b: on the tile 1 east and 0 south of the dying monster's; the blow lands 300 ms in"
+  },
+  {
+   "name": "fin_anvil_c",
+   "staging_id": 726,
+   "frames": 13,
+   "ms": 100,
+   "where": "piece c: on the tile 0 east and 1 south of the dying monster's; the blow lands 300 ms in"
+  },
+  {
+   "name": "fin_anvil_d",
+   "staging_id": 727,
+   "frames": 13,
+   "ms": 100,
+   "where": "piece d: on the tile 1 east and 1 south of the dying monster's; the blow lands 300 ms in"
+  },
+  {
+   "name": "aura_crystals",
+   "staging_id": 728,
+   "frames": 24,
+   "ms": 110,
+   "where": "worn: one effect on the wearer's own tile, played again as it ends (24 frames, a closed loop)"
+  },
+  {
+   "name": "trail_flowers_e",
+   "staging_id": 729,
+   "frames": 23,
+   "ms": 110,
+   "where": "footprints: once, on the tile the wearer has just left, when he steps east"
+  },
+  {
+   "name": "trail_flowers_w",
+   "staging_id": 730,
+   "frames": 23,
+   "ms": 110,
+   "where": "footprints: once, on the tile the wearer has just left, when he steps west"
+  },
+  {
+   "name": "trail_flowers_s",
+   "staging_id": 731,
+   "frames": 23,
+   "ms": 110,
+   "where": "footprints: once, on the tile the wearer has just left, when he steps south"
+  },
+  {
+   "name": "trail_flowers_n",
+   "staging_id": 732,
+   "frames": 23,
+   "ms": 110,
+   "where": "footprints: once, on the tile the wearer has just left, when he steps north"
+  },
+  {
+   "name": "trail_molten_e",
+   "staging_id": 733,
+   "frames": 23,
+   "ms": 110,
+   "where": "footprints: once, on the tile the wearer has just left, when he steps east"
+  },
+  {
+   "name": "trail_molten_w",
+   "staging_id": 734,
+   "frames": 23,
+   "ms": 110,
+   "where": "footprints: once, on the tile the wearer has just left, when he steps west"
+  },
+  {
+   "name": "trail_molten_s",
+   "staging_id": 735,
+   "frames": 23,
+   "ms": 110,
+   "where": "footprints: once, on the tile the wearer has just left, when he steps south"
+  },
+  {
+   "name": "trail_molten_n",
+   "staging_id": 736,
+   "frames": 23,
+   "ms": 110,
+   "where": "footprints: once, on the tile the wearer has just left, when he steps north"
+  },
+  {
+   "name": "trail_comet_e",
+   "staging_id": 737,
+   "frames": 16,
+   "ms": 110,
+   "where": "a trail in the air: once, on the tile the wearer has just left, when he steps east"
+  },
+  {
+   "name": "trail_comet_w",
+   "staging_id": 738,
+   "frames": 16,
+   "ms": 110,
+   "where": "a trail in the air: once, on the tile the wearer has just left, when he steps west"
+  },
+  {
+   "name": "trail_comet_s",
+   "staging_id": 739,
+   "frames": 16,
+   "ms": 110,
+   "where": "a trail in the air: once, on the tile the wearer has just left, when he steps south"
+  },
+  {
+   "name": "trail_comet_n",
+   "staging_id": 740,
+   "frames": 16,
+   "ms": 110,
+   "where": "a trail in the air: once, on the tile the wearer has just left, when he steps north"
+  },
+  {
+   "name": "lvl_banners_00",
+   "staging_id": 741,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile -2 east and -3 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    -2,
+    -3
+   ]
+  },
+  {
+   "name": "lvl_banners_01",
+   "staging_id": 742,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile -1 east and -3 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    -1,
+    -3
+   ]
+  },
+  {
+   "name": "lvl_banners_02",
+   "staging_id": 743,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile 0 east and -3 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    0,
+    -3
+   ]
+  },
+  {
+   "name": "lvl_banners_03",
+   "staging_id": 744,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile 1 east and -3 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    1,
+    -3
+   ]
+  },
+  {
+   "name": "lvl_banners_04",
+   "staging_id": 745,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile -2 east and -2 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    -2,
+    -2
+   ]
+  },
+  {
+   "name": "lvl_banners_05",
+   "staging_id": 746,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile -1 east and -2 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    -1,
+    -2
+   ]
+  },
+  {
+   "name": "lvl_banners_06",
+   "staging_id": 747,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile 0 east and -2 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    0,
+    -2
+   ]
+  },
+  {
+   "name": "lvl_banners_07",
+   "staging_id": 748,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile 1 east and -2 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    1,
+    -2
+   ]
+  },
+  {
+   "name": "lvl_banners_08",
+   "staging_id": 749,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile -2 east and -1 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    -2,
+    -1
+   ]
+  },
+  {
+   "name": "lvl_banners_09",
+   "staging_id": 750,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile -1 east and -1 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    -1,
+    -1
+   ]
+  },
+  {
+   "name": "lvl_banners_10",
+   "staging_id": 751,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile 0 east and -1 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    0,
+    -1
+   ]
+  },
+  {
+   "name": "lvl_banners_11",
+   "staging_id": 752,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile 1 east and -1 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    1,
+    -1
+   ]
+  },
+  {
+   "name": "lvl_banners_12",
+   "staging_id": 753,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile -2 east and 0 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    -2,
+    0
+   ]
+  },
+  {
+   "name": "lvl_banners_13",
+   "staging_id": 754,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile -1 east and 0 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    -1,
+    0
+   ]
+  },
+  {
+   "name": "lvl_banners_14",
+   "staging_id": 755,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile 0 east and 0 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "lvl_banners_15",
+   "staging_id": 756,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile 1 east and 0 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    1,
+    0
+   ]
+  },
+  {
+   "name": "lvl_banners_16",
+   "staging_id": 757,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile -1 east and 1 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    -1,
+    1
+   ]
+  },
+  {
+   "name": "lvl_banners_17",
+   "staging_id": 758,
+   "frames": 26,
+   "ms": 90,
+   "where": "the level-up ring of banners (Jay, 2026-12-28: approve): the tile 0 east and 1 south of the player's (minus is west, north); all pieces start together",
+   "tile": [
+    0,
+    1
+   ]
+  },
+  {
+   "name": "duckling",
+   "frames": 16,
+   "ms": 110,
+   "where": "a follower, not an effect: a creature look of 32 x 32, four ways (e, w, s, n) by four walk frames; three of them walk in a line behind the wearer, the last a step late"
+  }
+ ]
+}

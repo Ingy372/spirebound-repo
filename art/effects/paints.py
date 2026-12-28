@@ -623,6 +623,50 @@ HAND_ONLY = [
     ("fin_star_b", 550, 12, 100, False),
     ("fin_star_c", 551, 12, 100, False),
     ("fin_star_d", 552, 12, 100, False),
+    # 553 to 573: the shop pieces Jay approved on 2026-12-28, in the game's form (art/shopfx/stage.py): the scythe and anvil
+    # finishers (four tile pieces each), the aura of snow crystals, and the flower prints, molten prints and comet's tail
+    # for a walk east, west, south and north. The shop is off: nothing plays them yet but the two finishers' looks.
+    ("fin_scythe_a", 553, 13, 100, False),
+    ("fin_scythe_b", 554, 13, 100, False),
+    ("fin_scythe_c", 555, 13, 100, False),
+    ("fin_scythe_d", 556, 13, 100, False),
+    ("fin_anvil_a", 557, 13, 100, False),
+    ("fin_anvil_b", 558, 13, 100, False),
+    ("fin_anvil_c", 559, 13, 100, False),
+    ("fin_anvil_d", 560, 13, 100, False),
+    ("aura_crystals", 561, 24, 110, False),
+    ("trail_flowers_e", 562, 23, 110, False),
+    ("trail_flowers_w", 563, 23, 110, False),
+    ("trail_flowers_s", 564, 23, 110, False),
+    ("trail_flowers_n", 565, 23, 110, False),
+    ("trail_molten_e", 566, 23, 110, False),
+    ("trail_molten_w", 567, 23, 110, False),
+    ("trail_molten_s", 568, 23, 110, False),
+    ("trail_molten_n", 569, 23, 110, False),
+    ("trail_comet_e", 570, 16, 110, False),
+    ("trail_comet_w", 571, 16, 110, False),
+    ("trail_comet_s", 572, 16, 110, False),
+    ("trail_comet_n", 573, 16, 110, False),
+    # 574 to 591: the level-up ring of banners (Jay, 2026-12-28: "approve"), cut tile by tile (art/shopfx/stage.py by_tile):
+    # each piece holds its own tile only, so what stands north or west of the player is drawn behind him
+    ("lvl_banners_00", 574, 26, 90, False),  # tile -2, -3
+    ("lvl_banners_01", 575, 26, 90, False),  # tile -1, -3
+    ("lvl_banners_02", 576, 26, 90, False),  # tile 0, -3
+    ("lvl_banners_03", 577, 26, 90, False),  # tile 1, -3
+    ("lvl_banners_04", 578, 26, 90, False),  # tile -2, -2
+    ("lvl_banners_05", 579, 26, 90, False),  # tile -1, -2
+    ("lvl_banners_06", 580, 26, 90, False),  # tile 0, -2
+    ("lvl_banners_07", 581, 26, 90, False),  # tile 1, -2
+    ("lvl_banners_08", 582, 26, 90, False),  # tile -2, -1
+    ("lvl_banners_09", 583, 26, 90, False),  # tile -1, -1
+    ("lvl_banners_10", 584, 26, 90, False),  # tile 0, -1
+    ("lvl_banners_11", 585, 26, 90, False),  # tile 1, -1
+    ("lvl_banners_12", 586, 26, 90, False),  # tile -2, 0
+    ("lvl_banners_13", 587, 26, 90, False),  # tile -1, 0
+    ("lvl_banners_14", 588, 26, 90, False),  # tile 0, 0
+    ("lvl_banners_15", 589, 26, 90, False),  # tile 1, 0
+    ("lvl_banners_16", 590, 26, 90, False),  # tile -1, 1
+    ("lvl_banners_17", 591, 26, 90, False),  # tile 0, 1
 ]
 
 PAINTERS = {name: globals()[name] for name, *_ in EFFECTS}

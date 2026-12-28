@@ -116,6 +116,60 @@ def trail_flowers(n=8):
 LAVA = pal("0c0a0a 2a1410 7a1c08 d8480c ff9a1c ffe26a ffffff")
 
 
+CRACKS = [  # cracks as strokes from the print's middle
+    [(-6, 0, -2, -1), (-2, -1, 1, 1), (1, 1, 5, 0), (-2, -1, -3, -3), (1, 1, 2, 3), (5, 0, 7, -2)],
+    [(-6, 1, -3, 0), (-3, 0, 0, -2), (0, -2, 3, 0), (3, 0, 6, 1), (0, -2, 0, -4), (-3, 0, -4, 3), (3, 0, 4, 3)],
+]
+
+
+def molten_print(lay, x, y, age, foot, sparks=True):
+    """One molten print at (x, y), `age` frames after the foot came down (the drawing Jay approved, as a piece of its
+    own so the game's tile effects are made from the same pixels)."""
+    CR = CRACKS
+    x, y = int(round(x)), int(round(y))
+    cells = []
+    for (x0, y0, x1, y1) in CR[foot]:
+        m = max(abs(x1 - x0), abs(y1 - y0))
+        for i in range(m + 1):
+            cells.append((x + round(x0 + (x1 - x0) * i / m), y + round(y0 + (y1 - y0) * i / m), i / m, CR[foot].index((x0, y0, x1, y1))))
+    grow = min(1.0, (age + 1) / 3.0)                       # the cracks run out from the middle in three frames
+    shown = [(cx_, cy_) for (cx_, cy_, t, si) in cells if (si < 3 or t <= grow) and (si >= 3 or grow > 0.3 or abs(cx_ - x) < 3)]
+    if age < 18:                                           # the crust: a ragged patch of dark rock the cracks lie in
+        for dy in range(-5, 6):
+            for dx in range(-9, 10):
+                e = (dx / 8.5) ** 2 + (dy / 4.2) ** 2 + (hsh(dx, dy, 11 + foot) - 0.5) * 0.5
+                if e > 1.0 * min(1.0, 0.5 + age * 0.25):
+                    continue
+                if age >= 13 and hsh(dx, dy, 3) < (age - 12) * 0.18:
+                    continue
+                lay.px(x + dx, y + dy, LAVA[1] if e < 0.45 and age < 9 else LAVA[0])
+    if age < 7:                                            # the glow beside the cracks
+        for (cx_, cy_) in shown:
+            for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                lay.px(cx_ + d[0], cy_ + d[1], LAVA[4] if age < 2 else LAVA[3] if age < 5 else LAVA[2])
+    for (cx_, cy_) in shown:                               # the cracks themselves
+        if age < 3:
+            c = LAVA[6] if age < 2 else LAVA[5]
+        elif age < 6:
+            c = LAVA[5] if hsh(cx_, cy_, 1) > 0.5 else LAVA[4]
+        elif age < 10:
+            c = LAVA[4] if hsh(cx_, cy_, 1) > 0.6 else LAVA[3]
+        elif age < 14:
+            c = LAVA[3] if hsh(cx_, cy_, 1) > 0.7 else LAVA[2]
+        elif age < 18:
+            if hsh(cx_, cy_, 1) > 0.35:
+                continue
+            c = LAVA[2]
+        else:
+            if hsh(cx_, cy_, 8) < (age - 17) * 0.2:
+                continue
+            c = LAVA[0]
+        lay.px(cx_, cy_, c)
+    if age < 2 and sparks:                                 # sparks thrown up as it opens
+        for k in range(3):
+            lay.px(x - 4 + k * 4, y - 4 - age * 2 - (k % 2), LAVA[5])
+
+
 def trail_molten(n=8):
     """FOOTPRINTS of molten rock. Where each foot comes down the ground cracks open: a small jagged patch split by
     white-hot cracks with an orange glow round them; behind him the cracks narrow and redden, the glow goes out, and
@@ -132,48 +186,7 @@ def trail_molten(n=8):
             if age > 22:
                 continue
             lay = front if foot == 0 else back
-            x, y = int(round(x)), int(round(y))
-            cells = []
-            for (x0, y0, x1, y1) in CR[foot]:
-                m = max(abs(x1 - x0), abs(y1 - y0))
-                for i in range(m + 1):
-                    cells.append((x + round(x0 + (x1 - x0) * i / m), y + round(y0 + (y1 - y0) * i / m), i / m, CR[foot].index((x0, y0, x1, y1))))
-            grow = min(1.0, (age + 1) / 3.0)                       # the cracks run out from the middle in three frames
-            shown = [(cx_, cy_) for (cx_, cy_, t, si) in cells if (si < 3 or t <= grow) and (si >= 3 or grow > 0.3 or abs(cx_ - x) < 3)]
-            if age < 18:                                           # the crust: a ragged patch of dark rock the cracks lie in
-                for dy in range(-5, 6):
-                    for dx in range(-9, 10):
-                        e = (dx / 8.5) ** 2 + (dy / 4.2) ** 2 + (hsh(dx, dy, 11 + foot) - 0.5) * 0.5
-                        if e > 1.0 * min(1.0, 0.5 + age * 0.25):
-                            continue
-                        if age >= 13 and hsh(dx, dy, 3) < (age - 12) * 0.18:
-                            continue
-                        lay.px(x + dx, y + dy, LAVA[1] if e < 0.45 and age < 9 else LAVA[0])
-            if age < 7:                                            # the glow beside the cracks
-                for (cx_, cy_) in shown:
-                    for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                        lay.px(cx_ + d[0], cy_ + d[1], LAVA[4] if age < 2 else LAVA[3] if age < 5 else LAVA[2])
-            for (cx_, cy_) in shown:                               # the cracks themselves
-                if age < 3:
-                    c = LAVA[6] if age < 2 else LAVA[5]
-                elif age < 6:
-                    c = LAVA[5] if hsh(cx_, cy_, 1) > 0.5 else LAVA[4]
-                elif age < 10:
-                    c = LAVA[4] if hsh(cx_, cy_, 1) > 0.6 else LAVA[3]
-                elif age < 14:
-                    c = LAVA[3] if hsh(cx_, cy_, 1) > 0.7 else LAVA[2]
-                elif age < 18:
-                    if hsh(cx_, cy_, 1) > 0.35:
-                        continue
-                    c = LAVA[2]
-                else:
-                    if hsh(cx_, cy_, 8) < (age - 17) * 0.2:
-                        continue
-                    c = LAVA[0]
-                lay.px(cx_, cy_, c)
-            if age < 2:                                            # sparks thrown up as it opens
-                for k in range(3):
-                    lay.px(x - 4 + k * 4, y - 4 - age * 2 - (k % 2), LAVA[5])
+            molten_print(lay, x, y, age, foot)
         man = st.man(f)
         frames.append(over(back.a, man, front.a))
         alone.append(over(back.a, front.a))

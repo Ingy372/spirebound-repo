@@ -370,6 +370,121 @@ def lvl_spire(n=30):
     return frames, alone, [90] * (n - 1) + [700]
 
 
+CRACKS_T = [  # cracks of light through the stone, as strokes in the tower's own picture (x, y), from the foot upward
+    [(23, 108), (20, 98), (25, 90), (21, 80), (26, 70), (22, 60), (25, 50), (21, 42), (24, 34)],
+    [(21, 80), (14, 74), (11, 66)], [(26, 70), (33, 64), (35, 56)], [(20, 98), (12, 94)], [(25, 90), (34, 86), (37, 80)],
+    [(22, 60), (15, 54)], [(25, 50), (31, 44)], [(21, 42), (16, 36)],
+]
+
+
+def lvl_spire_shatter(n=42):
+    """Level-up: the Spire rises, with the ending Jay asked for (2026-12-28: "much better. for the ending i would like
+    it shatter i bit more dramatically"). The tower and everything up to the beacon are the second drawing's own
+    frames. Then cracks of light run up through the stone from the foot; the tower holds a beat, lit from inside; it
+    bursts: a flash at its base, and real blocks of masonry of several sizes are thrown outward from every storey,
+    turn over as they fly, fall and are gone into dust at the ground. Everything flies behind and beside the player."""
+    base_frames, base_alone, _ = lvl_spire(30)
+    st = Stage(144, 190, 46, 100)
+    man = st.man()
+    ys, xs = np.nonzero(man[..., 3])
+    bx, base = int(round((xs.min() + xs.max()) / 2)), int(ys.max()) - 3
+    ox, oy = bx - TW // 2, base - TH + 1
+    img, _ = tower([0, 1, 2, 3])
+    frames, alone = list(base_frames[:22]), list(base_alone[:22])
+    blocks = []                                                    # the masonry: cut from the tower's own picture
+    k = 0
+    for ty_ in range(4, TH - 8, 11):
+        for tx_ in range(3 + (ty_ // 11 % 2) * 4, TW - 6, 10):
+            w, h = (4, 6, 9)[(k * 7 + ty_) % 3], (3, 5, 7)[(k * 5 + tx_) % 3]
+            if img[ty_:ty_ + h, tx_:tx_ + w, 3].sum() < w * h * 255 * 0.6:
+                k += 1
+                continue
+            side = (tx_ + w / 2.0 - TW / 2.0) / (TW / 2.0)
+            vx = side * 5.5 + (hsh(k, 1, 4) - 0.5) * 5.0
+            vy = -1.5 - hsh(k, 2, 4) * 4.5
+            blocks.append((tx_, ty_, w, h, vx, vy, k))
+            k += 1
+    CRACK_C = (255, 246, 190, 255)
+    for f in range(22, n):
+        g = f - 22
+        lay, fx_ = st.layer(), st.layer()
+        if g < 7:                                                  # the tower stands, cracking (three frames), then holds lit (frames 3 to 6)
+            for y in range(TH):
+                for x in range(TW):
+                    if img[y, x, 3]:
+                        c = tuple(int(v) for v in img[y, x])
+                        if g >= 5:                                 # lit from inside just before it goes
+                            c = tuple(min(255, int(v * 1.12) + 14) for v in c[:3]) + (255,)
+                        lay.px(ox + x, oy + y, c)
+            reach = min(1.0, (g + 1) / 3.0)
+            for si, stroke in enumerate(CRACKS_T):
+                if si and reach < 0.5:
+                    continue
+                pts = stroke[:max(2, int(len(stroke) * (reach if si == 0 else 1)) + (0 if si else 1))]
+                for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                    m = max(abs(x1 - x0), abs(y1 - y0))
+                    for i in range(m + 1):
+                        x, y = x0 + (x1 - x0) * i // m, y0 + (y1 - y0) * i // m
+                        if img[min(TH - 1, y), min(TW - 1, x), 3]:
+                            lay.px(ox + x, oy + y, CRACK_C if g < 5 else (255, 255, 255, 255))
+                            if si == 0 or g >= 3:
+                                lay.px(ox + x + 1, oy + y, GOLD[3])
+            if g >= 3 and g % 2:                                   # grit shaken loose while it holds
+                for q in range(6):
+                    fx_.px(ox + 4 + hsh(q, g, 2) * (TW - 8), oy + TH - 2 - hsh(q, g, 3) * 30, STONE[4])
+        else:
+            t = g - 7                                              # the burst: 0 is the flash
+            if t < 3:                                              # a flash at the base, a flat burst of light on the ground
+                r = (16, 26, 34)[t]
+                for q in range(120):
+                    a_ = q * math.pi / 60
+                    for rr in range(0 if t == 0 else r - 5, r):
+                        if hsh(q, rr, t) < (0.9, 0.5, 0.22)[t]:
+                            fx_.px(bx + rr * math.cos(a_), base - 2 + rr * math.sin(a_) * 0.5, (255, 255, 255, 255) if t == 0 else GOLD[4] if t < 2 else GOLD[3])
+            if t == 0:                                             # the instant it goes: the whole tower white, split along its cracks
+                for y in range(TH):
+                    for x in range(TW):
+                        if img[y, x, 3] and hsh(x // 5, y // 6, 2) > 0.12:
+                            lay.px(ox + x + (1 if x > TW // 2 else -1), oy + y, (255, 255, 255, 255) if (x // 5 + y // 6) % 3 else GOLD[4])
+            for (tx_, ty_, w, h, vx, vy, kk) in (blocks if 0 < t < 12 else []):
+                x = ox + tx_ + vx * t
+                y = oy + ty_ + vy * t + 1.05 * t * t
+                ground = base + 1 + (kk % 6) - 2
+                if y + h >= ground:                                # it has landed: a puff of dust for two frames, then nothing
+                    tl = next(tt for tt in range(40) if oy + ty_ + vy * tt + 1.05 * tt * tt + h >= ground)
+                    age = t - tl
+                    if age < 3:
+                        lx = ox + tx_ + vx * tl
+                        for q in range(5 - age):
+                            fx_.px(lx + (q - 2) * (2 + age), ground - 1 - age * 2 - (q % 2), (206, 198, 186, 255) if q % 2 else (160, 152, 142, 255))
+                    continue
+                turn_ = (t + kk) % 4                               # it turns over as it flies: its width and height change
+                ww, hh = (w, h) if turn_ % 2 == 0 else (h, w)
+                chunk = st.layer()
+                for dy in range(hh):
+                    for dx in range(ww):
+                        if (dx in (0, ww - 1)) and (dy in (0, hh - 1)) and ww > 3 and (dx + dy + kk) % 2:
+                            continue                               # a broken corner
+                        sx_, sy_ = min(TW - 1, tx_ + dx % w), min(TH - 1, ty_ + dy % h)
+                        c = img[sy_, sx_]
+                        tone = tuple(int(v) for v in c) if c[3] else STONE[3]
+                        if dy == 0 or dx == 0:
+                            tone = STONE[6] if dy == 0 else STONE[5]
+                        elif dy == hh - 1 or dx == ww - 1:
+                            tone = STONE[2]
+                        chunk.px(x + dx, y + dy, tone)
+                chunk.rim(STONE[0])
+                lay.a = over(lay.a, chunk.a)
+                if t < 6 and kk % 3 == 0:                          # dust trailing behind it
+                    fx_.px(x - vx * 1.5, y - vy + 1, (190, 184, 174, 255)); fx_.px(x - vx * 2.5, y - vy * 1.6, (150, 144, 136, 255))
+            if t < 5:                                              # the dust the tower leaves where it stood
+                for q in range(40 - t * 8):
+                    fx_.px(bx + (hsh(q, 5, 1) - 0.5) * (TW + t * 8), base - hsh(q, 6, 1) * (TH * 0.55) * (1 - t / 6.0) - t, (200, 194, 184, 255) if q % 3 else (150, 144, 136, 255))
+        frames.append(over(lay.a, fx_.a, man))
+        alone.append(over(lay.a, fx_.a))
+    return frames, alone, [90] * (n - 1) + [700]
+
+
 HAWK = pal("4a2a06 a86a14 e8ac30 ffe48a ffffff")
 
 
@@ -453,9 +568,10 @@ FX = {"lvl_banners": ("Level-up: a ring of banners", lvl_banners, None),
       "fin_scythe": ("Finisher: the reaper's scythe", fin_scythe, (4, 100)),
       "fin_anvil": ("Finisher: an anvil", fin_anvil, (3, 100)),
       "lvl_spire": ("Level-up: the Spire rises", lvl_spire, None),
+      "lvl_spire_shatter": ("Level-up: the Spire rises and shatters", lvl_spire_shatter, None),
       "fin_hawk": ("Finisher: the hawk's stoop", fin_hawk, (3, 100))}
 
 if __name__ == "__main__":
     for key in (sys.argv[1:] or list(FX)):
         title, fn, kill = FX[key]
-        build_once("sh4_" + {"lvl_spire": "lvl_spire2"}.get(key, key), title, fn, kill)
+        build_once("sh4_" + {"lvl_spire": "lvl_spire2", "lvl_spire_shatter": "lvl_spire3"}.get(key, key), title, fn, kill)
