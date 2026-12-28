@@ -132,10 +132,13 @@ def magma_wing(lay, root, f, n, far=False):
     turn = (17 if far else 0) + 3 * beat
     dim = 0.62 if far else 1.0
     P = lambda dx, dy: at(root, dx, dy, turn, k)                     # noqa: E731
-    sh, elbow, wrist = P(1, 0), P(-7, -13), P(-17, -21)
+    # third drawing (the lead: "still a fan, because every bone starts from one point ... a clear bent limb: shoulder, up to an
+    # elbow, on to a wrist at the top, and the finger bones start from the WRIST"): the upper arm goes back and up to the elbow,
+    # the forearm climbs steeply to the wrist, the highest point, and the four fingers leave the wrist backward and downward only.
+    sh, elbow, wrist = P(1, 0), P(-11, -8), P(-20, -23)
     spread = 1.0 + 0.06 * beat
-    tips = [P(-46, -13 - 2 * beat), P(-38 * spread, 0), P(-31 * spread, 11), P(-21, 19 * spread), P(-9, 17 * spread)]
-    hip = P(-2, 8)
+    tips = [P(-50, -14 - 2 * beat), P(-46 * spread, 0), P(-38 * spread, 11), P(-27, 18 * spread)]
+    hip = P(-2, 9)
 
     def sag(p, q, d):
         mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
@@ -145,13 +148,13 @@ def magma_wing(lay, root, f, n, far=False):
     for i, t in enumerate(tips):
         edge.append(t)
         nxt = tips[i + 1] if i + 1 < len(tips) else hip
-        edge.append(sag(t, nxt, 0.34))                                # the skin hangs in a deep scallop between two finger tips
+        edge.append(sag(t, nxt, 0.2 if i + 1 < len(tips) else 0.3))   # the skin hangs in a scallop between two finger tips, no loose spikes
     edge.append(hip)
     lay.poly([sh, elbow] + edge, rgba(SKIN[1], dim))
     for i in range(len(tips) - 1):                                    # each panel: lit along its upper bone, dark under it
         lay.poly([wrist, tips[i], sag(tips[i], tips[i + 1], 0.62)], rgba(SKIN[2], dim))
-    lay.poly([sh, elbow, wrist, sag(tips[-1], hip, 0.5)], rgba(SKIN[2], dim))
-    lay.poly([sh, sag(tips[-1], hip, 0.5), hip], rgba(SKIN[0], dim))  # the shadow by his back
+    lay.poly([sh, elbow, wrist, sag(tips[-1], hip, 0.55)], rgba(SKIN[1], dim))   # the skin between the arm and his body
+    lay.poly([sh, sag(tips[-1], hip, 0.55), hip], rgba(SKIN[0], dim))            # the shadow by his back
 
     def bone(p, q, u0, u1, w=1):
         steps = 9
@@ -164,8 +167,10 @@ def magma_wing(lay, root, f, n, far=False):
         e = sag(tips[i], tips[i + 1], 0.5)
         m = ((wrist[0] + e[0]) / 2, (wrist[1] + e[1]) / 2)
         bone(m, e, 0.72, 0.95)
-    lay.line([sh, elbow, wrist], rgba(BONE, 1.0), 5 if not far else 4)   # the arm: thick, dark, with the fire in its marrow
-    lay.line([sh, elbow, wrist], rgba(SKIN[3], dim), 3)
+    lay.line([sh, elbow, wrist], rgba(BONE, 1.0), 6 if not far else 5)   # the arm: thick, dark, with the fire in its marrow
+    lay.line([sh, elbow, wrist], rgba(SKIN[3], dim), 4 if not far else 3)
+    for j in (elbow, wrist):                                          # a knuckle at the elbow and the wrist
+        lay.poly([(j[0] - 2.4, j[1]), (j[0], j[1] - 2.4), (j[0] + 2.4, j[1]), (j[0], j[1] + 2.4)], rgba(SKIN[3], dim))
     bone(sh, elbow, 0.0, 0.14)
     bone(elbow, wrist, 0.14, 0.3)
     for t in tips:                                                    # the fingers
