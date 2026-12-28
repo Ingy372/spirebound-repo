@@ -1,0 +1,17 @@
+{
+ "id": "sh5s-mushroom",
+ "title": "Silly skin: the Mushroom",
+ "kind": "art",
+ "date": "2026-12-27",
+ "status": "held",
+ "ask": "A joke skin: a toadstool on two legs, so the joke covers the face. A wide red cap with white spots, a pale stalk with two small eyes under the brim, little boots. It bounces: the stalk squashes, the cap dips and springs, and at the top of the bounce the cap puffs a small cloud of pale spores that rises and thins. Shown at game size on grey and on dark ground, then three times the size. Checks: the loop closes (1 in 100 changes at the join); nothing touches the edge of the square; one piece while it squashes, and 4 to 6 pieces in the three frames of the puff, which are the loose spores (meant); every pixel our own drawing. Weakest points: the spores are single pale pixels and Jay has turned loose motes down before, so the puff may be the part he dislikes; the eyes are 2 pixels each; the bounce is one or two pixels at game size.",
+ "recommend": "Approve if it is funny at game size; say if the spores should go or be a thicker puff.",
+ "old": [],
+ "new": [
+  "art/shopskins/out/mushroom/loop.gif"
+ ],
+ "pictures": [
+  "art/shopskins/out/mushroom/sheet.png",
+  "art/shopskins/out/mushroom/black.png"
+ ]
+}
