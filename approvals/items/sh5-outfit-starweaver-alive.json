@@ -1,0 +1,19 @@
+{
+  "id": "sh5-outfit-starweaver-alive",
+  "title": "The Starweaver standing, alive: starlight on the robe (east)",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "You said: 'beautiful job with the face ... i love the design we currently have, but can we animate it so its more flashy/showy.' The design and the face are frozen; every frame starts from the picture you approved and only light, and a pixel of cloth, is laid on. One idea, starlight: a bright spark runs down her joined stars from collar to hem about every 1.5 seconds, each star flaring to a four-armed glint as it passes and the line behind it glowing and fading; once a loop a shooting star crosses the robe; small stars break off the ragged hem, drift up and back and go out (four or five in the air, never a cloud); the light in her hand swells twice a loop and lights her sleeve and chin one step; a shine passes along the crescent and its tip glints; the hem and one lock of hair lift and settle by a pixel. Gold stays on the clasp and the crescent only. Picture: game size first, still beside moving, on grey and on dark ground, then three times the size; second picture every frame. Frames: the client's file allows 255 standing frames (one byte); of Tibia's own 1,399 looks the most any uses standing is 17. This loop is 24 frames of 190 ms (4.6 seconds) and closes without a jump (19 to 66 pixels change from each frame to the next, the last to the first 24); it can be cut to 16. Checks: facerules wears on all 24 frames and the south: 'RESULT: ok, every rule kept' (19 frames 28 of 28 face pixels, 6 frames 27 of 28: the one chin pixel lit by the orb); face pixels changed in each frame 0, but 1 in the six frames the orb is brightest; hole check none (51 frames). Is this the kind of showy you meant? South and the walk follow your yes.",
+  "recommend": "Weakest points, plainly: at game size the liveliest things are the flaring stars and the orb; the hem's drifting stars and the crescent's shine are small and easy to miss, and the shooting star is short because the robe is narrow. I could not watch it play, only read it frame by frame. Besides the cloth, 2 to 4 pixels outside it change in some frames: the lock of hair, and the orb's own dark rim, which the swelling light covers. This is a staged loop, not filmed in the game client, and nothing is installed.",
+  "old": [
+    "art/shop/out/starweaver_noble/E_0.png"
+  ],
+  "new": [
+    "art/shop/out/starweaver_live2/f_05.png"
+  ],
+  "pictures": [
+    "art/shop/out/starweaver_live2/film.png",
+    "art/shop/out/starweaver_live2/sheet.png"
+  ]
+}
