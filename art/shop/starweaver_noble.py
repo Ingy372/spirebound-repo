@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
 """The Starweaver with the approved noble face (art/FACE_RULES.md; Jay, 2026-12-27: "once we have the face 100% add the
-starweaver and other outfits back in. make sure they are detailed").
+starweaver and other outfits back in. make sure they are detailed"). Approved art is kept: every step starts from
+the east picture he approved (art/shop/out/starweaver_approved/E_0.png) and changes only what is named here.
 
-Two drawings only, as the face rules say: east is her approved east figure (art/shop/out/starweaver_approved/E_0.png)
-with the noble head stamped from art/heads/face.py in her lilac hair and her own brown skin one step lighter, and
-dressed up on top of the approved shape; south is that picture flipped corner to corner by the computer. Her
-outline, her colours and her crescent are the approved ones.
+  1 face    the noble face from art/heads/face.py inside her own hair (her brown skin one step lighter); the hair is
+            the approved picture's, but for the few pixels of fringe that border the face
+  2 clasp   a gold clasp at her throat, two by two, one pixel lit
+  3 trim    a lighter silver edge, one pixel wide, along the trim she already wears
+  4-6 stars three of her own stars grown to a bigger size with four arms
+  7 bottom  the square used to cut her off: the robe's ragged star-lit edge is finished in three rows and outlined
+  then she is moved up and left so she fits. South is that picture flipped corner to corner by the computer, with
+  her crescent set upright on her crown (rule R11: what must differ is changed on the flipped picture, and said).
 
-  python art/shop/starweaver_noble.py   -> art/shop/out/starweaver_noble/{E_0,S_0}.png, sheet.png
+  python art/shop/starweaver_noble.py   -> art/shop/out/starweaver_noble/{E_0,S_0}.png, sheet.png, and the keep check
+                                           of every step with the move taken out (.local/review/sh5/starweaver_steps)
 """
+import subprocess
 import sys
 from pathlib import Path
 
@@ -19,6 +26,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 A = HERE / "out" / "starweaver_approved"
 D = HERE / "out" / "starweaver_noble"
+STEPS = ROOT / ".local" / "review" / "sh5" / "starweaver_steps"
 sys.path.insert(0, str(ROOT / "art" / "heads"))
 sys.path.insert(0, str(ROOT / "art" / "workbench"))
 from face import HEADS, EYE, OUTLINE          # noqa: E402
@@ -26,174 +34,152 @@ from face import HEADS, EYE, OUTLINE          # noqa: E402
 HEAD_AT = (26, 29)                             # where the 16 by 16 head square sits on her east picture
 SKIN = [(0x72, 0x43, 0x33), (0x91, 0x5a, 0x43), (0xaf, 0x71, 0x54), (0xc7, 0x89, 0x69)]     # her approved browns, one step lighter
 HAIR = [(0x62, 0x54, 0x86), (0x7c, 0x6e, 0x9f), (0x97, 0x89, 0xb8), (0xc6, 0xb9, 0xe3), (0xe5, 0xdc, 0xf6)]   # her approved lilacs
-SILVER = (0xc9, 0xd0, 0xe3)
+NAVY = {(0x0a, 0x0c, 0x34), (0x14, 0x19, 0x50), (0x1d, 0x26, 0x6c), (0x0b, 0x0e, 0x35)}
+BLUES = NAVY | {(0xbc, 0xd0, 0xff), (0x70, 0x8c, 0xe2), (0x2c, 0x3a, 0x96), (0x37, 0x47, 0xa2), (0x27, 0x33, 0x88), (0x4d, 0x60, 0xbb), (0x25, 0x31, 0x80),
+                (0x14, 0x1b, 0x57), (0x78, 0x92, 0xec)}                                           # the star-cloth and its starlight
+DIM, STAR, WHITE = (0x70, 0x8c, 0xe2), (0xbc, 0xd0, 0xff), (0xff, 0xff, 0xff)
+SILVER, EDGE = (0xc9, 0xd0, 0xe3), (0xf6, 0xf8, 0xff)
+GOLD = [(0xd6, 0xc4, 0x84), (0xff, 0xfc, 0xe2)]                                                   # her crescent's golds
+GROW = ((38, 46), (47, 56), (52, 55))          # the three stars that grow
+MOVE = (-4, -7)                                # she goes up and left so the whole of her fits
+H = 72                                         # the steps are drawn on a taller sheet, so the finished bottom has room
 
 
 def rgba(c):
     return (*c, 255)
 
 
-def head(a, approved):
+def col(a, x, y):
+    return tuple(int(q) for q in a[y, x][:3])
+
+
+def face(a):
     pal = {"#": OUTLINE, "e": EYE}
     pal.update(zip("abcd", SKIN))
     pal.update(zip("12345", HAIR))
     ox, oy = HEAD_AT
     for y, row in enumerate(HEADS["noble"]["E"]):
         for x, ch in enumerate(row):
-            if ch != ".":
+            if ch != "." and x >= 9 and y >= 4:                    # the face, its front outline and the fringe that borders it
                 a[oy + y, ox + x] = rgba(pal[ch])
-    for y in range(30, 33):                    # the silver mount of her crescent sits on the hair as it did
-        for x in range(28, 36):
-            if tuple(approved[y, x][:3]) == SILVER and tuple(a[y, x][:3]) != OUTLINE:
-                a[y, x] = approved[y, x]
-    return a
+    return (35, 33, 41, 42)
 
 
-NAVY = {(0x0a, 0x0c, 0x34), (0x14, 0x19, 0x50), (0x1d, 0x26, 0x6c), (0x0b, 0x0e, 0x35)}       # the star-cloth's own blues
-SPECK = {(0xbc, 0xd0, 0xff), (0xff, 0xff, 0xff), (0x70, 0x8c, 0xe2), (0x2c, 0x3a, 0x96), (0x37, 0x47, 0xa2), (0x27, 0x33, 0x88), (0x4d, 0x60, 0xbb),
-         (0x25, 0x31, 0x80), (0x14, 0x1b, 0x57), (0x78, 0x92, 0xec), (0xf6, 0xf8, 0xff)}             # her old stars' blues and whites
-LILAC = {(0xc6, 0xb9, 0xe3), (0x97, 0x89, 0xb8), (0xe5, 0xdc, 0xf6), (0x62, 0x54, 0x86), (0x7c, 0x6e, 0x9f), (0xd5, 0xcb, 0xec), (0xf4, 0xee, 0xff),
-         (0xb1, 0xa3, 0xd1), (0x56, 0x4d, 0x6f)}
-DEEP, MID, LIGHT, DIM, STAR, WHITE = (0x0a, 0x0c, 0x34), (0x14, 0x19, 0x50), (0x2c, 0x3a, 0x96), (0x70, 0x8c, 0xe2), (0xbc, 0xd0, 0xff), (0xff, 0xff, 0xff)
-SILV = [(0x50, 0x58, 0x74), (0x82, 0x8b, 0xa7), (0xc9, 0xd0, 0xe3), (0xf6, 0xf8, 0xff)]              # her sash's silvers, dark to light
-GOLD = [(0xd6, 0xc4, 0x84), (0xff, 0xfc, 0xe2)]                                                       # her crescent's golds
-MOVE = (-4, -7)                                # the whole figure goes up and left so her hem closes inside the square
+def clasp(a):
+    for x, y, g in ((39, 43, 1), (40, 43, 0), (39, 44, 0), (40, 44, 0)):
+        a[y, x] = rgba(GOLD[g])
+    return (39, 43, 40, 44)
 
 
-def hair(a, approved):
-    """Her long shaggy lilac hair comes back round the noble face (rule R10: hair may differ, the face may not): the
-    approved picture's own hair wherever it does not lie on the face, locks over the cap, and one lock down past
-    her cheek to the lock she already had on her chest."""
-    ox, oy = HEAD_AT
-    rows = HEADS["noble"]["E"]
-    for y in range(30, 46):
-        for x in range(24, 40):
-            ch = rows[y - oy][x - ox] if 0 <= y - oy < 16 and 0 <= x - ox < 16 else "."
-            if tuple(int(q) for q in approved[y, x][:3]) in LILAC and approved[y, x, 3] and (ch in ".12345" or (ch == "#" and x - ox < 9)):
-                a[y, x] = approved[y, x]
-    for x, y, t in ((29, 31, 1), (30, 32, 1), (31, 33, 2), (32, 31, 2), (33, 32, 1), (34, 33, 1), (28, 33, 0), (29, 34, 1),      # locks over the cap
-                    (31, 35, 1), (32, 36, 0), (33, 35, 2), (28, 36, 1), (30, 37, 0), (33, 38, 1), (31, 39, 0)):
-        a[y, x] = rgba(HAIR[t])
-    for x, y, t in ((35, 42, 2), (36, 42, 3), (34, 42, 1)):         # past her cheek, down to her chest
-        a[y, x] = rgba(HAIR[t])
-    return a
+def trim(a):
+    for y in range(36, 48):
+        xs = [x for x in range(40, 50) if a[y, x, 3] and col(a, x, y) == SILVER]
+        if xs:
+            a[y, xs[0]] = rgba(EDGE)
+    return (40, 36, 49, 47)
 
 
-def dress(a):
-    """Detail that shows at game size, on top of the approved shape and in colours she already wears: three folds in
-    the star-cloth, each with a light and a dark side; six stars in two sizes in place of the specks; a silver band
-    two pixels wide with a lighter edge at collar, cuff and hem; a gold clasp three by three."""
-    col = lambda x, y: tuple(int(q) for q in a[y, x][:3])           # noqa: E731
-    solid = a[..., 3] > 0
-    inside = lambda x, y: all(0 <= y + dy < 64 and 0 <= x + dx < 64 and solid[y + dy, x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))   # noqa: E731
-    robe = []
-    for y in range(42, 64):
-        for x in range(30, 64):
-            if not solid[y, x] or (43 <= x <= 49 and 46 <= y <= 53):
-                continue                                            # her hand and the light in it stay
-            c = col(x, y)
-            if c in NAVY or c in SPECK or (c == OUTLINE and y >= 59 and (inside(x, y) or y == 63) and x > 47):
-                robe.append((x, y))
-    cs = [(26 * x - 16 * y) / 30.5 for x, y in robe]
-    ts = [(16 * x + 26 * y) / 30.5 for x, y in robe]
-    c0, c1, t0, t1 = min(cs), max(cs), min(ts), max(ts)
-    for (x, y), c in zip(robe, cs):
-        rel = (c - c0) / (c1 - c0)
-        tone = MID
-        for f in (0.22, 0.50, 0.78):                                # a fold: its lit side, then its shadow
-            d = (rel - f) * (c1 - c0)
-            if -0.6 <= d < 0.5:
-                tone = LIGHT
-            elif 0.5 <= d < 1.6:
-                tone = DEEP
-        a[y, x] = rgba(tone)
-    where = lambda ft, fc: min(robe, key=lambda q: abs((16 * q[0] + 26 * q[1]) / 30.5 - (t0 + ft * (t1 - t0))) + abs((26 * q[0] - 16 * q[1]) / 30.5 - (c0 + fc * (c1 - c0))))   # noqa: E731
-    rset = set(robe)
-    for ft, fc, big in ((0.30, 0.36, True), (0.78, 0.64, True), (0.12, 0.64, False), (0.52, 0.10, False), (0.56, 0.90, False), (0.92, 0.30, False)):
-        x, y = where(ft, fc)
-        a[y, x] = rgba(WHITE)
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            if (x + dx, y + dy) in rset:
-                a[y + dy, x + dx] = rgba(STAR if big else DIM)
-        if big:
-            for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)):
-                if (x + dx, y + dy) in rset:
-                    a[y + dy, x + dx] = rgba(DIM)
-    for x, y in robe:                                               # where an old star stood on her edge the outline now closes
-        if y < 63 and not inside(x, y):
-            a[y, x] = rgba(OUTLINE)
-    for x in (38, 39, 40, 41):                                      # collar: a silver band, lighter along its upper edge
-        for y, c in ((42, SILV[3]), (43, SILV[2])):
-            if solid[y, x] and col(x, y) != OUTLINE:
-                a[y, x] = rgba(c)
-    for j, row in enumerate(((1, 1, 0), (1, 0, 0), (0, 0, 0))):     # the clasp
-        for i, g in enumerate(row):
-            if solid[44 + j, 38 + i]:
-                a[44 + j, 38 + i] = rgba(GOLD[g])
-    for x, c in ((44, SILV[2]), (45, SILV[3])):                     # cuff
-        for y in (52, 53):
-            if solid[y, x]:
-                a[y, x] = rgba(c)
-    return a
+def star(a, x, y):
+    assert col(a, x, y) == WHITE, (x, y, col(a, x, y))
+    for d, tone in ((1, STAR), (2, DIM)):
+        for dx, dy in ((d, 0), (-d, 0), (0, d), (0, -d)):
+            if a[y + dy, x + dx, 3] and col(a, x + dx, y + dy) in BLUES:
+                a[y + dy, x + dx] = rgba(tone)
+    return (x - 2, y - 2, x + 2, y + 2)
 
 
-def close(a):
-    """Her figure ran off the bottom of the square. It is moved up and left, and the robe is carried on four rows to a
-    hem: the silver band, its lighter edge, and the outline under it."""
-    dx, dy = MOVE
-    b = np.zeros_like(a)
-    b[:64 + dy, :64 + dx] = a[-dy:, -dx:]
-    y0 = 63 + dy
-    xs = np.nonzero(b[y0, :, 3])[0]
+def bottom(a):
+    """Rows 64 to 66: her robe carried on along her lean (each new pixel is the cloth three rows up and two to the
+    left), narrowing raggedly, then the outline round it."""
+    xs = np.nonzero(a[63, :, 3])[0]
     xa, xb = int(xs.min()), int(xs.max())
-    for i in range(1, 6):
-        sh = (i * 3 + 2) // 5
-        y = y0 + i
-        for x in range(xa + sh, xb + sh + 1):
-            edge = x in (xa + sh, xb + sh) or i == 5
-            src = b[y0, min(max(x - sh, xa + 1), xb - 1)]
-            b[y, x] = rgba(OUTLINE) if edge else rgba(SILV[2]) if i == 3 else rgba(SILV[3]) if i == 4 else src
-    for x in range(xa, xb + 1):                                     # the cut row itself was all outline: it becomes cloth
-        if tuple(int(q) for q in b[y0, x][:3]) == OUTLINE and xa < x < xb:
-            b[y0, x] = rgba(MID)
-    return b
+    for y, (x0, x1) in ((64, (xa + 1, xb + 1)), (65, (xa + 3, xb + 1)), (66, (xa + 6, xb - 1))):
+        for x in range(x0, x1 + 1):
+            src = a[y - 3, x - 2]
+            a[y, x] = src if src[3] and col(a, x - 2, y - 3) in BLUES | {WHITE} else rgba((0x0a, 0x0c, 0x34))
+    a[65, xa + 4] = a[66, xb - 2] = rgba(STAR)                      # two points of starlight on the ragged edge
+    a[66, xa + 8] = a[66, xb - 4] = 0                               # and two nicks in it
+    solid = a[..., 3] > 0
+    for y in range(63, H - 1):
+        for x in range(1, 63):
+            if not solid[y, x] and any(solid[y + dy, x + dx] and y + dy >= 64 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                a[y, x] = rgba(OUTLINE)
+    for x in range(xa, xb + 1):                                     # the cut row's own outline pixels that now lie inside the cloth
+        if col(a, x, 63) == OUTLINE and a[64, x, 3] and col(a, x, 64) != OUTLINE and xa < x < xb:
+            a[63, x] = a[64, x]
+    return (0, 63, 63, H - 1)
 
 
 def crescent_up(s, approved_s):
-    """Facing south the crescent stands upright on her crown, points up, as in the south Jay saw before (rule R11:
-    what must differ is changed on the flipped picture, and said). Its pixels are that picture's own."""
     cres = {GOLD[0], GOLD[1]}
-    ys, xs = np.nonzero(np.array([[bool(approved_s[y, x, 3]) and tuple(int(q) for q in approved_s[y, x][:3]) in cres and y < 34 for x in range(64)] for y in range(64)]))
+    m = np.array([[bool(approved_s[y, x, 3]) and col(approved_s, x, y) in cres and y < 34 for x in range(64)] for y in range(64)])
+    ys, xs = np.nonzero(m)
     y0, y1, x0, x1 = ys.min() - 1, ys.max() + 1, xs.min() - 1, xs.max() + 1
     hy, hx = np.nonzero(s[..., 3])
     top = hy.min()
     cx = int(round(hx[hy <= top + 2].mean()))
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
-            c = tuple(int(q) for q in approved_s[y, x][:3])
-            if approved_s[y, x, 3] and (c in cres or (y, x) in zip(ys, xs)) or (approved_s[y, x, 3] and y <= ys.max() and c == (0x10, 0x0c, 0x18)):
+            if approved_s[y, x, 3] and (m[y, x] or (y <= ys.max() and col(approved_s, x, y) == (0x10, 0x0c, 0x18))):
                 Y, X = top - 1 - (y1 - 1 - y), cx + (x - (x0 + x1) // 2)
                 if 0 <= Y < 64 and 0 <= X < 64:
                     s[Y, X] = approved_s[y, x]
     return s
 
 
-def east(crescent=True):
-    approved = np.array(Image.open(A / "E_0.png").convert("RGBA"))
-    a = dress(hair(head(approved.copy(), approved), approved))
-    if not crescent:
-        a[:30] = 0
-    return close(a)
+def build():
+    """(the picture on the tall sheet before the move, the keep check's lines)."""
+    STEPS.mkdir(parents=True, exist_ok=True)
+    a = np.zeros((H, 64, 4), np.uint8)
+    a[:64] = np.array(Image.open(A / "E_0.png").convert("RGBA"))
+    Image.fromarray(a).save(STEPS / "0_approved.png")
+    lines, last = [], STEPS / "0_approved.png"
+    steps = [("face", face), ("clasp", clasp), ("trim edge", trim)] + [(f"star {i + 1}", lambda a, q=q: star(a, *q)) for i, q in enumerate(GROW)] + [("bottom", bottom)]
+    for i, (name, fn) in enumerate(steps, 1):
+        box = fn(a)
+        now = STEPS / f"{i}_{name.replace(' ', '_')}.png"
+        Image.fromarray(a).save(now)
+        r = subprocess.run([sys.executable, str(ROOT / "art" / "workbench" / "keepcheck.py"), str(last), str(now), "--box", *map(str, box)], capture_output=True, text=True)
+        lines.append(f"{name}: {r.stdout.strip()}")
+        last = now
+    return a, lines
+
+
+def moved(a):
+    dx, dy = MOVE
+    b = np.zeros((64, 64, 4), np.uint8)
+    b[:H + dy, :64 + dx] = a[-dy:, -dx:][:64, :]
+    assert not a[:-dy].any() and not a[:, :-dx].any()
+    return b
 
 
 def main():
     D.mkdir(parents=True, exist_ok=True)
-    e = east()
-    s = np.ascontiguousarray(east(crescent=False).transpose(1, 0, 2))      # south is east flipped corner to corner
-    s = crescent_up(s, np.array(Image.open(A / "S_0.png").convert("RGBA")))
+    a, lines = build()
+    e = moved(a)
+    back = np.zeros((H, 64, 4), np.uint8)                           # the move taken out again: must be the stepped picture
+    back[-MOVE[1]:-MOVE[1] + 64, -MOVE[0]:] = e[:, :64 + MOVE[0]]
+    lines.append(f"the moved picture, moved back, differs from the last step in {int((back != a).any(-1).sum())} pixels")
+    nc = a.copy()
+    nc[:30] = 0                                                     # south is east flipped corner to corner, the crescent set upright
+    s = crescent_up(np.ascontiguousarray(moved(nc).transpose(1, 0, 2)), np.array(Image.open(A / "S_0.png").convert("RGBA")))
     Image.fromarray(e).save(D / "E_0.png")
     Image.fromarray(s).save(D / "S_0.png")
-    print("wrote", D)
+    grey = (128, 128, 128, 255)
+    cols = [("east, approved", A / "E_0.png"), ("east, new", D / "E_0.png"), ("south, approved", A / "S_0.png"), ("south, new (east flipped)", D / "S_0.png")]
+    w = 64 + 12 + 192 + 12 + 448
+    sh = Image.new("RGBA", (12 + 2 * (w + 24), 2 * (24 + 448 + 12)), grey)
+    dr = ImageDraw.Draw(sh)
+    for i, (name, path) in enumerate(cols):
+        x, y = 12 + (i % 2) * (w + 24), (i // 2) * (24 + 448 + 12)
+        im = Image.new("RGBA", (64, 64), grey)
+        im.alpha_composite(Image.open(path).convert("RGBA"))
+        dr.text((x, y + 6), name + ": game size, three times, large", fill=(20, 20, 20, 255))
+        sh.paste(im, (x, y + 24))
+        sh.paste(im.resize((192, 192), Image.NEAREST), (x + 76, y + 24))
+        sh.paste(im.resize((448, 448), Image.NEAREST), (x + 280, y + 24))
+    sh.save(D / "sheet.png")
+    print(*lines, sep="\n")
 
 
 if __name__ == "__main__":
