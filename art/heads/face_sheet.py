@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The sheet for our one face (art/heads/face.py): ours beside Tibia's own heads, at game size and enlarged, the face
-alone, and the three skins. Writes .local/review/face_study/our_face.png (it holds Tibia sprites: local only).
-  python art/heads/face_sheet.py
+alone, and the three skins. Writes .local/review/face_study/our_face.png for the noble head and <name>_face.png
+for any other (they hold Tibia sprites: local only).
+  python art/heads/face_sheet.py [noble|citizen]
 """
 import sys
 from pathlib import Path
@@ -12,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "art" / "heads"), str(ROOT / "art" / "workbench"), str(ROOT / "tools")]
 import construct as C                                                    # noqa: E402
-from face import FACE, palette                                           # noqa: E402
+from face import HEADS, palette                                           # noqa: E402
 from facerules import views                                              # noqa: E402
 
 GREY = (128, 128, 128)
@@ -30,10 +31,10 @@ def font(size):
     return ImageFont.load_default()
 
 
-def ours(view, skin="fair", hair="brown", face_only=False):
+def ours(view, skin="fair", hair="brown", face_only=False, head="noble"):
     pal = palette(skin, hair)
     im = Image.new("RGB", (BOX, BOX), GREY)
-    for y, row in enumerate(views(FACE)[view]):
+    for y, row in enumerate(views(HEADS[head])[view]):
         for x, c in enumerate(row):
             if c == "." or (face_only and c in "12345"):
                 continue
@@ -61,73 +62,91 @@ def tibia(look, view, face_only=False):
     return Image.fromarray(out).crop((x0, y0, x0 + BOX, y0 + BOX))
 
 
-def main():
+# per head: Tibia's look beside it, its skins (fair, brown, dark), and the other heads of ours shown in row 1
+SHEET = {"noble": (128, "citizen", ("fair", "brown", "dark"), []),
+         "citizen": (128, "citizen", ("fair", "brown", "dark2"), ["noble"])}
+
+
+def december():
+    import library as L                                                  # the head Jay approved on 2026-12-07
+    lp = {**L.OUTLINE, **dict(zip("12345", L.HAIR["brown"])), **dict(zip("abcd", L.SKIN["fair"]))}
+    out = {}
+    for v in "ES":
+        im = Image.new("RGB", (BOX, BOX), GREY)
+        for r, row in L.BASE[v].items():
+            for c, ch in enumerate(row):
+                if ch != "." and 0 <= c - 3 < BOX and 0 <= r - 3 < BOX:
+                    im.putpixel((c - 3, r - 3), lp[ch])
+        out[v] = im
+    return out
+
+
+def main(name="noble"):
+    look, lname, skins, others = SHEET[name]
+    me = lambda v, skin=skins[0], hair="brown", fo=False: ours(v, skin, hair, fo, head=name)
     Z, pad, lab = 10, 24, 30
     big, small = font(22), font(15)
     cw = BOX * Z + pad
-    Wd = 60 + 8 * cw
-    rows = [("1. Real game size, and the same 3 times as big", 190), ("2. Enlarged 10 times: ours above, Tibia's citizen below", 2 * (BOX * Z + lab) + 20),
-            ("3. The face alone (hair taken away), 10 times", BOX * Z + lab + 20),
-            ("4. Our head in three skins, 10 times", BOX * Z + lab + 20)]
-    Ht = sum(h + 50 for _, h in rows) + 20
+    Wd = 1460
+    hs = [190, 2 * (BOX * Z + lab) + 20, BOX * Z + lab + 20, BOX * Z + lab + 20]
+    Ht = sum(h + 50 for h in hs) + 20
     S = Image.new("RGB", (Wd, Ht), GREY)
     d = ImageDraw.Draw(S)
+    gold = (255, 230, 120)
 
     def put(im, x, y, z, text):
         d.text((x, y), text, fill="white", font=small)
         S.paste(im.resize((im.width * z, im.height * z), Image.NEAREST), (x, y + lab - 6))
 
     y = 14
-    d.text((20, y), rows[0][0], fill="white", font=big); y += 40
+    d.text((20, y), "1. Real game size, and the same 3 times as big", fill="white", font=big); y += 40
+    groups = [(f"OURS: {name}", "ESNW", me, gold)]
+    if name == "noble":
+        groups += [(f"Tibia {n}", "ESNW", lambda v, i=i: tibia(i, v), "white") for i, n in TIBIA]
+        dec = december()
+        groups.append(("approved in December", "ES", lambda v: dec[v], gold))
+    else:
+        groups.append((f"Tibia {lname}", "ESNW", lambda v: tibia(look, v), "white"))
+        groups += [(f"OURS: {o} (approved)", "ESNW", lambda v, o=o: ours(v, head=o), gold) for o in others]
     x = 30
-    for name, get in [("OURS", lambda v: ours(v))] + [(f"Tibia {n}", lambda v, i=i: tibia(i, v)) for i, n in TIBIA]:
-        d.text((x, y), name, fill=(255, 230, 120) if name == "OURS" else "white", font=small)
-        for k, v in enumerate("ESNW"):
+    for title, vs, get, col in groups:
+        d.text((x, y), title, fill=col, font=small)
+        for k, v in enumerate(vs):
             d.text((x + k * 62 + 4, y + 22), v, fill="white", font=small)
             S.paste(get(v), (x + k * 62, y + 44))
             S.paste(get(v).resize((BOX * 3, BOX * 3), Image.NEAREST), (x + k * 62, y + 74))
         x += 4 * 62 + 50
-    import library as L                                                  # the head Jay approved on 2026-12-07
-    lp = {**L.OUTLINE, **dict(zip("12345", L.HAIR["brown"])), **dict(zip("abcd", L.SKIN["fair"]))}
-    d.text((x, y), "approved in December", fill=(255, 230, 120), font=small)
-    for k, v in enumerate("ES"):
-        im = Image.new("RGB", (BOX, BOX), GREY)
-        for r, row in L.BASE[v].items():
-            for c, ch in enumerate(row):
-                if ch != "." and 0 <= c - 3 < BOX and 0 <= r - 3 < BOX:
-                    im.putpixel((c - 3, r - 3), lp[ch])
-        d.text((x + k * 62 + 4, y + 22), v, fill="white", font=small)
-        S.paste(im.resize((BOX * 3, BOX * 3), Image.NEAREST), (x + k * 62, y + 74))
-    y += rows[0][1]
+    y += hs[0]
 
-    d.text((20, y), rows[1][0], fill="white", font=big); y += 40
+    d.text((20, y), f"2. Enlarged 10 times: our {name} above, Tibia's {lname} below", fill="white", font=big); y += 40
     for k, v in enumerate("ESNW"):
-        put(ours(v), 30 + k * cw, y, Z, f"OURS  {v}")
-        put(tibia(128, v), 30 + k * cw, y + BOX * Z + lab + 10, Z, f"Tibia citizen  {v}")
-    y += rows[1][1]
+        put(me(v), 30 + k * cw, y, Z, f"OURS  {v}")
+        put(tibia(look, v), 30 + k * cw, y + BOX * Z + lab + 10, Z, f"Tibia {lname}  {v}")
+    y += hs[1]
 
-    d.text((20, y), rows[2][0], fill="white", font=big); y += 40
-    for k, (t, im) in enumerate([("OURS  E", ours("E", face_only=True)), ("OURS  S", ours("S", face_only=True)),
-                                 ("Tibia citizen  E", tibia(128, "E", True)), ("Tibia citizen  S", tibia(128, "S", True))]):
+    d.text((20, y), "3. The face alone (hair taken away), 10 times", fill="white", font=big); y += 40
+    for k, (t, im) in enumerate([("OURS  E", me("E", fo=True)), ("OURS  S", me("S", fo=True)),
+                                 (f"Tibia {lname}  E", tibia(look, "E", True)), (f"Tibia {lname}  S", tibia(look, "S", True))]):
         put(im, 30 + k * cw, y, Z, t)
-    y += rows[2][1]
+    y += hs[2]
 
-    d.text((20, y), rows[3][0], fill="white", font=big); y += 40
+    d.text((20, y), f"4. Our {name} in three skins, 10 times", fill="white", font=big); y += 40
     k = 0
-    for skin, hair in (("fair", "brown"), ("brown", "black"), ("dark", "black")):
+    people = list(zip(skins, ("brown", "black", "black")))
+    for skin, hair in people:
         for v in "ES":
-            put(ours(v, skin, hair), 30 + k * cw, y, Z, f"{skin} skin  {v}")
+            put(me(v, skin, hair), 30 + k * cw, y, Z, f"{skin.rstrip('2')} skin  {v}")
             k += 1
-    for j, (skin, hair) in enumerate((("brown", "black"), ("dark", "black"))):   # the darker two at game size and 3 times
+    for j, (skin, hair) in enumerate(people[1:]):                        # the darker two at game size and 3 times
         x, yy = 30 + 6 * cw, y + 10 + j * 95
-        d.text((x, yy), f"{skin}: game size, 3x", fill="white", font=small)
+        d.text((x, yy), f"{skin.rstrip('2')}: game size, 3x", fill="white", font=small)
         for i, v in enumerate("ES"):
-            S.paste(ours(v, skin, hair), (x + i * 24, yy + 26))
-            S.paste(ours(v, skin, hair).resize((BOX * 3, BOX * 3), Image.NEAREST), (x + 58 + i * 60, yy + 26))
-    out = ROOT / ".local" / "review" / "face_study" / "our_face.png"
-    S.crop((0, 0, 1460, Ht)).save(out)
+            S.paste(me(v, skin, hair), (x + i * 24, yy + 26))
+            S.paste(me(v, skin, hair).resize((BOX * 3, BOX * 3), Image.NEAREST), (x + 58 + i * 60, yy + 26))
+    out = ROOT / ".local" / "review" / "face_study" / ("our_face.png" if name == "noble" else f"{name}_face.png")
+    S.save(out)
     print(out)
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:2])

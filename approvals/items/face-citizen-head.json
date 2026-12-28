@@ -1,0 +1,14 @@
+{
+  "id": "face-citizen-head",
+  "title": "The second face: the citizen, beside the noble you approved",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "You said: \"now copy the tibian citizen as well so we have options.\" This is our own head built the way Tibia's citizen is: a flatter cap, a longer face with a wider cheek, and the light running in a slant across it. Row 1 is real game size and 3 times as big: our citizen, Tibia's citizen, and the noble you approved. E is facing right, S facing you, N facing away, W facing left. Check: facerules, RESULT ok, every rule kept; the noble is unchanged. Is he good as the second option?",
+  "recommend": "Yes. Weakest points, plainly: at real game size he and the noble look alike, as Tibia's own do, so an outfit's hair or hat will tell people apart more than the face; the strands in his hair are faint.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/face_study/citizen_face.png"
+  ]
+}
