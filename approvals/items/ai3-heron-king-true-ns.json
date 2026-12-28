@@ -1,0 +1,19 @@
+{
+  "id": "ai3-heron-king-true-ns",
+  "title": "Heron King: true south and north (standing and walk)",
+  "kind": "art",
+  "date": "2026-12-28",
+  "status": "open",
+  "ask": "You said: \"north and south angles are totally off. north is pointing northwest and south is south west.\" Both are redrawn: he now stands upright on the middle line of his tile, over the spot where his east picture's feet stand. Facing south the pale breast is in the middle with a folded wing either side, the face looks at you and the beak comes down toward you. Facing north you see his back and both wings, the dark tail, the black plume down the neck; the beak is hidden beyond the head. East and west are the approved ones, untouched. His standing south and north had the same fault (the walk was built on them), so they are redrawn too: the first picture shows the old pair above the new. Tibia's flamingo is below at game size; it was looked at for the camera only. Measured: both views stand x 30 to 51 about the line x 41; head travels 6 px in each walk; one piece and nothing on the picture's edge in all 16 steps. Weakest points: both are built from rounded forms with his own east feathers laid on, so they are plainer than the hand-drawn east; facing south he is a narrow, nearly mirror-image shape; the walk moves legs, head and tail, the body only sinks and rises.",
+  "recommend": "Approve if south and north now point the right way; say if the body should be broader.",
+  "old": [
+    ".local/review/season2/heron_king/upright/old_walk.gif"
+  ],
+  "new": [
+    ".local/review/season2/heron_king/upright/walk.gif"
+  ],
+  "pictures": [
+    ".local/review/season2/heron_king/upright/stand.png",
+    ".local/review/season2/heron_king/upright/strip.png"
+  ]
+}
