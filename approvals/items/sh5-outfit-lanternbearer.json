@@ -1,0 +1,16 @@
+{
+  "id": "sh5-outfit-lanternbearer",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "title": "The Lanternbearer (east, standing, alive): a hooded, patched coat and a lit lantern at the belt",
+  "ask": "The idea in one line: a traveller of the night roads: a long weathered green coat with three stitched patches and a leather belt and pouch, a bedroll on his back, a deep brown hood and mantle with a glowing clasp at the throat, and a brass lantern hung from the belt on a short chain. He wears the stored citizen face in the mouth of the hood, both eye dots showing with skin beyond each. Alive: the lantern swings on its chain, its flame flickers and its warm light spreads over the coat round it and draws in again, the clasp pulses and glints, and the coat's skirt and the hood's tail stir. Twelve frames of 130 ms. Painted from nothing: no Tibia picture was opened or used. First picture: the loop at game size on grey and on dark ground, then three times, then six times; second: every frame. Checks: facerules wears: 'RESULT: ok, every rule kept' (the approved citizen face, 30 of 30 pixels, on every frame); hole check: 'HOLES: none (27 frames)'; the figure fills x 21 to 62 and y 24 to 63 of the square and stands on its bottom row, as the approved outfits do; each frame differs from the one before by 86 to 128 pixels. Would you buy this?",
+  "recommend": "Weakest points, plainly: a first picture. The lantern is the point of the outfit and it is small: a brass box five pixels across with a bright middle, so at game size it is an orange square; its swing is about two pixels each way and may not be seen. The light on the coat is a warm tint only; whether the lantern lights the tile in the game is the engine's work, not this picture's. Browns and greens make it the quietest of the shop outfits, which suits a traveller but may not look like something to pay for. Not run on him: onepic.py and facecheck.py, which lay Tibia's pictures beside ours; say if you want them. South for the face check is his east flipped by the computer; north and west are a bare stamped head only. I can read the loop only frame by frame, not watch it play.",
+  "new": [
+    "art/shop/out/outfit_lantern/f_00.png"
+  ],
+  "pictures": [
+    "art/shop/out/outfit_lantern/film.png",
+    "art/shop/out/outfit_lantern/sheet.png"
+  ]
+}

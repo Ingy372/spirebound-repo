@@ -341,7 +341,120 @@ def masquerade():
     return write("masquerade", "The Masquerade", frames, 130, "noble", (25, 26), bare_north("noble", (25, 26), SKIN_F, HAIR_BLK))
 
 
-ALL = {"regent": regent, "masquerade": masquerade}
+# ------------------------------------------------------------------------------------------ 3. The Lanternbearer
+COAT = [(44, 50, 36), (66, 74, 50), (92, 102, 66), (122, 132, 88), (156, 164, 116)]               # a weathered green travelling coat
+HOODC = [(40, 34, 30), (64, 52, 44), (92, 74, 60), (124, 100, 80)]                                # the hood and mantle, brown
+LEATHER = [(52, 32, 20), (86, 54, 32), (126, 84, 50), (166, 120, 76)]
+PATCH = [(150, 110, 48), (132, 60, 50), (84, 100, 128)]
+FLAME = [(214, 110, 20), (255, 176, 44), (255, 226, 120), (255, 250, 210)]
+SKIN_C = face.SKIN["fair"]
+
+
+def lantern_frame(f, n):
+    L = F.Layer(64, 64)
+    w = lambda ph: math.sin(2 * math.pi * (f / n) + ph)             # noqa: E731
+    # ---- the bedroll on his back
+    L.poly([(28, 46), (33, 41.5), (37, 44.5), (32, 49.5)], c(LEATHER[2]))
+    L.poly([(28, 46), (32, 49.5), (33.5, 48), (29.5, 44.6)], c(LEATHER[1]))
+    L.line([(30.5, 43.6), (34.5, 47.2)], c(LEATHER[0]), 1)
+    L.line([(32.4, 42), (36.2, 45.4)], c(LEATHER[3]), 1)
+    # ---- boots under the coat
+    L.poly([(50, 57), (56, 55), (61, 59.5), (60.5, 62.4), (52, 62.4)], c(LEATHER[1]))
+    L.line([(53, 62), (60, 62)], c(LEATHER[0]), 1)
+    L.line([(55.5, 56.5), (59.5, 60)], c(LEATHER[3]), 1)
+    # ---- the long coat, patched and belted, its skirt stirring
+    sw = 0.8 * w(0.8)
+    coat = [(34.5, 43), (43, 40.5), (49.5, 45), (52, 51), (58 + sw * 0.5, 57.5), (55.5 + sw, 60.4), (45 + sw, 61), (42, 55), (37.5, 51.5), (34, 47)]
+    L.poly(coat, c(COAT[2]))
+    L.poly([(34, 47), (37.5, 51.5), (42, 55), (45 + sw, 61), (48 + sw, 60.8), (44.5, 54), (40, 50), (36, 46)], c(COAT[1]))            # the shaded back
+    L.poly([(43, 40.5), (49.5, 45), (52, 51), (49.5, 51.5), (47, 46), (42, 42.5)], c(COAT[3]))                                        # the lit front
+    L.line([(47, 52.5), (51.5 + sw * 0.6, 59.5)], c(COAT[0]), 1)                                                                      # the coat's opening
+    L.line([(43.5, 54), (46.5 + sw * 0.8, 60.5)], c(COAT[0]), 1)
+    for (px_, py_, col) in ((40, 46, 0), (45, 55, 1), (50, 54, 2)):                                                                   # three patches, each stitched on
+        L.poly([(px_, py_), (px_ + 3, py_ - 0.6), (px_ + 3.6, py_ + 2.4), (px_ + 0.6, py_ + 3)], c(PATCH[col]))
+        L.px(px_, py_ + 3, c(COAT[0]))
+        L.px(px_ + 3, py_, c(COAT[4]))
+    L.line([(38, 50.6), (46.5, 51.2), (51, 49)], c(LEATHER[0]), 3)                                                                    # the belt
+    L.line([(38, 50.2), (46.5, 50.8), (51, 48.6)], c(LEATHER[2]), 1)
+    L.px(46, 51, c(GOLD_[3]))                                                                                                         # its buckle
+    L.px(47, 51, c(GOLD_[2]))
+    L.poly([(40, 51.5), (43.5, 51.8), (43.5, 55), (40.5, 54.6)], c(LEATHER[1]))                                                       # a pouch
+    L.px(42, 53, c(LEATHER[3]))
+    # ---- the near arm, a strap across the chest
+    L.line([(41, 41.5), (46, 49.5)], c(LEATHER[1]), 1)
+    L.line([(38, 45), (41.5, 49.2), (46.5, 50)], c(COAT[0]), 5)
+    L.line([(38, 44.6), (41.5, 48.6), (46, 49.6)], c(COAT[3]), 3)
+    L.line([(38.6, 44.4), (41.6, 47.8)], c(COAT[4]), 1)
+    L.px(47, 50, c(SKIN_C[2]))
+    L.px(48, 50, c(SKIN_C[3]))
+    # ---- the mantle of the hood over the shoulders
+    L.poly([(32.5, 42.5), (36, 39.5), (43.5, 39.5), (46, 43), (42, 45.5), (35.5, 46)], c(HOODC[2]))
+    L.poly([(32.5, 42.5), (35.5, 46), (39, 45.8), (36, 42)], c(HOODC[1]))
+    L.line([(36, 45.8), (42, 45.4), (46, 43)], c(HOODC[0]), 1)
+    a = L.a
+    # ---- the deep hood: drawn whole, then the stored citizen face laid in its mouth, a row of skin beyond each eye
+    at = (25, 26)
+    H = F.Layer(64, 64)
+    H.poly([(26, 31), (29, 27), (34, 25.4), (39, 26.5), (41.5, 30), (41.5, 37), (39.5, 40.5), (33, 41.5), (28, 39.5), (25.5, 35.5)], c(HOODC[2]))
+    H.poly([(26, 31), (25.5, 35.5), (28, 39.5), (33, 41.5), (33.5, 38), (30.5, 34), (30, 29.5)], c(HOODC[1]))                         # its shaded back
+    H.poly([(34, 25.4), (39, 26.5), (41.5, 30), (39.5, 30.5), (36, 27.5)], c(HOODC[3]))                                               # the lit brow
+    H.poly([(26.5, 30.5), (23, 31.5 + 0.6 * w(2.0)), (21.5, 35 + 0.8 * w(2.0)), (25.8, 34.5)], c(HOODC[1]))                           # the hood's tail, hanging back
+    a = F.over(a, H.a)
+    rows = face.HEADS["citizen"]["E"]
+    skin = {(at[0] + x, at[1] + y) for y, r in enumerate(rows) for x, ch in enumerate(r) if ch in "abcde"}
+    shown = {q for q in skin if not (q[0] <= at[0] + 9 and rows[q[1] - at[1]][q[0] - at[0]] != "e" and q[0] < at[0] + 9)}             # the hood hides the cheek's back edge
+    for (x, y) in skin:                                               # the mouth of the hood is dark round the face
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, y + dy)
+            if q not in skin and a[q[1], q[0], 3]:
+                a[q[1], q[0]] = c(HOODC[0])
+    head(a, "citizen", at, SKIN_C, face.HAIR["brown"], only=lambda x, y: (x, y) in shown)
+    # ---- the clasp at the throat
+    a[41, 40] = c((120, 230, 255))
+    a[41, 39] = c(GOLD_[2])
+    a[42, 40] = c(GOLD_[2])
+    # ---- the lantern, hung from the belt on a short chain, swinging
+    ang = 0.32 * w(0.0)
+    hook = (51.5, 49.5)
+    cx, cy = hook[0] + 6.5 * math.sin(ang), hook[1] + 6.5 * math.cos(ang)
+    T = F.Layer(64, 64)
+    T.line([hook, (hook[0] + 3 * math.sin(ang), hook[1] + 3 * math.cos(ang))], c(GOLD_[0]), 1)
+    T.poly([(cx - 2.4, cy - 2.6), (cx + 2.4, cy - 2.6), (cx + 2.9, cy + 3), (cx - 2.9, cy + 3)], c(GOLD_[1]))                         # the brass frame
+    T.poly([(cx - 1.4, cy - 1.4), (cx + 1.4, cy - 1.4), (cx + 1.8, cy + 2), (cx - 1.8, cy + 2)], c(FLAME[1]))                         # the glass
+    T.line([(cx - 1.6, cy - 3.4), (cx + 1.6, cy - 3.4)], c(GOLD_[2]), 1)                                                              # its cap
+    fl = (f * 5) % 3                                                  # the flame flickers
+    T.px(int(round(cx)), int(round(cy + 1 - fl * 0.5)), c(FLAME[3]))
+    T.px(int(round(cx)), int(round(cy + 1)), c(FLAME[2]))
+    T.px(int(round(cx + (1 if fl == 1 else -1 if fl == 2 else 0))), int(round(cy)), c(FLAME[2]))
+    a = F.over(a, T.a)
+    a = outline(a)
+    # ---- light: the lantern warms the coat round it, more when the flame is high; the clasp pulses
+    r = 6.5 + (1.0 if fl == 0 else 0.0)
+    lamp = T.a[..., 3] > 0
+    for y in range(64):
+        for x in range(64):
+            d = math.hypot(x - cx, y - cy)
+            if d <= r and a[y, x, 3] and not lamp[y, x] and tuple(int(v) for v in a[y, x, :3]) != face.OUTLINE:
+                k = 0.42 * (1 - d / r) + 0.1
+                a[y, x] = mixc(tuple(int(v) for v in a[y, x, :3]), (255, 196, 90), k)
+    pulse = 0.5 + 0.5 * w(1.0)
+    if pulse > 0.75:
+        a[41, 40] = (255, 255, 255, 255)
+        for dx, dy in ((1, 0), (0, -1), (-1, 0), (0, 1)):
+            if a[41 + dy, 40 + dx, 3] and tuple(int(v) for v in a[41 + dy, 40 + dx, :3]) != face.OUTLINE:
+                a[41 + dy, 40 + dx] = c((150, 236, 255))
+    elif pulse < 0.25:
+        a[41, 40] = c((60, 150, 200))
+    return a
+
+
+def lantern():
+    n = 12
+    frames = [lantern_frame(f, n) for f in range(n)]
+    return write("lantern", "The Lanternbearer", frames, 130, "citizen", (25, 26), bare_north("citizen", (25, 26), SKIN_C, face.HAIR["brown"]))
+
+
+ALL = {"regent": regent, "masquerade": masquerade, "lantern": lantern}
 
 if __name__ == "__main__":
     for k in sys.argv[1:]:
