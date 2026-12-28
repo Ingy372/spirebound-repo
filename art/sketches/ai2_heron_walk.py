@@ -7,8 +7,13 @@ The approved standing picture is the body of every step, pixel for pixel; what i
     passes over it (six steps, going back by equal amounts), then lifts with the toes hanging and comes forward in
     two steps. The far leg is half a stride behind the near one.
   * the body rises and falls one pixel twice a stride, the way a wader steps.
-  * the head and crown thrust a pixel forward as each foot is set down and come back as the body catches up
-    (a wading bird's head-bob); the neck leans with it in whole pixels.
+  * the head-bob (Jay, 2026-12-27, sixth set: "more motion. the head can bobble more like a real birds. look at the
+    range of motion on the flemingos walk of its head bobbling and mimic it"). Measured on Tibia's flamingo (look
+    212), facing east: against its body the head stands at +3 +3 +1 -1 -3 0 +1 +3 px over the eight steps, 7 px from
+    its furthest forward to its furthest back (head columns 49 down to 42), darting forward in a single step and then
+    hanging in the air while the body catches up; facing west the same (33 to 40). Ours: +3 +2 0 -2 -5 -2 0 +2, 8 px,
+    the same dart; the neck's S stretches and folds with it, row by row in whole pixels. The frame's edge is 3 px
+    ahead of his beak, so the range is taken backward from there and cannot be scaled up to his size.
   * the tail's dark tip dips a pixel a beat after the body.
 Nothing is left behind: every step is drawn from the legless body, never over the last step.
 
@@ -33,7 +38,8 @@ STAND = ROOT / ".local" / "review" / "season2" / "heron_king" / "stand" / "E_0.p
 OUT = ROOT / ".local" / "review" / "season2" / "heron_king" / "walk_e"
 GREY = (128, 128, 128, 255)
 BOB = (0, 1, 1, 0, 0, 1, 1, 0)
-HEAD = (1, 1, 0, 0, 1, 1, 0, 0)            # the head's thrust forward
+HEAD = (3, 2, 0, -2, -5, -2, 0, 2)         # where the head is against the body: it darts 8 px forward (step 5 to 1), then the body catches up
+HEAD_ROW, NECK_BASE, NECK_COL = 24, 38, 38   # above HEAD_ROW all is head and crown; the neck runs down to NECK_BASE, right of NECK_COL
 TAIL = (0, 0, 1, 1, 0, 0, 1, 1)            # the tail tip's dip, a beat behind the body
 STRIDE, LIFT = 5, (3, 3)
 NECK_ROW, TAIL_COL = 30, 20
@@ -79,11 +85,21 @@ def step(k, body):
         t = b.copy()
         b[1:, :TAIL_COL] = t[:-1, :TAIL_COL]
         b[0, :TAIL_COL] = 0
-    if HEAD[i]:                                                    # the head and crown thrust forward
+    if HEAD[i]:                                                    # the head and crown dart or hang back; the neck's S stretches or folds
         t = b.copy()
-        top = NECK_ROW + bob
-        b[:top, 1:] = t[:top, :-1]
-        b[:top, 0] = 0
+        for y in range(0, NECK_BASE + bob):
+            yy = y - bob
+            d = HEAD[i] if yy < HEAD_ROW else int(round(HEAD[i] * (NECK_BASE - yy) / (NECK_BASE - HEAD_ROW)))
+            if not d:
+                continue
+            x0 = 0 if yy < NECK_ROW else NECK_COL                  # below the neck line only the neck's own columns move
+            seg = t[y, x0:].copy()
+            if d > 0:
+                b[y, x0 + d:] = seg[:len(seg) - d]
+                b[y, x0:x0 + d] = seg[0] if x0 else 0              # the neck's root stretched, not torn
+            else:
+                b[y, x0:] = 0
+                b[y, max(0, x0 + d):64 + d] = t[y, max(0, x0 + d) - d:]
     out = np.zeros_like(body)
     solid = b[..., 3] > 0
     for (hx, hy), (fx, fy), off, tones in LEGS:
@@ -152,9 +168,21 @@ def main():
         i, bob = k - 1, BOB[k - 1]
         ref = np.zeros_like(body)
         ref[bob:] = body[:64 - bob]
-        mid = (slice(NECK_ROW + bob + 1, 46 + bob), slice(TAIL_COL + 1, 52))
+        mid = (slice(NECK_BASE + bob + 1, 46 + bob), slice(TAIL_COL + 1, 52))
         kept.append(int((f[mid] != ref[mid]).any(-1).sum()))
-    print("body pixels repainted between the neck line and the hips, per step:", kept)
+    print("body pixels repainted between the neck's base and the hips, per step:", kept)
+    heads = []
+    for f in fr:
+        top = int(np.nonzero(f[..., 3].any(1))[0].min())
+        xs = np.nonzero(f[top + 6:top + 14, :, 3].any(0))[0]
+        heads.append((int(xs.min()), int(xs.max())))
+    print("head (under the crown) columns per step, ours:", heads, " range", max(h[0] for h in heads) - min(h[0] for h in heads), "px")
+    th = []
+    for f in tib[1:9]:
+        top = int(np.nonzero(f[..., 3].any(1))[0].min())
+        xs = np.nonzero(f[top:top + 4, :, 3].any(0))[0]
+        th.append((int(xs.min()), int(xs.max())))
+    print("head columns per step, Tibia's flamingo:", th, " range", max(h[0] for h in th) - min(h[0] for h in th), "px")
     ghost = [int(((f[..., 3] > 0) & (f[..., :3].sum(-1) == 0)).sum()) for f in fr]
     low = [int((f[63, :, 3] > 0).sum()) for f in fr]
     print("pixels on the frame's bottom edge per step:", low)
