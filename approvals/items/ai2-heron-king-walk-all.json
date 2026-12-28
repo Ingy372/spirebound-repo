@@ -1,0 +1,16 @@
+{
+ "id": "ai2-heron-king-walk-all",
+ "title": "The Heron King walking, all four directions",
+ "kind": "art",
+ "date": "2026-12-27",
+ "status": "held",
+ "ask": "The Heron King walking east (approved), south, west and north in one loop, game size first, then twice the size, with Tibia's flamingo at game size under each. West is the approved east walk mirrored, as his approved standing west is his east mirrored. South and north are drawn from his approved standing pictures with the same dart-and-hang bob: the head travels 6 pixels the way he walks (down the picture toward us, up it going away), the neck stretching and folding with it, the body sinking a pixel twice a walk, the legs stepping turn about, the tail tip dipping a beat behind. Checks: with every part at rest the script draws his approved south and north standing pictures pixel for pixel (True, True), and the standing pictures are untouched; head travel ours 6 px south and 6 px north, the flamingo 4.0 and 5.2; one piece in all 8 steps of both; body pixels repainted on his back and wings 0 in every step; share of the picture that changes from step to step ours 31 to 66 in 100 (flamingo 43 to 78), but only 7 in 100 where the walk starts over, because steps 8 and 1 hold the head in the same place (the hang); 2 pixels on the picture's edge, which are his toes on the bottom row as in the standing pictures; facing us the whole bob is carried 2 rows lower so the crown is never cut by the top of the picture. Weakest points: the legs in south and north are thin and their stepping is small beside the head's travel; the hang between step 8 and step 1 is nearly a still frame; nobody has seen it play in the game.",
+ "recommend": "Approve if the bob reads as a bird's from all four sides; then he is installed.",
+ "old": [],
+ "new": [
+  ".local/review/season2/heron_king/walk4/walk.gif"
+ ],
+ "pictures": [
+  ".local/review/season2/heron_king/walk4/strip.png"
+ ]
+}
