@@ -233,8 +233,8 @@ def bent_feather(lay, b0, a, L, w, col, vein, droop, dark=None):
     lay.line(mid[1:-1], vein, 1)
 
 
-def mid_wing2(lay, root, far=False, base=24.0):
-    k = 0.84 if far else 1.0
+def mid_wing2(lay, root, far=False, base=24.0, size=1.0):
+    k = (0.84 if far else 1.0) * size
     b = math.radians(base)
     wrist = (root[0] - math.cos(b + 0.6) * 12 * k, root[1] - math.sin(b + 0.6) * 12 * k)    # the arm climbs steeply to a wrist,
     tip = (wrist[0] - math.cos(b - 0.12) * 11 * k, wrist[1] - math.sin(b - 0.12) * 11 * k)    # then levels out: an arched shoulder
@@ -247,6 +247,7 @@ def mid_wing2(lay, root, far=False, base=24.0):
     hang = 84.0
     rows = ((11, 15, 25, 3.4, 0), (9, 9, 12, 3.0, 1), (7, 4, 5, 2.4, 2))     # feathers, shortest, extra length, width, row
     for n, l0, l1, w, r in rows:
+        w *= size
         for i in range(n):
             t = i / (n - 1)
             b0 = arm(t)
@@ -312,6 +313,67 @@ def midnight2():
     return d
 
 
+STARS = ((-9, 2, 0), (-17, -1, 3), (-13, 8, 6), (-24, 4, 9), (-6, 12, 4), (-20, 10, 7), (-12, -3, 10), (-28, 9, 1))   # x, y from the root; where in the loop it is brightest
+
+
+def midnight3():
+    """Jay, 2026-12-27: "getting much better. take there size down just a little and can i see the gif with the stars
+    sparkling on them. or what it would look like in game?" The same wings a tenth smaller, and a loop of twelve
+    pictures on a player in which eight stars swell and fade one after another. The feathers do not move."""
+    from PIL import ImageDraw
+    import holes
+    d = M.OUT / "wings_midnight3"
+    d.mkdir(parents=True, exist_ok=True)
+    r = A.ROOTS["E"]
+    man = np.zeros((A.H_, A.W_, 4), np.uint8)
+    man[A.OY:A.OY + 64, A.OX:A.OX + 64] = np.array(Image.open(X.VAN / "E_0.png").convert("RGBA"))
+    a, b = F.Layer(A.W_, A.H_), F.Layer(A.W_, A.H_)
+    (xy, flip, base) = r["far"]
+    mid_wing2(a, (A.OX + xy[0], A.OY + xy[1]), far=True, base=base + 4, size=0.9)
+    (nx, ny), flip, base = r["near"]
+    mid_wing2(b, (A.OX + nx, A.OY + ny), base=base, size=0.9)
+    wings = F.over(a.rim(MRIM).a, b.rim(MRIM).a)
+    for patch in holes.enclosed(wings):                             # no empty pixel shut inside the feathers
+        for (x, y) in patch:
+            wings[y, x] = MID[1] + (255,)
+    n, frames, lit = 12, [], 0
+    for f in range(n):
+        w = wings.copy()
+        for dx, dy, peak in STARS:
+            x, y = A.OX + nx + dx, A.OY + ny + dy
+            if not b.a[y, x, 3] or tuple(w[y, x][:3]) == tuple(MRIM[:3]):
+                continue
+            lit += f == 0
+            away = min((f - peak) % n, (peak - f) % n)              # frames from this star's brightest
+            if away <= 2:
+                w[y, x] = MOONLIT[2 - away]
+                if away == 0:                                       # at its brightest a star has four faint points
+                    for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        if b.a[y + oy, x + ox, 3] and tuple(w[y + oy, x + ox][:3]) != tuple(MRIM[:3]):
+                            w[y + oy, x + ox] = MOONLIT[0]
+            elif away == 3:
+                w[y, x] = MOONLIT[0]
+        Image.fromarray(w[:, :118]).save(d / f"f_{f:02d}.png")
+        frames.append(np.ascontiguousarray(F.over(w, man)[14:, :118]))
+    Image.fromarray(frames[0]).save(d / "E_still.png")
+    M.film(frames, d / "film.png", 140, z=4, title="Midnight wings, a tenth smaller, stars twinkling")
+    ys, xs = np.nonzero(wings[..., 3])
+    print("wings", xs.max() - xs.min() + 1, "x", ys.max() - ys.min() + 1, "px", int((wings[..., 3] > 0).sum()), "; stars on the feathers", lit, "; holes", len(holes.enclosed(wings)))
+    z, c = 4, (0, 14, 118, 108)
+    last = Image.open(M.OUT / "wings_midnight2" / "E_still.png").convert("RGBA").crop(c)
+    new = Image.fromarray(frames[0])
+    wd, h = c[2] - c[0], c[3] - c[1]
+    sh = Image.new("RGBA", (2 * (wd + wd * z + 24) + 12, 28 + h * z + 12), M.GREY)
+    dr = ImageDraw.Draw(sh)
+    for i, (label, im) in enumerate((("last time", last), ("new: a tenth smaller", new))):
+        x = 12 + i * (wd + wd * z + 24)
+        dr.text((x, 8), label + "  - game size, then large", fill=(20, 20, 20, 255))
+        sh.alpha_composite(im, (x, 28))
+        sh.alpha_composite(im.resize((wd * z, h * z), Image.NEAREST), (x + wd + 8, 28))
+    sh.save(d / "sheet.png")
+    return d
+
+
 if __name__ == "__main__":
     arg = sys.argv[1:]
-    print(midnight2() if "midnight2" in arg else midnight() if "midnight" in arg else night())
+    print(midnight3() if "midnight3" in arg else midnight2() if "midnight2" in arg else midnight() if "midnight" in arg else night())
