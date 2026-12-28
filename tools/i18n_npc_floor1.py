@@ -101,6 +101,9 @@ ROWS = [
      "La sucursal del banco junto a la muralla norte, |PLAYERNAME|. Tu saldo ({balance}), ingresos ({deposit}), retiradas ({withdraw}) y la cámara de tu cuenta ({vault}): todo aquí también."),
 
     # ---- the Bounty Warden
+    ("Say it in one line: the word bounty, the gold, then the murderer's name. Or ask for the {board}.", "Diga tudo em uma linha: a palavra bounty, o ouro e depois o nome do assassino. Ou pergunte pelo {board}.", "Dilo todo en una línea: la palabra bounty, el oro y luego el nombre del asesino. O pregunta por el {board}."),
+    ("Say it in one line: the word found, then the name you want for your guild.", "Diga tudo em uma linha: a palavra found e depois o nome que você quer para a sua guilda.", "Dilo todo en una línea: la palabra found y luego el nombre que quieres para tu gremio."),
+    ("Say it in one line: the word war, the days, the kill limit (0 for none), then the other guild's name.", "Diga tudo em uma linha: a palavra war, os dias, o limite de mortes (0 para nenhum) e depois o nome da outra guilda.", "Dilo todo en una línea: la palabra war, los días, el límite de muertes (0 para ninguno) y luego el nombre del otro gremio."),
     ("No bounties right now. The tower is quiet.", "Nenhuma recompensa no momento. A torre está calma.", "Ninguna recompensa ahora mismo. La torre está tranquila."),
     ("Wanted: <1>.", "Procurados: <1>.", "Se buscan: <1>."),
     ("I only post bounties on murderers who are in the tower right now.", "Só publico recompensas por assassinos que estão na torre agora.",

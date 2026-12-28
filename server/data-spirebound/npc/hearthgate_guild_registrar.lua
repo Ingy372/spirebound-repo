@@ -73,6 +73,14 @@ local function creatureSayCallback(npc, player, type, msg)
 		return say(npc, player, #names == 0 and "Nobody is looking for a guild right now." or ("Looking for a guild: " .. table.concat(names, ", ") .. "."))
 	end
 
+	-- the {found} and {war} links say the word alone (2026-12-28)
+	if lower == "found" then
+		return say(npc, player, "Say it in one line: the word found, then the name you want for your guild.")
+	end
+	if lower == "war" then
+		return say(npc, player, "Say it in one line: the word war, the days, the kill limit (0 for none), then the other guild's name.")
+	end
+
 	-- found <name>
 	local newName = msg:match("^[Ff]ound%s+(.+)$")
 	if newName then

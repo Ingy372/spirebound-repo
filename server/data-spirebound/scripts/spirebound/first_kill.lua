@@ -160,8 +160,7 @@ end
 
 -- The trophy itself, made for its owner: into the store inbox (where the Chronicle Cup goes), else the backpack
 function F.makeTrophy(player, floor, credit, when)
-	local inbox = player.getStoreInbox and player:getStoreInbox()
-	local item = (inbox and inbox:addItem(F.trophyItem(floor), 1)) or player:addItem(F.trophyItem(floor), 1)
+	local item = SpireGive.toInbox(player, F.trophyItem(floor))
 	if not item then
 		return nil
 	end

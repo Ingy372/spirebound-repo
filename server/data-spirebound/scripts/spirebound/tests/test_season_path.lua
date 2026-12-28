@@ -33,3 +33,17 @@ SpireTest.add("season path: goals reset by period, points unlock cosmetic tiers"
 	end
 	SpireTest.eq(#SpirePath.lines(st, t0), #SpirePath.GOALS, "one line per goal")
 end)
+
+-- (2026-12-28) the Store Inbox refused a reward that was too heavy for a full bag, and it fell on the ground
+SpireTest.add("give: a reward goes to the Store Inbox however much the player carries", function()
+	local got, flags
+	local inbox = { addItemEx = function(_, item, _, f)
+		got, flags = item:getId(), f
+		return f == FLAG_NOLIMIT and RETURNVALUE_NOERROR or RETURNVALUE_NOTENOUGHCAPACITY
+	end }
+	local p = { getStoreInbox = function() return inbox end }
+	local item, inInbox = SpireGive.toInbox(p, 3355)
+	SpireTest.eq(item ~= nil and inInbox, true, "it is in the inbox")
+	SpireTest.eq(got, 3355, "the right thing")
+	SpireTest.eq(flags, FLAG_NOLIMIT, "weight does not matter")
+end)

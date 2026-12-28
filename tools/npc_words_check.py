@@ -29,6 +29,11 @@ def deaf_words(text, name=""):
             continue
         if any(re.search(r"(?<!\w)" + re.escape(k) + r"(?!\w)", word) for k in heard):
             continue
+        # "say {bounty} <amount> <name>": a click on the word says it alone, and that needs an answer too
+        if re.search(r"\{" + re.escape(word) + r"\} <", code, re.I) and not re.search(
+                r'(lower|msg) == "' + re.escape(word) + r'"|match\("\^%s\*' + re.escape(word[:-1]), code):
+            out.append((word, word + " <...>"))
+            continue
         half = sorted(k for k in heard if k in word)
         if half:
             out.append((word, half[0]))
@@ -39,7 +44,9 @@ def main():
     if "--plant" in sys.argv:
         got = deaf_words('say("be {promoted}, or see the {board}") MsgContains(msg, "promot") MsgContains(msg, "board")')
         print("caught:", got)
-        return 0 if got == [("promoted", "promot")] else 1
+        more = deaf_words('say("say {found} <name>") local n = msg:match("^found%s+(.+)$")')
+        print("caught:", more)
+        return 0 if got == [("promoted", "promot")] and more == [("found", "found <...>")] else 1
     bad = 0
     files = sorted(glob.glob(os.path.join(HERE, "server", "data-spirebound", "npc", "**", "*.lua"), recursive=True))
     for path in files:

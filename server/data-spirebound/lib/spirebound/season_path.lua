@@ -98,8 +98,7 @@ local function grant(player, reward, tier)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Season Path tier %d: you earned the title \"%s\".", tier, reward.title))
 		return
 	end
-	local inbox = player.getStoreInbox and player:getStoreInbox()
-	local ok = inbox and inbox:addItem(reward.item, 1) or player:addItem(reward.item, 1)
+	local _, ok = SpireGive.toInbox(player, reward.item)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Season Path tier %d: %s%s.", tier, reward.name, ok and " (in your store inbox)" or ""))
 end
 

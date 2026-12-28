@@ -34,7 +34,7 @@ local function creatureSayCallback(npc, player, type, msg)
 		npcHandler:say((text:gsub("|PLAYERNAME|", player:getName())), npc, player)
 		return true
 	end
-	if lower == "secrets" or lower == "mine" then
+	if lower == "secrets" or lower == "mine" or lower == "sell" then -- the {sell} link says the word alone
 		local names = {}
 		for _, s in ipairs(SpireSecrets.foundList(player)) do
 			local by = SpireSecrets.publicBy(s.id)

@@ -92,6 +92,10 @@ local function creatureSayCallback(npc, player, type, msg)
 		end
 		return true
 	end
+	if lower:match("^%s*bount[yies]+%s*$") then -- the {bounty} link says the word alone (guided test, 2026-12-28)
+		npcHandler:say("Say it in one line: the word bounty, the gold, then the murderer's name. Or ask for the {board}.", npc, player)
+		return true
+	end
 	-- "bounty <amount> <name>"
 	local amount, name = lower:match("^bounty%s+(%d+)%s+(.+)$")
 	if amount then

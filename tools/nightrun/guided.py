@@ -31,19 +31,29 @@ PAGE = ROOT / "docs" / "playtests" / "GUIDED_TEST.md"
 REPORTS = ROOT / "docs" / "playtests" / "guided"
 RUNS = NC.OUT / "guided"
 STOP = NC.OUT / "STOP"
+VOICES: set = set()
 STOP_GUIDED = NC.OUT / "STOP_GUIDED"          # the roaming run it stands beside has ended
 
 EMBER, BLANK_RUNE = 9636, 3147
 
 
 # ------------------------------------------------------------------------------------------------ what a direction does
+def voices():
+    """What people call out by themselves now and then: never an answer."""
+    if not VOICES:
+        for f in (NC.ROOT / "server" / "data-spirebound" / "npc").rglob("*.lua"):
+            for block in re.findall(r'npcConfig\.voices = \{(.*?)(?:\n\}|\} \}\n)', f.read_text(encoding="utf-8") + "\n", re.S):
+                VOICES.update(re.findall(r'text = "([^"]+)', block))
+    return VOICES
+
+
 def talk(who, words, answer):
     """Walk to someone, say hi and the words; the answer must be heard."""
     def go(t):
         said = t.npc_talk(who, list(words), f"guided: {who}")
         # (2026-12-28: Ascendant Veyra said hello and goodbye and nothing between, and it passed) the hello and the
         # goodbye are not the answer
-        lines = [x.strip() for x in said.split(who + ": ") if x.strip()]
+        lines = [x.strip() for x in said.split(who + ": ") if x.strip() and x.strip() not in voices()]
         reply = " ".join(lines[1:-1])
         return bool(re.search(answer, reply, re.I)), reply or (f"{who} said only: {said}" if said else f"{who} said nothing")
     return go
@@ -126,12 +136,15 @@ def coach(who, town, point):
 
 def light_beacon(t):
     import head as HD
-    spot = HD.wp()["beacon_1_2"]
     before = HD.count(t.st, (EMBER,))
-    t.walk(HD.PP.beside(spot), label="guided: to the Beacon")
-    st = t.play([{"do": "use", "at": list(spot)}, {"do": "wait", "seconds": 3}], "guided: light a fire bowl")
+    for bowl in (2, 3, 4, 1):                    # a bowl another climber lit still burns: take the next one
+        spot = HD.wp()[f"beacon_1_{bowl}"]
+        t.walk(HD.PP.beside(spot), label="guided: to the Beacon")
+        st = t.play([{"do": "use", "at": list(spot)}, {"do": "wait", "seconds": 3}], "guided: light a fire bowl")
+        said = " | ".join(t.messages(st))
+        if "This fire burns" not in said:
+            break
     after = HD.count(t.play([{"do": "wait", "seconds": 2}], "guided: the bag after"), (EMBER,))
-    said = " | ".join(t.messages(st))
     lit = re.search(r"\((\d) of 4 fires lit\)", said)
     return before > after and bool(lit) and int(lit.group(1)) > 0, f"Beacon Embers {before} before, {after} after; the game said: {said[:200] or 'nothing'}"
 
@@ -170,7 +183,7 @@ STEPS = [
     ("tailor", "Buy a bag from Tailor Quill.", "The bag is yours.", buy("Tailor Quill", "bag", 2853, 1)),
     ("quartermaster", "Buy five mana potions from Quartermaster Bryn.", "Five more potions are in your bag.", buy("Quartermaster Bryn", "mana potion", 268, 5)),
     ("promotion", "At level 20, ask Ascendant Veyra to be promoted, and pay.", "You are promoted.", talk("Ascendant Veyra", ["promoted", "yes"], r"It is done. You are now")),
-    ("bounty", "Ask Bounty Warden Cass what she does.", "She explains bounties.", talk("Bounty Warden Cass", ["bounty"], r"\w+")),
+    ("bounty", "Ask Bounty Warden Cass what she does.", "She explains bounties.", talk("Bounty Warden Cass", ["bounty"], r"one line")),
     ("guild", "Ask Guildwarden Sela which guilds are recruiting.", "She answers.", talk("Guildwarden Sela", ["recruiting"], r"\w+")),
     ("post", "Say hi to Postmaster Hobb.", "He explains parcels.", greet("Postmaster Hobb", r"parcel|letter|mail")),
     ("houses", "Say hi to Housewright Orla.", "She explains house furniture.", greet("Housewright Orla", r"house|furniture|kit")),

@@ -12,7 +12,7 @@ local function fakePlayer(accountId, guid, name)
 		getName = function() return name end,
 		getPosition = function() return Position(1000, 1000, 7) end,
 		sendTextMessage = function() end,
-		addItem = function(_, id, n) items[id] = (items[id] or 0) + (n or 1) return true end,
+		getStoreInbox = function() return { addItemEx = function(_, item) items[item:getId()] = (items[item:getId()] or 0) + 1 return RETURNVALUE_NOERROR end } end,
 		kv = function() return { scoped = function() return { set = function(_, k, v) titles[k] = v end, get = function(_, k) return titles[k] end } end } end,
 	}
 end

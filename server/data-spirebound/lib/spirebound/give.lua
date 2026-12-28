@@ -69,6 +69,18 @@ function SpireGive.inboxNote(player, name)
 	end
 end
 
+-- One item straight into the Store Inbox, whatever the player is carrying (guided test, 2026-12-28: the inbox refuses a
+-- thing "too heavy for you to carry", so a Season Path reward won with a full bag landed on the ground without a word).
+-- Returns the item and true when it is in the inbox; the item and false when it went to the backpack; or nil.
+function SpireGive.toInbox(player, id, count)
+	local inbox = player.getStoreInbox and player:getStoreInbox()
+	local item = inbox and Game.createItem(id, count or 1)
+	if item and inbox:addItemEx(item, INDEX_WHEREEVER, FLAG_NOLIMIT) == RETURNVALUE_NOERROR then
+		return item, true
+	end
+	return SpireGive.reward(player, id, count), false
+end
+
 -- A reward that must reach the player (shards, chest prizes): ignores carrying weight; with no free backpack slot it
 -- goes to the Store Inbox instead of the floor (party playtest 2026-11-26, hand-off P1-1). Returns the item or nil.
 function SpireGive.reward(player, id, count)
