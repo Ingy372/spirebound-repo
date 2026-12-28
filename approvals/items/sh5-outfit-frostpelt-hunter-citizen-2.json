@@ -2,7 +2,7 @@
   "id": "sh5-outfit-frostpelt-hunter-citizen-2",
   "kind": "art",
   "date": "2026-12-28",
-  "status": "open",
+  "status": "answered",
   "title": "The Frostpelt Hunter, moving: fixed blue lines that brighten and fade, a cold breath",
   "ask": "Your three notes on his loop, and nothing else. The single line coming off him was the old breath, a row of lone pixels drifting away: it is gone. The blue lines that danced along the pelt's edge now stay where they are: dark blue at rest, they all brighten to ice blue together and fade back, once a loop. The breath is a small round cloud now: it forms at his mouth, passes in front of his collar with a cool blue rim so it shows on the white fur, swells as it rises into the air above his shoulder, breaks up and ends as three specks. Picture: the loop you saw on the left, the corrected one on the right, game size then three times; then every frame enlarged. Checks: keep check against each of the eight frames you saw: 'ok, ... pixels changed, all inside the part he named' on every frame (the pelt's edge, the air and collar by his mouth, the hood's eyes); hole check: 'HOLES: none (19 frames)'. The face checker prints FAIL on him as before, over the one chin pixel the fur hides; his face is the one you saw, untouched. Is this right, or would you rather have the fur alone without the breath?",
   "recommend": "Weakest points, plainly: the breath lasts five of the eight frames and is at most five pixels across, so at game size it is a small pale flick by his hood; while it is in front of the white collar it is faint. It rises up and forward of his head because his shoulder fills the space straight in front of his mouth. At rest the dark blue lines are a clear change from the pale edge you saw. I can read the loop only frame by frame, not watch it play.",
@@ -15,5 +15,9 @@
   "pictures": [
     "art/shop/out/frostpelt_hunter_citizen_2/film.png",
     "art/shop/out/frostpelt_hunter_citizen_2/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve (the rate the breathing can be slowed some)",
+    "date": "2026-12-28"
+  }
 }

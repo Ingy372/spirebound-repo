@@ -3,7 +3,7 @@
   "title": "Shop aura: rune ring, redrawn beside Tibia's own rune drawings",
   "kind": "art",
   "date": "2026-12-28",
-  "status": "open",
+  "status": "held",
   "ask": "You asked: 'are there any rune paintings in game? make sure it makes tibia quality and isnt cartoony.' What exists in Tibia: rune stones (a sign cut into a small stone), a carved floor tile, and drawings of light on the ground (its 'astral glyphs', one large flowing figure in blue or red line, and a small 'glowing rune'). The drawings of light are the closest to ours, so the ring is redrawn in their manner: every stroke two to three pixels thick, a bright core with an edge one step darker, a deep blue outline in place of black, and small teal studs between the signs. The signs are larger. The lighting is as before: one sign takes light, a line of light runs on to the next, the circle completes and flashes once. I laid ours beside Tibia's at game size on this PC (the picture holds Tibia's art, so it is not on this page). Drawn by Claude Fable 5.2, our own design; Tibia's pictures were studied beside it on this PC and no pixel was taken. Not seen in the game.",
   "recommend": "What still differs, plainly: Tibia's glyph is one flowing figure with curves, ours is eight separate angular signs in a ring; when lit ours goes nearly white, Tibia's stay blue; ours is a little heavier in line. Part of the ring lies under the figure. This is for your look: it is not approved. Checks run: loop: 32 frames of 110 ms; pixels changed frame to frame 0 to 542, last back to first 44; empty frames none; cover: at most 0% of the wearer's own pixels are drawn over (frame 0); reach from the feet: -25 to 34 px across, -32 to 29 px up and down.",
   "old": [],

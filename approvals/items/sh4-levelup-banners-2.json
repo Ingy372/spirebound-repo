@@ -3,7 +3,7 @@
   "title": "Shop level-up: ring of banners, redrawn to Tibia's quality and centred on the player",
   "kind": "art",
   "date": "2026-12-28",
-  "status": "open",
+  "status": "answered",
   "ask": "Your words: 'everything needs to be centered around the player ... find banners in tibia and make our banners look of similar quality.' The ring's middle is now the middle of the player's body (measured: the same pixel column). Each banner is redrawn after studying Tibia's own: a thin dark outline, crimson cloth in six tones running in soft folds, a gold border with its own light and dark, our spire in gold as the emblem, two tails with gold fringe, a pole with a lit and a shaded side and gold bands, a steel spearhead, a gold crossbar with a cord. Drawn by Claude Fable 5.2, our own design; Tibia's pictures were studied beside it on this PC and no pixel was taken. Not seen in the game.",
   "recommend": "Weakest: the banners stand upright, where Tibia's own lean on the diagonal, since ours are planted in the ground round a standing player; at game size the spire emblem is a small gold shape, and the three banners behind him overlap one another. Checks run: plays once: 26 drawn frames, 2950 ms on the film with its still beats; pixels still drawn in the last frame: 0; cover: at most 0% of the wearer's own pixels are drawn over (frame 0).",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     "art/shopfx/out/sh4_lvl_banners2/film.png",
     "art/shopfx/out/sh4_lvl_banners2/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-28"
+  }
 }

@@ -2,7 +2,7 @@
   "id": "sh5-outfit-gilded-duelist-noble-2",
   "kind": "art",
   "date": "2026-12-28",
-  "status": "open",
+  "status": "answered",
   "title": "The Gilded Duelist, moving: the feather's base blended, the cape one cloth",
   "ask": "Your two notes on his loop, and nothing else. The feather: once a loop the old swing cancelled the feather's own arch, so it lay as one straight red bar with a hard step where the moving part met the part pinned at the hat. Now the swing starts from nothing at the hat and grows smoothly to the tip, and it swings between the arch you approved and a deeper droop, so it keeps its curve in every frame. The cape: it was a lit strip whose hem swung beside a dark strip that never moved, which is the part left behind. It is one cloth now, hung from the shoulder, both edges and both folds riding one wave that starts small at the shoulder and grows to the hem. Picture: the loop you saw on the left, the corrected one on the right, game size then three times; then every frame enlarged. Checks: keep check against each of the eight frames you saw: 'ok, ... pixels changed, all inside the part he named' on every frame (the feather's box and the cape's box; 98 to 178 pixels a frame); face check: 'RESULT: ok, every rule kept'; hole check: 'HOLES: none (19 frames)'; every frame is one piece, nothing standing apart. Is this right?",
   "recommend": "Weakest points, plainly: the cape is a pixel or two wider at the hem than the one you saw, because the dark strip is now part of the cloth, and it hangs from one row higher at the shoulder. In two frames the feather's tip is a little blunt where whole pixels step. The blade's glint and the gold's are as they were. I can read the loop only frame by frame, not watch it play.",
@@ -15,5 +15,9 @@
   "pictures": [
     "art/shop/out/gilded_duelist_noble_2/film.png",
     "art/shop/out/gilded_duelist_noble_2/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-28"
+  }
 }

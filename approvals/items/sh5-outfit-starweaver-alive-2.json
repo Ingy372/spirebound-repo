@@ -2,7 +2,7 @@
   "id": "sh5-outfit-starweaver-alive-2",
   "kind": "art",
   "date": "2026-12-28",
-  "status": "open",
+  "status": "answered",
   "title": "The Starweaver, moving: the six joined stars and the shooting star taken out",
   "ask": "Your notes on her loop, and nothing else. The six stars that joined into a constellation are gone, and so is the shooting star. The two orbiting stars and their twinkle as they come out are as you saw them for the first thirteen frames. Then, where the constellation used to die, each orbiting star falls apart into three or four sparks that drop away and fade (the constellation's own ending, moved onto them), and they are away through the dark beat and the wave of light until the loop starts over and they come out again. The hem's stars, the glints on the robe, the dark beat and the wave are untouched. Picture: the loop you saw on the left, the corrected one on the right, game size then three times, on dark ground; then every frame. Checks, frame by frame against the loop you saw: pixels on her that differ: 0 in twenty frames, and 5, 2, 2, 1 in frames 18 to 21, where an orbiting star used to cross her robe and is now away; lit pixels in the air: 5 to 36 a frame now, 7 to 113 before; face check: 'RESULT: ok, every rule kept'; hole check: 'HOLES: none (51 frames)'. Is this the right amount now?",
   "recommend": "Weakest points, plainly: with the orbiting stars away for the last six frames, the dark beat and the wave play with nothing in the air but the hem's stars, which may now feel a little bare. The falling sparks are single pixels, so at game size their ending is a faint sprinkle. I can read the loop only frame by frame, not watch it play.",
@@ -15,5 +15,9 @@
   "pictures": [
     "art/shop/out/starweaver_live4/film.png",
     "art/shop/out/starweaver_live4/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-28"
+  }
 }

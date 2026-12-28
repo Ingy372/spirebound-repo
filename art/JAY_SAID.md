@@ -595,3 +595,18 @@ Forty-five answers, 26 December, about 18:05
 - [ ] Horse: parade, east: "it should look like a show horse. it should be better decorated. and idk what the thing on top of its head is but remove it please."
 - [ ] Horse: midwinter, east (approved once the hat moves): "looking great, make sure the santa hat moves around and i approve."
 - [ ] Heron King's walk, all four: "north and south angles are totally off. north is pointing northwest and south is south west. copy the flamingos camera angle and draw it from there."
+
+## 28 December 2026, second set (11 answers)
+
+- Rule for everything sold in the premium shop: "we have to remember this is premium shop. so i want it as detailed as we can without over detailing if that makes sense."
+- [ ] Walking Chest, upright: "ok, seeing it drawn proper, it needs more detail. i dont think anyone will pay for it looking like that. look at tibias treasure chests and then draw something silly based off that."
+- [ ] Rubber Duck, upright: "going to give the duck, ghost, and barrel back to have another pass for detail. they look ok, but ghost is probably the best. but we have to remember this is premium shop. so i want it as detailed as we can without over detailing if that makes sense."
+- [ ] Bedsheet Ghost, upright: "going to give the duck, ghost, and barrel back to have another pass for detail. they look ok, but ghost is probably the best. but we have to remember this is premium shop. so i want it as detailed as we can without over detailing if that makes sense."
+- [ ] Barrel, upright: "going to give the duck, ghost, and barrel back to have another pass for detail. they look ok, but ghost is probably the best. but we have to remember this is premium shop. so i want it as detailed as we can without over detailing if that makes sense."
+- [x] Starweaver, moving: "approve"
+- [x] Gilded Duelist, noble face: "approve"
+- [x] Frostpelt Hunter, citizen face: "approve (the rate the breathing can be slowed some)"
+- [x] Moonpelt Wolf's walk, all four: "approve"
+- [ ] Rally Cry's flag: "use a banner instead of a flag like from the level up"
+- [ ] Level-up: the rising Spire: "much better. for the ending i would like it shatter i bit more dramatically"
+- [x] Level-up: ring of banners: "approve"
