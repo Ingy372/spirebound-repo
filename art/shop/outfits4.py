@@ -127,98 +127,119 @@ HAIR_DK = [(30, 22, 26), (48, 36, 40), (72, 54, 56), (98, 76, 74), (124, 98, 92)
 RUBY, SAPPH = (214, 40, 70), (70, 130, 240)
 
 
+def plate(L, pts, light_edge, dark_edge, body=None):
+    """A gold plate: its body, a light edge where the light catches it and a dark edge on the other side."""
+    L.poly(pts, c(body or GOLD_[2]))
+    L.line(dark_edge, c(GOLD_[0]), 1)
+    L.line(light_edge, c(GOLD_[4]), 1)
+
+
 def regent_frame(f, n):
+    """Second drawing (the lead, 2026-12-27: "the train and tabard make a tent. Draw a person first: shoulders, chest,
+    waist, arms, legs, on the same lean as the Duelist and Starweaver. The train hangs from the shoulders, follows
+    the back closely, and only its last third trails on the ground. One arm holds a sceptre with a light at its
+    tip. Crown one third lower. Gold plates with a light edge and a dark edge")."""
     L = F.Layer(64, 64)
     w = lambda ph: math.sin(2 * math.pi * (f / n) + ph)             # noqa: E731
-    # ---- the regent's train: royal purple, gold at its hem, from the shoulders out behind him and along the floor,
-    #      a slow wave running down it to its end
-    hem = []
-    for i in range(9):                                               # along the floor from behind his heels to the train's tip
-        u = i / 8
-        hem.append((39 - 32 * u, 62.4 - 2.2 * u + 1.4 * u * w(-u * 5.0)))
-    tip = hem[-1]
-    upper = [(tip[0] + 1, tip[1] - 3 + 0.6 * w(-4.4)), (15 + 0.8 * w(-3.4), 54.5), (23 + 0.5 * w(-2.4), 49), (28.5, 44.5), (31.5, 41)]
-    L.poly([(37, 44), (40, 54)] + hem + upper, c(ROYAL[1]))
-    L.poly([(31.5, 41), (28.5, 44.5), (23 + 0.5 * w(-2.4), 49), (15 + 0.8 * w(-3.4), 54.5), (18, 56), (26, 50.5), (32, 45)], c(ROYAL[2]))   # the lit upper fold
-    for j, u in enumerate((0.2, 0.42, 0.64, 0.82)):                  # folds running from the shoulders out to the hem
-        hx, hy = 39 - 32 * u, 62 - 2.2 * u
-        L.line([(33 - 5 * u, 45 + 4 * u), (hx + 2, hy - 3 + 0.8 * w(-u * 5))], c(ROYAL[0]), 1)
-    for a_, b_ in zip(hem, hem[1:]):                                 # the gold border along the hem
+    # ---- the train: from the shoulders, close down his back, its last third lying out on the floor behind him
+    trail = [(42.5, 62.4)]
+    for i in range(1, 7):
+        u = i / 6
+        trail.append((42.5 - 19 * u, 62.4 - 1.6 * u + 1.2 * u * w(-u * 4.5)))
+    tip = trail[-1]
+    back = [(tip[0] + 1.5, tip[1] - 2.6 + 0.5 * w(-4.0)), (30.5 + 0.5 * w(-2.5), 57.5), (33, 53), (31, 47.5), (31.5, 43), (34, 40.5)]
+    L.poly([(37.5, 43.5), (38.5, 50), (42.5, 56)] + trail + back, c(ROYAL[1]))
+    L.poly([(34, 40.5), (31.5, 43), (31, 47.5), (33, 53), (35, 52), (33.5, 47), (34.5, 43.5)], c(ROYAL[2]))                          # the lit fold down his back
+    L.line([(35.5, 45), (37, 52), (40.5, 58), (36 + 0.5 * w(-2), 60.5)], c(ROYAL[0]), 1)                                              # a deep fold
+    L.line([(33.5, 55), (30 + 0.6 * w(-3), 60)], c(ROYAL[0]), 1)
+    for a_, b_ in zip(trail, trail[1:]):                             # gold along the hem where it lies on the floor
         L.line([(a_[0], a_[1] - 1), (b_[0], b_[1] - 1)], c(GOLD_[2]), 2)
         L.line([a_, b_], c(GOLD_[1]), 1)
-    L.line([tip, upper[0], upper[1], upper[2]], c(GOLD_[2]), 1)
-    for u in (0.3, 0.55, 0.78):                                      # gold thread: small spires sewn along it
-        hx, hy = 39 - 32 * u, 62 - 2.2 * u + 1.4 * u * w(-u * 5.0)
-        L.px(int(hx + 3), int(hy - 5), c(GOLD_[3]))
-        L.px(int(hx + 3), int(hy - 4), c(GOLD_[2]))
-    # ---- greaves and sabatons under the tabard
-    L.poly([(50, 56), (56, 54), (61, 59), (60, 62.4), (52, 62.4)], c(WHITE_[2]))
-    L.line([(53, 62), (60, 62)], c(GOLD_[1]), 1)
-    L.line([(55, 55.5), (59.5, 59.5)], c(WHITE_[4]), 1)
-    # ---- the floor-length tabard over court armour
-    sway = 0.8 * w(1.0)
-    tab = [(35, 43), (43, 40.5), (50, 45), (53, 52), (58 + sway * 0.5, 60), (55 + sway, 62.4), (46 + sway, 62.4), (43, 55), (38, 51), (34.5, 47)]
-    L.poly(tab, c(WHITE_[3]))
-    L.poly([(34.5, 47), (38, 51), (43, 55), (46 + sway, 62.4), (48.5 + sway, 62.4), (45, 54), (40, 49.5), (36, 46)], c(WHITE_[1]))        # its shaded back edge
-    L.line([(50, 45), (53, 52), (58 + sway * 0.5, 60)], c(GOLD_[2]), 2)                                                                  # gold down the front edge
-    L.line([(55 + sway, 62), (46 + sway, 62)], c(GOLD_[2]), 2)                                                                            # and along the hem
-    L.line([(46, 51), (51.5 + sway * 0.6, 59)], c(GOLD_[3]), 1)                                                                           # the spire, in gold thread,
-    L.line([(44.5, 53.5), (48, 52), (49.5, 54.5)], c(GOLD_[2]), 1)                                                                        # with its crossbar
-    # ---- breastplate, gorget, belt
-    L.poly([(35.5, 42.5), (43, 40.5), (49.5, 45), (46, 49.5), (39, 49)], c(WHITE_[2]))
-    L.poly([(40, 41.5), (43, 40.5), (49.5, 45), (47.5, 47.5)], c(WHITE_[4]))
-    L.line([(38.5, 49.5), (46.5, 50), (50.5, 47.5)], c(GOLD_[2]), 2)                                                                      # the belt
-    L.px(45, 50, c(RUBY))
-    L.line([(36.5, 41.5), (42.5, 40)], c(GOLD_[3]), 2)                                                                                    # the gorget
-    # ---- the near arm: a plated sleeve, a gold cuff, the hand resting at the belt
-    L.line([(38, 45), (42, 49.5), (47, 51)], c(WHITE_[0]), 5)
-    L.line([(38, 44.5), (42, 49), (46.5, 50.5)], c(WHITE_[3]), 3)
-    L.line([(39, 44.5), (42.5, 48.5)], c(WHITE_[4]), 1)
-    L.line([(45.5, 50), (47, 51.5)], c(GOLD_[2]), 3)
-    L.px(48, 52, c(SKIN_F[2]))
-    L.px(49, 52, c(SKIN_F[3]))
-    L.px(48, 53, c(SKIN_F[1]))
-    # ---- the great pauldron
-    for y in range(38, 48):
-        for x in range(31, 43):
-            d = ((x - 36.5) / 5.4) ** 2 + ((y - 42.6) / 4.3) ** 2
+    L.line([tip, back[0], back[1]], c(GOLD_[3]), 1)
+    # ---- the far leg, then the near leg: white greaves, gold knees and sabatons
+    L.line([(44, 54), (47, 58.5), (50.5, 61.5)], c(WHITE_[0]), 4)                                                                    # the far leg, in shade
+    L.line([(44.4, 53.8), (47.4, 58.2), (50.6, 61)], c(WHITE_[1]), 2)
+    L.poly([(49, 60.4), (53, 60.4), (53.5, 62.4), (48.5, 62.4)], c(GOLD_[1]))
+    L.line([(48.5, 52.5), (53, 56.5), (57.5, 60.5)], c(WHITE_[1]), 5)                                                                # the near leg
+    L.line([(49, 52.3), (53.4, 56.2), (57.6, 60)], c(WHITE_[3]), 3)
+    L.line([(50, 52.4), (54, 56), (57.8, 59.4)], c(WHITE_[4]), 1)
+    plate(L, [(51.5, 55), (54.5, 54.6), (55.5, 57), (52.5, 57.6)], [(51.8, 55), (54.4, 54.7)], [(52.6, 57.5), (55.4, 57)])            # the knee
+    plate(L, [(56, 59.6), (60.5, 59.8), (61.5, 62.4), (55.5, 62.4)], [(56.2, 59.7), (60.4, 59.9)], [(55.8, 62.2), (61.2, 62.2)])      # the sabaton
+    # ---- the tabard: a long white panel from the belt to the ankles, gold-edged, the spire sewn on it
+    sway = 0.7 * w(1.0)
+    L.poly([(43, 50.5), (48.5, 49), (55.5 + sway * 0.5, 57.5), (53.5 + sway, 60.5), (48 + sway, 60.8)], c(WHITE_[3]))
+    L.poly([(43, 50.5), (48 + sway, 60.8), (50 + sway, 60.7), (45.2, 51)], c(WHITE_[1]))
+    L.line([(48.5, 49), (55.5 + sway * 0.5, 57.5)], c(GOLD_[2]), 1)
+    L.line([(53.5 + sway, 60.4), (48 + sway, 60.7)], c(GOLD_[2]), 1)
+    L.line([(47.5, 52), (51 + sway * 0.6, 58)], c(GOLD_[3]), 1)                                                                       # the spire in gold thread
+    L.line([(47.4, 55.2), (50.4, 54)], c(GOLD_[2]), 1)
+    # ---- chest and waist: a white breastplate narrowing to the belt
+    L.poly([(35, 43), (43, 40.5), (49.5, 45), (48.6, 49), (42.5, 50.6), (37.5, 48)], c(WHITE_[2]))
+    L.poly([(40.5, 41.5), (43, 40.5), (49.5, 45), (48.8, 47.6), (44.5, 44.5)], c(WHITE_[4]))                                          # the lit breast
+    L.poly([(35, 43), (37.5, 48), (42.5, 50.6), (43, 49), (39.5, 46.6), (37.4, 43.2)], c(WHITE_[1]))                                  # the shaded back
+    L.line([(44, 43), (47.4, 47)], c(GOLD_[2]), 1)                                                                                    # a gold rib down the breast
+    plate(L, [(42, 49.6), (48.8, 48), (49.2, 49.8), (42.6, 51.6)], [(42.2, 49.7), (48.6, 48.1)], [(42.8, 51.4), (49, 49.8)])          # the belt
+    L.px(46, 50, c(RUBY))
+    plate(L, [(36.5, 41.4), (42.6, 39.8), (43.2, 41.2), (37, 42.8)], [(36.8, 41.3), (42.4, 39.9)], [(37.2, 42.7), (43, 41.3)])        # the gorget
+    # ---- the sceptre: gold, held upright in the near hand, a light at its tip
+    top = (53.5, 32.5)
+    L.line([(48.2, 54.5), top], c(GOLD_[0]), 3)
+    L.line([(48.2, 54.5), top], c(GOLD_[2]), 1)
+    L.line([(51.6, 38), (52.6, 35)], c(GOLD_[4]), 1)
+    # ---- the near arm: upper arm down from the shoulder, forearm forward to the hand on the sceptre
+    L.line([(38.5, 45), (41.5, 49), (48.5, 47.8)], c(WHITE_[0]), 5)
+    L.line([(38.5, 44.6), (41.5, 48.4), (48, 47.4)], c(WHITE_[3]), 3)
+    L.line([(39, 44.4), (41.6, 47.6)], c(WHITE_[4]), 1)
+    plate(L, [(40, 47.4), (42.6, 47), (43.2, 49.6), (40.6, 50)], [(40.2, 47.4), (42.4, 47.1)], [(40.8, 49.9), (43, 49.6)])            # the elbow
+    plate(L, [(46.6, 46), (49, 46.2), (49, 49.4), (46.6, 49.2)], [(46.8, 46.1), (48.8, 46.3)], [(46.8, 49.2), (48.8, 49.3)])          # the gauntlet's cuff
+    L.px(50, 47, c(SKIN_F[3]))
+    L.px(50, 48, c(SKIN_F[2]))
+    L.px(51, 47, c(SKIN_F[2]))
+    # ---- the pauldron: gold, a light upper edge, a dark lower lip
+    for y in range(39, 48):
+        for x in range(32, 43):
+            d = ((x - 37) / 4.4) ** 2 + ((y - 43) / 3.4) ** 2
             if d <= 1:
-                t = (x - 36.5) * -0.5 + (y - 42.6) * 0.8                # lit from the upper right
-                L.px(x, y, c(GOLD_[3] if t < -1.4 else GOLD_[2] if t < 1.2 else GOLD_[1]))
-    L.line([(32.5, 44.5), (36.5, 46.6), (40.5, 45.5)], c(GOLD_[0]), 1)   # its lower lip
-    L.px(35, 41, c(GOLD_[4]))
-    L.px(36, 40, c(GOLD_[4]))
+                t = (x - 37) * -0.5 + (y - 43) * 0.9
+                L.px(x, y, c(GOLD_[4] if t < -2.3 else GOLD_[3] if t < -0.6 else GOLD_[2] if t < 1.6 else GOLD_[0]))
     a = L.a
-    # ---- the head, then the tall open crown standing on it
+    # ---- the head, then the open crown standing on it
     head(a, "noble", (25, 26), SKIN_F, HAIR_DK)
     K = F.Layer(64, 64)
+    K.poly([(29, 28), (29, 27), (38, 27), (38, 28)], c(GOLD_[0]))     # the far side of the ring, seen between the points: an open crown
     K.line([(28.5, 28.5), (37.5, 28.5)], c(GOLD_[2]), 2)              # the band
     K.line([(28.5, 29.4), (37.5, 29.4)], c(GOLD_[1]), 1)
-    spikes = ((29, 24), (32, 22), (35, 22), (38, 24))
-    K.poly([(29, 28), (29, 26), (38, 26), (38, 28)], c(GOLD_[0]))     # the far side of the ring, seen between the points: an open crown
-    for i, (sx, top) in enumerate(spikes):                            # four tall points, open air between them
-        K.line([(sx, 28), (sx, top + 2)], c(GOLD_[2]), 1)
-        K.line([(sx, top + 3), (sx, top)], c(GOLD_[3]), 1)
-        K.px(sx, top - 1, c(RUBY if i % 2 == 0 else SAPPH))
-        K.px(sx, 28, c(GOLD_[4] if i in (1, 2) else GOLD_[3]))
-    crown = outline(K.a.copy())
-    a = F.over(a, crown)
+    spikes = ((29, 26), (32, 24), (35, 24), (38, 26))
+    for i, (sx, top_) in enumerate(spikes):                           # four points, open air between them
+        K.line([(sx, 28), (sx, top_ + 1)], c(GOLD_[3]), 1)
+        K.px(sx, top_, c(RUBY if i % 2 == 0 else SAPPH))
+        K.px(sx, 28, c(GOLD_[4]))
+    a = F.over(a, outline(K.a.copy()))
     a = outline(a)
-    # ---- life: light
-    g = (f * 2) % n                                                   # the crown's jewels glint one after another, twice a loop
-    for i, (sx, top) in enumerate(spikes):
+    # ---- life: light. The sceptre's tip burns and swells; the crown's jewels glint in turn; a sheen crosses the gold and plate
+    swell = 0.5 + 0.5 * w(0.0)
+    tx, ty = int(top[0]), int(top[1])
+    r = 2 if swell < 0.35 else 3 if swell < 0.75 else 4
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            d = abs(dx) + abs(dy)
+            if d <= r and (d < r or dx == 0 or dy == 0) and 0 <= tx + dx < 63 and 1 <= ty + dy < 63:
+                col = (255, 255, 255) if d <= 1 else GOLD_[4] if d == 2 else GOLD_[3] if d == 3 else GOLD_[2]
+                if d <= 1 or dx == 0 or dy == 0 or r >= 3:
+                    a[ty + dy, tx + dx] = c(col)
+    g = (f * 2) % n
+    for i, (sx, top_) in enumerate(spikes):
         if g == i * 2:
-            for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, -1)):
-                if dy or dx == 0 or not a[top - 1, sx + dx, 3] or True:
-                    a[top - 1 + dy, sx + dx] = (255, 255, 255, 255)
-    band = 30 + (f % n) * 3.2                                         # a sheen crosses the gold and the plate once a loop
-    for y in range(36, 63):
-        for x in range(28, 62):
+            a[top_, sx] = (255, 255, 255, 255)
+            a[top_ - 1, sx] = (255, 250, 206, 255)
+    band = 34 + (f % n) * 3.4
+    for y in range(38, 63):
+        for x in range(30, 62):
             if a[y, x, 3] and abs((x + y * 0.6) - (band + 22)) < 1.1:
-                px = tuple(int(v) for v in a[y, x, :3])
+                px_ = tuple(int(v) for v in a[y, x, :3])
                 for ladder in (GOLD_, WHITE_):
-                    if px in ladder and ladder.index(px) < 4:
-                        a[y, x] = c(ladder[min(4, ladder.index(px) + 2)])
+                    if px_ in ladder and 0 < ladder.index(px_) < 4:
+                        a[y, x] = c(ladder[min(4, ladder.index(px_) + 2)])
     return a
 
 
