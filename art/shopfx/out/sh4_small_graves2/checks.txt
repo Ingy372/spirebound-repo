@@ -1,0 +1,2 @@
+loop: 8 frames of 140 ms; pixels changed frame to frame 0 to 990, last back to first 792
+sizes drawn: tough_sword_in_stone 25 x 31 px; tough_iron_bound 24 x 30 px; tough_helm_cairn 25 x 29 px; pretty_rose_heart 21 x 25 px; pretty_winged 27 x 29 px; pretty_crystal 23 x 29 px; silly_boots 27 x 26 px; silly_brb_sign 25 x 29 px; silly_duck_plinth 18 x 25 px

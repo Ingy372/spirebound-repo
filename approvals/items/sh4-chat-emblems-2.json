@@ -1,0 +1,15 @@
+{
+  "id": "sh4-chat-emblems-2",
+  "title": "Shop chat emblems: eight status symbols, shown in chat lines",
+  "kind": "art",
+  "date": "2026-12-28",
+  "status": "open",
+  "ask": "Your words: 'you have to get things people want. most people want things that would be some sort of status symbol. im going to let you play with it.' Eight small pictures (12 by 12) that stand beside a name in chat: a crown in three ranks (copper, silver, gold with jewels), a red dragon's head, a crowned skull, a laurel wreath tied in gold, a winged blade and a flawless blue gem. The sheet shows each in a chat line at true size on a dark and a light panel, then enlarged. None shows a number, a boss or a staff mark, so none passes for proof of something earned in play. Drawn by Claude Fable 5.2, our own design; Tibia's pictures were studied beside it on this PC and no pixel was taken. Not seen in the game.",
+  "recommend": "Weakest: at true size the dragon's head reads as a red beast more than a dragon, and the laurel is thin on a dark panel; the three crowns differ mainly by colour. Whether chat can draw a picture beside a name is client work not yet built. Checks run: eight still pictures of 12 x 12; crown_copper 4 colours; crown_silver 5 colours; crown_gold 6 colours; dragon_head 6 colours; crowned_skull 6 colours; laurel 6 colours; winged_blade 9 colours; flawless_gem 5 colours.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shopfx/out/sh4_small_emblems2/sheet.png",
+    "art/shopfx/out/sh4_small_emblems2/large.png"
+  ]
+}
