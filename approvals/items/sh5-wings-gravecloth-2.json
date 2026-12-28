@@ -1,0 +1,20 @@
+{
+  "id": "sh5-wings-gravecloth-2",
+  "kind": "art",
+  "date": "2026-12-28",
+  "status": "open",
+  "title": "Gravecloth wings (east, standing): the second wing set apart",
+  "ask": "Your words: 'they look clumped together. i cant see much from the second wing ... i love the color scheme and concept'. The colours and the idea are kept. The far wing was a darker copy tucked behind the near one, so only its rags showed at the bottom. Now it stands apart in three ways: in position (raised behind his shoulder, with open air between the two wings), in value (a paler, misty blue of the same shadow, where the near wing is near black) and in outline (its own darker rim, and its rags sway out of step with the near wing's). The near wing is the one you saw, drawn by the same code, about a fifth smaller and dropped back a little so the pair still fits the one size. First picture: the loop at game size on grey and on dark ground, then three times; then every frame; then the pair alone in black. Twelve frames of 120 ms. Checks, as the builder printed them: the pair is 46 to 49 wide and 44 to 46 high over its 12 frames (Aurora: 45 to 49 wide, 40 to 46 high); standing 46 x 46, 1026 px; what shows beside him 46 x 46; gravecloth, in black: far wing pixels clear of the near wing 324 to 384 of about 406; open air between the two wings 12 to 55 px a frame (before, the far wing was almost wholly behind the near one); enclosed empty pixels 0 in all 12 frames; no frame touches the picture's edge. Can you see both wings now?",
+  "recommend": "Weakest points, plainly: the near wing is smaller than the one you loved, because both wings must fit the one size together. The far wing stands fairly upright behind his head and at game size could be taken for a hood or plume of mist more than a wing. In some frames the pair is a pixel taller than the one size. I can read the loop only frame by frame, not watch it play.",
+  "old": [
+    "art/shop/out/wings_wraith/E_still.png"
+  ],
+  "new": [
+    "art/shop/out/wings_gravecloth2/E_still.png"
+  ],
+  "pictures": [
+    "art/shop/out/wings_gravecloth2/film.png",
+    "art/shop/out/wings_gravecloth2/sheet.png",
+    "art/shop/out/wings_gravecloth2/black.png"
+  ]
+}

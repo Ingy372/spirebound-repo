@@ -266,14 +266,15 @@ COLD = [(44, 84, 150), (92, 178, 250), (196, 236, 255)]                      # i
 EDGE, INNER = 43.6, 90.4
 
 
-def wraith_wing(lay, root, f, n, far=False):
+def wraith_wing(lay, root, f, n, far=False, k=None, turn0=None, dim=None, shade=None, phase=0.0):
     """A wing of torn shadow: a thin spectral bone, and hanging from it one dark cloth whose lower edge is torn into
     seven long rags. The rags sway like smoke, each in its own time, and each burns away at its end in cold blue,
     a curl of it trailing off the tip. Two slits in the cloth let the cold light through."""
     beat = math.sin(2 * math.pi * f / n)
-    k = 0.84 if far else 0.94
-    turn = (10 if far else 0) + 2.5 * beat
-    dim = 0.7 if far else 1.0
+    k = k or (0.84 if far else 0.94)                                # the four extra arguments are for art/shop/wings5.py (Jay, 2026-12-28);
+    turn = ((10 if far else 0) if turn0 is None else turn0) + 2.5 * beat   # left out, the wing is drawn exactly as before
+    dim = dim or (0.7 if far else 1.0)
+    SHADE = shade or globals()["SHADE"]
     P = lambda dx, dy: at(root, dx, dy, turn, k)                     # noqa: E731
     arm = [P(1, 0), P(-7, -13), P(-17, -20), P(-28, -21), P(-35, -16)]
 
@@ -295,7 +296,7 @@ def wraith_wing(lay, root, f, n, far=False):
 
     rags, edge, tips = 7, [], []
     for i in range(rags):
-        sw = 2.6 * math.sin(2 * math.pi * (-f / n) + i * 1.9)
+        sw = 2.6 * math.sin(2 * math.pi * (-f / n) + i * 1.9 + phase)
         u0, u1, u2 = i / rags, (i + 0.5) / rags, (i + 1) / rags
         edge += [hang(u0, 0.5, 0), hang(u1 - 0.2 / rags, 0.86, sw * 0.6), hang(u1, 1.0, sw), hang(u1 + 0.2 / rags, 0.84, sw * 0.6)]
         tips.append((u1, sw))

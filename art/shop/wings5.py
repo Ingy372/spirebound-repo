@@ -219,7 +219,26 @@ def leaves():
     return W4.finish("leaffall2", "Leaf-fall wings", pairs, 120, extra=extra)
 
 
-ALL = {"magma": magma, "leaves": leaves}
+# ------------------------------------------------------------------------------------------------ Gravecloth
+MIST = [(46, 52, 92), (70, 78, 126), (104, 114, 168)]                        # the far wing: the same torn shadow seen through mist, paler
+
+
+def wraith():
+    """Jay: "they look clumped together. i cant see much from the second wing ... i love the color scheme and concept".
+    The near wing is the one he saw, drawn by the same code, a little smaller and dropped back to make room. The far
+    wing is no longer a copy tucked behind it: it is raised, smaller, a paler misty value of the same shadow under a
+    darker rim, and its rags sway out of step with the near wing's, with open air between the two."""
+    n, pairs = 12, []
+    for f in range(n):
+        a, b = F.Layer(A.W_, A.H_), F.Layer(A.W_, A.H_)
+        W4.wraith_wing(a, (FAR[0] - 2, FAR[1] - 1), f, n, far=True, k=0.72, turn0=27, dim=1.0, shade=MIST, phase=2.4)
+        W4.wraith_wing(b, NEAR, f, n, k=0.78, turn0=-16)
+        pairs.append((a.rim(rgba(W4.COLD[0])).a, b.rim(rgba(W4.COLD[1])).a))
+    two("gravecloth", pairs)
+    return W4.finish("gravecloth2", "Gravecloth wings", pairs, 120)
+
+
+ALL = {"magma": magma, "leaves": leaves, "wraith": wraith}
 
 if __name__ == "__main__":
     for k in sys.argv[1:]:
