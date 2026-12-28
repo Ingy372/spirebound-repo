@@ -1,0 +1,16 @@
+{
+ "id": "hl20-tibia-horse-dun",
+ "title": "The horse: Tibia's own horse in our dun pony's colours",
+ "kind": "art",
+ "date": "2026-12-27",
+ "status": "held",
+ "ask": "You said to scrap our horse and recolour Tibia's. This is Tibia's plain riding horse (the one with a small saddle and bridle and no armour; its wholly bare horses have no bridle or reins at all), in all four directions, standing and walking, with a rider, beside Tibia's original. Every frame keeps Tibia's outline and motion: 0 pixels added, removed or moved in all 36 frames, so head, mane, tail and reins move exactly as Tibia's do, and the rider sits exactly as on Tibia's. Only colours change, tone for tone, so no shading is lost (478 tones in Tibia's frames, 650 in ours): the coat is our dun, the mane and tail the Fell Pony's blue-black, the legs darken toward the hoof, the muzzle and the belly's underside are a step lighter, the saddle cloth is our red in place of Tibia's blue, and the girth and inner straps are dark red. Weakest points: the reins and the bridle's outer lines are still Tibia's near-black, not red, because the same dark tones are the horse's own outline and turning them red put a red rim round the body; the lighter belly is faint; the dark legs are set by height above the hooves, so in the gallop's highest step a little of the belly darkens too. No fresh reader was used: a reader cannot watch a film. No skins yet.",
+ "recommend": "Approve the coat and we add the skins on top; say if you want the reins red, which means painting them by hand in each frame.",
+ "old": [],
+ "new": [
+  ".local/review/hl20/horse/walk.gif"
+ ],
+ "pictures": [
+  ".local/review/hl20/horse/strip.png"
+ ]
+}
