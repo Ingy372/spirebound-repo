@@ -1,0 +1,19 @@
+{
+  "id": "sh5-outfit-starweaver-noble",
+  "title": "Starweaver with the approved noble face: east and south",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "Her approved east figure with the noble head stamped in from the stored face (her lilac hair, her own brown skin one step lighter, so both eyes read), the crescent and its silver mount where they were. South is that east picture flipped corner to corner by the computer, as Tibia does it; it was not drawn. Dressed up on top of the approved shape in colours she already wore: soft fold lines down the star-cloth, thin lines joining her stars with small dim stars between them, a gold clasp at her collar, a silver cuff at her hand, a stitched silver band at the foot of the robe. Checks: facerules wears: 'E_0.png: the approved face at (26, 29), 28 of 28 pixels; S_0.png: the approved face at (29, 26), 28 of 28 pixels; RESULT: ok, every rule kept' (the folder also holds the old north and west only so the check has four directions; they are not part of this item). Against the approved east: 157 of her 686 pixels changed, the outline moved in 6 pixels, all at the back of the head where the noble head is rounder; one new colour, the eye's. Hole check none. North and west come after your yes. Does she look right?",
+  "recommend": "Weakest points, plainly: the noble head's hair is a smooth round cap, so her long shaggy lilac hair is gone from the head itself (the ends still show below it); the added detail is fine-grained and shows more when enlarged than at game size; the approved east figure runs off the bottom of its square, so the hem band is mostly out of sight, and the flipped south therefore runs off the right edge and is much narrower than the south you saw before, with the crescent now to her left. If you would rather keep the earlier south's shape, say so and it is drawn to the east's face by hand instead of flipped.",
+  "old": [
+    "art/shop/out/starweaver_approved/E_0.png"
+  ],
+  "new": [
+    "art/shop/out/starweaver_noble/E_0.png"
+  ],
+  "pictures": [
+    "art/shop/out/starweaver_noble/sheet.png",
+    ".local/review/sh5/starweaver_noble_tibia.png"
+  ]
+}
