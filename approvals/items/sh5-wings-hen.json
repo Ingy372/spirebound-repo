@@ -1,0 +1,16 @@
+{
+  "id": "sh5-wings-hen",
+  "title": "Hen's wings (east, standing): the joke, tiny wings flapping much too hard",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "The idea in one line: a hen's wings, far too small for a man, beating as hard as they can and getting him nowhere: a plump cream stub with three feather tips on each side of his back, thrown up and down six frames to the flap, with a white streak in the air where the tip has just been. First picture: the loop at game size on grey and on dark ground, then three times; then every frame; then the pair alone in black. Six frames of 60 ms, twice as fast as the other wings. Drawn from nothing: no Tibia picture was opened or used. Size, which is yours to decide as the one exception: 14 to 21 wide and 15 to 21 high over the loop (Aurora's, the one size: 45 to 49 wide, 40 to 46 high); the near wing alone is about 13 pixels long. They sit on the outer edge of his back below the head, three pixels lower than the Aurora pair's root, because at the Aurora root so small a wing is hidden behind his head in half its frames. Checks: enclosed empty pixels 0 in all 6 frames; no frame touches the picture's edge. Is the joke funny enough to sell, and is this the size?",
+  "recommend": "Weakest points, plainly: at game size the three feather tips are lost and it is a cream stub that flaps; someone who has not been told may take it for a tail or a drumstick. The far wing shows only as a second rim behind the near one. The streaks are two short white arcs, bare light with no outline; on pale ground they will be hard to see. The joke depends on the speed, and I can read it only frame by frame, not watch it play. I would show the first three pairs before this one.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shop/out/wings_chicken/film.png",
+    "art/shop/out/wings_chicken/sheet.png",
+    "art/shop/out/wings_chicken/black.png"
+  ]
+}

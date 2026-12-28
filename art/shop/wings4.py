@@ -378,7 +378,49 @@ def clock():
     return finish("clock", "Brasswork wings", pairs, 130)
 
 
-ALL = {"magma": magma, "moth": moth, "wraith": wraith, "clock": clock}
+# ------------------------------------------------------------------------------------------ 5. Hen's wings (the joke)
+HEN = [(88, 58, 30), (214, 190, 150), (250, 240, 214), (255, 255, 250)]
+STUB = [(0, -1.5), (-3, -4.5), (-8, -4), (-11, -1.5), (-10, 1), (-8.5, 0.5), (-8, 3), (-6, 1.8), (-5, 3.8), (-2.5, 2.4), (0, 1.5)]
+FLAP = [44, 14, -36, -52, -18, 30]                                           # degrees up, frame by frame: a flap every six frames
+
+
+def hen_wing(lay, root, f, far=False):
+    """A hen's wing, far too small for a man, beating as hard as it can: a plump stub with three feather tips,
+    thrown up and down about its root, and a streak in the air where it has just been."""
+    turn = FLAP[f % 6] - (6 if far else 0)
+    dim = 0.78 if far else 1.0
+    at_ = at
+    pts = [at_(root, x, y, turn, 1.2) for x, y in STUB]
+    lay.poly(pts, rgba(HEN[2], dim))
+    lay.poly([at(root, x, y, turn, 1.2) for x, y in ((0, 0.5), (-10, 0.6), (-8.5, 0.5), (-8, 3), (-6, 1.8), (-5, 3.8), (-2.5, 2.4), (0, 1.5))], rgba(HEN[1], dim))   # its shaded under half
+    lay.line([at(root, -2, -2.5, turn, 1.2), at(root, -7, -2.6, turn, 1.2)], rgba(HEN[3], dim), 1)
+    if not far:
+        was = FLAP[(f - 1) % 6]                                       # the streak: a short arc where the tip was a frame ago
+        for r in (15.0, 17.0):
+            a0, a1 = sorted((was, turn))
+            pts_ = [at(root, -r, 0, a0 + (a1 - a0) * j / 4) for j in range(1, 4)]
+            if abs(turn - was) > 30:
+                lay.line(pts_, (255, 255, 255, 255), 1)
+
+
+def chicken():
+    n, pairs = 6, []
+    for f in range(n):
+        a, b = F.Layer(A.W_, A.H_), F.Layer(A.W_, A.H_)
+        # on the outer edge of his back, below the head, where so small a wing can be seen at all
+        hen_wing(a, (A.OX + 34, A.OY + 45), f, far=True)
+        hen_wing(b, (A.OX + 34, A.OY + 48), f)
+        streak = (b.a[..., :3] == 255).all(-1) & (b.a[..., 3] > 0)
+        near = b.rim(rgba(HEN[0])).a
+        solid = near[..., 3] > 0
+        for y, x in zip(*np.nonzero(solid)):                          # the streak is bare light: no outline round it
+            if (near[y, x, :3] == HEN[0]).all() and streak[max(0, y - 1):y + 2, max(0, x - 1):x + 2].any() and not (b.a[max(0, y - 1):y + 2, max(0, x - 1):x + 2, 3] > 0)[~streak[max(0, y - 1):y + 2, max(0, x - 1):x + 2]].any():
+                near[y, x] = 0
+        pairs.append((a.rim(rgba(HEN[0])).a, near))
+    return finish("chicken", "Hen's wings", pairs, 60)
+
+
+ALL = {"magma": magma, "moth": moth, "wraith": wraith, "clock": clock, "chicken": chicken}
 
 if __name__ == "__main__":
     for k in sys.argv[1:]:
