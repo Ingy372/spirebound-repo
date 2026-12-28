@@ -1,0 +1,16 @@
+{
+ "id": "ai2-watchman-walk-east",
+ "title": "The Unrelieved Watchman: walking east",
+ "kind": "art",
+ "date": "2026-12-27",
+ "status": "held",
+ "ask": "The Watchman's east walk, eight steps, beside Tibia's ghost. He is a watch-ghost, and Tibia's ghost has no stride: it slides up and back along its own lean (10 px west and 4 px up at the far end) and trails its robe. Ours follows the same slide step for step (left edge and top row match the ghost's in all 8). The approved picture is carried pixel for pixel (step 1 is the standing picture; between the halberd's head and the hem only the flame's 5 pixels ever differ). Against it move: the torn hem, trailing up to 2 px behind while he slides; the lantern's flame, flickering every other step; the halberd's head, tipping a pixel back at the far end. Weakest points: Tibia's ghost changes shape as it goes (its arms and robe spread, 432 to 496 pixels) while ours stays one shape that slides, so ours is stiffer; the hem's trail and the halberd's tip are 1 to 2 px and easy to miss at game size; the lantern does not swing on its cord. No fresh reader was used: a reader cannot watch a film.",
+ "recommend": "Approve if he drifts like a ghost at game size; say if you want the robe or lantern to move more. The other three directions follow.",
+ "old": [],
+ "new": [
+  ".local/review/season2/watchman/walk_e/walk.gif"
+ ],
+ "pictures": [
+  ".local/review/season2/watchman/walk_e/strip.png"
+ ]
+}
