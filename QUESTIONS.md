@@ -11,6 +11,7 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 ### Q202. Make the basic mana potion cheaper? (2026-12-27, roadmap PL1)
 All four classes were measured on the same grounds at level 15. Monsters drop about the same gold for everyone; the casters lose it on mana potions (56 gold each). Extra free mana up to level 20 helped, but less than expected: averaged over three grounds the Mystic now keeps about 400 gold an hour and the Arcanist still loses about 1,900, while the Vanguard keeps about 4,100. Your target for casters is about 30% of the Vanguard, so about 1,200.
 - **Recommendation:** sell the basic mana potion for 28 gold instead of 56, in every shop. On the measured hunts that would leave the Arcanist about 1,150 an hour and the Mystic about 2,450 (more than the target, so the Mystic's extra mana could come back down). Strong and great mana potions stay as they are. Nothing is changed until you answer, because it touches the whole economy.
+- **Waiting on:** Jay plays a caster himself first (2026-12-28: "before we adjust the price i would like a real person to play and confirm that it should be dropped"). The price stays at 56 until then.
 - **Other way:** leave the price, and accept that an Arcanist who casts at everything loses gold until it hunts more carefully.
 
 ### Q203. Should fishing go back to plain Tibia fishing? (2026-12-28, roadmap SH5)
