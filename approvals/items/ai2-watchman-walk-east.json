@@ -1,16 +1,16 @@
 {
- "id": "ai2-watchman-walk-east",
- "title": "The Unrelieved Watchman: walking east",
- "kind": "art",
- "date": "2026-12-27",
- "status": "held",
- "ask": "The Watchman's east walk, eight steps, beside Tibia's ghost. He is a watch-ghost, and Tibia's ghost has no stride: it slides up and back along its own lean (10 px west and 4 px up at the far end) and its cloth changes as it goes. Ours follows the same slide step for step. Helm, face and halberd are the approved picture, only moved (0 pixels differ in all 8 steps; step 1 is the standing picture). Second round, the cloth moves: the robe's lower third trails up to 3 px behind the slide and its hem opens up to 2 px wider and closes again twice in the eight steps (39 to 79 pixels of it change from step to step); the sleeve to the halberd hangs a pixel lower on every other pair of steps; the lantern swings on its cord, 2 px behind the slide going out and 2 px the other way coming back (the figure is built once more without the lantern, so nothing is left behind where it hung); its flame flickers. Weakest points: Tibia's ghost grows from 432 to 496 pixels as its arms and robe spread, ours only from 735 to 748, so ours is still the stiffer of the two; the robe's change is made by sliding and doubling pixels of the approved cloth, not by new folds; the sleeve's change is one pixel. No fresh reader was used: a reader cannot watch a film.",
- "recommend": "Approve if he drifts like a ghost at game size; say if you want the robe or lantern to move more. The other three directions follow.",
- "old": [],
- "new": [
-  ".local/review/season2/watchman/walk_e/walk.gif"
- ],
- "pictures": [
-  ".local/review/season2/watchman/walk_e/strip.png"
- ]
+  "id": "ai2-watchman-walk-east",
+  "title": "The Unrelieved Watchman: walking east",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "The Watchman's east walk, eight steps, beside Tibia's ghost. He is a watch-ghost, and Tibia's ghost has no stride: it slides up and back along its own lean (10 px west and 4 px up at the far end) and its cloth changes as it goes. Ours follows the same slide step for step. Helm, face and halberd are the approved picture, only moved (0 pixels differ in all 8 steps; step 1 is the standing picture). Second round, the cloth moves: the robe's lower third trails up to 3 px behind the slide and its hem opens up to 2 px wider and closes again twice in the eight steps (39 to 79 pixels of it change from step to step); the sleeve to the halberd hangs a pixel lower on every other pair of steps; the lantern swings on its cord, 2 px behind the slide going out and 2 px the other way coming back (the figure is built once more without the lantern, so nothing is left behind where it hung); its flame flickers. Weakest points: Tibia's ghost grows from 432 to 496 pixels as its arms and robe spread, ours only from 735 to 748, so ours is still the stiffer of the two; the robe's change is made by sliding and doubling pixels of the approved cloth, not by new folds; the sleeve's change is one pixel. No fresh reader was used: a reader cannot watch a film.",
+  "recommend": "Approve if he drifts like a ghost at game size; say if you want the robe or lantern to move more. The other three directions follow.",
+  "old": [],
+  "new": [
+    ".local/review/season2/watchman/walk_e/walk.gif"
+  ],
+  "pictures": [
+    ".local/review/season2/watchman/walk_e/strip.png"
+  ]
 }
