@@ -3,7 +3,7 @@
   "title": "Aurora wings, facing west: the smooth pair, on his back",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "held",
+  "status": "open",
   "ask": "Your two pictures: the first for its smoothness, the second for its place. These are the wings of your first picture themselves, every pixel, with their thin outline and the open gaps between the feather tips, only moved: two pixels toward his chest and one down, onto the cape in the middle of his back, and laid over him so they cover the cape. No joint, no shadow, nothing redrawn. His hips and legs still stand in front of the feathers that hang behind them. Picture: the smooth one, last time's, and the new one, at game size and large, then all twelve standing and all eight walking pictures of each. Checks: for each of the twelve standing pictures the new wing layer, moved back by (2, -1), differs from the first picture's wing layer in 0 pixels; only the west pictures changed (east, south and north files are as approved); walking, the root rides with his back by at most one pixel a frame. Is this the look and the place?",
   "recommend": "Weakest points, plainly: the place is between your two pictures, lower and further onto his back than the first, and two or three pixels further back than the second, where the root touched his chin; say if it should go further either way. The wings' own thin outline now crosses his armour where they lie on him. The round before this one drew that outline two and three times over, which made the thick dark edges; that mistake is fixed. The hole check does not read this folder's layout, so gaps were judged by eye.",
   "old": [],
