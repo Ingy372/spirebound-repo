@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""How alive a mount's walk is, facing east: where the nose (the frontmost point above the legs) and the tail's tip
-(the rearmost point) stand in each walk frame, measured against the middle of the back, so the body's own rise and
+"""How alive a mount's walk is, facing east: where the nose (the frontmost point above the legs) and the tail
+(the rearmost point above the legs; a first try that read the lowest point of the rear read a hind paw instead) stand in each walk frame, measured against the middle of the back, so the body's own rise and
 fall is taken out. Jay, 2026-12-27: "upon seeing the tibian horses animation, this needs to have more life to it.
 the tail can move, head can sway".
 
@@ -33,11 +33,7 @@ def points(a):
     uy, ux = np.nonzero(upper)
     front = ux >= x1 - 2                                           # the nose: the front three columns of the head
     nose = (int(ux.max()), float(uy[front].mean()))
-    rear = solid.copy()
-    rear[:, x0 + int((x1 - x0) * 0.3):] = False                    # the tail: the rear third; its tip is its lowest rows
-    ry, rx = np.nonzero(rear)
-    low = ry >= ry.max() - 2
-    tail = (float(rx[low].mean()), float(ry.max()))
+    tail = (float(ux.min()), float(uy[ux <= ux.min() + 1].mean()))    # the tail: the rearmost point above the legs (its two rear columns)
     mid = (x0 + x1) // 2
     back = float(min(y for y, x in zip(uy, ux) if abs(x - mid) <= 2))   # the top of the back at the middle
     return nose, tail, back
@@ -55,7 +51,7 @@ def measure(spec):
     print(f"{spec} ({len(fr)} walk frames)")
     print(f"  back rises and falls {rng(back)} px: {back}")
     print(f"  nose against the back: up and down {rng(nose_y)} px {nose_y}; forward and back {rng(nose_x)} px {nose_x}")
-    print(f"  tail tip (the lowest rows of the rear third) against the back: up and down {rng(tail_y)} px {tail_y}; forward and back {rng(tail_x)} px {tail_x}")
+    print(f"  tail (the rearmost point above the legs) against the back: up and down {rng(tail_y)} px {tail_y}; forward and back {rng(tail_x)} px {tail_x}")
     return rng(nose_y), rng(nose_x), rng(tail_y), rng(tail_x)
 
 

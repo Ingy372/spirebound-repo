@@ -253,6 +253,10 @@ def wolf_walk():
 LIFE_SHIFT = 3                                  # the wolf stood against the square's left edge: it moves right so the brush has room
 
 
+TAIL_LOW = ((-23.4, 19.6), (-21.6, 10.6))       # the brush's middle and tip (the model's own units) at the low end of its swing
+TAIL_HIGH = ((-25.2, 21.6), (-29.0, 16.4))      # and at the high end
+
+
 def wolf_life(k):
     """What moves besides the legs in walk frame k (0 to 7), facing east. The body sinks twice a stride (BOB); the head
     dips one frame behind it and sways once a stride; the ruff's clumps follow the head a frame later; the brush swings
@@ -261,8 +265,12 @@ def wolf_life(k):
     lag = SM.BOB[(k - 1) % 8]
     head = 5.0 - 5.5 * lag + 1.5 * math.sin(2 * math.pi * k / 8)
     lag2 = SM.BOB[(k - 2) % 8]
-    return dict(head=head, ruff=(5.0 - 5.5 * lag2) * 0.8,
-                tail=11.0 * math.sin(2 * math.pi * (k - 1) / 8), curl=12.0 * math.sin(2 * math.pi * (k - 2.5) / 8))
+    # the brush stands clear of the haunch and swings as one soft curve, once a stride: its middle leads, its tip a
+    # beat behind; low it hangs behind the hind leg, high it is carried back and up
+    um, ut = (1 + math.sin(2 * math.pi * k / 8)) / 2, (1 + math.sin(2 * math.pi * (k - 1) / 8)) / 2
+    mix = lambda a, b, u: (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)                     # noqa: E731
+    brush = (mix(TAIL_LOW[0], TAIL_HIGH[0], um), mix(TAIL_LOW[1], TAIL_HIGH[1], ut))
+    return dict(head=head, ruff=(5.0 - 5.5 * lag2) * 0.8, brush=brush)
 
 
 def wolf_walk_east():
@@ -287,11 +295,12 @@ def wolf_walk_east():
 
     stand = np.array(Image.open(d / "E_0.png").convert("RGBA"))
     gaps = [q for patch in holes.enclosed(stand) for q in patch]
-    frames, legs, filled = [right(stand)], [], 0
+    frames, legs, filled, tips = [right(stand)], [], 0, []
     for k in range(8):
         step = SM.moonpelt(pose=SM.gait2(k, swing=21.0, bend=40.0, px=0.95), life=wolf_life(k))
         fr = np.zeros_like(step)
         fr[SM.BOB[k]:] = step[:64 - SM.BOB[k]]
+        tips.append(SM.moonpelt.tail_tip)
         for patch in holes.enclosed(fr):
             (x, y), = patch if len(patch) == 1 else ((None, None),)
             if x is not None and not any(abs(x - hx) <= 2 and abs(y - hy) <= 2 for hx, hy in gaps):
@@ -307,6 +316,8 @@ def wolf_walk_east():
     for k, f in enumerate(frames):
         assert not (f[0].any() or f[:, 0].any() or f[:, -1].any()), k      # the paws stand on the bottom row, as approved
         Image.fromarray(f).save(out / f"E_{k}.png")
+    tx, ty = [t[0] for t in tips], [t[1] for t in tips]
+    print(f"the brush's tip against the back: up and down {max(ty) - min(ty)} px {ty}; forward and back {max(tx) - min(tx)} px {tx}")
     print("leg pixels changed in each walk frame:", [a for a, b in legs], "; cloth and moon pixels changed:", [b for a, b in legs])
     print("lone empty pixels closed at the leg joins:", filled, "; holes:", [len(holes.enclosed(f)) - len(holes.enclosed(frames[0])) for f in frames[1:]])
     film(frames[1:], out / "film.png", 100, z=5, title="The Moonpelt Wolf walking east")
