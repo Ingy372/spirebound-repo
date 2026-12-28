@@ -2400,6 +2400,54 @@ ROWS += [
     ("You don't have that title.", "Você não tem esse título.", "No tienes ese título."),
 ]
 
+# ---------------------------------------------------------------- !bless (Jay, 2026-12-28)
+ROWS += [
+    ("You already carry every blessing.", "Você já tem todas as bênçãos.", "Ya llevas todas las bendiciones."),
+    ("No blessing is sold to a murderer.", "Nenhuma bênção é vendida a um assassino.", "No se vende ninguna bendición a un asesino."),
+    ("You can't be blessed in a fight. Get away first, then say !bless.",
+     "Você não pode ser abençoado durante uma luta. Afaste-se primeiro e depois diga !bless.",
+     "No puedes recibir bendiciones durante una pelea. Aléjate primero y luego di !bless."),
+    ("Your blessings cost <1> gold. You don't have that much, in your backpack and the bank together.",
+     "Suas bênçãos custam <1> de ouro. Você não tem tudo isso, somando a mochila e o banco.",
+     "Tus bendiciones cuestan <1> de oro. No tienes tanto, sumando la mochila y el banco."),
+    ("You are blessed, for <1> gold: your next death costs you less.",
+     "Você foi abençoado, por <1> de ouro: a sua próxima morte custa menos.",
+     "Has sido bendecido, por <1> de oro: tu próxima muerte te cuesta menos."),
+]
+
+# ---------------------------------------------------------------- deaths (difficulty_events.lua, read since !bless is there)
+_PT_SPARED = ("Sua morte não custou experiência<x> nem nenhum dos seus itens: escaladores abaixo do nível 30 nas regras "
+              "Normal são poupados. Do nível 30 em diante, a morte custa experiência e pode custar itens; diga !bless para "
+              "comprar bênçãos que a suavizam.")
+_ES_SPARED = ("Tu muerte no te costó experiencia<x> ni ninguno de tus objetos: los escaladores por debajo del nivel 30 en las "
+              "reglas Normal se salvan. Desde el nivel 30, la muerte cuesta experiencia y puede costar objetos; di !bless para "
+              "comprar bendiciones que la suavizan.")
+_EN_SPARED = ("Your death cost you no experience<x> and none of your items: climbers below level 30 on the Normal rules are "
+              "spared. From level 30 on, a death costs experience and can cost items; say !bless to buy blessings that soften it.")
+ROWS += [
+    (_EN_SPARED.replace("<x>", ""), _PT_SPARED.replace("<x>", ""), _ES_SPARED.replace("<x>", "")),
+    (_EN_SPARED.replace("<x>", " (you would have lost <1>)"), _PT_SPARED.replace("<x>", " (você teria perdido <1>)"),
+     _ES_SPARED.replace("<x>", " (habrías perdido <1>)")),
+    ("This character fell in the Death Game and rests on the Memorial.",
+     "Este personagem caiu no Death Game e descansa no Memorial.",
+     "Este personaje cayó en el Death Game y descansa en el Memorial."),
+    ("Level 50 on the Death Game: you have earned the title Deathbound.",
+     "Nível 50 no Death Game: você ganhou o título Deathbound.",
+     "Nivel 50 en el Death Game: has ganado el título Deathbound."),
+]
+ROWS += [(f"This was not the tower's doing ({en}). It spares your life this time.",
+          f"Isto não foi obra da torre ({pt}). Desta vez ela poupa a sua vida.",
+          f"Esto no fue obra de la torre ({es}). Esta vez te perdona la vida.") for en, pt, es in [
+    ("killed by another player", "morto por outro jogador", "muerto a manos de otro jugador"),
+    ("killed by a friend who really fought you", "morto por um amigo que lutou de verdade com você",
+     "muerto a manos de un amigo que de verdad peleó contigo"),
+    ("another player did real damage in the last minute", "outro jogador causou dano de verdade no último minuto",
+     "otro jugador hizo daño de verdad en el último minuto"),
+    ("the monster was dragged in by another player", "o monstro foi trazido por outro jogador",
+     "el monstruo fue traído por otro jugador"),
+    ("a PvE death", "uma morte para um monstro", "una muerte ante un monstruo"),
+]]
+
 # ---------------------------------------------------------------- !upgrade (and the reminder at login)
 _SHARDS = [("rough Hearth Shards", "Hearth Shards brutos", "Hearth Shards en bruto"),
            ("cut Hearth Shards", "Hearth Shards lapidados", "Hearth Shards tallados"),

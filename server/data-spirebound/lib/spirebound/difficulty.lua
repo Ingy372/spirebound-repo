@@ -61,7 +61,7 @@ end
 function Difficulty.youngGraceText(kept)
 	local amount = (kept and kept > 1) and string.format(" (you would have lost %d)", kept) or ""
 	return "Your death cost you no experience" .. amount .. " and none of your items: climbers below level 30 on the Normal "
-		.. "rules are spared. From level 30 on, a death costs experience and can cost items; the temple priest sells "
+		.. "rules are spared. From level 30 on, a death costs experience and can cost items; say !bless to buy "
 		.. "blessings that soften it."
 end
 

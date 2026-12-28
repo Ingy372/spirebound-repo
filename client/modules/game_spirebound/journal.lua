@@ -10,7 +10,7 @@ local TABS = {
 local COMMANDS = {
   { '!upgrade', 'My next upgrade: weapon, path and style' }, { '!style', 'My style tree and my next choice' },
   { '!hunt', 'Where should I hunt for my level?' }, { '!guide', 'Read the starter letter again' },
-  { '!spells', 'Every spell of my path' }, { '!rules', 'The rules' },
+  { '!spells', 'Every spell of my path' }, { '!bless', 'Buy every blessing I lack: a death costs me less' }, { '!rules', 'The rules' },
   { '!taskshop', 'Spend task points' }, { '!top', 'Top climbers' }, { '!memorial', 'The fallen of the Death Game' }, { '!beacon', 'Floor Beacon fires' }, { '!camp', 'The Stair Camp: the server-wide effort before the Axe-Lord' }, { '!ledger', 'What the Arbiter has recorded about me' }, { '!petition', 'Tell the Arbiter: a bug, a wish, a complaint, or breach: ...' },
   { '!path', 'Season Path goals' }, { '!chronicle', 'My Spire Chronicle (this season)' }, { '!trophies', 'My boss trophies' }, { '!openhouse', 'Open my house to visitors' }, { '!manor', 'Spire Manor: what it offers (!manor recall at a gate)' }, { '!house', 'What this house can do; my paid house' }, { '!tour', 'Tour an unsold estate or the manor (at its door)' }, { '!rent', 'Rent a manor guest house that is to let (at its door)' },
   { '!portal', 'My house portals (travel, or !portal set <n>)' }, { '!private', 'Private boss hall (party leader, top of a labyrinth)' },
@@ -40,6 +40,7 @@ local LABELS = {
 -- The Commands tab's words in the other languages (tools/i18n_windows.py checks that every command has them)
 local COMMAND_TEXT = {
   pt = {
+    ['!bless'] = 'Comprar as bênçãos que me faltam: morrer custa menos',
     ['!upgrade'] = 'Minha próxima melhoria: arma, caminho e estilo',
     ['!style'] = 'Minha árvore de estilo e a próxima escolha',
     ['!hunt'] = 'Onde devo caçar no meu nível?',
@@ -92,6 +93,7 @@ local COMMAND_TEXT = {
     ['!title'] = 'Meus títulos: escolha o que os outros veem (escreva: nome ou off)',
   },
   es = {
+    ['!bless'] = 'Comprar las bendiciones que me faltan: morir cuesta menos',
     ['!upgrade'] = 'Mi próxima mejora: arma, camino y estilo',
     ['!style'] = 'Mi árbol de estilo y mi próxima elección',
     ['!hunt'] = '¿Dónde debo cazar en mi nivel?',

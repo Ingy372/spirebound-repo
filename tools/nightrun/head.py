@@ -194,7 +194,7 @@ MONEY_FLOOR = {
     "Arcanist": ((1, 300), (10, 2500), (20, 6000), (30, 20000)),
     "Mystic":   ((1, 300), (10, 2500), (20, 6000), (30, 20000)),
 }
-PURCHASES = ("blessings from Priest Odran (level 30 and up, after every death)", "the level 10 weapon from Captain Dorrow",
+PURCHASES = ("blessings with !bless (level 30 and up, after every death)", "the level 10 weapon from Captain Dorrow",
              "the next weapon tier at Weaponsmith Garrick", "the quest the Journal's Next line names")
 
 
@@ -1426,30 +1426,22 @@ class Tester:
 
     def bless_up(self, money):
         """From level 30 a death costs experience and items unless the player carries blessings; the game says so on
-        reaching 30 ("Priest Odran in the Climbers' Temple sells blessings that soften it"), and a player who hunts
-        there buys them, again after every death. (Jay, 2026-12-22: "when a bot is dying, its not having item
-        protection on. so its losing its bag and everything its wearing": the party runs started testers at level
-        30, where the free blessings end, and none ever went to the priest.) Returns the gold spent."""
+        reaching 30 ("Say !bless to buy blessings that soften it"), and a player who hunts there buys them, again after
+        every death. (Jay, 2026-12-22: "when a bot is dying, its not having item protection on. so its losing its bag
+        and everything its wearing"; 2026-12-28: "you shouldnt have to talk to someone for a blessing, we need to use
+        the command !bless".) Returns the gold spent."""
         st = self.st
         if not st or (st.get("level") or 0) < 30 or getattr(self, "blessed_at", None) == self.total("died"):
             return 0
-        pos = npc_named("Priest Odran")
-        if not pos:
-            return 0
-        self.to_npc(pos, "to Priest Odran", "Priest Odran")
-        talk = [{"do": "say", "text": "hi"}, {"do": "wait", "seconds": 2}]
-        for w in ("blessings", "yes", "bye"):
-            talk += [{"do": "npc", "text": w}, {"do": "wait", "seconds": 2}]
-        st = self.play(talk, "blessings")
-        said = " ".join(m for m in self.messages(st) if m.startswith("Priest Odran"))
-        cost = re.search(r"For ([\d,]+) gold I will pray", said)
-        if "It is done" in said or "already carry every prayer" in said:
-            self.blessed_at = self.total("died")
-            spent = int(cost.group(1).replace(",", "")) if cost and "It is done" in said else 0
+        self.blessed_at = self.total("died")   # (not again until the next death: no gold is no gold)
+        st = self.play([{"do": "say", "text": "!bless"}, {"do": "wait", "seconds": 2}], "!bless")
+        said = " ".join(self.messages(st))
+        got = re.search(r"You are blessed, for ([\d,]+) gold", said)
+        if got or "already carry every blessing" in said:
+            spent = int(got.group(1).replace(",", "")) if got else 0
             self.note(f"blessings: {'bought for ' + format(spent, ',') + ' gold' if spent else 'already carried'}")
             return spent
-        self.wd.trouble(self, "refused", "Priest Odran gave no blessings: " + said[:200])
-        self.blessed_at = self.total("died")   # (not again until the next death: no gold is no gold)
+        self.wd.trouble(self, "refused", "!bless gave no blessings: " + said[-200:])
         return 0
 
     def change_gold(self):

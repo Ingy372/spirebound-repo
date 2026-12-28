@@ -177,7 +177,7 @@ SpireJournal.HOWTO = {
 	"What are hunting tasks? Every town has a taskmaster (Floor 1: Taskmaster Rhen) with a task menu of that floor's monsters. Each task pays gold, experience and task points once a day. Spend points with !taskshop.",
 	"How do I get home fast? An Amber Waycrystal (Runewright Mael) takes you to Hearthgate, or to the gate of a hunting ground you have the level for. Hold still 3 seconds; not in a fight.",
 	"What is a secret? Hidden places on every floor. Find one and sell word of it to Vesper, the Info Broker, or keep it.",
-	"What does dying cost? On Normal, nothing below level #free_death#. From level #free_death# a death costs experience and can cost items; Priest Odran sells blessings that soften it. Hardcore costs more, Death Game ends the character.",
+	"What does dying cost? On Normal, nothing below level #free_death#. From level #free_death# a death costs experience and can cost items; say !bless to buy blessings that soften it. Hardcore costs more, Death Game ends the character.",
 	"Why can't I attack that player? Players below level #pvp# are protected (from level #pvp_opt_out# they may choose to fight with !pvp fight), and so are players far below your level.",
 	"How do I cook? Use any fire (the Hearth, a camp fire, an oven) with ingredients in your backpack and try them together. A meal boosts you for 30 minutes of play. Say !cooking, or ask Innkeeper Roan.",
 	"What is the Season Path? A free reward track: hunts, catches and tasks this season move you along it. Say !path.",

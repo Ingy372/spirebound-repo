@@ -133,7 +133,7 @@ def rows(cls: str, hunted: set[str]) -> list[dict]:
                             gives="a stronger weapon", how="played" if f == 1 else "skipped: Floor 2's smith is not in the testers' errands yet"))
     out.append(dict(level=10, kind="weapon", name="The barracks weapon", who="Captain Dorrow", what="ask at level 10",
                     gives="the class weapon", how="played"))
-    out.append(dict(level=30, kind="protection", name="The five blessings", who="Priest Odran", what="10,000 gold",
+    out.append(dict(level=30, kind="protection", name="The five blessings", who="the command !bless", what="10,000 gold",
                     gives="keeps items and experience on death", how="played"))
     out.append(dict(level=35, kind="unlock", name="Floor 2", who="the Stair", what="the climb", gives="Highrest and its grounds",
                     how="played"))

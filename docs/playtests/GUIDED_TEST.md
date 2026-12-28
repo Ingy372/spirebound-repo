@@ -26,26 +26,27 @@ A tester follows these one by one, every guided night, and marks each one worked
 | 18 | Send the Arbiter a wish. | It is recorded. |
 | 19 | Ask Priest Odran to heal you. | He heals you, or says you are not hurt. |
 | 20 | Ask Priest Odran for blessings. | He names their price, or says you need none yet. |
-| 21 | Buy two blank runes from Runewright Mael. | Two runes are in your bag. |
-| 22 | Buy a bag from Tailor Quill. | The bag is yours. |
-| 23 | Buy five mana potions from Quartermaster Bryn. | Five more potions are in your bag. |
-| 24 | At level 20, ask Ascendant Veyra to be promoted, and pay. | You are promoted. |
-| 25 | Ask Bounty Warden Cass what she does. | She explains bounties. |
-| 26 | Ask Guildwarden Sela which guilds are recruiting. | She answers. |
-| 27 | Say hi to Postmaster Hobb. | He explains parcels. |
-| 28 | Say hi to Housewright Orla. | She explains house furniture. |
-| 29 | Ask Archivist Maren about the First Climb. | She tells the story or offers a quest. |
-| 30 | Read the Company Board in the plaza. | It opens. |
-| 31 | Read the Town Works board in the plaza. | It shows the town's project. |
-| 32 | Read the notice board in the plaza. | Today's notices open. |
-| 33 | Read the Monument. | Its text opens. |
-| 34 | Light a fire bowl at the Beacon with a Beacon Ember. | The Ember is used up and the bowl burns. |
-| 35 | Type !beacon. | It says which fires burn. |
-| 36 | Walk to the Stair Camp and ask Quartermaster Reyne about the camp. | She tells how the camp is doing. |
-| 37 | Take Coachman Ferro's coach to Millcross. | You stand at the Millcross stop. |
-| 38 | Ask Innkeeper Bess in Millcross where to hunt. | She names a ground. |
-| 39 | Ask Miller Agna for work. | She offers a quest, or says she has none for you. |
-| 40 | Take Coachwoman Dara's coach home. | You stand at the Hearthgate stop. |
+| 21 | Below level 30, type !bless. | It says you have them all: they are free below 30. |
+| 22 | Buy two blank runes from Runewright Mael. | Two runes are in your bag. |
+| 23 | Buy a bag from Tailor Quill. | The bag is yours. |
+| 24 | Buy five mana potions from Quartermaster Bryn. | Five more potions are in your bag. |
+| 25 | At level 20, ask Ascendant Veyra to be promoted, and pay. | You are promoted. |
+| 26 | Ask Bounty Warden Cass what she does. | She explains bounties. |
+| 27 | Ask Guildwarden Sela which guilds are recruiting. | She answers. |
+| 28 | Say hi to Postmaster Hobb. | He explains parcels. |
+| 29 | Say hi to Housewright Orla. | She explains house furniture. |
+| 30 | Ask Archivist Maren about the First Climb. | She tells the story or offers a quest. |
+| 31 | Read the Company Board in the plaza. | It opens. |
+| 32 | Read the Town Works board in the plaza. | It shows the town's project. |
+| 33 | Read the notice board in the plaza. | Today's notices open. |
+| 34 | Read the Monument. | Its text opens. |
+| 35 | Light a fire bowl at the Beacon with a Beacon Ember. | The Ember is used up and the bowl burns. |
+| 36 | Type !beacon. | It says which fires burn. |
+| 37 | Walk to the Stair Camp and ask Quartermaster Reyne about the camp. | She tells how the camp is doing. |
+| 38 | Take Coachman Ferro's coach to Millcross. | You stand at the Millcross stop. |
+| 39 | Ask Innkeeper Bess in Millcross where to hunt. | She names a ground. |
+| 40 | Ask Miller Agna for work. | She offers a quest, or says she has none for you. |
+| 41 | Take Coachwoman Dara's coach home. | You stand at the Hearthgate stop. |
 
 ## Errands, gear and dying
 
@@ -60,7 +61,7 @@ A tester follows these one by one, every guided night, and marks each one worked
 | 7 | Right-click 100 gold coins. | They become a platinum coin. |
 | 8 | Right-click a platinum coin. | It changes on the spot. |
 | 9 | Pick up a better weapon. | You put it on. |
-| 10 | At level 30, buy blessings from Priest Odran. | You carry them. |
+| 10 | At level 30, say !bless. | You carry them. |
 | 11 | As a Mystic, compare rods. | The better one is worn. |
 | 12 | Cook raw meat at the inn's oven and eat it. | A Seared Meat is cooked and eaten. |
 | 13 | Tidy a full bag. | Only worthless things are dropped. |

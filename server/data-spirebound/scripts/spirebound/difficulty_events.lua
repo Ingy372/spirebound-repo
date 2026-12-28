@@ -349,6 +349,38 @@ function SpireDifficulty.priestOfferText(player)
 	return "For " .. cost .. " gold I will pray the " .. #missing .. " protections you still lack over you. They soften the experience you lose when you die. Do you want them?"
 end
 
+-- !bless (Jay, 2026-12-28: "you shouldnt have to talk to someone for a blessing, we need to use the command !bless"):
+-- every blessing the player still lacks, at the priest's price, paid from the backpack and then the bank, wherever they
+-- stand. Refused in a fight (or a dying player would buy them with the last breath) and, as the priest does, to murderers
+-- (Claude's call, Jay can veto both). Returns whether any were bought, and the line to show.
+function SpireDifficulty.buyBlessings(player)
+	local missing, cost = SpireDifficulty.priestPrice(player)
+	if #missing == 0 then
+		return false, "You already carry every blessing."
+	elseif SpirePvP and SpirePvP.isMurderer(player) then
+		return false, "No blessing is sold to a murderer."
+	elseif player:getCondition(CONDITION_INFIGHT) then
+		return false, "You can't be blessed in a fight. Get away first, then say !bless."
+	elseif not player:removeMoneyBank(cost) then
+		return false, "Your blessings cost " .. cost .. " gold. You don't have that much, in your backpack and the bank together."
+	end
+	for _, b in ipairs(missing) do
+		player:addBlessing(b, 1)
+	end
+	player:getPosition():sendMagicEffect(CONST_ME_HOLYAREA)
+	return true, "You are blessed, for " .. cost .. " gold: your next death costs you less."
+end
+
+local bless = TalkAction("!bless")
+function bless.onSay(player, words, param)
+	local _, line = SpireDifficulty.buyBlessings(player)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, line)
+	return false
+end
+bless:separator(" ")
+bless:groupType("normal")
+bless:register()
+
 -- Reaching level 30: the free blessings end. Ones the character never paid for are taken back, so a Normal climber's
 -- first death from 30 on costs what Tibia's usual death costs (bought blessings are kept: we only take back gifts).
 -- Takes back the blessings the game gave for free (never bought). Returns how many.
@@ -375,7 +407,7 @@ function SpireDifficulty.endFreeBlessings(player)
 	end
 	local taken = SpireDifficulty.takeBackFreeBlessings(player)
 	if taken > 0 or player:getLevel() == Difficulty.FREE_DEATH_LEVEL then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Level 30: from now on a death costs experience and can cost items, as anywhere in the tower. Priest Odran in the Climbers' Temple sells blessings that soften it.")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Level 30: from now on a death costs experience and can cost items, as anywhere in the tower. Say !bless to buy blessings that soften it.")
 	end
 	return taken
 end

@@ -269,8 +269,8 @@ def blessing_numbers() -> dict:
 
 def blessings_html(free, b) -> str:
     return ("<h2>Blessings</h2><p>Blessings soften the price of death: with them you lose less experience and keep your "
-            "items. The temple priest prays all " + str(b["count"]) + " over you; you pay only for the ones you lack, from your "
-            "backpack or the bank.</p><ul>"
+            "items. Say <code>!bless</code> anywhere, except in a fight, to buy all " + str(b["count"]) + "; you pay only for the ones you lack, from your "
+            "backpack and the bank. The temple priest sells them too.</p><ul>"
             f"<li><b>Normal</b> characters get every blessing free below level {free}, and again after each death. At level "
             f"{free} the free ones are taken back (ones you bought are kept).</li>"
             f"<li><b>Hardcore</b> and <b>Death Game</b> characters get them free only below level {b['hardcore_free_below']}. On "
@@ -1342,7 +1342,7 @@ class Wiki:
                      "most half of the loss. The character is kept.",
                      "Only Death Game characters are deleted. Death Game characters are deleted when the Spire kills them; a death "
                      "that another player caused does not delete them.",
-                     f"Blessings from the temple priest make the loss smaller. Normal characters have them free below level {free}."],
+                     f"Blessings, bought with !bless, make the loss smaller. Normal characters have them free below level {free}."],
                   "free_death_below_level": free, "hardcore_loss_multiplier": loss.get(2),
                   "deleted_when_it_dies": {"Normal": "no", "Hardcore": "no", "Death Game": "yes"}, "blessings": bl}, "die lose dying penalty")
         self.build_beginner(free)

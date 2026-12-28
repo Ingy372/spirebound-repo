@@ -270,7 +270,7 @@ Bonus percentages are **(Claude's call, Jay can veto)**.
 
 **Free deaths below level 30 (Jay, 2026-11-27, Q77: "normal characters below level 30"; was 50):** a Normal character below level 30 keeps its items and experience when it dies (roadmap QA3).
 
-**Normal = standard Tibia:** you lose a share of your experience and skill progress on death, reduced by blessings bought from the temple priest; with no blessings and no amulet you can drop items. Red/black skulls lose more (6.4).
+**Normal = standard Tibia:** you lose a share of your experience and skill progress on death, reduced by blessings bought with the command `!bless` (Jay, 2026-12-28: "you shouldnt have to talk to someone for a blessing"; the temple priest sells them too); with no blessings and no amulet you can drop items. Red/black skulls lose more (6.4).
 
 **Hardcore (Claude's call):** experience and skill loss ×1.5. Blessings can only reduce the penalty by half (not fully). Item drop chance on death doubled. No amulet that prevents item loss. *How it works (engine limits, Claude's call):* the extra skill loss is a "skill debt" — half of what the death took must be re-trained before new progress counts (the engine can't remove skill progress from a script). Items get a second 10% roll per equipped item, which works out to exactly "doubled, blessings only remove half". An amulet of loss shatters on a Hardcore death and protects nothing.
 

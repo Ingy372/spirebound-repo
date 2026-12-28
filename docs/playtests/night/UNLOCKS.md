@@ -38,7 +38,7 @@ On every town trip a tester does each **played** row its level allows and has no
 | 23 | quest | The Lost Patrol | Captain Dorrow | 2 Bandit Captain | 7,250 experience, 1,200 gold | played |
 | 24 | outfit addon | the Plumed Great Helm | Captain Dorrow | 1 Granite Warden | 12,000 experience, the Plumed Great Helm | skipped: Granite Warden lives on no ground the testers hunt alone (a boss, a rare or a party ground): not sought yet |
 | 25 | weapon tier | Floor 1 weapon, tier 4 | Weaponsmith Garrick | 3 shards and the gold | a stronger weapon | played |
-| 30 | protection | The five blessings | Priest Odran | 10,000 gold | keeps items and experience on death | played |
+| 30 | protection | The five blessings | the command !bless | 10,000 gold | keeps items and experience on death | played |
 | 30 | weapon tier | Floor 1 weapon, tier 5 | Weaponsmith Garrick | 3 shards and the gold | a stronger weapon | played |
 | 35 | job | Highrest: Clear the Flats | Trader Gethin | 30 Dust Strider | 4,000 gold | played |
 | 35 | job | Highrest: Fleece Count | Woolfactor Petrin | 30 Horned Grazer | 3,000 gold | played |
@@ -92,7 +92,7 @@ On every town trip a tester does each **played** row its level allows and has no
 | 23 | quest | The Last of the Patrol | Captain Dorrow | escort | 9,000 experience, 1,500 gold | skipped: an escort: the testers cannot walk someone home yet |
 | 23 | quest | The Lost Patrol | Captain Dorrow | 2 Bandit Captain | 7,250 experience, 1,200 gold | played |
 | 25 | weapon tier | Floor 1 weapon, tier 4 | Weaponsmith Garrick | 3 shards and the gold | a stronger weapon | played |
-| 30 | protection | The five blessings | Priest Odran | 10,000 gold | keeps items and experience on death | played |
+| 30 | protection | The five blessings | the command !bless | 10,000 gold | keeps items and experience on death | played |
 | 30 | weapon tier | Floor 1 weapon, tier 5 | Weaponsmith Garrick | 3 shards and the gold | a stronger weapon | played |
 | 35 | job | Highrest: Clear the Flats | Trader Gethin | 30 Dust Strider | 4,000 gold | played |
 | 35 | job | Highrest: Fleece Count | Woolfactor Petrin | 30 Horned Grazer | 3,000 gold | played |
@@ -146,7 +146,7 @@ On every town trip a tester does each **played** row its level allows and has no
 | 23 | quest | The Last of the Patrol | Captain Dorrow | escort | 9,000 experience, 1,500 gold | skipped: an escort: the testers cannot walk someone home yet |
 | 23 | quest | The Lost Patrol | Captain Dorrow | 2 Bandit Captain | 7,250 experience, 1,200 gold | played |
 | 25 | weapon tier | Floor 1 weapon, tier 4 | Weaponsmith Garrick | 3 shards and the gold | a stronger weapon | played |
-| 30 | protection | The five blessings | Priest Odran | 10,000 gold | keeps items and experience on death | played |
+| 30 | protection | The five blessings | the command !bless | 10,000 gold | keeps items and experience on death | played |
 | 30 | weapon tier | Floor 1 weapon, tier 5 | Weaponsmith Garrick | 3 shards and the gold | a stronger weapon | played |
 | 35 | job | Highrest: Clear the Flats | Trader Gethin | 30 Dust Strider | 4,000 gold | played |
 | 35 | job | Highrest: Fleece Count | Woolfactor Petrin | 30 Horned Grazer | 3,000 gold | played |
@@ -200,7 +200,7 @@ On every town trip a tester does each **played** row its level allows and has no
 | 23 | quest | The Last of the Patrol | Captain Dorrow | escort | 9,000 experience, 1,500 gold | skipped: an escort: the testers cannot walk someone home yet |
 | 23 | quest | The Lost Patrol | Captain Dorrow | 2 Bandit Captain | 7,250 experience, 1,200 gold | played |
 | 25 | weapon tier | Floor 1 weapon, tier 4 | Weaponsmith Garrick | 3 shards and the gold | a stronger weapon | played |
-| 30 | protection | The five blessings | Priest Odran | 10,000 gold | keeps items and experience on death | played |
+| 30 | protection | The five blessings | the command !bless | 10,000 gold | keeps items and experience on death | played |
 | 30 | weapon tier | Floor 1 weapon, tier 5 | Weaponsmith Garrick | 3 shards and the gold | a stronger weapon | played |
 | 35 | job | Highrest: Clear the Flats | Trader Gethin | 30 Dust Strider | 4,000 gold | played |
 | 35 | job | Highrest: Fleece Count | Woolfactor Petrin | 30 Horned Grazer | 3,000 gold | played |

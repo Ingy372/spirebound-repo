@@ -755,7 +755,7 @@ def p_death_30():
 
 
 def p_bless():
-    """At level 30 with no blessings, the town trip buys them from Priest Odran (Jay, 2026-12-22: the testers lost their
+    """At level 30 with no blessings, the town trip buys them with !bless (Jay, 2026-12-22: the testers lost their
     bag and gear dying unblessed)."""
     how = prepare("Vanguard", level=30, real=True)
     unbless()
@@ -765,7 +765,7 @@ def p_bless():
         p.t.town("proof: blessings at level 30")
         log = p.out / f"{TAG}_head.log"
         notes = [n.split("] ", 1)[-1] for n in (log.read_text(encoding="utf-8").splitlines() if log.exists() else [])
-                 if "blessings:" in n or "Priest Odran gave no" in n]
+                 if "blessings:" in n or "!bless gave no" in n]
         return bool(notes) and "bought" in " ".join(notes), f"{' / '.join(notes) or 'no blessings line'}; [{how}; blessings cleared]", p
     finally:
         p.stop()

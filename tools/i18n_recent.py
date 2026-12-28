@@ -331,9 +331,9 @@ ROWS += [
 
 # ---------------------------------------------------------------- the priests (level 30)
 ROWS += [
-    ("Level 30: from now on a death costs experience and can cost items, as anywhere in the tower. Priest Odran in the Climbers' Temple sells blessings that soften it.",
-     "Nível 30: de agora em diante a morte custa experiência e pode custar itens, como em qualquer lugar da torre. Priest Odran, no Climbers' Temple, vende bênçãos que a suavizam.",
-     "Nivel 30: a partir de ahora la muerte cuesta experiencia y puede costar objetos, como en cualquier parte de la torre. Priest Odran, en el Climbers' Temple, vende bendiciones que la suavizan."),
+    ("Level 30: from now on a death costs experience and can cost items, as anywhere in the tower. Say !bless to buy blessings that soften it.",
+     "Nível 30: de agora em diante a morte custa experiência e pode custar itens, como em qualquer lugar da torre. Diga !bless para comprar bênçãos que a suavizam.",
+     "Nivel 30: a partir de ahora la muerte cuesta experiencia y puede costar objetos, como en cualquier parte de la torre. Di !bless para comprar bendiciones que la suavizan."),
 ]
 
 # ---------------------------------------------------------------- no PvP in boss rooms (Jay, 2026-12-22)
