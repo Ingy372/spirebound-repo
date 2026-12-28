@@ -1,0 +1,17 @@
+{
+ "id": "hl19-pony-alive-walk",
+ "title": "Fell Pony: the east walk with a living head, mane, tail and reins",
+ "kind": "art",
+ "date": "2026-12-27",
+ "status": "held",
+ "ask": "You said Tibia's horse is alive all over and ours is still. Measured step by step: Tibia's horse moves its head 4 px up and down twice a stride, its nose 2 px, its tail tip 6 px, and its mane changes shape in every step. Our pony's head, neck, mane and tail were one fixed picture that only rode up and down with the body. In this east walk the head now nods and reaches a pixel further than the body (it travels 0 1 3 2 twice a stride), the mane's locks lift and fall one after another a beat behind the head, the tail swings out up to 3 px and back once a stride, and the reins hang slack as the head comes up and pull tight as it goes down. The standing picture and the legs are untouched (0 leg pixels changed in every step; the animal is one piece in every step; the rein ends on the red noseband and the rider keeps his seat in all 8). The film shows the pony with its rider, the Crowned Calf you approved, and Tibia's horse, at game size and twice the size. Weakest points: the movement is smaller than Tibia's (about 230 pixels change in the head and neck per step against Tibia's 300), the mane's lift is a single pixel and easy to miss at game size, and no fresh reader was used because a reader cannot watch a film play. Only east is done; the other directions wait for your yes.",
+ "recommend": "Approve if the pony now looks alive beside the calf; say if you want the head, mane or tail to move further.",
+ "old": [],
+ "new": [
+  ".local/review/hl19/alive.gif"
+ ],
+ "pictures": [
+  ".local/review/hl19/strip.png",
+  ".local/review/hl19/bare.png"
+ ]
+}
