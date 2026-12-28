@@ -5,9 +5,9 @@ changes (keepcheck), and the same patch is laid on every frame of the approved l
 
   Duelist   the noble face, his own skin (one tone added between his two lightest so the face has its four steps).
             Skin the stored face has no cell for becomes his hair (left and top) or outline (right).
-  Hunter    the citizen face. His hood showed four rows of face, and two eyes need five, so the hood's edge is opened
-            by one row (four pixels of fur become its edge, four of its edge become face). The fur collar still covers
-            the chin, and the hood the brow.
+  Hunter    the citizen face. His hood showed four rows of face. The two eyes stand five rows apart and need a row
+            of skin beyond each, so the hood's mouth is opened by two rows above and one below. The fur collar still
+            covers the jaw, and the hood the hair.
 
   python art/shop/faces_east.py   -> art/shop/out/gilded_duelist_noble, art/shop/out/frostpelt_hunter_citizen
 """
@@ -39,9 +39,11 @@ PIECES = {
                (34, 41, HAIR_D), (35, 41, HAIR_D), (38, 41, LINE)]),
     "frostpelt_hunter_citizen": dict(
         src=OUT / "frostpelt_views" / "E_0.png", live=OUT / "frostpelt_hunter_live", head="citizen", at=(26, 32),
-        skin=[(0x96, 0x5c, 0x46), (0xc7, 0x89, 0x69), (0xd5, 0x9c, 0x7a), (0xe2, 0xb0, 0x8c)], box=(34, 36, 39, 41),
-        only=lambda x, y: (y >= 37 and not (x == 39 and y >= 40)),                   # the hood covers the brow, the fur collar the chin
-        extra=[(35, 36, LINE), (36, 36, LINE), (37, 36, LINE), (38, 36, LINE), (39, 37, LINE)]),
+        skin=[(0x96, 0x5c, 0x46), (0xc7, 0x89, 0x69), (0xd5, 0x9c, 0x7a), (0xe2, 0xb0, 0x8c)], box=(34, 35, 39, 42),
+        # The lead, 2026-12-27: "the eyes sit on the top and bottom edge of the opening and melt into the outline, so he
+        # looks like a blank patch. Open the hood's mouth by one row above and one below so there is skin beyond each eye."
+        only=lambda x, y: (y >= 36 and not (x == 39 and y >= 40)),                   # the hood covers the hair, the fur collar the jaw
+        extra=[(36, 35, LINE), (37, 35, LINE), (35, 36, LINE), (38, 36, LINE), (39, 37, LINE)]),
 }
 
 
