@@ -81,8 +81,24 @@ def use(point, at, answer):
 
 
 def login_gift(t):
+    """The daily reward is paid once per account and day (the game's day, counted in UTC: scripts/spirebound/daily.lua).
+    A second round on the same day must NOT be paid again."""
+    import prove as PV
     said = " | ".join(m for m in t.heard_log() if "welcome back" in m)
-    return "gold" in said, said or "no daily reward line after logging in"
+    mark, today = RUNS / "daily_paid.txt", str(int(time.time() // 86400))
+    paid = mark.exists() and mark.read_text().strip() == today
+    if not paid:                                 # collected by another test character of the account
+        row = NC.sql("SELECT MAX(timestamp) FROM kv_store WHERE key_name = CONCAT('account.', (SELECT id FROM accounts WHERE "
+                     f"name = '{PV.ACCOUNT}'), '.spirebound-daily.daily_last')")
+        when = row[0][0] if row and row[0] else ""
+        paid = when.isdigit() and int(when) / 1000 >= int(today) * 86400
+    if "gold" in said:
+        again = mark.exists() and mark.read_text().strip() == today
+        mark.write_text(today)
+        return not again, ("PAID TWICE ON ONE DAY: " if again else "") + said
+    if paid:
+        return True, "already collected today by this account, and not paid a second time"
+    return False, "no daily reward line after logging in"
 
 
 def buy(who, name, item, n):
