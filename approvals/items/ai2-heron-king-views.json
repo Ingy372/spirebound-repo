@@ -1,14 +1,18 @@
 {
- "id": "ai2-heron-king-views",
- "title": "The Heron King: south, west and north, standing",
- "kind": "art",
- "date": "2026-12-27",
- "status": "open",
- "ask": "The other three standing views of the Heron King, from the east picture you approved. East is the approved file itself (keep check: \"ok, 0 pixels changed\"). West is that picture turned round. South and north are drawn again on the lean Tibia gives its flamingo (underneath) in both views: the feet at the lower right, the body up and to the left of them, the neck rising in a curve to the head at the upper left. From the front: the pale breast, the folded wing behind it, the beak coming down toward us, the crown with its jewels. From behind: the black plume down the neck, the wings over the back, the dark tail. The wing feathers are the east wing's own hand-laid pixels, not a pattern. Checks run: a fresh pair of eyes, shown ours beside Tibia's flamingo without names, read ours as a grey-blue heron with a gold crown in both views, the front one \"three-quarter toward the viewer\" and the back one \"facing away\", both leaning with the feet at the lower right, the wing as \"the best-drawn part\", and found ours the better bird in both pairs. Weakest points, from that read and mine: from the front no eye reads clearly and the face is small under the crown; from behind the beak sticks out to the left, so the head looks turned sideways; the back is a fairly even dark mass; the crown reads as a cap (it is the approved crown, untouched).",
- "recommend": "Approve, then the walk; or say which view to send back",
- "old": [],
- "new": [
-  ".local/review/season2/heron_king/views/sample.png"
- ],
- "pictures": []
+  "id": "ai2-heron-king-views",
+  "title": "The Heron King: south, west and north, standing",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "answered",
+  "ask": "The other three standing views of the Heron King, from the east picture you approved. East is the approved file itself (keep check: \"ok, 0 pixels changed\"). West is that picture turned round. South and north are drawn again on the lean Tibia gives its flamingo (underneath) in both views: the feet at the lower right, the body up and to the left of them, the neck rising in a curve to the head at the upper left. From the front: the pale breast, the folded wing behind it, the beak coming down toward us, the crown with its jewels. From behind: the black plume down the neck, the wings over the back, the dark tail. The wing feathers are the east wing's own hand-laid pixels, not a pattern. Checks run: a fresh pair of eyes, shown ours beside Tibia's flamingo without names, read ours as a grey-blue heron with a gold crown in both views, the front one \"three-quarter toward the viewer\" and the back one \"facing away\", both leaning with the feet at the lower right, the wing as \"the best-drawn part\", and found ours the better bird in both pairs. Weakest points, from that read and mine: from the front no eye reads clearly and the face is small under the crown; from behind the beak sticks out to the left, so the head looks turned sideways; the back is a fairly even dark mass; the crown reads as a cap (it is the approved crown, untouched).",
+  "recommend": "Approve, then the walk; or say which view to send back",
+  "old": [],
+  "new": [
+    ".local/review/season2/heron_king/views/sample.png"
+  ],
+  "pictures": [],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }

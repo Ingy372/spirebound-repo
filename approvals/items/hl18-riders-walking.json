@@ -3,7 +3,7 @@
   "title": "The three riders walking side by side, with Tibia's",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "You asked to see all three walking side by side. The film loops, facing east: the Arcanist on the Fell Pony, the Vanguard on the Crowned Calf, the Vanguard on the Fell Pony, and Tibia's knight on Tibia's war horse at the end. Game size on top, twice the size below; the second picture is every frame laid out. In each frame the rider is set down by exactly as much as the mount's back sinks, and the rein ends on the bridle where it is in that frame. Check run (printed by the film's own script, frame by frame): the pony's back and head sink 0, 1 or 2 pixels together, the rein's end lies on the red noseband in all 8 frames, no empty pixel under the seat in any frame: PASS. The calf's back rises one pixel in four frames and its head nods one pixel; rider and rein follow. What makes the horse look off, measured beside Tibia's horse: our pony carries a long thin neck straight up with its muzzle held out in front, which makes it 10 pixels longer than Tibia's horse (61 against 51), while Tibia's horse arches a thick neck and tucks its head down toward its chest; our legs are also a little longer and straighter (14 pixels below the belly against 12 or 13). Nothing on the pony was redrawn. Weakest points: the pony walks with the new walk that is still waiting for your answer, with small steps; the calf's walk is the Crowned Aurochs' walk made smaller and has had no checks of its own; the calf's rein still crosses its face; the riders themselves do not move, only rise and sink with the back.",
   "recommend": "Let the pony go if it looks close enough walking; or say yes to a thicker arched neck and tucked head, and I redraw only that",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     ".local/review/hl18/walk/strip.png"
-  ]
+  ],
+  "answer": {
+    "words": "tibias horses mane, tail, reigns, and head are all alive looking and moving. ours is still. the crowned calf looks good on its walk and motion. approved on it",
+    "date": "2026-12-27"
+  }
 }

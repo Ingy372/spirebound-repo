@@ -6,13 +6,15 @@ A head is TWO drawings, E and N. S is E flipped corner to corner and W is N flip
 computer, so four different faces cannot be drawn. A drawing is a square of letters, one a pixel:
   .  nothing     #  outline     1..5  hair, dark to light     a b c d  skin, dark to light     e  an eye
 
-  python art/workbench/facerules.py check                    the stored head (art/heads/face.py) against every rule
-  python art/workbench/facerules.py wears <folder> [--open E_0,S_0]
+  python art/workbench/facerules.py check                    the stored heads (art/heads/face.py) against every rule, and the approved ones unchanged
+  python art/workbench/facerules.py wears <folder> [--head noble] [--open E_0,S_0]
        every picture in the folder ({E,S,N,W}_<frame>.png) must carry the stored face, pixel for pixel, in ONE set of
        skin colours. Hair, a hood or a hat may cover the face's edge, and that is printed; an eye or more than a third
        of it covered fails. --open names pictures where the face is hidden on purpose (a closed helm).
   python art/workbench/facerules.py selftest                 planted faults, each of which must be caught
 """
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -20,6 +22,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
+FROZEN = {"noble": "09029b43d2f557f2"}     # heads Jay has approved: a changed pixel fails (new entries only after his yes)
 SKIN, HAIR = "abcd", "12345"
 LETTERS = set(".#e" + SKIN + HAIR)
 
@@ -95,6 +98,12 @@ def rules(face):
     if np.isin(g, list(SKIN)).sum() > 7:
         bad.append(f"R7: {np.isin(g, list(SKIN)).sum()} skin pixels facing north and west; Tibia shows 0 to 7, a sliver of cheek")
     return bad
+
+
+def frozen(heads):
+    """The approved heads that are missing or no longer the ones Jay said yes to."""
+    now = {n: hashlib.sha256(json.dumps(f, sort_keys=True).encode()).hexdigest()[:16] for n, f in heads.items()}
+    return [f"{n}: this is not the head Jay approved (a pixel has changed)" for n, h in FROZEN.items() if now.get(n) != h]
 
 
 def _match(a, cells, colours):
@@ -185,6 +194,11 @@ def selftest():
     planted("an eye facing north", "R7", "N", 6, 9, "e")
     planted("a light chin", "R5", "E", 13, 9, "d")
     assert any("R1" in q for q in rules({**good, "S": good["E"]})), "a third drawing"
+    sys.path.insert(0, str(ROOT / "art" / "heads"))
+    from face import HEADS
+    moved = copy.deepcopy(HEADS)
+    moved["noble"]["E"][8] = moved["noble"]["E"][8].replace("d", "c", 1)
+    assert frozen(HEADS) == [] and frozen(moved), "the approved head changed"
     pal = {"#": (20, 15, 15), "e": (22, 16, 16), "a": (120, 80, 50), "b": (170, 120, 85), "c": (210, 160, 120), "d": (240, 200, 160),
            **{str(i): (40 * i, 20 * i, 10 * i) for i in range(1, 6)}}
     with tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(io.StringIO()):
@@ -199,7 +213,7 @@ def selftest():
         assert put(S=drawn), "a moved eye"
         assert put(S=_paint(views(good)["S"], {**pal, "a": (90, 90, 120), "b": (110, 110, 150), "c": (140, 140, 190), "d": (180, 180, 220)})), "another skin"
         assert put(E=np.zeros((64, 64, 4), np.uint8)), "no face"
-    print("facerules selftest: passed (6 planted faults in a head and 3 on an outfit, all caught)")
+    print("facerules selftest: passed (6 planted faults in a head, a changed approved head and 3 faults on an outfit, all caught)")
 
 
 def main(argv):
@@ -208,12 +222,17 @@ def main(argv):
     if argv[0] == "selftest":
         return selftest()
     sys.path.insert(0, str(ROOT / "art" / "heads"))
-    from face import FACE
+    from face import HEADS
+    bad = frozen(HEADS)
     if argv[0] == "check":
-        bad = rules(FACE)
+        for n, f in HEADS.items():
+            bad += [f"{n}: {b}" for b in rules(f)]
     elif argv[0] == "wears":
+        head = argv[argv.index("--head") + 1] if "--head" in argv else "noble"
         hidden = argv[argv.index("--open") + 1].split(",") if "--open" in argv else ()
-        bad = rules(FACE) + wears(argv[1], FACE, hidden)
+        if head not in FROZEN:
+            bad.append(f"{head}: Jay has not approved this head yet; no outfit may wear it")
+        bad += rules(HEADS[head]) + wears(argv[1], HEADS[head], hidden)
     else:
         raise SystemExit(__doc__)
     print("RESULT:", "FAIL" if bad else "ok, every rule kept")

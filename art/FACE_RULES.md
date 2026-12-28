@@ -40,7 +40,7 @@ changes colour is hair or cloth, what stays is the face. We copy the constructio
 
 ## How it is kept
 
-- `art/heads/face.py` holds our one face as letters: east and north only. It changes only with Jay's word.
+- `art/heads/face.py` holds our heads as letters: east and north only. "noble" is approved (Jay, 2026-12-27: "you nailed the tibia noble look ... this noble look is approved") and frozen; a second, "citizen", is asked for so there are options. No outfit wears a head he has not approved.
 - `python art/workbench/facerules.py check` holds that face to R1 to R7 and fails on any break.
 - `python art/workbench/facerules.py wears <folder>` fails an outfit whose pictures do not carry that face pixel for
   pixel, in one set of skin colours. Its RESULT line goes in the approvals item. No RESULT ok, no item.

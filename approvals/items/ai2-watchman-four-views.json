@@ -3,12 +3,16 @@
   "title": "The Unrelieved Watchman facing south, west and north",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Built the way the east picture you approved was: each view stands on the lean of Tibia's ghost (shown below each), with our teal robe, iron helm, halberd and lit lantern. South shows the black face with two eyes, west one eye, north none. Checks run: the face check printed NO FACE FOUND for all his views, because he has no skin, only the black hollow and pale eyes you approved facing east; the construction study against the ghost printed that he covers 63 to 88 in 100 more than the ghost (the halberd) and uses 20 colours to its 8. No fresh-eye read was run on these three. Weakest points: facing south the helm is a low band and the fist on the shaft is hard to see; facing west the face is only a small dark notch; facing north the halberd's lower shaft is hidden behind him.",
   "recommend": "Approve; the walk follows",
   "old": [],
   "new": [
     ".local/review/season2/watchman/views/sample.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-27"
+  }
 }

@@ -1,4 +1,5 @@
-"""Our one human face and head (art/FACE_RULES.md). Every person in the game wears it; it changes only with Jay's word.
+"""Our human heads (art/FACE_RULES.md). Every person wears one of them; they change only with Jay's word.
+"noble": approved by Jay, 2026-12-27 ("this noble look is approved"), and frozen: facerules.py fails if a pixel changes.
 
 Two drawings, east and north. South is east flipped corner to corner and west is north flipped the same way, made by
 the computer (art/workbench/facerules.py `views`), never drawn. It began as the head Jay approved on 2026-12-07
@@ -7,7 +8,8 @@ face rules asked. Letters, one a pixel, on a 16 by 16 square:
   .  nothing     #  outline     1..5  hair, dark to light     a b c d  skin, dark to light     e  an eye
 Check it with `python art/workbench/facerules.py check`; look at it with `python art/heads/face_sheet.py`.
 """
-FACE = {
+HEADS = {
+  "noble": {
     "E": ["................",
           ".....####.......",
           "...##4555##.....",
@@ -40,7 +42,9 @@ FACE = {
           "......####......",
           "................",
           "................"],
+  },
 }
+FACE = HEADS["noble"]
 
 OUTLINE = (30, 20, 17)
 EYE = (20, 12, 10)
