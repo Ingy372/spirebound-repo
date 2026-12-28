@@ -119,61 +119,68 @@ def glow(u, f, n):
     """Molten light: a bright pulse runs out from the root along the veins once a loop; u is how far out a point is."""
     p = (u - f / n) % 1.0
     k = max(0.0, 1.0 - min(p, 1.0 - p) * 3.4)                        # 1 at the pulse, falling to 0 a third of the way either side
-    return rgba(HOT[min(4, int(0.6 + k * 4.4))])
+    return rgba(HOT[min(4, int(0.99 + k * 4.0))])                    # never darker than a dull red-orange
 
 
 def magma_wing(lay, root, f, n, far=False):
+    """A drake's wing in the Gravecloth's gesture (the lead, 2026-12-27: the first "reads as a ball or a leaf, not a
+    wing"): one strong arm bone rising from the shoulder to a clawed wrist, four long finger bones sweeping back and
+    down from it, dark skin scalloped between their tips. The molten light runs from the shoulder out along arm and
+    fingers once a loop; between pulses the bones still glow dull red."""
     beat = math.sin(2 * math.pi * f / n)
-    k = 0.84 if far else 0.93
-    turn = (10 if far else 0) + 3 * beat
+    k = 0.76 if far else 0.84
+    turn = (17 if far else 0) + 3 * beat
+    dim = 0.62 if far else 1.0
     P = lambda dx, dy: at(root, dx, dy, turn, k)                     # noqa: E731
-    elbow, wrist = P(-7, -13), P(-15, -21)
-    spread = 1.0 + 0.05 * beat
-    tips = [P(-41 * spread, -15), P(-39 * spread, 0), P(-31 * spread, 11), P(-19, 17 * spread)]
-    hip = P(-3, 9)
-    pts = [wrist] + tips + [hip]
-    dark = 0.6 if far else 1.0
-    for i in range(len(pts) - 1):                                    # the skin between the fingers, its edge scalloped
-        p, q = (wrist if i == 0 else pts[i]), pts[i + 1]
-        if i == 0:
-            p, q = wrist, tips[0]
-            continue
+    sh, elbow, wrist = P(1, 0), P(-7, -13), P(-17, -21)
+    spread = 1.0 + 0.06 * beat
+    tips = [P(-46, -13 - 2 * beat), P(-38 * spread, 0), P(-31 * spread, 11), P(-21, 19 * spread), P(-9, 17 * spread)]
+    hip = P(-2, 8)
+
+    def sag(p, q, d):
         mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
-        sag = (mid[0] + (wrist[0] - mid[0]) * 0.25, mid[1] + (wrist[1] - mid[1]) * 0.25)
-        lay.poly([wrist, p, sag, q], rgba(SKIN[1 + i % 2], dark))
-        lay.poly([wrist, p, ((p[0] + sag[0]) / 2, (p[1] + sag[1]) / 2)], rgba(SKIN[2 + i % 2] if i % 2 == 0 else SKIN[2], dark))   # the lit side of each panel
-    lay.poly([root, elbow, wrist, hip], rgba(SKIN[1], dark))          # the skin from the arm down to his back
-    # the veins: one down the middle of each panel, forking, lit by the pulse
-    for i in range(1, len(pts) - 1):
-        p, q = pts[i], pts[i + 1]
-        end = ((p[0] + q[0]) / 2 + (wrist[0] - (p[0] + q[0]) / 2) * 0.42, (p[1] + q[1]) / 2 + (wrist[1] - (p[1] + q[1]) / 2) * 0.42)
-        for s in range(10):
-            u0, u1 = s / 10, (s + 1) / 10
-            a_ = (wrist[0] + (end[0] - wrist[0]) * u0, wrist[1] + (end[1] - wrist[1]) * u0)
-            b_ = (wrist[0] + (end[0] - wrist[0]) * u1, wrist[1] + (end[1] - wrist[1]) * u1)
-            lay.line([a_, b_], rgba(glow(0.25 + u0 * 0.75, f, n), 0.75 if far else 1.0), 1)
-        for u, side in ((0.5, p), (0.75, q)):                        # two forks
-            a_ = (wrist[0] + (end[0] - wrist[0]) * u, wrist[1] + (end[1] - wrist[1]) * u)
-            b_ = (a_[0] + (side[0] - a_[0]) * 0.4, a_[1] + (side[1] - a_[1]) * 0.4)
-            lay.line([a_, b_], rgba(glow(0.25 + u * 0.75 + 0.08, f, n), 0.75 if far else 1.0), 1)
-    for t in tips:                                                   # the finger bones, dark, each ending in a claw
-        lay.line([wrist, t], BONE, 1)
-    for s in range(6):                                               # the arm: molten light climbs it first
-        for a_, b_ in ((root, elbow), (elbow, wrist)):
-            u0, u1 = s / 6, (s + 1) / 6
-            lay.line([(a_[0] + (b_[0] - a_[0]) * u0, a_[1] + (b_[1] - a_[1]) * u0), (a_[0] + (b_[0] - a_[0]) * u1, a_[1] + (b_[1] - a_[1]) * u1)],
-                     rgba(SKIN[3], dark), 3)
-    lay.line([root, elbow, wrist], rgba(glow(0.12, f, n), 0.75 if far else 1.0), 1)
-    if not far:
-        cl = at(wrist, -2, -3, turn)                                 # the thumb claw on the wrist
-        lay.line([wrist, cl], rgba((226, 214, 190)), 1)
+        return (mid[0] + (wrist[0] - mid[0]) * d, mid[1] + (wrist[1] - mid[1]) * d)
+
+    edge = [wrist]
+    for i, t in enumerate(tips):
+        edge.append(t)
+        nxt = tips[i + 1] if i + 1 < len(tips) else hip
+        edge.append(sag(t, nxt, 0.34))                                # the skin hangs in a deep scallop between two finger tips
+    edge.append(hip)
+    lay.poly([sh, elbow] + edge, rgba(SKIN[1], dim))
+    for i in range(len(tips) - 1):                                    # each panel: lit along its upper bone, dark under it
+        lay.poly([wrist, tips[i], sag(tips[i], tips[i + 1], 0.62)], rgba(SKIN[2], dim))
+    lay.poly([sh, elbow, wrist, sag(tips[-1], hip, 0.5)], rgba(SKIN[2], dim))
+    lay.poly([sh, sag(tips[-1], hip, 0.5), hip], rgba(SKIN[0], dim))  # the shadow by his back
+
+    def bone(p, q, u0, u1, w=1):
+        steps = 9
+        for s_ in range(steps):
+            a_, b_ = s_ / steps, (s_ + 1) / steps
+            lay.line([(p[0] + (q[0] - p[0]) * a_, p[1] + (q[1] - p[1]) * a_), (p[0] + (q[0] - p[0]) * b_, p[1] + (q[1] - p[1]) * b_)],
+                     rgba(glow(u0 + (u1 - u0) * a_, f, n), 0.8 if far else 1.0), w)
+
+    for i in range(len(tips) - 1):                                    # a fine vein down the middle of each panel, lit after the bones
+        e = sag(tips[i], tips[i + 1], 0.5)
+        m = ((wrist[0] + e[0]) / 2, (wrist[1] + e[1]) / 2)
+        bone(m, e, 0.72, 0.95)
+    lay.line([sh, elbow, wrist], rgba(BONE, 1.0), 5 if not far else 4)   # the arm: thick, dark, with the fire in its marrow
+    lay.line([sh, elbow, wrist], rgba(SKIN[3], dim), 3)
+    bone(sh, elbow, 0.0, 0.14)
+    bone(elbow, wrist, 0.14, 0.3)
+    for t in tips:                                                    # the fingers
+        bone(wrist, t, 0.3, 0.9)
+        lay.px(int(round(t[0])), int(round(t[1])), rgba((238, 226, 200), dim))   # a pale claw on each tip
+    cl = at(wrist, -3, -4, turn)                                      # the thumb claw on the wrist
+    lay.line([wrist, cl], rgba((238, 226, 200), dim), 1)
+    lay.px(int(round(wrist[0])), int(round(wrist[1])), rgba(HOT[4] if f % n in (2, 3) else HOT[2], dim))
 
 
 def magma():
     n, pairs = 12, []
     for f in range(n):
         a, b = F.Layer(A.W_, A.H_), F.Layer(A.W_, A.H_)
-        magma_wing(a, FAR, f, n, far=True)
+        magma_wing(a, (FAR[0] - 2, FAR[1] - 1), f, n, far=True)     # the far wing stands higher and further back, so it shows
         magma_wing(b, NEAR, f, n)
         pairs.append((a.rim(BONE).a, b.rim(BONE).a))
     return finish("magma", "Magmavein wings", pairs, 110)
