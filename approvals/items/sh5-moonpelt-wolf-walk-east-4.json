@@ -1,0 +1,16 @@
+{
+  "id": "sh5-moonpelt-wolf-walk-east-4",
+  "title": "Moonpelt Wolf: the east walk with the head carried level",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "You said: 'the tail is right, the head is bobbling like a horse. wolves heads dont move like that.' The nod is taken out. His head is now carried level as a trotting wolf's is: the skull keeps one height over the ground through the whole stride while the shoulders sink and rise two pixels beneath it, the neck fur taking up the difference. What life the head has is small: the nose is a pixel further forward as each foreleg goes out, one ear flicks once a loop, and the ruff ripples behind the shoulders. Tail, legs, cloth and moon are as you saw them. First picture: wolf last time, wolf now, and two of Tibia's own wolves walking, game size and twice. Numbers (art/shop/lifecheck.py), nose height over the ground through the stride: Tibia's wolf 1.0 px, Tibia's winter wolf 1.0 px, Tibia's war wolf 3.1 px, our wolf last time 3.5 px, now 0 px; nose forward and back: Tibia's three 0 px, ours 1 px. From the drawing, the skull's height over the ground in the eight frames: 25, 25, 25, 25, 25, 25, 25, 25, while the shoulders sink 0, 1, 2, 1, 0, 1, 2, 1. Checks against the round you saw: pixels changed left of the shoulders (tail, haunch) 0 in all eight frames; below the belly (legs) 0 in all eight; cloth and moon 0; the standing picture 0; every picture one piece; nothing touches the left, right or top edge. Is the head right now? The other three directions follow your yes.",
+  "recommend": "Weakest points, plainly: with the nod gone the front of the wolf is quiet; at game size the ear's flick and the one-pixel reach are easy to miss, so the life is in the legs, the tail and the ruff. The reach is a pixel BACK between strides, not forward, because his nose already stands one column from the edge of the square. A staged loop on grey, not filmed in the game client. The comparison picture holds Tibia's wolves and stays on this PC.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/sh5/wolf_life_east.gif",
+    "art/shop/out/moonpelt_wolf/E_life/film.png",
+    "art/shop/out/moonpelt_wolf/E_life/sheet.png"
+  ]
+}

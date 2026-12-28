@@ -44,6 +44,8 @@ def measure(spec):
     rows = [points(a) for a in fr]
     nose_y = [round(n[1] - b, 1) for n, t, b in rows]
     nose_x = [n[0] for n, t, b in rows]
+    over = [round(63 - n[1], 1) for n, t, b in rows]
+    rest = [f"  nose over the ground (the bottom of the square): up and down {round(max(over) - min(over), 1)} px {over}"]
     tail_y = [round(t[1] - b, 1) for n, t, b in rows]
     tail_x = [round(t[0], 1) for n, t, b in rows]
     back = [b for n, t, b in rows]
@@ -52,6 +54,7 @@ def measure(spec):
     print(f"  back rises and falls {rng(back)} px: {back}")
     print(f"  nose against the back: up and down {rng(nose_y)} px {nose_y}; forward and back {rng(nose_x)} px {nose_x}")
     print(f"  tail (the rearmost point above the legs) against the back: up and down {rng(tail_y)} px {tail_y}; forward and back {rng(tail_x)} px {tail_x}")
+    print(*rest, sep="\n")
     return rng(nose_y), rng(nose_x), rng(tail_y), rng(tail_x)
 
 

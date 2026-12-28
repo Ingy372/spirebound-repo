@@ -368,7 +368,12 @@ def moonpelt(west=False, pose=None, life=None):
         dx, dy = q[0] - c[0], q[1] - c[1]
         return (c[0] + dx * math.cos(g) - dy * math.sin(g), c[1] + dx * math.sin(g) + dy * math.cos(g)) + tuple(q[2:])
 
-    hd = lambda q: turn(q, (12.0, 26.5), life.get("head", 0.0))                                    # noqa: E731
+    h_dx, h_dy = life.get("reach", 0.0), life.get("head_up", 0.0)   # the head carried level: moved whole, forward and up, by these
+                                                                    # (the neck's far end goes with it, so the neck fur takes up the difference)
+
+    def hd(q):
+        q = turn(q, (12.0, 26.5), life.get("head", 0.0))
+        return (q[0] + h_dx, q[1] + h_dy) + tuple(q[2:])
     t_root = (-19, 24.5, 0)
     t_mid = turn((-22.5, 18, 0), t_root, life.get("tail", 0.0) * 0.55)
     t_tip = turn(turn((-25, 9, 0), t_root, life.get("tail", 0.0)), t_mid, life.get("curl", 0.0))
@@ -383,6 +388,7 @@ def moonpelt(west=False, pose=None, life=None):
         g = math.radians(life["chain"][1])
         t_lay = (-math.cos(g), math.sin(g), 0.0)                    # its fur lies along it
     moonpelt.tail_tip = mo.px(t_tip)
+    moonpelt.skull = mo.px(hd((22.5, 26.5, 0)))
     fore = ([(10.5, 20), (10.0, 12.0), (11.2, 10.0), (10.6, 3)], [3.6, 2.0, 2.1, 1.6])            # elbow, forearm, a wrist that kinks forward, the foot
     hind = ([(-13, 21), (-8.5, 14.5), (-16.5, 10.0), (-14.0, 3)], [5.8, 3.8, 2.5, 2.0])           # thigh, stifle, a high hock well back, the foot
     for sd in (-1, 1):                                                                             # far pair first, a short step apart
@@ -411,7 +417,7 @@ def moonpelt(west=False, pose=None, life=None):
     mo.limb([hd((25.5, 25.5, 0)), hd((31.5, 23.6, 0))], [3.9, 2.6], W_PELT)                        # the muzzle, long and tapering
     mo.ball(hd((33.0, 24.2, 0)), 1.7, W_NOSE)
     mo.limb([hd((21.5, 30.5, -3.6)), hd((21.0, 35.5, -4.6))], [2.5, 0.7], W_PELT)                  # two small pricked ears: the far one
-    mo.limb([hd((19.5, 30.5, 3.6)), hd((18.5, 35.5, 4.6))], [2.7, 0.7], W_EAR)                     # and the near one
+    mo.limb([hd((19.5, 30.5, 3.6)), hd((18.5 - life.get("ear", 0.0), 35.5 - life.get("ear", 0.0) * 0.3, 4.6))], [2.7, 0.7], W_EAR)                     # and the near one
     clump = dict(lay=(-1.0, -0.3, 0.0), out=0.1)
     ruff = dict(clump, lay=turn((-1.0, -0.3, 0.0), (0.0, 0.0), life.get("ruff", 0.0))) if life.get("ruff") else clump
     locks(mo, (10.5, 26, 0), 7.8, 3, 3, 8.0, 2.6, rng, lat=(20, 130), bare=CLOTH, **ruff)           # the ruff: a few big clumps lying back

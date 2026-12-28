@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""The wolf's east walk beside Tibia's horse and the Crowned Calf, game size and twice (local only: it holds Tibia's
-horse). python art/shop/lifefilm.py -> .local/review/sh5/wolf_life_east.gif and wolf_life_east_sheet.png"""
+"""The wolf's east walk beside two of Tibia's own wolves, game size and twice (local only: it holds Tibia's sprites).
+python art/shop/lifefilm.py -> .local/review/sh5/wolf_life_east.gif and wolf_life_east_sheet.png
+The "before" column is whatever stands in .local/review/sh5/wolf_life_before (the round Jay last saw)."""
 import contextlib
 import io
 import sys
@@ -10,21 +11,13 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 R = Path(__file__).resolve().parents[2]
-for q in ("art/workbench", "art/sketches", "art/shop"):
-    sys.path.insert(0, str(R / q))
+sys.path.insert(0, str(R / "art/workbench"))
 with contextlib.redirect_stdout(io.StringIO()):
     import construct as C
-    import hl10_crowned_calf as CALF
-    import hl18_riders_walk as FILM
-    tm = C.tibia_look(392)
-    horse = [np.array(C._canvas([tm.frames["E"][k]], 64)[0]) for k in range(1, 9)]
-    aur = [np.array(Image.open(R / "art/output/crowned_aurochs/frames" / f"E_{k}.png").convert("RGBA")) for k in range(9)]
-    a_back, a_head = FILM.back_level(aur, 22, 42), FILM.head_level(aur, (48, 30, 64, 60))
-    cb, ch = [int(round(v * CALF.K)) for v in a_back], [int(round(v * CALF.K)) for v in a_head]
-    calf = [np.roll(np.array(CALF.calf(k, lift=-a_back[k], nod=ch[k] - cb[k])[0]), cb[k], axis=0) for k in range(1, 9)]
+    tib = {n: [np.array(C._canvas([C.tibia_look(i).frames["E"][k]], 64)[0]) for k in range(1, 9)] for n, i in (("Tibia's war wolf", 3), ("Tibia's winter wolf", 52))}
 new = [np.array(Image.open(R / f"art/shop/out/moonpelt_wolf/E_life/E_{k}.png").convert("RGBA")) for k in range(1, 9)]
-old = [np.array(Image.open(R / f"art/shop/out/moonpelt_wolf/E/walk_{k:02d}.png").convert("RGBA")) for k in range(8)]
-cols = [("wolf before", old), ("wolf now", new), ("Tibia's horse", horse), ("the Crowned Calf", calf)]
+old = [np.array(Image.open(R / f".local/review/sh5/wolf_life_before/E_{k}.png").convert("RGBA")) for k in range(1, 9)]
+cols = [("wolf last time", old), ("wolf now", new)] + list(tib.items())
 G = (128, 128, 128, 255)
 W = 12 + 4 * 140
 frames = []

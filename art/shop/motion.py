@@ -259,17 +259,22 @@ TAIL_IN, TAIL_OUT = 20.0, 15.0     # degrees the standing brush swings about its
 
 
 def wolf_life(k):
-    """What moves besides the legs in walk frame k (0 to 7), facing east. The body sinks twice a stride (BOB); the head
-    dips one frame behind it and sways once a stride; the ruff's clumps follow the head a frame later; the brush swings
-    from its root once a stride, its tip a beat and a half behind, so it hangs in a curve."""
+    """What moves besides the legs in walk frame k (0 to 7), facing east. Jay, 2026-12-27: "the head is bobbling like
+    a horse. wolves heads dont move like that." A trotting wolf carries its head low and level: the skull keeps its
+    height over the ground while the shoulders sink and rise beneath it (the head is lifted by exactly what the body
+    sinks, the neck fur taking up the difference). Its life is small: a reach of one pixel forward as each foreleg
+    goes out, one ear that flicks once a loop, and the ruff's clumps rippling two frames behind the shoulders."""
     import sh5_mounts as SM
-    lag = SM.BOB[(k - 1) % 8]
-    head = 5.0 - 5.5 * lag + 1.5 * math.sin(2 * math.pi * k / 8)
     lag2 = SM.BOB[(k - 2) % 8]
+    head_up = SM.BOB[k] / 0.95                                      # the model's units for that many pixels
+    reach = 0.0 if k in (0, 4) else -1.0 / 0.95                     # the body stands highest as a foreleg reaches out: the nose is at
+                                                                    # the standing picture's place then and a pixel back between
+                                                                    # (the square has no column to spare in front of him)
+    ear = 2.0 if k == 6 else 0.8 if k == 7 else 0.0
     # the brush is the standing picture's own, its full length and thickness, turned about its root once a stride;
     # its lower third trails a frame behind, so it bends
     swing = lambda j: (TAIL_IN - TAIL_OUT) / 2 + (TAIL_IN + TAIL_OUT) / 2 * math.sin(2 * math.pi * j / 8)     # noqa: E731
-    return dict(head=head, ruff=(5.0 - 5.5 * lag2) * 0.8, tail=swing(k), curl=swing(k - 1) - swing(k), ox=LIFE_SHIFT)
+    return dict(head_up=head_up, reach=reach, ear=ear, ruff=(5.0 - 5.5 * lag2) * 0.8, tail=swing(k), curl=swing(k - 1) - swing(k), ox=LIFE_SHIFT)
 
 
 def wolf_walk_east():
@@ -294,13 +299,14 @@ def wolf_walk_east():
 
     stand = np.array(Image.open(d / "E_0.png").convert("RGBA"))
     gaps = [q for patch in holes.enclosed(stand) for q in patch]
-    frames, legs, filled, tips, masks = [right(stand)], [], 0, [], []
+    frames, legs, filled, tips, masks, skulls = [right(stand)], [], 0, [], [], []
     for k in range(8):
         step = SM.moonpelt(pose=SM.gait2(k, swing=21.0, bend=40.0, px=0.95), life=wolf_life(k))
         fr = np.zeros_like(step)
         fr[SM.BOB[k]:] = step[:64 - SM.BOB[k]]
         tips.append((SM.moonpelt.tail_tip[0], SM.moonpelt.tail_tip[1] + SM.BOB[k]))
         assert 0 < SM.moonpelt.tail_tip[0] < 63
+        skulls.append((SM.moonpelt.skull[0], SM.moonpelt.skull[1] + SM.BOB[k]))
         masks.append(SM.moonpelt.tail_mask.copy())
         for patch in holes.enclosed(fr):
             (x, y), = patch if len(patch) == 1 else ((None, None),)
@@ -334,6 +340,7 @@ def wolf_walk_east():
     sil = [np.array(m) for m in masks]
     print("brush outline: pixels that differ from the frame before:", [int((sil[k] != sil[k - 1]).sum()) for k in range(8)], "of about", int(np.mean([m.sum() for m in sil])))
     print(f"the brush's tip against the back: up and down {max(ty) - min(ty)} px {ty}; forward and back {max(tx) - min(tx)} px {tx}")
+    print("the skull over the ground in each walk frame: height", [64 - y for x, y in skulls], "; forward", [x for x, y in skulls], "; the shoulders sink", list(SM.BOB))
     print("empty columns at the left of the square in each picture:", [int(np.nonzero(f[..., 3].any(0))[0].min()) for f in frames],
           "; at the right:", [63 - int(np.nonzero(f[..., 3].any(0))[0].max()) for f in frames])
     print("leg pixels changed in each walk frame:", [a for a, b in legs], "; cloth and moon pixels changed:", [b for a, b in legs])
