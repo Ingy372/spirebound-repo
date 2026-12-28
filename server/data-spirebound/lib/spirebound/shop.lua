@@ -111,16 +111,20 @@ end
 for _, a in ipairs({ { "gold_motes", "Aura of slow gold motes", 800 }, { "snow", "Aura of drifting snow", 600 },
 	{ "fireflies", "Aura of circling fireflies", 600 }, { "rune_ring", "Aura of a faint rune ring underfoot", 800 },
 	{ "star_ring", "Aura of a turning ring of stars", 800, false }, { "sunwheel", "Aura of a golden sunwheel", 800, false },
-	{ "spirits", "Aura of circling spirits", 800, false } }) do   -- the last three: Jay approved their art 2026-12, not in the launch set
+	{ "spirits", "Aura of circling spirits", 800, false },
+	{ "snow_crystals", "Aura of circling snow crystals", 800, false } }) do   -- the last four: Jay approved their art 2026-12, not in the launch set
 	add({ id = "aura_" .. a[1], kind = "aura", name = a[2], price = a[3], launch = a[4] ~= false, placeholder = true })
 end
 for _, t in ipairs({ { "sparks", "Trail of sparks", true }, { "petals", "Trail of petals", true },
-	{ "frost", "Trail of frost prints", true }, { "ink", "Trail of ink" }, { "storm", "Trail of storm prints" } }) do
+	{ "frost", "Trail of frost prints", true }, { "ink", "Trail of ink" }, { "storm", "Trail of storm prints" },
+	{ "comet", "Trail of a comet" }, { "flowers", "Trail of flower prints" }, { "molten", "Trail of molten prints" },
+	{ "ducklings", "Trail of ducklings" } }) do   -- the last four: Jay approved their art 2026-12-28
 	add({ id = "trail_" .. t[1], kind = "trail", name = t[2], price = 400, launch = t[3], placeholder = true })
 end
 for _, f in ipairs({ { "glass", "Finisher: shattering glass" }, { "lightning", "Finisher: a lightning fork" },
 	{ "bloom", "Finisher: a bloom of petals" }, { "star", "Finisher: a falling star", false },
-	{ "blade", "Finisher: a blade from above", false } }) do
+	{ "blade", "Finisher: a blade from above", false },
+	{ "scythe", "Finisher: a reaping scythe", false }, { "anvil", "Finisher: a falling anvil", false } }) do
 	add({ id = "finisher_" .. f[1], kind = "effect", slot = "finisher", name = f[2], price = 600, launch = f[3] ~= false,
 		placeholder = true })
 end

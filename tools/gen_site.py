@@ -871,7 +871,7 @@ def shop_places() -> list[tuple[str, str]]:
 
 # A trail falls through the air, footprints lie on the ground, and only one of the two is worn at a time (Jay,
 # 2026-12-26). The shop's list calls all of them trails, so the prints are named here.
-FOOTPRINTS = {"trail_frost", "trail_ink", "trail_storm"}
+FOOTPRINTS = {"trail_frost", "trail_ink", "trail_storm", "trail_flowers", "trail_molten", "trail_ducklings"}
 KIND_WORDS = {"namelook": "name look", "furniture": "furniture house piece", "decoration": "decoration house piece",
               "gear": "weapon armour", "respec": "mastery", "effect": "effect", "set": "room set bundle"}
 

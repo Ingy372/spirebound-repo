@@ -18,14 +18,12 @@ DEST = ROOT / "website" / "public" / "img" / "shop"
 # most in it. Empty frames are skipped when the square round the piece is measured.
 APPROVED = {
     "mount_emberstag": ("emberstag", 100),
-    "tack_parade": ("tack_parade", 120),
-    "tack_festival": ("tack_festival", 120),
-    "tack_war_barding": ("tack_barding", [110] * 5 + [17000]),     # the glint, then the long rest Jay asked for
     "wings_aurora": ("wings_aurora", 110),
     "outfit_snowman_suit": ("snowman_suit_live", 130),
     # added for the showing of 2026-12-27 (the lead's list)
-    "outfit_gilded_duelist": ("gilded_duelist_live", 120),
-    "outfit_frostpelt_hunter": ("frostpelt_hunter_live", 120),
+    "outfit_gilded_duelist": ("gilded_duelist_noble_2", 120),       # these three as Jay approved them on 2026-12-28
+    "outfit_frostpelt_hunter": ("frostpelt_hunter_citizen_2", 120),
+    "outfit_starweaver": ("starweaver_live4", 170),
     "wings_midnight": ("wings_midnight4", 130),                    # at the one wing size
     "aura_star_ring": ("fx3_aura_starring", 100),
     "aura_sunwheel": ("fx3_aura_sunwheel", 100),
@@ -38,12 +36,29 @@ APPROVED = {
     "finisher_blade": ("fx3_fin_blade", 90, "fullest"),
     "finisher_lightning": ("fx3_fin_bolt", 90, "fullest"),
     "finisher_star": ("fx3_fin_star", 90, "fullest"),
+    # approved 2026-12-28
+    "aura_snow_crystals": ("../../shopfx/out/sh4_aura_crystals", 110),
+    "trail_comet": ("../../shopfx/out/sh4_trail_comet", 110),
+    "trail_flowers": ("../../shopfx/out/sh4_trail_flowers", 110),
+    "trail_molten": ("../../shopfx/out/sh4_trail_molten", 110),
+    "trail_ducklings": ("../../shopfx/out/sh4_trail_ducklings", 110),
+    "finisher_scythe": ("../../shopfx/out/sh4_fin_scythe", 90, "fullest"),
+    "finisher_anvil": ("../../shopfx/out/sh4_fin_anvil", 90, "fullest"),
+    "levelup_banners": ("../../shopfx/out/sh4_lvl_banners2", 90, "fullest"),
+    "mount_moonpelt_wolf": ("moonpelt_wolf/E_life", 100, "E_[1-8].png"),
 }
+# (the three tack sets were drawn on our own pony, which Jay dropped on 2026-12-27: their pictures are off the page until
+# the horse has its own)
 # a still only, no loop: one standing picture, cut to its own outline and centred (any older loop is removed)
 STILLS = {
-    "outfit_starweaver": "starweaver_noble/E_0.png",               # the noble face; her live loop still wears the old one
     "outfit_ashen_knight": "ashen_knight_closed/E_0.png",
-    "mount_moonpelt_wolf": "moonpelt_wolf/E_0.png",
+    "grave_granite": "../../shopfx/out/sh4_small_graves/grave_granite.png",
+    "grave_marble": "../../shopfx/out/sh4_small_graves/grave_marble.png",
+    "grave_gilt": "../../shopfx/out/sh4_small_graves/grave_gilt.png",
+    "memorial_candles": "../../shopfx/out/sh4_small_graves/candle_ring.png",
+    "frame_gilt": "../../shopfx/out/sh4_small_frames/frame_gilt.png",
+    "frame_silver": "../../shopfx/out/sh4_small_frames/frame_silver.png",
+    "frame_ivy": "../../shopfx/out/sh4_small_frames/frame_ivy.png",
 }
 
 
@@ -60,7 +75,7 @@ def gif_frame(im):
 def main():
     DEST.mkdir(parents=True, exist_ok=True)
     for item, (folder, ms, *which) in APPROVED.items():
-        frames = [Image.open(f).convert("RGBA") for f in sorted((OUT / folder).glob("f_*.png"))]
+        frames = [Image.open(f).convert("RGBA") for f in sorted((OUT / folder).glob(which[0] if which and which[0].endswith(".png") else "f_*.png"))]
         boxes = [f.getbbox() for f in frames if f.getbbox()]           # an empty frame has no box: skipped
         box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
         side = max(box[2] - box[0], box[3] - box[1]) + 4               # a square round the piece, so the page centres it

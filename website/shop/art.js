@@ -240,6 +240,11 @@ const Art = (() => {
       for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t * .5, z = sin(a); if ((z > 0) === !!front) flake(g, cx + cos(a) * 24, gy - 18 + z * 9, .7 + .3 * sin(t * 3 + i * 2), true); }
       return;
     }
+    if (r === 'snow_crystals') {                   // four snow crystals turning round the climber, a little snow between them
+      for (let i = 0; i < 24; i++) { const a = i / 24 * TAU + t * .5, z = sin(a); if ((z > 0) === !!front && rnd(i) > .4) g.px(cx + cos(a) * 22, gy - 16 + z * 8 + sin(t * 2 + i) * 2, '#e6f4ff', .7); }
+      for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + t * .5, z = sin(a), x = cx + cos(a) * 22, y = gy - 16 + z * 8; if ((z > 0) !== !!front) continue; g.glow(x, y, 6, '#9ad4ff', .35); flake(g, x, y, 1, true); }
+      return;
+    }
     if (r === 'sunwheel') {                        // a golden wheel turning behind
       if (front) return; const y = gy - 24; g.glow(cx, y, 34, '#ffc24a', .3);
       for (const q of [26, 17, 8]) g.ring(cx, y, q, q, '#ffd45a', .9);
@@ -263,6 +268,21 @@ const Art = (() => {
   }
   // the climber walks towards you, down and to the right; what they leave lies up and to the left
   function trail(g, cx, gy, id, t, len = 9, sl = 2.7) {
+    if (id === 'trail_flowers' || id === 'trail_molten' || id === 'trail_ducklings') {
+      const duck = id === 'trail_ducklings', m = fr(t * .75) * 2;
+      for (let i = 0; i < (duck ? 3 : len); i++) {
+        const q = duck ? 1.6 + i * 1.7 : i + m / 2, side = (i + Math.floor(t * .75) & 1) ? 2.4 : -1.4, x = cx - 3 - q * 6.2, y = gy + 1 - q * sl + (duck ? 0 : side), a = max(0, 1 - q / len);
+        if (duck) { const h = abs(sin(t * 6 + i * 1.3)) * 1.6; g.ell(x, y - 3 - h, 3.2, 2.4, '#ffd23c'); g.ell(x + 2.4, y - 6.4 - h, 2, 1.9, '#ffe066'); g.px(x + 5, y - 6 - h, '#ff8a1c'); g.px(x + 3, y - 7 - h, INK); g.px(x, y, '#ff8a1c'); g.px(x + 2, y, '#ff8a1c'); }
+        else if (id === 'trail_flowers') { for (const s of [[-2, 0], [2, 0], [0, -2], [0, 2]]) g.ell(x + s[0], y + s[1], 1.2, 1.1, i & 1 ? '#ffffff' : '#d8e8ff', 1, a); g.px(x, y, '#ffc83c', a); g.px(x - 3, y + 3, '#4f9a44', a); }
+        else { g.glow(x, y, 6, '#ff6a1c', .5 * a); g.ell(x, y, 3.4, 1.8, '#2a1210', 1, a); g.line(x - 2, y, x + 2, y - .6, '#ffb03a', 1, a * a); g.px(x, y + 1, '#ff6a1c', a); }
+      }
+      return;
+    }
+    if (id === 'trail_comet') {
+      for (let i = 0; i < 46; i++) { const q = fr(rnd(i) + t * .5) * len, w = 1 + q * 1.1, x = cx - 4 - q * 6.2, y = gy - 12 - q * sl + (rnd(i + 20) - .5) * w * 2, a = 1 - q / len; g.px(x, y, i % 3 ? '#8ab4ff' : '#ffffff', a); if (i % 6 === 0) { g.px(x - 1, y, '#cfe0ff', a * .7); g.px(x + 1, y, '#cfe0ff', a * .7); } }
+      g.glow(cx - 6, gy - 13, 9, '#9ac0ff', .5);
+      return;
+    }
     if (id === 'trail_frost' || id === 'trail_ink' || id === 'trail_storm') {
       const storm = id === 'trail_storm', ink = storm ? '#2a1c54' : '#4a38c8', ice = id === 'trail_frost', m = fr(t * .75) * 2;
       for (let i = 0; i < len; i++) {
