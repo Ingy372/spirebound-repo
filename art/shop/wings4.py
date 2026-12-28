@@ -453,7 +453,85 @@ def chicken():
     return finish("chicken", "Hen's wings", pairs, 60, extra=extra)
 
 
-ALL = {"magma": magma, "moth": moth, "wraith": wraith, "clock": clock, "chicken": chicken}
+# ------------------------------------------------------------------------------------------ 6. Leaf-fall wings
+LEAF = [(64, 142, 50), (150, 178, 48), (234, 196, 48), (238, 134, 40), (204, 54, 40)]             # green at the shoulder to red at the tip
+BARK = (74, 44, 22)
+
+
+def leaf_col(u):
+    u = max(0.0, min(0.999, u)) * (len(LEAF) - 1)
+    i = int(u)
+    return mix(LEAF[i], LEAF[i + 1], u - i)
+
+
+def one_leaf(lay, cx, cy, ang, col, dim=1.0, size=1.0):
+    """A leaf: a pointed oval five pixels long lying along ang (radians), lit on its upper half, a dark vein."""
+    dx, dy = math.cos(ang), math.sin(ang)
+    px, py = -dy, dx
+    L_, W_ = 3.0 * size, 1.5 * size
+    tip, base = (cx + dx * L_, cy + dy * L_), (cx - dx * L_ * 0.8, cy - dy * L_ * 0.8)
+    lay.poly([base, (cx + px * W_, cy + py * W_), tip, (cx - px * W_, cy - py * W_)], rgba(col, dim))
+    lay.poly([base, (cx + px * W_, cy + py * W_), tip] if py > 0 else [base, (cx - px * W_, cy - py * W_), tip], rgba(col, dim * 0.72))
+    lay.line([base, (cx + dx * L_ * 0.5, cy + dy * L_ * 0.5)], rgba(col, dim * 0.5), 1)
+
+
+def leaf_wing(lay, root, f, n, far=False):
+    """A wing of autumn leaves in the Gravecloth's gesture: a bough arches from the shoulder, and from it hang four
+    layers of leaves, lapping like shingles, green by his back and turning through yellow and orange to red at the
+    tip. A gust runs through them from the shoulder outward once a loop, lifting each leaf as it passes."""
+    beat = math.sin(2 * math.pi * f / n)
+    k = 0.8 if far else 0.9
+    turn = (10 if far else 0) + 2.0 * beat
+    dim = 0.66 if far else 1.0
+    P = lambda dx, dy: at(root, dx, dy, turn, k)                     # noqa: E731
+    arm = [P(1, 0), P(-7, -13), P(-17, -20), P(-28, -21), P(-35, -16)]
+
+    def on_arm(u):
+        seg = u * (len(arm) - 1.001)
+        j = int(seg)
+        return (arm[j][0] + (arm[j + 1][0] - arm[j][0]) * (seg - j), arm[j][1] + (arm[j + 1][1] - arm[j][1]) * (seg - j))
+
+    cols = 11
+    for depth in (1.0, 0.76, 0.52, 0.28):                             # the lowest layer first, so each layer above laps it
+        for i in range(cols):
+            u = (i + (0.5 if int(depth * 100) % 2 else 0.0)) / (cols - 1)
+            if u > 1:
+                continue
+            a_ = math.radians(turn + 100 - 64 * u)                    # by his back the leaves hang down, at the tip they trail back
+            dx, dy = -math.cos(a_), math.sin(a_)
+            gust = max(0.0, math.sin(2 * math.pi * (u * 0.9 - f / n)))   # the gust: a wave from the shoulder to the tip
+            length = (13 + 11 * math.sin(math.pi * (0.2 + 0.62 * u))) * (1 - 0.42 * u) * k * depth
+            lift = 2.4 * gust * depth
+            b0 = on_arm(u)
+            cx, cy = b0[0] + dx * length + dy * lift, b0[1] + dy * length - dx * lift
+            cx = max(EDGE + 4.0, min(INNER - 2.5, cx))                # inside the one size
+            one_leaf(lay, cx, cy, a_ - math.pi + 0.5 * gust + math.pi, leaf_col(u + 0.06 * depth), dim, 1.0 + 0.25 * depth) if False else \
+                one_leaf(lay, cx, cy, math.atan2(dy, dx) - 0.45 * gust, leaf_col(u + 0.08 * (depth - 0.5)), dim, 0.95 + 0.3 * depth)
+    lay.line(arm, rgba(BARK, 1.0), 2)                                 # the bough
+    lay.line(arm, rgba((126, 84, 46), dim), 1)
+
+
+def leaves():
+    n, pairs, extra = 12, [], []
+    for f in range(n):
+        a, b = F.Layer(A.W_, A.H_), F.Layer(A.W_, A.H_)
+        leaf_wing(a, FAR, f, n, far=True)
+        leaf_wing(b, NEAR, f, n)
+        e = F.Layer(A.W_, A.H_)
+        for j, (born, sx, sy, colu) in enumerate(((1, NEAR[0] - 31, NEAR[1] - 9, 0.95), (5, NEAR[0] - 27, NEAR[1] + 4, 0.7), (9, NEAR[0] - 17, NEAR[1] + 12, 0.45))):   # three leaves let go in the gust and are gone in the air
+            age = (f - born) % n
+            if age <= 5:
+                x = sx - 1.6 * age
+                y = sy + 0.5 * age + 0.45 * age * age * 0.5 + 1.5 * math.sin(age * 1.3 + j)
+                if x > EDGE + 1:
+                    one_leaf(e, x, y, age * 1.1 + j, leaf_col(colu), 1.0, 0.9)
+        e.rim(rgba(BARK))
+        extra.append(e.a)
+        pairs.append((a.rim(rgba(BARK)).a, b.rim(rgba(BARK)).a))
+    return finish("leaves", "Leaf-fall wings", pairs, 120, extra=extra)
+
+
+ALL = {"magma": magma, "moth": moth, "wraith": wraith, "clock": clock, "chicken": chicken, "leaves": leaves}
 
 if __name__ == "__main__":
     for k in sys.argv[1:]:

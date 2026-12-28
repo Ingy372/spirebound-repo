@@ -1,0 +1,14 @@
+{
+  "id": "sh5-wings-leaf-fall",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "title": "Leaf-fall wings (east, standing): wings of autumn leaves with a gust running through them",
+  "ask": "The idea in one line: wings of autumn leaves: a bough arches from each shoulder and from it hang four layers of leaves, lapping like shingles, green by his back and turning through yellow and orange to red at the tip; once a loop a gust runs through them from the shoulder outward, lifting each leaf as it passes, and three leaves let go, tumble a little way back and are gone in the air. They take the place of the Brasswork and Hen's wings, which the lead dropped. First picture: the loop at game size on grey and on dark ground, then three times; then every frame; then the pair alone in black. Twelve frames of 120 ms. Drawn from nothing: no Tibia picture was traced or recoloured. Checks, as the builder printed them: the pair is 47 to 48 wide and 43 to 44 high over its 12 frames (Aurora: 45 to 49 wide, 40 to 46 high); standing 48 x 43, 1019 px; what shows beside him 48 x 43; rooted at the Aurora pair's place on his back; enclosed empty pixels 0 in all 12 frames; no frame touches the picture's edge; nothing lies on the ground (a loose leaf lives six frames in the air). Would you buy these?",
+  "recommend": "Weakest points, plainly: single leaves are five pixels long, so at game size the wing reads as a banded fan of colour, green to red, more than as separate leaves; at three times the size they read as leaves or as feathers. The three loose leaves are small and all drift the same way. In black the pair is close to the Gravecloth's shape, as asked, so the two differ by colour and edge more than by outline. The far wing is hidden behind the near one. I can read it only frame by frame, not watch it play.",
+  "pictures": [
+    "art/shop/out/wings_leaves/film.png",
+    "art/shop/out/wings_leaves/sheet.png",
+    "art/shop/out/wings_leaves/black.png"
+  ]
+}
