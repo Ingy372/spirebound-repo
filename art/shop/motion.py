@@ -250,6 +250,70 @@ def wolf_walk():
     return ok
 
 
+LIFE_SHIFT = 3                                  # the wolf stood against the square's left edge: it moves right so the brush has room
+
+
+def wolf_life(k):
+    """What moves besides the legs in walk frame k (0 to 7), facing east. The body sinks twice a stride (BOB); the head
+    dips one frame behind it and sways once a stride; the ruff's clumps follow the head a frame later; the brush swings
+    from its root once a stride, its tip a beat and a half behind, so it hangs in a curve."""
+    import sh5_mounts as SM
+    lag = SM.BOB[(k - 1) % 8]
+    head = 5.0 - 5.5 * lag + 1.5 * math.sin(2 * math.pi * k / 8)
+    lag2 = SM.BOB[(k - 2) % 8]
+    return dict(head=head, ruff=(5.0 - 5.5 * lag2) * 0.8,
+                tail=11.0 * math.sin(2 * math.pi * (k - 1) / 8), curl=12.0 * math.sin(2 * math.pi * (k - 2.5) / 8))
+
+
+def wolf_walk_east():
+    """Jay, 2026-12-27: "upon seeing the tibian horses animation, this needs to have more life to it. the tail can
+    move, head can sway". East only: the approved standing picture and the leg work stay; the head, ears, ruff and
+    brush move (wolf_life). Written to art/shop/out/moonpelt_wolf/E_life/E_0..E_8.png."""
+    import contextlib, io
+    sys.path.insert(0, str(ROOT / "art" / "sketches"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    with contextlib.redirect_stdout(io.StringIO()):
+        import sh5_mounts as SM
+    import holes
+    d = OUT / "moonpelt_wolf"
+    out = d / "E_life"
+    out.mkdir(exist_ok=True)
+
+    def right(a, n=LIFE_SHIFT):
+        b = np.zeros_like(a)
+        b[:, n:] = a[:, :a.shape[1] - n]
+        assert not a[:, a.shape[1] - n:, 3].any()
+        return b
+
+    stand = np.array(Image.open(d / "E_0.png").convert("RGBA"))
+    gaps = [q for patch in holes.enclosed(stand) for q in patch]
+    frames, legs, filled = [right(stand)], [], 0
+    for k in range(8):
+        step = SM.moonpelt(pose=SM.gait2(k, swing=21.0, bend=40.0, px=0.95), life=wolf_life(k))
+        fr = np.zeros_like(step)
+        fr[SM.BOB[k]:] = step[:64 - SM.BOB[k]]
+        for patch in holes.enclosed(fr):
+            (x, y), = patch if len(patch) == 1 else ((None, None),)
+            if x is not None and not any(abs(x - hx) <= 2 and abs(y - hy) <= 2 for hx, hy in gaps):
+                fr[y, x] = fr[y - 1, x]
+                filled += 1
+        x0, y0, x1, y1 = MOON["E"]
+        fr[y0 + SM.BOB[k]:y1 + 1 + SM.BOB[k], x0:x1 + 1] = stand[y0:y1 + 1, x0:x1 + 1]       # the moon keeps its spot on the cloth
+        before = np.array(Image.open(d / "E" / f"walk_{k:02d}.png").convert("RGBA"))
+        diff = (fr != before).any(-1)
+        b = SM.BOB[k]
+        legs.append((int(diff[50 + b:, 9:].sum()), int(diff[36 + b:44 + b, 19:27].sum())))   # below the belly right of the brush; the cloth and its moon
+        frames.append(right(fr))
+    for k, f in enumerate(frames):
+        assert not (f[0].any() or f[:, 0].any() or f[:, -1].any()), k      # the paws stand on the bottom row, as approved
+        Image.fromarray(f).save(out / f"E_{k}.png")
+    print("leg pixels changed in each walk frame:", [a for a, b in legs], "; cloth and moon pixels changed:", [b for a, b in legs])
+    print("lone empty pixels closed at the leg joins:", filled, "; holes:", [len(holes.enclosed(f)) - len(holes.enclosed(frames[0])) for f in frames[1:]])
+    film(frames[1:], out / "film.png", 100, z=5, title="The Moonpelt Wolf walking east")
+    strip(frames[1:], out / "sheet.png", z=3, title="The Moonpelt Wolf walking east")
+    return out
+
+
 if __name__ == "__main__":
     for k in sys.argv[1:]:
         print(globals()[k]())

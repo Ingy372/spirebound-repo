@@ -1,0 +1,16 @@
+{
+  "id": "sh5-moonpelt-wolf-walk-east-3",
+  "title": "Moonpelt Wolf: the east walk with a swaying head and a swinging tail",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "You said of the walk: 'this needs to have more life to it. the tail can move, head can sway'. East only this round. The standing picture you approved and the leg work are kept. New: the head dips with each stride, one frame behind the shoulders, and sways once a stride, the ears with it; the ruff's clumps follow a frame later; the brush swings from its root with its tip trailing, so it hangs in a curve. The moon keeps its spot on the cloth. The wolf stood against the left edge of its square, so it is moved three pixels right to give the brush room (standing picture too, same pixels). First picture: wolf before, wolf now, Tibia's horse and the Crowned Calf walking, game size and twice. Measured against the middle of the back (art/shop/lifecheck.py): Tibia's horse: nose up and down 3.9 px, tail tip forward and back 5.7 px, up and down 4.0. Tibia's crystal wolf mount: nose 3.7 px, tail 7.3 forward and back, 11.0 up and down. Tibia's gnarlhound mount: nose 5.8 px, tail 7.5 and 3.0. Our wolf before: nose 0, tail 0. Our wolf now: nose 3.5 px, tail tip 6.3 px forward and back, 1.0 up and down. Checks: leg pixels changed in each walk frame 0, 0, 0, 0, 0, 0, 0, 0; cloth and moon pixels changed 0 in all eight; the standing picture differs from the approved one in 0 pixels; every picture is one piece; no enclosed holes added. Does the walk have life now? The other three directions follow your yes.",
+  "recommend": "Weakest points, plainly: the tail swings forward and back but hardly rises (1 px, where Tibia's wolf-like mounts lift theirs 3 to 11 px); the nose does not reach forward and back at all, as Tibia's do not either. The old ghost check prints FAIL here and cannot be used: it expects everything above the legs to be the standing picture carried in one piece, which is exactly what you asked to end; in its place each frame is drawn whole from the model (nothing pasted over an older frame) and counted as one piece. This is a staged loop on grey, not filmed in the game client. The comparison picture holds Tibia's horse and stays on this PC.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/sh5/wolf_life_east.gif",
+    "art/shop/out/moonpelt_wolf/E_life/film.png",
+    "art/shop/out/moonpelt_wolf/E_life/sheet.png"
+  ]
+}

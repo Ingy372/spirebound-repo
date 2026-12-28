@@ -350,13 +350,28 @@ def locks(mo, centre, R, n_lat, n_lon, length, r0, rng, lat=(15, 165), lon=(-80,
             mo.limb([p, p + back * L], [r0 * rng.uniform(0.85, 1.15), 0.45], mat)
 
 
-def moonpelt(west=False, pose=None):
+def moonpelt(west=False, pose=None, life=None):
     """Drawn again from a wolf's stance (the lead, 2026-12-26: forelegs were two posts longer than the hind legs, the
     coat was noise, the ear a spike): a long low body, the head carried forward level with the back, four feet on one
     level, forelegs with a wrist, hind legs with a high hock, small ears, and the coat laid in a few large clumps that
     follow the body. Tibia's wolves were looked at for stance and proportion only."""
     rng = np.random.default_rng(7)
     mo = Model(oy=59, ox=35 if west else 27, k=0.95, mirror=west)
+    # life (Jay, 2026-12-27: "this needs to have more life to it. the tail can move, head can sway"): in a walk frame
+    # the head and neck turn about the shoulder by life["head"] degrees (up is positive), the ruff's clumps lean by
+    # life["ruff"], and the brush swings from its root by life["tail"] (forward is positive) with its tip bent a
+    # further life["curl"], so it hangs in a curve. With no life given every number below is the standing one.
+    life = life or {}
+
+    def turn(q, c, deg):
+        g = math.radians(deg)
+        dx, dy = q[0] - c[0], q[1] - c[1]
+        return (c[0] + dx * math.cos(g) - dy * math.sin(g), c[1] + dx * math.sin(g) + dy * math.cos(g)) + tuple(q[2:])
+
+    hd = lambda q: turn(q, (12.0, 26.5), life.get("head", 0.0))                                    # noqa: E731
+    t_root = (-19, 24.5, 0)
+    t_mid = turn((-22.5, 18, 0), t_root, life.get("tail", 0.0) * 0.55)
+    t_tip = turn(turn((-25, 9, 0), t_root, life.get("tail", 0.0)), t_mid, life.get("curl", 0.0))
     fore = ([(10.5, 20), (10.0, 12.0), (11.2, 10.0), (10.6, 3)], [3.6, 2.0, 2.1, 1.6])            # elbow, forearm, a wrist that kinks forward, the foot
     hind = ([(-13, 21), (-8.5, 14.5), (-16.5, 10.0), (-14.0, 3)], [5.8, 3.8, 2.5, 2.0])           # thigh, stifle, a high hock well back, the foot
     for sd in (-1, 1):                                                                             # far pair first, a short step apart
@@ -376,21 +391,22 @@ def moonpelt(west=False, pose=None):
             else:
                 mo.limb([(off[-1][0] - 0.5, py_, sd * 5.2), (off[-1][0] + 3.0, py_ - 0.4, sd * 5.2)], [2.1, 1.7], W_PAW)   # a paw, toes forward
     mo.limb([(-14, 23, 0), (-3, 23.5, 0), (9, 24, 0)], [6.6, 5.6, 7.8], W_PELT)                    # a long body: lean waist, deep chest
-    mo.limb([(-19, 24.5, 0), (-22.5, 18, 0), (-25, 9, 0)], [2.6, 4.2, 1.6], W_TAIL, 0.0, 1.0)      # the brush, hanging
+    mo.limb([t_root, t_mid, t_tip], [2.6, 4.2, 1.6], W_TAIL, 0.0, 1.0)                             # the brush, hanging
     mo.ball((10.5, 26, 0), 7.8, W_PELT)                                                            # the ruff's mass over the shoulders
-    mo.limb([(12, 26.5, 0), (19, 26.5, 0)], [6.6, 5.6], W_PELT)                                    # the neck, carried forward and level
-    mo.ball((22.5, 26.5, 0), 5.6, W_PELT)                                                          # the skull
+    mo.limb([(12, 26.5, 0), hd((19, 26.5, 0))], [6.6, 5.6], W_PELT)                                # the neck, carried forward and level
+    mo.ball(hd((22.5, 26.5, 0)), 5.6, W_PELT)                                                      # the skull
     for sd in (-1, 1):
-        mo.ball((22, 25, sd * 3.6), 3.6, W_PELT)                                                   # cheeks
-    mo.limb([(25.5, 25.5, 0), (31.5, 23.6, 0)], [3.9, 2.6], W_PELT)                                # the muzzle, long and tapering
-    mo.ball((33.0, 24.2, 0), 1.7, W_NOSE)
-    mo.limb([(21.5, 30.5, -3.6), (21.0, 35.5, -4.6)], [2.5, 0.7], W_PELT)                          # two small pricked ears: the far one
-    mo.limb([(19.5, 30.5, 3.6), (18.5, 35.5, 4.6)], [2.7, 0.7], W_EAR)                             # and the near one
+        mo.ball(hd((22, 25, sd * 3.6)), 3.6, W_PELT)                                               # cheeks
+    mo.limb([hd((25.5, 25.5, 0)), hd((31.5, 23.6, 0))], [3.9, 2.6], W_PELT)                        # the muzzle, long and tapering
+    mo.ball(hd((33.0, 24.2, 0)), 1.7, W_NOSE)
+    mo.limb([hd((21.5, 30.5, -3.6)), hd((21.0, 35.5, -4.6))], [2.5, 0.7], W_PELT)                  # two small pricked ears: the far one
+    mo.limb([hd((19.5, 30.5, 3.6)), hd((18.5, 35.5, 4.6))], [2.7, 0.7], W_EAR)                     # and the near one
     clump = dict(lay=(-1.0, -0.3, 0.0), out=0.1)
-    locks(mo, (10.5, 26, 0), 7.8, 3, 3, 8.0, 2.6, rng, lat=(20, 130), bare=CLOTH, **clump)          # the ruff: a few big clumps lying back
+    ruff = dict(clump, lay=turn((-1.0, -0.3, 0.0), (0.0, 0.0), life.get("ruff", 0.0))) if life.get("ruff") else clump
+    locks(mo, (10.5, 26, 0), 7.8, 3, 3, 8.0, 2.6, rng, lat=(20, 130), bare=CLOTH, **ruff)           # the ruff: a few big clumps lying back
     locks(mo, (-12, 23, 0), 6.6, 2, 3, 6.5, 2.4, rng, lat=(30, 120), lon=(-60, 80), bare=CLOTH, **clump)   # and over the haunch
     locks(mo, (8.5, 23, 0), 7.8, 1, 4, 4.5, 1.9, rng, lat=(120, 160), lay=(-0.6, -0.8, 0.0), out=0.1)  # the chest's fringe
-    locks(mo, (-22.5, 18, 0), 4.2, 2, 3, 5.0, 1.9, rng, lat=(40, 160), mat=W_TAIL, lay=(-0.3, -1.0, 0.0), out=0.12)   # the brush
+    locks(mo, t_mid, 4.2, 2, 3, 5.0, 1.9, rng, lat=(40, 160), mat=W_TAIL, lay=(-0.3, -1.0, 0.0), out=0.12)   # the brush
     a = shade(mo, {W_PELT: PELT, W_PAW: PAW, W_NOSE: HOOF, W_EAR: PELT, W_TAIL: PELT[:5]}, floor=0.1, gamma=0.8)
     tip = (mo.M == W_TAIL) & (mo.T > 0.72)
     for y, x in zip(*np.nonzero(tip)):
@@ -424,13 +440,13 @@ def moonpelt(west=False, pose=None):
     pd = np.pad(tl, 1)
     rim = (pd[:-2, 1:-1] | pd[2:, 1:-1] | pd[1:-1, :-2] | pd[1:-1, 2:]) & ~tl & (mo.M > 0)
     a[rim, :3] = PELT[0]                                                                            # a dark line parts the brush from the rump
-    ex, ey = mo.px((25.0, 28.6, 4.4))
+    ex, ey = mo.px(hd((25.0, 28.6, 4.4)))
     a[ey - 1:ey + 2, ex - 1:ex + 3, :3] = PELT[1]                                                   # a dark socket
     a[ey, ex:ex + 2, :3] = (110, 214, 255)                                                          # a moon-blue eye
     a[ey, ex + 1, :3] = (210, 244, 255)
-    ix, iy = mo.px((19.0, 33.0, 4.4))
+    ix, iy = mo.px(hd((19.0, 33.0, 4.4)))
     a[iy - 1:iy + 2, ix, :3] = PELT[1]                                                              # the ear's dark inside
-    mx, my = mo.px((31, 22.6, 2.2))
+    mx, my = mo.px(hd((31, 22.6, 2.2)))
     a[my, mx - 4:mx + 1, :3] = PELT[1]                                                              # the line of the mouth
     return edge(a)
 
