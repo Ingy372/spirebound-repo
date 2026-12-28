@@ -3,7 +3,7 @@
  "title": "Silly skin: the Rubber Duck Suit",
  "kind": "art",
  "date": "2026-12-27",
- "status": "held",
+ "status": "open",
  "ask": "A joke skin: the wearer is inside a bath duck as tall as a person, so the joke covers the face. Round head, fat orange bill, round body, a tail flicked up behind, two orange feet, in the lean the Snowman Suit stands in. It squeaks: the body squashes a pixel or two and springs back, the head sinks into it, the bill pops open and the tail flicks, then it rests. The loop is shown at game size on grey and on dark ground, then three times the size; the black shape is on the sheet. Checks: one piece in all 8 frames; the loop closes on the same picture it starts from (0 in 100 changes at the join, about 50 in 100 during the squeak); nothing touches the edge of the square; every pixel is our own drawing. Weakest points: the shading runs in slanted bands; the little wing barely shows; nothing of the wearer is seen, so it is a duck, not a person in a duck; the squeak is a small movement at game size.",
  "recommend": "Approve if it makes you smile at game size; the other directions and the walk (a waddle) follow.",
  "old": [],
