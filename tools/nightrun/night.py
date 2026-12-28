@@ -722,6 +722,8 @@ def main(argv):
         ok = APL.selftest_planted() and ok         # the autopilot never spams /pilot fightkit (Jay, 2026-12-22)
         import shopper as SH                     # SH8: the testers' shop round still matches the window and catalogue
         ok = SH.selftest_planted() and ok
+        import measure as MS                     # the measured hunt's gold count and its doubts
+        ok = MS.selftest() and ok
         import party as PT                       # NR4: the party's places and moves
         ok = PT.selftest() and ok
         import handcheck as HC                   # the hands read refusals only from the game's answer (2026-12-22)

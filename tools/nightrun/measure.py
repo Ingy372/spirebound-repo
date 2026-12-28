@@ -31,8 +31,15 @@ sys.path.append(str(Path(__file__).resolve().parents[1]))      # tools/ (the wal
 GROUNDS = (("starter_south", 10), ("wolf_copse", 15), ("bandit_road", 22))      # (ground, the level it is hunted at)
 CLASSES = ("Vanguard", "Ranger", "Arcanist", "Mystic")
 ACCOUNTS = {"Vanguard": "autopilot2", "Ranger": "autopilot2", "Arcanist": "autopilot3", "Mystic": "autopilot3"}
-SUPPLIES = {"Vanguard": ((266, 40), (268, 20)), "Ranger": ((266, 30), (268, 40), (3447, 300)),
-            "Arcanist": ((266, 10), (268, 120)), "Mystic": ((266, 10), (268, 120))}
+# What each class sets out with: what the night testers themselves carry (head.SUPPLY), so a bag has room for loot.
+# (2026-12-28: the casters were handed 120 mana potions, 324 oz, and the fighters 60; every class then walked past gold
+# that was "too heavy to carry", the casters worst: a Mystic picked up 472 gold an hour where an Arcanist took 3,652.)
+SUPPLIES = {"Vanguard": ((266, 25), (268, 8)), "Ranger": ((266, 20), (268, 20), (3447, 300)),
+            "Arcanist": ((266, 4), (268, 70)), "Mystic": ((266, 4), (268, 70))}
+PRICE = {"mana": 56, "health": 50, "arrow": 3}         # what a player pays for what it used up
+SPLIT = {"Vanguard": 100, "Ranger": 70, "Arcanist": 30, "Mystic": 30}      # Jay, Q200: gold kept beside the Vanguard's
+LUCKY = 500                                     # one piece worth this much is luck: listed, not averaged in
+SHORT = 0.10                                    # a cell that could not carry this share of its kills' loot is marked
 PAGE = NC.ROOT / "docs" / "playtests" / "measure"
 
 
@@ -71,6 +78,50 @@ def meter(char, t0, t1):
     return out
 
 
+LOOT = re.compile(r"loot: Loot of ([^:]+): (.*)$")
+PIECE = re.compile(r"\{(\d+)\|([^}]*)\}")
+
+
+def loot_read(lines, prices, name_of):
+    """Pure: what the monsters killed in these client lines dropped, at shop prices, and whether it could be carried:
+    coins, goods, bodies, the times the game said "too heavy", and the goods no shop price is known for."""
+    out = dict(coins=0, goods=0, bodies=0, heavy=0, unpriced={}, lucky={})
+    for ln in lines:
+        if "too heavy for you to carry" in ln:
+            out["heavy"] += 1
+            continue
+        m = LOOT.search(ln)
+        if not m:
+            continue
+        out["bodies"] += 1
+        for i, what in PIECE.findall(m.group(2)):
+            k = re.match(r"(\d+) ", what)
+            n, i = int(k.group(1)) if k else 1, int(i)
+            if i in (3031, 3035, 3043):
+                out["coins"] += n * {3031: 1, 3035: 100, 3043: 10000}[i]
+                continue
+            word = (name_of(i) or re.sub(r"^(?:an?|\d+) ", "", what)).lower()
+            if prices.get(word, 0) >= LUCKY:
+                out["lucky"][word] = out["lucky"].get(word, 0) + n
+            elif word in prices:
+                out["goods"] += n * prices[word]
+            else:
+                out["unpriced"][word] = out["unpriced"].get(word, 0) + n
+    return out
+
+
+def shop_prices():
+    f = Path(NC.write_dir()) / "nightrun_prices.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def kept(c):
+    """Pure: gold an hour a cell kept: what its kills dropped, less the potions and arrows it used up."""
+    if c.get("error") or "dropped_h" not in c:
+        return None
+    return round(c["dropped_h"] - c["used_h"])
+
+
 def cell(cls, ground, level, minutes, out, result):
     import head as HD
     import prove as PV
@@ -93,6 +144,8 @@ def cell(cls, ground, level, minutes, out, result):
         t.end = t0 + minutes * 60
         rec["town_reason"] = t.needs_town()     # what would have sent it to town (kept for the record)
         t.town_due = lambda: None               # supplies were handed out: the measure is hunting, never shopping
+        lines0, arrows0 = len(t.client.log_lines(10 ** 9)), HD.count(st, {3447})
+        rec["cap_free"], rec["cap_total"] = st.get("cap"), st.get("capTotal")
         loot0, coins0 = st.get("lootValue", 0) or 0, HD.coin_value(st)
         try:
             while time.time() < t.end:
@@ -111,6 +164,14 @@ def cell(cls, ground, level, minutes, out, result):
         rec["earned"] = max(0, (st.get("lootValue", 0) or 0) - loot0) + max(0, HD.coin_value(st) - coins0)
         rec["earned_h"] = round(rec["earned"] * 3600 / max(1.0, secs))
         rec["mana_left"] = HD.count(st, HD.MANA_POTIONS)
+        import weights as WT
+        got = loot_read(t.client.log_lines(10 ** 9)[lines0:], shop_prices(), WT.name)
+        hour = 3600 / max(1.0, secs)
+        rec["loot"] = got
+        rec["dropped_h"] = round((got["coins"] + got["goods"]) * hour)
+        rec["arrows"] = max(0, arrows0 - HD.count(st, {3447}))
+        rec["used_h"] = round((rec["manaPots"] * PRICE["mana"] + rec["potions"] * PRICE["health"]
+                               + rec["arrows"] * PRICE["arrow"]) * hour)
         rec["spells"] = {n: [u.get("kind"), u.get("used", 0)] for n, u in (st.get("spells") or {}).items() if u.get("used")}
         rec["damage_h"] = meter(char_of(cls), t0, time.time())
     except Exception as e:                      # a broken cell is said, never a silent gap
@@ -220,7 +281,76 @@ def custom_table(data):
             continue
         L.append(f"| {c['cls']} | {c['title']} | {c['level']} | {c['xp_h']} | {c['kills_h']:.0f} | {c['died']} | {c['manaPots_h']:.0f} | "
                  f"{c['potions_h']:.0f} | {cast_list(c)} |")
-    return "\n".join(L) + "\n"
+    return "\n".join(L + gold_table(data)) + "\n"
+
+
+def spread(xs):
+    return f"{min(xs):,.0f} to {max(xs):,.0f}" if xs else "-"
+
+
+def gold_table(data):
+    """The money side, and how far to trust it (2026-12-28; Jay: "upgrade the play test system to get more accurate
+    results"): each class's average over the grounds with its lowest and highest, and the cells that cannot be trusted."""
+    good = [c for c in data["cells"] if kept(c) is not None]
+    if not good:
+        return []
+    L = ["", "## Gold", "", "Dropped: everything its kills dropped at shop prices. Used: potions and arrows at shop prices. "
+         "Nothing here depends on what the tester remembered to pick up.", "",
+         "| Class | Ground | Dropped/hour | Used/hour | Kept/hour | Bodies too heavy to loot | Mana potions left |", "|---|---|---|---|---|---|---|"]
+    for c in good:
+        L.append(f"| {c['cls']} | {c['title']} | {c['dropped_h']:,} | {c['used_h']:,} | {kept(c):+,} | "
+                 f"{c['loot']['heavy']} of {c['loot']['bodies']} | {c['mana_left']} |")
+    # every class is averaged over the grounds they all finished, so nobody is judged on easier ground
+    present = [cls for cls in CLASSES if any(c["cls"] == cls for c in good)]
+    shared = set.intersection(*({c["ground"] for c in good if c["cls"] == cls} for cls in present))
+    L += ["", f"Averages over the {len(shared)} grounds every class finished ({', '.join(sorted(shared)) or 'none'}); lowest to highest beside them:", "",
+          "| Class | Kept/hour | lowest to highest | Beside the Vanguard | Jay's target | Experience/hour | lowest to highest | Deaths |",
+          "|---|---|---|---|---|---|---|---|"]
+    avg = {}
+    for cls in present:
+        cs = [c for c in good if c["cls"] == cls and c["ground"] in shared]
+        if cs:
+            avg[cls] = (sum(map(kept, cs)) / len(cs), [kept(c) for c in cs], [c["xp_h"] for c in cs], sum(c["died"] for c in cs))
+    base = avg.get("Vanguard", (0,))[0]
+    for cls, (k, ks, xs, died) in avg.items():
+        share = f"{k / base:.0%}" if base > 0 else "-"
+        L.append(f"| {cls} | {k:+,.0f} | {spread(ks)} | {share} | {SPLIT[cls]}% | {sum(xs) / len(xs):,.0f} | {spread(xs)} | {died} |")
+    doubt = []
+    for c in good:
+        if c["loot"]["heavy"] > SHORT * max(1, c["loot"]["bodies"]):
+            doubt.append(f"{c['cls']} on {c['title']}: its bag was too full for {c['loot']['heavy']} of {c['loot']['bodies']} bodies, so a real player would have gone to town")
+        if c["cls"] in ("Arcanist", "Mystic") and c["mana_left"] < 5:
+            doubt.append(f"{c['cls']} on {c['title']}: nearly out of mana potions, so it hunted short")
+        if c["seconds"] < data["minutes"] * 60 * 0.8:
+            doubt.append(f"{c['cls']} on {c['title']}: only {c['seconds'] // 60} minutes long")
+    doubt += [f"{c['cls']} on {c['title']}: broke ({c['error'][:80]})" for c in data["cells"] if c.get("error")]
+    L += ["", "**Read with care:**" if doubt else "No cell was cut short, overloaded or broken.", ""] + [f"- {d}" for d in doubt]
+    luck = [f"{c['cls']} on {c['title']}: {w} {n}" for c in good for w, n in c["loot"].get("lucky", {}).items()]
+    if luck:
+        L += ["", f"Lucky drops worth {LUCKY} gold or more, left out of the figures: " + "; ".join(luck) + "."]
+    un = {}
+    for c in good:
+        for w, n in c["loot"]["unpriced"].items():
+            un[w] = un.get(w, 0) + n
+    if un:
+        L += ["", "Dropped but not counted (no shop price known): " + ", ".join(f"{w} {n}" for w, n in sorted(un.items(), key=lambda x: -x[1])[:15]) + "."]
+    return L
+
+
+def selftest():
+    lines = ["  1.0  loot: Loot of a meadow wolf: {3031|3 gold coins}, {3577|2 meat}.", "  1.0  message: You looted none of the dropped gold.",
+             "  1.0  message: Attention! The loot you are trying to pick up is too heavy for you to carry.",
+             "  2.0  loot: Loot of a burrow mole: {3035|a platinum coin}, {3012|a wolf tooth chain}, {9|an odd thing}, {8|a crown armor}.",
+             "  3.0  loot: Loot of a meadow wolf: nothing."]
+    got = loot_read(lines, {"meat": 2, "wolf tooth chain": 100, "crown armor": 12000}, {3577: "meat", 3012: "wolf tooth chain"}.get)
+    ok = got == dict(coins=103, goods=104, bodies=3, heavy=1, unpriced={"odd thing": 1}, lucky={"crown armor": 1})
+    mk = lambda cls, ground, d, u, heavy=0: dict(cls=cls, ground=ground, title=ground, error=None, dropped_h=d, used_h=u, xp_h=100, died=0,
+                                                 mana_left=50, seconds=900, loot=dict(heavy=heavy, bodies=10, unpriced={}))
+    text = "\n".join(gold_table(dict(minutes=15, cells=[mk("Vanguard", "a", 4000, 0), mk("Vanguard", "b", 9000, 0),
+                                                        mk("Arcanist", "a", 3000, 2000, heavy=5)])))
+    ok = ok and "| Arcanist | +1,000 | 1,000 to 1,000 | 25% | 30%" in text and "bag was too full for 5 of 10" in text
+    print("nightrun measure selftest:", "ok" if ok else f"FAILED {got}\n{text}")
+    return ok
 
 
 def table(data):
@@ -246,7 +376,7 @@ def table(data):
     L += ["", "| Class | Kills/hour over the three grounds | Deaths | Mana potions/hour |", "|---|---|---|---|"]
     for cls, (k, d, m) in totals(data).items():
         L.append(f"| {cls} | {k:.0f} | {d} | {m:.0f} |")
-    return "\n".join(L) + "\n"
+    return "\n".join(L + gold_table(data)) + "\n"
 
 
 def dmg(c):
