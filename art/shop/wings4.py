@@ -397,44 +397,55 @@ def clock():
 
 # ------------------------------------------------------------------------------------------ 5. Hen's wings (the joke)
 HEN = [(88, 58, 30), (214, 190, 150), (250, 240, 214), (255, 255, 250)]
-STUB = [(0, -1.5), (-3, -4.5), (-8, -4), (-11, -1.5), (-10, 1), (-8.5, 0.5), (-8, 3), (-6, 1.8), (-5, 3.8), (-2.5, 2.4), (0, 1.5)]
-FLAP = [44, 14, -36, -52, -18, 30]                                           # degrees up, frame by frame: a flap every six frames
+FLAP = [60, 48, 24, 10, 26, 50]                                              # degrees above "straight back", frame by frame: six frames a flap
 
 
 def hen_wing(lay, root, f, far=False):
-    """A hen's wing, far too small for a man, beating as hard as it can: a plump stub with three feather tips,
-    thrown up and down about its root, and a streak in the air where it has just been."""
-    turn = FLAP[f % 6] - (6 if far else 0)
-    dim = 0.78 if far else 1.0
-    at_ = at
-    pts = [at_(root, x, y, turn, 1.2) for x, y in STUB]
-    lay.poly(pts, rgba(HEN[2], dim))
-    lay.poly([at(root, x, y, turn, 1.2) for x, y in ((0, 0.5), (-10, 0.6), (-8.5, 0.5), (-8, 3), (-6, 1.8), (-5, 3.8), (-2.5, 2.4), (0, 1.5))], rgba(HEN[1], dim))   # its shaded under half
-    lay.line([at(root, -2, -2.5, turn, 1.2), at(root, -7, -2.6, turn, 1.2)], rgba(HEN[3], dim), 1)
+    """A hen's wing, far too small for a man, beating as hard as it can (second drawing; the lead, 2026-12-27: the
+    first "read as a drumstick ... both little wings stick up clear of the shoulder blades, each with three plain
+    feather tips, flapping out of step"): a short plump arm standing up and back from his shoulder blade with three
+    separate feathers at its end, thrown up and down about its root, and a streak where the tip has just been."""
+    turn = FLAP[f % 6]
+    dim = 0.74 if far else 1.0
+    Q = lambda x, y: at(root, x, y, turn)                            # noqa: E731
+    top = [(1, -2.4), (-4, -4.6), (-9, -4.6), (-13.5, -2.6)]          # a round upper edge out to the first feather's tip
+    low = [(-10.6, -0.4), (-12, 2.2), (-8.2, 1.6), (-8.4, 4.8), (-4.2, 2.8), (1, 2.6)]   # then three feather tips down the trailing edge
+    lay.poly([Q(x, y) for x, y in top + low], rgba(HEN[2], dim))
+    lay.poly([Q(x, y) for x, y in [(1, 0.6), (-7.6, 0.2), (-8.2, 1.6), (-8.4, 4.8), (-4.2, 2.8), (1, 2.6)]], rgba(HEN[1], dim))   # the shaded under half
+    lay.line([Q(-2, -2.6), Q(-9, -3.0)], rgba(HEN[3], dim), 1)
+    for (x0, y0, x1, y1) in ((-10.6, -0.4, -7.4, -1.2), (-8.2, 1.6, -5.4, 0.6)):                       # the line that parts each feather from the next
+        lay.line([Q(x0, y0), Q(x1, y1)], rgba(HEN[0], dim), 1)
     if not far:
-        was = FLAP[(f - 1) % 6]                                       # the streak: a short arc where the tip was a frame ago
-        for r in (15.0, 17.0):
+        was = FLAP[(f - 1) % 6]
+        if abs(turn - was) > 30:                                      # the streak: an arc where the tips were a frame ago
             a0, a1 = sorted((was, turn))
-            pts_ = [at(root, -r, 0, a0 + (a1 - a0) * j / 4) for j in range(1, 4)]
-            if abs(turn - was) > 30:
-                lay.line(pts_, (255, 255, 255, 255), 1)
+            lay.line([at(root, -16, 0, a0 + (a1 - a0) * j / 4) for j in range(1, 4)], (255, 255, 255, 255), 1)
 
 
 def chicken():
-    n, pairs = 6, []
+    n, pairs, extra = 12, [], []
+    near_root, far_root = (A.OX + 30, A.OY + 46), (A.OX + 29, A.OY + 42)   # on the edge of his back, one a little above the other
     for f in range(n):
         a, b = F.Layer(A.W_, A.H_), F.Layer(A.W_, A.H_)
-        # on the outer edge of his back, below the head, where so small a wing can be seen at all
-        hen_wing(a, (A.OX + 34, A.OY + 45), f, far=True)
-        hen_wing(b, (A.OX + 34, A.OY + 48), f)
+        hen_wing(a, far_root, f + 3, far=True)                        # the far wing is half a flap out of step
+        hen_wing(b, near_root, f)
         streak = (b.a[..., :3] == 255).all(-1) & (b.a[..., 3] > 0)
         near = b.rim(rgba(HEN[0])).a
-        solid = near[..., 3] > 0
-        for y, x in zip(*np.nonzero(solid)):                          # the streak is bare light: no outline round it
-            if (near[y, x, :3] == HEN[0]).all() and streak[max(0, y - 1):y + 2, max(0, x - 1):x + 2].any() and not (b.a[max(0, y - 1):y + 2, max(0, x - 1):x + 2, 3] > 0)[~streak[max(0, y - 1):y + 2, max(0, x - 1):x + 2]].any():
+        for y, x in zip(*np.nonzero(near[..., 3] > 0)):               # the streak is bare light: no outline round it
+            box = (slice(max(0, y - 1), y + 2), slice(max(0, x - 1), x + 2))
+            if (near[y, x, :3] == HEN[0]).all() and streak[box].any() and not ((b.a[box][..., 3] > 0) & ~streak[box]).any():
                 near[y, x] = 0
+        e = F.Layer(A.W_, A.H_)
+        age = f - 2                                                   # once a loop a feather pops off the near wing and tumbles away
+        if 0 <= age <= 5:
+            fx_, fy_ = near_root[0] - 12 - 2.2 * age, near_root[1] - 12 - 1.6 * age + 0.35 * age * age
+            d = 1 if age % 2 else -1                                  # it turns over as it goes
+            for j in (-1, 0, 1):
+                e.px(int(round(fx_ + j)), int(round(fy_ + j * d)), rgba(HEN[2] if j else HEN[3]))
+            e.rim(rgba(HEN[0]))
+        extra.append(e.a)
         pairs.append((a.rim(rgba(HEN[0])).a, near))
-    return finish("chicken", "Hen's wings", pairs, 60)
+    return finish("chicken", "Hen's wings", pairs, 60, extra=extra)
 
 
 ALL = {"magma": magma, "moth": moth, "wraith": wraith, "clock": clock, "chicken": chicken}
