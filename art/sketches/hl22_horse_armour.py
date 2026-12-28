@@ -33,7 +33,8 @@ SEAM = (16, 16, 22)
 POLY = {
     "crinet": [(33, 27), (36, 22), (41, 19), (46, 18), (48, 20), (48, 25), (45, 29), (41, 32), (36, 33), (33, 31)],
     "chanfron": [(50, 21), (54, 20), (58, 23), (61, 27), (62, 31), (60, 31), (57, 27), (54, 25), (51, 25)],
-    "peytral": [(40, 36), (46, 34), (52, 35), (55, 39), (55, 44), (52, 48), (45, 49), (40, 45)],
+    # the breastplate wraps: from the base of the neck, round the front of the chest, to the top of the foreleg
+    "peytral": [(40, 34), (48, 33), (53, 35), (56, 40), (56, 45), (53, 49), (46, 50), (43, 46), (46, 43), (46, 40), (44, 39), (40, 39)],
     "crupper": [(10, 38), (14, 32), (21, 31), (22, 36), (22, 49), (10, 49)],
 }
 AXIS = ((33.0, 31.0), (48.0, 20.0))          # the neck's line, withers to poll
@@ -95,11 +96,15 @@ def armour(base, glint=None):
                 t = 4.2 - (y - top) * 0.25 + (1.0 if not m[y - 1, x] else 0)   # lit along the brow and the bridge of the nose
                 c = tone(t)
             elif name == "peytral":
-                t = 3.4 - (y - top) * 0.24 - abs(x - 47) * 0.10          # rounded over the chest: lit along its upper swell, dark below and to the sides
-                if y - top in (2, 3) and lef + 3 <= x <= rig - 3:
-                    t += 1.2                                             # the lit band where the plate turns over the chest
-                if x == 47 and y - top > 3:
-                    t += 1                                               # the ridge down its middle
+                ang = math.degrees(math.atan2(y - 42.5, x - 44.5))       # round the chest, from the neck's base (about -120) to the foreleg (about 80)
+                s3 = (ang + 125) / 205 * 3                               # three plates, each lapping over the next one down
+                q = s3 - math.floor(s3)
+                out = math.hypot(x - 44.5, y - 42.5)                     # the front of the chest is lit, the side toward the belly dark
+                t = 2.8 - s3 * 0.45 + (out - 8) * 0.22
+                if q < 0.16:
+                    t = 5 if out > 8.5 else 4                            # each plate's light upper edge
+                elif q > 0.84:
+                    t = 0                                                # its dark lower edge, over the next plate
                 c = tone(t)
             else:
                 t = 3.8 - (y - top) * 0.24 - max(0, lef + 2 - x) * 0.6   # lit across the top of the haunch
@@ -116,12 +121,13 @@ def armour(base, glint=None):
                     and int(base[y + 1, x, :3].astype(int).sum()) >= 60 and not every[y + 1, x]:
                 a[y + 1, x, :3] = RED[1] if x % 2 else RED[0]
                 every[y + 1, x] = True
-    for x, y in ((42, 44), (47, 46), (52, 44)):                          # three gold rivets along the breastplate's lower edge
-        a[y, x, :3] = GOLD[1]
+    for x, y in ((46, 35), (53, 41), (50, 47)):                          # a gold rivet on each plate
+        if ms["peytral"][y, x]:
+            a[y, x, :3] = GOLD[1]
     if glint is not None:                                                # one quiet glint across the breastplate
         m = ms["peytral"] & ~ring(ms["peytral"])
         for y, x in zip(*np.nonzero(m)):
-            if x + y == 82 + glint * 3:
+            if x + y == 86 + glint * 3:
                 c = tuple(int(v) for v in a[y, x, :3])
                 if c in STEEL:
                     a[y, x, :3] = STEEL[min(5, STEEL.index(c) + 1)]
