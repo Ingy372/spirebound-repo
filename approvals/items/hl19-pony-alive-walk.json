@@ -3,7 +3,7 @@
   "title": "Fell Pony: the east walk with a living head, mane, tail and reins",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "You said Tibia's horse is alive all over and ours is still. Measured step by step: Tibia's horse moves its head 4 px up and down twice a stride, its tail tip 6 px, and its mane changes shape in every step. Our pony's head, neck, mane and tail were one fixed picture that only rode up and down with the body. In this east walk, second round: the head now travels 4 px (top of the head at rows 16 18 20 18, twice a stride) and the nose dips a pixel further than the rest of the head and reaches a pixel forward; the tail is drawn for each step as a longer tapering lock that swings from its root, 7 px at the tip, across the haunch one way and out behind the other; the mane's locks lift clear of the neck one after another, 2 px in the middle of each lock, so the neck's outline changes; the reins hang 2 px slack when the head is up and pull straight when it is down. The standing picture and the legs are untouched (0 leg pixels changed in every step; one piece in every step; the rein ends on the red noseband and the rider keeps his seat in all 8). The film shows the pony with its rider, the Crowned Calf you approved, and Tibia's horse, at game size and twice the size. Weakest points: 221 to 243 pixels change in the head and neck from step to step against Tibia's 276 to 332, so it is still a little quieter than Tibia's horse; the tail has only 2 px of room behind the pony before the picture's edge, so half of its swing goes across the haunch instead of out behind; the walk's tail is longer than the standing picture's short one. No fresh reader was used because a reader cannot watch a film play. Only east is done; the other directions wait for your yes.",
   "recommend": "Approve if the pony now looks alive beside the calf; say if you want the head, mane or tail to move further.",
   "old": [],
@@ -13,5 +13,9 @@
   "pictures": [
     ".local/review/hl19/strip.png",
     ".local/review/hl19/bare.png"
-  ]
+  ],
+  "answer": {
+    "words": "done fighting with the horse. weve successful made other mounts. scrap our horse, recolor the tibia horse and maybe do a bit of work to it and then we will add our horse skin ideas (christmas lights, armor, etc) to the tibian horse.",
+    "date": "2026-12-27"
+  }
 }

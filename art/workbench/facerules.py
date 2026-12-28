@@ -22,7 +22,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-FROZEN = {"noble": "09029b43d2f557f2"}     # heads Jay has approved: a changed pixel fails (new entries only after his yes)
+FROZEN = {"noble": "09029b43d2f557f2", "citizen": "ad27d68025140a97"}     # heads Jay has approved: a changed pixel fails (new entries only after his yes)
 SKIN, HAIR = "abcd", "12345"
 LETTERS = set(".#e" + SKIN + HAIR)
 

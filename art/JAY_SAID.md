@@ -536,3 +536,13 @@ Forty-five answers, 26 December, about 18:05
 - [x] Wyrmling's and Sunscale's rotting stages: "approve"
 - [x] The Watchman, south, west and north: "approve"
 - [x] The Heron King, south, west and north: "approve"
+
+## 27 December 2026, sixth set (7 answers)
+
+- [ ] The horse: "done fighting with the horse. weve successful made other mounts. scrap our horse, recolor the tibia horse and maybe do a bit of work to it and then we will add our horse skin ideas (christmas lights, armor, etc) to the tibian horse." Our Fell Pony is dropped, all its coats and tack with it. The horse is Tibia's, recoloured and worked on; its picture files stay out of git, as Q199 says for the monsters.
+- [ ] Moonpelt Wolf's walk: "upon seeing the tibian horses animation, this needs to have more life to it. the tail can move, head can sway" Rule for every mount: before its walk goes on the page, the head, tail and loose parts are measured moving beside Tibia's horse.
+- [ ] Heron King's walk: "more motion. the head can bobble more like a real birds. look at the range of motion on the flemingos walk of its head bobbling and mimic it."
+- [x] Midnight wings, east: "approve (just make sure all wing sizes are uniform except for a few exceptions well make)" Rule: every pair of wings is one size; an exception is his to make, never ours.
+- [x] Aurora wings, west: "approve"
+- [x] The citizen head: "approve" (frozen with the noble)
+- [x] The Watchman's walk, east: "approve"

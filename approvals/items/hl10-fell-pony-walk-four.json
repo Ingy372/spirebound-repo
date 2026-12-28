@@ -3,7 +3,7 @@
   "title": "The Fell Pony's walk in all four directions, the hoof clump cleared",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "held",
+  "status": "answered",
   "ask": "The clump was a far hoof showing beside the near leg with no leg of its own above it. Now a far leg is drawn only when its shank shows above its hoof; otherwise it is wholly behind the near leg (steps 1, 3, 6 and 8), and a lifted far hoof no longer rises to the belly. Every hoof in every frame was looked at enlarged. West, south and north are drawn the same way as east, from their own standing pictures. Checks run: leg join PASS in all four directions; ghost check PASS in all four (measured above the legs: row 39 east and south, 41 west and north; a first run with the line lower failed on 1 pixel and the outline pass was fixed, not the check); head and body rhythm PASS; pieces 1 in every frame; share of the picture changing per step 50 to 55 in 100 (Tibia's horse 85 to 94). The leg count differs from Tibia's horse in 5 of 9 frames east and south and 4 of 9 west and north, by one leg each, mostly where our far leg is now hidden. The rough hoof tracker printed a largest jump of 15 px, from legs passing behind each other; the pony's own hoof table has no jump over 5. Weakest points: the standing east picture you approved still shows its small far front hoof beside the near leg, left as it is; south and north are the side view turned, as the standing ones are; the body itself does not flex, only sinks and rises.",
   "recommend": "Approve the walk; then the other coats and the tack",
   "old": [],
@@ -13,5 +13,9 @@
     ".local/review/hl10/whole/fell_pony_c/page/walk_2x.gif",
     ".local/review/hl10/whole/fell_pony_c/steps.png"
   ],
-  "held_why": "Held by the lead, 2026-12-27: his answer on the riders sends the pony's walk back for a moving mane, tail, reins and head; this item returns with that walk."
+  "held_why": "Held by the lead, 2026-12-27: his answer on the riders sends the pony's walk back for a moving mane, tail, reins and head; this item returns with that walk.",
+  "answer": {
+    "words": "done fighting with the horse. weve successful made other mounts. scrap our horse, recolor the tibia horse and maybe do a bit of work to it and then we will add our horse skin ideas (christmas lights, armor, etc) to the tibian horse. (his answer on hl19-pony-alive-walk)",
+    "date": "2026-12-27"
+  }
 }
