@@ -3,7 +3,7 @@
   "title": "Moonpelt Wolf's walk: the moon no longer jumps",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "You accepted the walk but for the moon jumping. Found: in one of the eight walk pictures, in each direction, the moon sat one pixel off its spot on the saddle cloth. Now the moon and the cloth round it are the standing picture's own in every frame, and move only as the body sinks and rises (0, 1, 2, 1 pixels, never more than one between frames). Checks: keep check on all 32 walk pictures against the ones you saw: ok every time, 14 pixels changed in the one bad picture per direction and 0 or 1 in the rest, all inside the moon's patch of cloth; the moon's patch matches the standing picture pixel for pixel in all 32; ghost check pass in all four directions. Is the moon steady now?",
   "recommend": "Weakest point: the fix is small, 14 pixels in one frame per direction, so look at the looping pictures at game size to see whether the jump you saw is gone. Nothing else in the walk was changed.",
   "old": [],
@@ -12,5 +12,9 @@
     "art/shop/out/moonpelt_wolf/walkpage/sheet.png",
     "art/shop/out/moonpelt_wolf/walkpage/walk_2x.gif",
     "art/shop/out/moonpelt_wolf/walkpage/walk_1x.gif"
-  ]
+  ],
+  "answer": {
+    "words": "upon seeing the tibian horses animation, this needs to have more life to it. the tail can move, head can sway",
+    "date": "2026-12-27"
+  }
 }
