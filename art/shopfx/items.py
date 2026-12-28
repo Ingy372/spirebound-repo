@@ -53,7 +53,36 @@ ITEMS = {
 }
 
 
+SMALL = {
+    "small-gravestones": ("sh4_small_graves", "Shop memorials: three gravestones and the candle ring",
+        "Three gravestones at item size, each a slab on a plinth with a stepped spire for a head: weathered granite (its point broken off, cracked, mossed), black marble (polished, a streak of light sliding down it, silver letters), white stone with a gilt cap and gilt letters that glint. And a ring of nine candles of three heights round the stone's foot, each flame flickering on its own beat; shown alone and round the white stone.",
+        "Weakest: the granite one reads as an ordinary headstone, since its spire is the broken one; the stones were not laid beside Tibia's own gravestones (no client files were opened tonight), so the look-alike rule is unchecked; drawn by hand at 32 x 32, not through the item model pipeline."),
+    "small-fishing": ("sh4_small_fishing", "Shop fishing looks: two rods and two bobbers",
+        "Rod look, glowing: a pale rod with light running up it and a glowing orb for a tip that pulses. Rod look, carved: dark wood cut in a spiral, a fish's head for a butt, a fin and bone rings. Bobber, a tiny lantern afloat, its light breathing, rings spreading on the water. Bobber, a star afloat with sparks dropping onto it.",
+        "Weakest: both rods are thin slivers at game size, as any rod is, and the carved one's fish head only reads enlarged; the bobbers are the stronger pair. Not laid beside Tibia's fishing rod; drawn by hand, not through the item model pipeline."),
+    "small-chat-emblems": ("sh4_small_emblems", "Shop chat emblems: lantern, sword, tower, star",
+        "Four pictures of 12 x 12 pixels to stand beside a name in chat: a lit lantern, a sword, a tower with a red roof and a lit window, a gold star.",
+        "Weakest: the tower is the hardest to read at true size; they are still pictures and have not been seen beside real chat text."),
+    "small-title-frames": ("sh4_small_frames", "Shop title frames: gilt, silver, ivy",
+        "Three borders round a chosen title, 100 x 19 pixels, shown round a sample word: gilt (a doubled gold line, lozenge corners, a red stone at the head), silver (steel bars with pointed ends and rivets), ivy (a winding vine in leaf).",
+        "Weakest: drawn at one width, so a longer or shorter title needs the middle stretched or repeated at install; the sample word is in a plain stand-in font, not the game's."),
+}
+
+
+def small():
+    for key, (folder, title, idea, weak) in SMALL.items():
+        d = OUT / folder
+        checks = (d / "checks.txt").read_text(encoding="utf8").strip().replace("\n", "; ")
+        pics = [f"art/shopfx/out/{folder}/{n}" for n in ("film.png", "sheet.png") if (d / n).exists()]
+        it = {"id": "sh4-" + key, "title": title, "kind": "art", "date": "2026-12-27", "status": "held",
+              "ask": f"{idea} Shown at game size on grey and on dark ground, then enlarged. {MODEL}",
+              "recommend": f"{weak} Checks run (art/shopfx/small.py): {checks}.", "old": [], "new": [], "pictures": pics}
+        (ROOT / "approvals" / "items" / f"sh4-{key}.json").write_text(json.dumps(it, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
+        print("held:", it["id"])
+
+
 def main():
+    small()
     for key, (folder, title, idea, weak) in ITEMS.items():
         d = OUT / folder
         if key in DROPPED:

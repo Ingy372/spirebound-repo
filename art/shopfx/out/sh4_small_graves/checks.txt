@@ -1,0 +1,2 @@
+loop: 12 frames of 130 ms; pixels changed frame to frame 702 to 1890, last back to first 1224
+sizes drawn: grave_granite 22 x 28 px; grave_marble 22 x 29 px; grave_gilt 22 x 30 px; candle_ring 28 x 25 px; candle_ring_on_a_stone 28 x 32 px

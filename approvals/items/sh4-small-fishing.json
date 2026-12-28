@@ -1,0 +1,15 @@
+{
+  "id": "sh4-small-fishing",
+  "title": "Shop fishing looks: two rods and two bobbers",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "Rod look, glowing: a pale rod with light running up it and a glowing orb for a tip that pulses. Rod look, carved: dark wood cut in a spiral, a fish's head for a butt, a fin and bone rings. Bobber, a tiny lantern afloat, its light breathing, rings spreading on the water. Bobber, a star afloat with sparks dropping onto it. Shown at game size on grey and on dark ground, then enlarged. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures.",
+  "recommend": "Weakest: both rods are thin slivers at game size, as any rod is, and the carved one's fish head only reads enlarged; the bobbers are the stronger pair. Not laid beside Tibia's fishing rod; drawn by hand, not through the item model pipeline. Checks run (art/shopfx/small.py): loop: 8 frames of 130 ms; pixels changed frame to frame 1656 to 5454, last back to first 4428; sizes drawn: rod_glowing 31 x 31 px; rod_carved 31 x 31 px; bobber_lantern 19 x 18 px; bobber_star 19 x 22 px.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shopfx/out/sh4_small_fishing/film.png",
+    "art/shopfx/out/sh4_small_fishing/sheet.png"
+  ]
+}

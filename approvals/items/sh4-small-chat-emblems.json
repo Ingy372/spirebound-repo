@@ -1,0 +1,14 @@
+{
+  "id": "sh4-small-chat-emblems",
+  "title": "Shop chat emblems: lantern, sword, tower, star",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "Four pictures of 12 x 12 pixels to stand beside a name in chat: a lit lantern, a sword, a tower with a red roof and a lit window, a gold star. Shown at game size on grey and on dark ground, then enlarged. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures.",
+  "recommend": "Weakest: the tower is the hardest to read at true size; they are still pictures and have not been seen beside real chat text. Checks run (art/shopfx/small.py): still pictures; sizes drawn: emblem_lantern 8 x 12 px; emblem_sword 12 x 12 px; emblem_tower 10 x 12 px; emblem_star 12 x 12 px.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shopfx/out/sh4_small_emblems/sheet.png"
+  ]
+}

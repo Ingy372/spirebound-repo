@@ -1,0 +1,2 @@
+loop: 8 frames of 130 ms; pixels changed frame to frame 1656 to 5454, last back to first 4428
+sizes drawn: rod_glowing 31 x 31 px; rod_carved 31 x 31 px; bobber_lantern 19 x 18 px; bobber_star 19 x 22 px

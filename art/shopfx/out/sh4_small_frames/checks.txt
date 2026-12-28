@@ -1,0 +1,2 @@
+still pictures
+sizes drawn: frame_gilt 100 x 19 px; frame_silver 100 x 19 px; frame_ivy 100 x 19 px
