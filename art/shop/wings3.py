@@ -336,25 +336,46 @@ def midnight3():
     for patch in holes.enclosed(wings):                             # no empty pixel shut inside the feathers
         for (x, y) in patch:
             wings[y, x] = MID[1] + (255,)
-    n, frames, lit = 12, [], 0
+    # ten stars over both wings (Jay: "can i see the gif with the stars sparkling"; the lead: they could not be seen at
+    # game size). The six that showed stay; four more stand where they are furthest from the others, on the far wing
+    # first. At its brightest a star is a white pixel with four pale blue arms; two or three are alight at any moment,
+    # and at rest each is still a small blue point, so the wings are never all dark.
+    rimc = tuple(MRIM[:3])
+    on = lambda x, y: 0 <= x < 118 and 0 <= y < A.H_ and wings[y, x, 3] and tuple(wings[y, x][:3]) != rimc and not man[y, x, 3]      # noqa: E731
+    whole = lambda x, y: on(x, y) and all(on(x + ox, y + oy) for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)))                           # noqa: E731
+    stars = [(A.OX + nx + dx, A.OY + ny + dy) for dx, dy, _ in STARS if on(A.OX + nx + dx, A.OY + ny + dy)]
+    kept = len(stars)
+    cand = [(x, y) for y in range(A.H_) for x in range(118) if whole(x, y)]
+    far_only = [q for q in cand if a.a[q[1], q[0], 3] and not b.a[q[1], q[0], 3]]
+    while len(stars) < 10:
+        pool = far_only if len(stars) < kept + 2 and far_only else cand
+        stars.append(max(pool, key=lambda q: min((q[0] - sx) ** 2 + (q[1] - sy) ** 2 for sx, sy in stars)))
+    n, frames, alight = 12, [], []
+    WHITE, ARM, REST = (255, 255, 255, 255), MOONLIT[1], MOONLIT[0]
     for f in range(n):
         w = wings.copy()
-        for dx, dy, peak in STARS:
-            x, y = A.OX + nx + dx, A.OY + ny + dy
-            if not b.a[y, x, 3] or tuple(w[y, x][:3]) == tuple(MRIM[:3]):
-                continue
-            lit += f == 0
+        count = 0
+        for i, (x, y) in enumerate(stars):
+            peak = round(i * n / len(stars))
             away = min((f - peak) % n, (peak - f) % n)              # frames from this star's brightest
-            if away <= 2:
-                w[y, x] = MOONLIT[2 - away]
-                if away == 0:                                       # at its brightest a star has four faint points
-                    for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                        if b.a[y + oy, x + ox, 3] and tuple(w[y + oy, x + ox][:3]) != tuple(MRIM[:3]):
-                            w[y + oy, x + ox] = MOONLIT[0]
-            elif away == 3:
-                w[y, x] = MOONLIT[0]
+            if away == 0:
+                w[y, x] = WHITE
+                for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    if on(x + ox, y + oy):
+                        w[y + oy, x + ox] = ARM
+            elif away == 1:
+                w[y, x] = MOONLIT[2]
+                for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    if on(x + ox, y + oy):
+                        w[y + oy, x + ox] = REST
+            else:
+                w[y, x] = REST
+            count += away <= 1
+        alight.append(count)
         Image.fromarray(w[:, :118]).save(d / f"f_{f:02d}.png")
         frames.append(np.ascontiguousarray(F.over(w, man)[14:, :118]))
+    lit = len(stars)
+    print("stars alight in each of the twelve pictures:", alight, "; on the far wing:", sum(1 for q in stars if a.a[q[1], q[0], 3] and not b.a[q[1], q[0], 3]))
     Image.fromarray(frames[0]).save(d / "E_still.png")
     M.film(frames, d / "film.png", 140, z=4, title="Midnight wings, a tenth smaller, stars twinkling")
     ys, xs = np.nonzero(wings[..., 3])

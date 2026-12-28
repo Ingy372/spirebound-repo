@@ -4,8 +4,8 @@
   "kind": "art",
   "date": "2026-12-27",
   "status": "held",
-  "ask": "The same wings a tenth smaller (60 by 52 pixels last time, 55 by 48 now; 1,784 pixels of feather then, 1,464 now), same shape and colours. First picture: last time beside new, game size then large. Second picture: the looping one, on a player, at game size, twice game size and large: six stars on the feathers swell and fade one after another over twelve pictures, each with four faint points at its brightest; the feathers themselves do not move. Checks: hole check 0 enclosed empty pixels; the wings alone are saved for all twelve pictures. Is the size right, and do the stars sparkle enough?",
-  "recommend": "Weakest points, plainly: the stars are one pixel each, so at game size the twinkle is quiet, a glint here and there and not a shimmer; say if you want more stars or bigger ones. Eight stars were placed and two fall off the feathers at this size, so six show. This is a staged loop on grey, not filmed in the game client, and the wings do not beat yet.",
+  "ask": "The same wings a tenth smaller (60 by 52 pixels last time, 55 by 48 now), same shape and colours. First picture: last time beside new, game size then large. Second picture: the looping one, on a player, at game size, twice game size and large. Ten stars now, spread over both wings (two on the far wing): at its brightest a star is a white pixel with four pale blue arms, then it fades to a small blue point and the next one lights; the feathers themselves do not move. Checks: stars alight in each of the twelve pictures 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 2, 3, so two or three at any moment and never none; every star keeps a blue point at rest; hole check 0 enclosed empty pixels. Is the size right, and do the stars sparkle enough?",
+  "recommend": "Weakest points, plainly: at game size a star at its brightest is a white glint about three pixels across, clear but small; the resting blue points are faint. This is a staged loop on grey, not filmed in the game client, and the wings do not beat yet.",
   "old": [],
   "new": [],
   "pictures": [
