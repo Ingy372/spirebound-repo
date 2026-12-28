@@ -70,15 +70,16 @@ def write(name, frames, ms, saw, boxes, title):
     d = OUT / name
     d.mkdir(parents=True, exist_ok=True)
     out = set()
+    nold = len(list(saw.glob("f_*.png")))                           # a longer loop is compared with the loop he saw, played round again
     for i, fr in enumerate(frames):
         Image.fromarray(fr).save(d / f"f_{i:02d}.png")
         Image.fromarray(fr).save(d / f"E_{i}.png")
-        out.update(keep(saw / f"f_{i:02d}.png", d / f"f_{i:02d}.png", boxes))
+        out.update(keep(saw / f"f_{i % nold:02d}.png", d / f"f_{i:02d}.png", boxes))
     Image.fromarray(np.ascontiguousarray(frames[0].transpose(1, 0, 2))).save(d / "S_0.png")
     for v in "NW":
         if (saw / f"{v}_0.png").exists():
             Image.open(saw / f"{v}_0.png").save(d / f"{v}_0.png")
-    olds = [np.array(Image.open(saw / f"f_{i:02d}.png").convert("RGBA")) for i in range(len(frames))]
+    olds = [np.array(Image.open(saw / f"f_{i % nold:02d}.png").convert("RGBA")) for i in range(len(frames))]
     g = []
     for o, fr in zip(olds, frames):                                # the loop he saw beside the corrected one: game size, then three times
         t = Image.new("RGBA", (2 * (64 + 12 + 192) + 24, 192), GREY)
@@ -215,9 +216,19 @@ RIM, BODY, HEART = (118, 150, 200), (196, 216, 242), (246, 251, 255)
 
 
 def breath(a, f, skin):
-    if f not in BREATH:
+    # Jay, 2026-12-28 (second set): "the rate the breathing can be slowed some". The loop is sixteen frames now: the
+    # pelt's lines brighten and fade twice, exactly as he approved, and he breathes out once, the cloud taking ten
+    # frames to rise where it took five, with six frames of rest before the next breath.
+    if not 3 <= f <= 12:
         return
-    cx, cy, rad, thin = BREATH[f]
+    st = min(6.0, 2 + (f - 3) / 2)
+    i0 = int(st)
+    i1 = min(6, i0 + 1)
+    u = st - i0
+    cx, cy, rad = (BREATH[i0][j] * (1 - u) + BREATH[i1][j] * u for j in range(3))
+    thin = BREATH[i0][3]
+    if f == 12:
+        cy -= 1
     for y in range(int(cy - rad - 1), int(cy + rad + 2)):
         for x in range(int(cx - rad - 1), int(cx + rad + 2)):
             d = math.hypot(x - cx, (y - cy) * 1.15)
@@ -250,7 +261,7 @@ def hunter():
     edge = pale & near & (xx < 37) & (yy > 37)
     P = FE.PIECES["frostpelt_hunter_citizen"]
     frames = []
-    for f in range(N):
+    for f in range(2 * N):
         a = base.copy()
         t = 0.5 + 0.5 * math.sin(2 * math.pi * f / N)               # every line together: no running, no dancing
         t = t * t * (3 - 2 * t)
