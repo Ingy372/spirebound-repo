@@ -348,40 +348,41 @@ def gear(lay, c, r, teeth, turn_deg, dim=1.0):
 
 
 def clock_wing(lay, root, f, n, far=False):
-    """A wing a clockmaker built: a turning brass cog carried on an arm behind his shoulder, a smaller cog above it
-    turning the other way, and six riveted blades on the big cog's axle that fan open, hold, and fold shut again, one tick at a time."""
-    k = 0.82 if far else 0.92
+    """A wing a clockmaker built (second drawing; the lead, 2026-12-27: "never shut it below half open, and spread it
+    up and back as a wing. Smaller cog at the root, one or two only. The blades ripple open one after another"):
+    seven riveted blades, brass and steel by turns, fan from one small turning cog behind his shoulder, the lowest
+    hanging back and down, the highest standing up and back. Each blade opens and half closes in its turn, a beat
+    after the one below it, so a ripple climbs the wing; none is ever less than half open."""
+    k = 0.84 if far else 0.94
     dim = 0.62 if far else 1.0
-    # the fan: shut for two frames, opens in four ticks, held for two, folds in four
-    OPEN = [0.0, 0.0, 0.25, 0.5, 0.75, 1.0, 1.0, 1.0, 0.75, 0.5, 0.25, 0.0]
-    s_ = OPEN[f % n]
-    turn = (9 if far else 0)
+    turn = (10 if far else 0)
     P = lambda dx, dy: at(root, dx, dy, turn, k)                     # noqa: E731
-    hub, small = P(-12, -10), P(-13, -20)                           # the big cog the blades turn on, and the small one that drives it
-    blades = 6
-    for i in range(blades):                                          # the innermost first, so each outer blade laps the one inside it
+    hub = P(-11, -7)                                                 # clear of his head, so the cog is seen turning
+    blades = 7
+    for i in range(blades):                                          # the lowest first, so each higher blade laps the one below it
         t = i / (blades - 1)
-        b0 = hub
-        ang = math.radians(turn + 82 - (16 + 100 * s_) * t)           # shut: a stack hanging down; open: a fan from down to up and back
+        o = 0.75 + 0.25 * math.sin(2 * math.pi * f / n - i * 0.75)   # how far open this blade is: 0.5 to 1, each a beat behind the last
+        ang = math.radians(turn + 8 + (0.5 - t) * 118 * o)            # degrees below "straight back": fully open, 67 down to 51 up
         dx, dy = -math.cos(ang), math.sin(ang)
         px, py = -dy, dx
-        L = (25 + 6 * t) * k
-        w = 3.1 * k
-        q = lambda u, v: (b0[0] + dx * L * u + px * w * v, b0[1] + dy * L * u + py * w * v)   # noqa: E731
+        L = (21 + 9 * t) * k
+        w = 3.0 * k
+        q = lambda u, v: (hub[0] + dx * L * u + px * w * v, hub[1] + dy * L * u + py * w * v)   # noqa: E731
         steel = i % 2 == 1
         lo, hi, edge = (STEEL[0], STEEL[1], STEEL[2]) if steel else (BRASS[1], BRASS[2], BRASS[3])
-        lay.poly([q(0, 0), q(0.3, 1), q(0.86, 1), q(1, 0.2), q(0.94, -1), q(0.3, -1)], rgba(BRASS[0], dim))          # its dark edge
-        lay.poly([q(0.04, 0), q(0.32, 0.7), q(0.84, 0.7), q(0.95, 0.1), q(0.9, -0.7), q(0.32, -0.7)], rgba(lo, dim))
-        lay.poly([q(0.04, 0), q(0.32, 0.7), q(0.84, 0.7), q(0.95, 0.1)], rgba(hi, dim))                              # the lit half
-        lay.line([q(0.34, 0.1), q(0.8, 0.1)], rgba(edge, dim), 1)                                                     # the ridge down it
-        r_ = q(0.16, 0)
+        lay.poly([q(0, 0), q(0.3, 1), q(0.84, 1), q(1, 0.1), q(0.9, -1), q(0.3, -1)], rgba(BRASS[0], dim))          # its dark edge
+        lay.poly([q(0.04, 0), q(0.32, 0.7), q(0.82, 0.7), q(0.95, 0.05), q(0.86, -0.7), q(0.32, -0.7)], rgba(lo, dim))
+        lay.poly([q(0.04, 0), q(0.32, -0.7), q(0.86, -0.7), q(0.95, 0.05)], rgba(hi, dim))                           # the lit upper half
+        lay.line([q(0.34, 0.0), q(0.8, 0.0)], rgba(edge, dim), 1)                                                     # the ridge down it
+        r_ = q(0.2, 0)
         lay.px(int(round(r_[0])), int(round(r_[1])), rgba(BRASS[4], dim))                                             # a rivet
-    lay.line([P(1, 0), hub], rgba(BRASS[0], dim), 4)                 # the arm that carries it on his back
-    lay.line([P(1, 0), hub], rgba(BRASS[2], dim), 2)
-    if far:                                                          # the far wing shows its blades only: four cogs in a heap read as a lump
+        if o > 0.97 and not far:
+            g_ = q(0.9, -0.2)
+            lay.px(int(round(g_[0])), int(round(g_[1])), (255, 255, 255, 255))                                       # a glint as it locks open
+    lay.line([P(1, 0), hub], rgba(BRASS[0], dim), 3)                 # the bracket that carries it on his back
+    if far:                                                          # the far wing shows its blades only
         return
-    gear(lay, hub, 6.4 * k, 8, 90.0 * f / n, dim)                    # an eighth of a turn every three frames: the loop closes on a tooth
-    gear(lay, small, 3.6 * k, 6, -120.0 * f / n, dim)
+    gear(lay, hub, 4.2 * k, 8, 90.0 * f / n, dim)                    # an eighth of a turn every three frames: the loop closes on a tooth
 
 
 def clock():
