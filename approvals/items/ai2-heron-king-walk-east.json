@@ -1,16 +1,16 @@
 {
- "id": "ai2-heron-king-walk-east",
- "title": "The Heron King: walking east",
- "kind": "art",
- "date": "2026-12-27",
- "status": "held",
- "ask": "The Heron King's east walk, eight steps, beside Tibia's flamingo. The approved standing picture is the body of every step (0 body pixels repainted in all 8; it only rises and falls a pixel). Drawn per step: the two wader's legs, each foot staying where it is on the ground for six steps while the body passes over it, then lifting with the toes hanging and coming forward (each foot moves 2 to 4 px a step, no jump when the walk starts over); the head and crown thrust a pixel forward as each foot is set down, like a wading bird; the tail's dark tip dips a pixel a beat after the body. One piece in every step, nothing left behind. Weakest points: the steps are short (10 px stride on short legs), the lifted foot is a small clump of gold, the wing does not move, and 30 to 75 in 100 of the picture changes from step to step against the flamingo's 47 to 78, so every other step is quieter than Tibia's. No fresh reader was used: a reader cannot watch a film.",
- "recommend": "Approve if he walks like a wading bird at game size; the other three directions follow.",
- "old": [],
- "new": [
-  ".local/review/season2/heron_king/walk_e/walk.gif"
- ],
- "pictures": [
-  ".local/review/season2/heron_king/walk_e/strip.png"
- ]
+  "id": "ai2-heron-king-walk-east",
+  "title": "The Heron King: walking east",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "The Heron King's east walk, eight steps, beside Tibia's flamingo. The approved standing picture is the body of every step (0 body pixels repainted in all 8; it only rises and falls a pixel). Drawn per step: the two wader's legs, each foot staying where it is on the ground for six steps while the body passes over it, then lifting with the toes hanging and coming forward (each foot moves 2 to 4 px a step, no jump when the walk starts over); the head and crown thrust a pixel forward as each foot is set down, like a wading bird; the tail's dark tip dips a pixel a beat after the body. One piece in every step, nothing left behind. Weakest points: the steps are short (10 px stride on short legs), the lifted foot is a small clump of gold, the wing does not move, and 30 to 75 in 100 of the picture changes from step to step against the flamingo's 47 to 78, so every other step is quieter than Tibia's. No fresh reader was used: a reader cannot watch a film.",
+  "recommend": "Approve if he walks like a wading bird at game size; the other three directions follow.",
+  "old": [],
+  "new": [
+    ".local/review/season2/heron_king/walk_e/walk.gif"
+  ],
+  "pictures": [
+    ".local/review/season2/heron_king/walk_e/strip.png"
+  ]
 }
