@@ -437,9 +437,14 @@ def lantern_frame(f, n):
     L.px(42, 53, c(LEATHER[3]))
     # ---- the near arm, a strap across the chest
     L.line([(41, 41.5), (46, 49.5)], c(LEATHER[1]), 1)
-    pole_end = (56.5, 40.5)
-    L.line([(45, 51.5), pole_end], c(LEATHER[0]), 3)                                                                                  # the short pole, held out in front
-    L.line([(45, 51.5), pole_end], c(LEATHER[3]), 1)
+    # Jay's page, 2026-12-28 (the lead): "lantern clipped at the picture's right edge in some frames, no light on his
+    # face, pole barely reads". The pole is a pale ash staff two pixels thick now, held upright in front of him with a
+    # brass cap, so the lantern hangs level with his chest and face and five pixels inside the square's edge.
+    pole_end = (50.5, 30.5)
+    L.line([(46.6, 53), pole_end], c(LEATHER[0]), 4)
+    L.line([(46.6, 53), pole_end], c((196, 168, 118)), 2)
+    L.line([(47.2, 52), (50.9, 31.5)], c((232, 210, 164)), 1)
+    L.line([(50.0, 31.4), (51.0, 29.6)], c(GOLD_[3]), 2)
     L.line([(38, 45), (41.5, 49.2), (47, 48.6)], c(COAT[0]), 5)
     L.line([(38, 44.6), (41.5, 48.6), (46.6, 48.2)], c(COAT[3]), 3)
     L.line([(38.6, 44.4), (41.6, 47.8)], c(COAT[4]), 1)
@@ -476,9 +481,9 @@ def lantern_frame(f, n):
     # ---- the lantern: twice the size, hung from the end of the pole on a ring, swinging
     ang = 0.3 * w(0.0)
     hook = pole_end
-    cx, cy = hook[0] + 8.5 * math.sin(ang), hook[1] + 8.5 * math.cos(ang)
+    cx, cy = hook[0] + 1.5 + 8.5 * math.sin(ang), hook[1] + 8.5 * math.cos(ang)
     T = F.Layer(64, 64)
-    T.line([hook, (hook[0] + 3 * math.sin(ang), hook[1] + 3 * math.cos(ang))], c(GOLD_[0]), 1)
+    T.line([hook, (cx, cy - 5.6)], c(GOLD_[1]), 1)                    # its chain, from the pole's cap
     T.poly([(cx - 3.6, cy - 4), (cx + 3.6, cy - 4), (cx + 4.4, cy + 4.6), (cx - 4.4, cy + 4.6)], c(GOLD_[1]))                         # the brass frame
     T.poly([(cx - 2.6, cy - 2.8), (cx + 2.6, cy - 2.8), (cx + 3.2, cy + 3.4), (cx - 3.2, cy + 3.4)], c(FLAME[1]))                     # the glass
     T.poly([(cx - 2.6, cy - 5.6), (cx + 2.6, cy - 5.6), (cx + 3.6, cy - 4), (cx - 3.6, cy - 4)], c(GOLD_[2]))                         # the cap
@@ -495,19 +500,21 @@ def lantern_frame(f, n):
     a = F.over(a, T.a)
     a = outline(a)
     # ---- light: the lantern warms the front of the coat and, as it swings in, his face; more when the flame is high
-    r = 12.5 + (1.5 if fl == 0 else 0.0)
+    r = 17.0 + (1.5 if fl == 0 else 0.0)
     lamp = T.a[..., 3] > 0
-    lit_face = 0
+    near = 0.5 + 0.5 * math.sin(-ang * 5.2)                           # 1 when the lantern has swung in toward him, 0 when it is furthest out
     for y in range(64):
         for x in range(64):
             d = math.hypot(x - cx, y - cy)
             px_ = tuple(int(v) for v in a[y, x, :3])
+            if (x, y) in skin and px_ != face.EYE and px_ != face.OUTLINE:
+                step = 2                                                  # his face: the same warm step added to EVERY skin pixel in EVERY frame (the face check wants one set of tones; never to
+                a[y, x] = (min(255, px_[0] + 5 * step), min(255, px_[1] + 2 * step), max(0, px_[2] - 12 * step), 255)   # some of them, and not a blend,
+                continue                                                  # which would press the four tones together), more as the lantern swings in
             if d <= r and a[y, x, 3] and not lamp[y, x] and px_ != face.OUTLINE and px_ != face.EYE:
-                if (x, y) in skin:
-                    if lit_face >= 8:                                 # never more than eight of the face's pixels, so the stored face stays the face
-                        continue
-                    lit_face += 1
-                a[y, x] = mixc(px_, (255, 196, 90), 0.5 * (1 - d / r) + 0.08)
+                if 31 <= x <= 41 and 27 <= y <= 40:                   # the hood's mouth round his face keeps its own colours, so the
+                    continue                                          # face is read against the same dark rim in every frame
+                a[y, x] = mixc(px_, (255, 196, 90), (0.26 if px_ in [tuple(q) for q in HOODC] else 0.5) * (1 - d / r) + 0.06)
     pulse = 0.5 + 0.5 * w(1.0)
     if pulse > 0.75:
         a[41, 40] = (255, 255, 255, 255)
