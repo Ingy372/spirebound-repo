@@ -206,7 +206,76 @@ def duelist():
                  "The Gilded Duelist: the feather keeps its arch, the cape is one cloth")
 
 
-ALL = {"duelist": duelist}
+# ------------------------------------------------------------------------------------------------ the Frostpelt Hunter
+DEEP, BRIGHT = np.array([34, 62, 124]), np.array([126, 214, 255])
+# The breath, frame by frame: a small round cloud, (centre x, centre y, radius, how thinned). It leaves the mouth, passes
+# in front of his collar and rises into the air; in front of him it has a cool blue-grey rim so it shows on white fur.
+BREATH = {2: (40.5, 39.5, 1.0, 0), 3: (42.0, 38.0, 1.5, 0), 4: (44.0, 36.0, 2.1, 0), 5: (46.0, 34.5, 2.4, 1), 6: (48.0, 33.0, 2.4, 2)}
+RIM, BODY, HEART = (118, 150, 200), (196, 216, 242), (246, 251, 255)
+
+
+def breath(a, f, skin):
+    if f not in BREATH:
+        return
+    cx, cy, rad, thin = BREATH[f]
+    for y in range(int(cy - rad - 1), int(cy + rad + 2)):
+        for x in range(int(cx - rad - 1), int(cx + rad + 2)):
+            d = math.hypot(x - cx, (y - cy) * 1.15)
+            if d > rad + 0.25 or (x, y) in skin:
+                continue
+            if thin == 1 and (x + 2 * y) % 3 == 0 and d > rad * 0.55:                       # it thins: its edge breaks up
+                continue
+            if thin == 2 and (int(x - cx), int(y - cy)) not in ((-1, 1), (1, 0), (0, -2)):  # the last of it: three specks, not in a row
+                continue
+            tone = RIM if d > rad - 0.75 and thin == 0 else BODY if d > rad * 0.4 or thin else HEART
+            a[y, x] = (*(BODY if thin and tone == RIM else tone), 255)
+
+
+def hunter():
+    """Jay: "i see a single line coming off him in the gif. lets remove that. i also see blue lines dancing ... lets give
+    it dark blue lines that get bright and fade. lets also give the hunter a small "breath" that is visable from him
+    being cold". The single line was the old breath, a row of lone pixels; it is gone. The light that ran along the
+    pelt's edge is now lines of dark blue that stay where they are and brighten and fade together. The breath is a
+    small cloud that forms at his mouth, swells as it drifts up and forward, and thins away."""
+    base = OM.load("frostpelt_hunter")
+    r, g, b = (base[..., i].astype(int) for i in range(3))
+    solid = base[..., 3] > 0
+    yy, xx = np.indices(base.shape[:2])
+    ice = solid & (r < 160) & (g > 190) & (b > 230)
+    dark = solid & (r + g + b < 150)
+    pale = solid & (r > 190) & (g > 200) & (b > 215)
+    near = np.zeros_like(solid)
+    for dy, dx in ((0, -1), (1, 0), (1, -1)):
+        near |= np.roll(np.roll(dark, -dy, 0), -dx, 1)
+    edge = pale & near & (xx < 37) & (yy > 37)
+    P = FE.PIECES["frostpelt_hunter_citizen"]
+    frames = []
+    for f in range(N):
+        a = base.copy()
+        t = 0.5 + 0.5 * math.sin(2 * math.pi * f / N)               # every line together: no running, no dancing
+        t = t * t * (3 - 2 * t)
+        for y, x in zip(*np.nonzero(edge)):
+            a[y, x, :3] = (DEEP * (1 - t) + BRIGHT * t).astype(np.uint8)
+        k = 0.5 + 0.5 * math.sin(2 * math.pi * f / N)               # the hood's eyes, as they were
+        for y, x in zip(*np.nonzero(ice)):
+            a[y, x, :3] = (np.array([40, 120, 200]) * (1 - k) + np.array([230, 250, 255]) * k).astype(np.uint8)
+            if k > 0.8:
+                for dy, dx in ((0, -1), (-1, 0)):
+                    if pale[y + dy, x + dx]:
+                        a[y + dy, x + dx, :3] = OM.np.array([120, 220, 255])
+        a = FE.patch(a, P)
+        skin = {(x, y) for y in range(34, 44) for x in range(33, 40) if tuple(int(v) for v in a[y, x, :3]) in set(P["skin"]) | {FE.EYE}}
+        breath(a, f, skin)
+        for comp in holes.enclosed(a):                              # no speck of ground shut in between the cloud and his hood
+            for hx, hy in comp:
+                if 38 <= hx <= 54 and 28 <= hy <= 41:
+                    a[hy, hx] = (*BODY, 255)
+        frames.append(a)
+    return write("frostpelt_hunter_citizen_2", frames, 130, OUT / "frostpelt_hunter_citizen", [(18, 36, 37, 63), (38, 28, 54, 41), (26, 20, 40, 34)],
+                 "The Frostpelt Hunter: fixed dark blue lines that brighten and fade, a small breath")
+
+
+ALL = {"duelist": duelist, "hunter": hunter}
 
 if __name__ == "__main__":
     for k in sys.argv[1:]:
