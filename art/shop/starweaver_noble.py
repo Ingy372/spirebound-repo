@@ -50,87 +50,147 @@ def head(a, approved):
 
 
 NAVY = {(0x0a, 0x0c, 0x34), (0x14, 0x19, 0x50), (0x1d, 0x26, 0x6c), (0x0b, 0x0e, 0x35)}       # the star-cloth's own blues
-DEEP, MID, FOLD, LINE, DIM, STAR, WHITE = (0x0a, 0x0c, 0x34), (0x14, 0x19, 0x50), (0x1d, 0x26, 0x6c), (0x2c, 0x3a, 0x96), (0x70, 0x8c, 0xe2), (0xbc, 0xd0, 0xff), (0xff, 0xff, 0xff)
+SPECK = {(0xbc, 0xd0, 0xff), (0xff, 0xff, 0xff), (0x70, 0x8c, 0xe2), (0x2c, 0x3a, 0x96), (0x37, 0x47, 0xa2), (0x27, 0x33, 0x88), (0x4d, 0x60, 0xbb),
+         (0x25, 0x31, 0x80), (0x14, 0x1b, 0x57), (0x78, 0x92, 0xec), (0xf6, 0xf8, 0xff)}             # her old stars' blues and whites
+LILAC = {(0xc6, 0xb9, 0xe3), (0x97, 0x89, 0xb8), (0xe5, 0xdc, 0xf6), (0x62, 0x54, 0x86), (0x7c, 0x6e, 0x9f), (0xd5, 0xcb, 0xec), (0xf4, 0xee, 0xff),
+         (0xb1, 0xa3, 0xd1), (0x56, 0x4d, 0x6f)}
+DEEP, MID, LIGHT, DIM, STAR, WHITE = (0x0a, 0x0c, 0x34), (0x14, 0x19, 0x50), (0x2c, 0x3a, 0x96), (0x70, 0x8c, 0xe2), (0xbc, 0xd0, 0xff), (0xff, 0xff, 0xff)
 SILV = [(0x50, 0x58, 0x74), (0x82, 0x8b, 0xa7), (0xc9, 0xd0, 0xe3), (0xf6, 0xf8, 0xff)]              # her sash's silvers, dark to light
 GOLD = [(0xd6, 0xc4, 0x84), (0xff, 0xfc, 0xe2)]                                                       # her crescent's golds
+MOVE = (-4, -7)                                # the whole figure goes up and left so her hem closes inside the square
+
+
+def hair(a, approved):
+    """Her long shaggy lilac hair comes back round the noble face (rule R10: hair may differ, the face may not): the
+    approved picture's own hair wherever it does not lie on the face, locks over the cap, and one lock down past
+    her cheek to the lock she already had on her chest."""
+    ox, oy = HEAD_AT
+    rows = HEADS["noble"]["E"]
+    for y in range(30, 46):
+        for x in range(24, 40):
+            ch = rows[y - oy][x - ox] if 0 <= y - oy < 16 and 0 <= x - ox < 16 else "."
+            if tuple(int(q) for q in approved[y, x][:3]) in LILAC and approved[y, x, 3] and (ch in ".12345" or (ch == "#" and x - ox < 9)):
+                a[y, x] = approved[y, x]
+    for x, y, t in ((29, 31, 1), (30, 32, 1), (31, 33, 2), (32, 31, 2), (33, 32, 1), (34, 33, 1), (28, 33, 0), (29, 34, 1),      # locks over the cap
+                    (31, 35, 1), (32, 36, 0), (33, 35, 2), (28, 36, 1), (30, 37, 0), (33, 38, 1), (31, 39, 0)):
+        a[y, x] = rgba(HAIR[t])
+    for x, y, t in ((35, 42, 2), (36, 42, 3), (34, 42, 1)):         # past her cheek, down to her chest
+        a[y, x] = rgba(HAIR[t])
+    return a
 
 
 def dress(a):
-    """More detail on top of the approved shape: every change lands on a pixel inside her outline, in colours she
-    already wears. Along her body t runs from collar to hem and w across it."""
+    """Detail that shows at game size, on top of the approved shape and in colours she already wears: three folds in
+    the star-cloth, each with a light and a dark side; six stars in two sizes in place of the specks; a silver band
+    two pixels wide with a lighter edge at collar, cuff and hem; a gold clasp three by three."""
     col = lambda x, y: tuple(int(q) for q in a[y, x][:3])           # noqa: E731
-    navy = lambda x, y: a[y, x, 3] and col(x, y) in NAVY            # noqa: E731
-    t = lambda x, y: 16 * x + 26 * y                                # noqa: E731
-    w = lambda x, y: 26 * x - 16 * y                                # noqa: E731
-    body = [(x, y) for y in range(42, 64) for x in range(34, 64) if navy(x, y)]
-    # folds in the star-cloth: long soft lines running down the robe, lighter on the lit side of each fold
-    for x, y in body:
-        k = (w(x, y) // 26) % 5
-        if k == 0 and col(x, y) == DEEP:
-            a[y, x] = rgba(MID)
-        elif k == 1 and col(x, y) == MID and (x + y) % 3:
-            a[y, x] = rgba(FOLD)
-    # a richer constellation: thin lines join the stars she already has, and small dim stars stand between them
-    stars = [(x, y) for y in range(44, 64) for x in range(34, 64) if a[y, x, 3] and col(x, y) == WHITE and not (44 <= x <= 48 and 47 <= y <= 51)]
-    cent, seen = [], set()
-    for q in stars:
-        if q in seen:
-            continue
-        grp, todo = [], [q]
-        while todo:
-            c = todo.pop()
-            if c in seen or c not in stars:
-                continue
-            seen.add(c)
-            grp.append(c)
-            todo += [(c[0] + dx, c[1] + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
-        cent.append((round(sum(g[0] for g in grp) / len(grp)), round(sum(g[1] for g in grp) / len(grp))))
-    cent.sort(key=lambda c: t(*c))
-    for (x0, y0), (x1, y1) in zip(cent, cent[1:]):
-        n = max(abs(x1 - x0), abs(y1 - y0))
-        for i in range(1, n):
-            x, y = round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)
-            if navy(x, y) and i % 2:
-                a[y, x] = rgba(LINE)
-    for x, y in ((41, 45), (44, 53), (50, 53), (53, 58), (47, 57), (56, 60), (42, 49)):
-        if navy(x, y):
-            a[y, x] = rgba(DIM)
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                if navy(x + dx, y + dy):
-                    a[y + dy, x + dx] = rgba(LINE)
-    # an embroidered silver hem: a band along the foot of the robe, light and dark stitches by turns, a bright thread above
     solid = a[..., 3] > 0
-    tmax = max(t(x, y) for y in range(64) for x in range(64) if solid[y, x])
-    for y in range(54, 64):
-        for x in range(40, 64):
-            if not solid[y, x] or col(x, y) == OUTLINE or col(x, y) == WHITE or col(x, y) == STAR:
-                continue
-            d = tmax - t(x, y)
-            if 40 <= d < 110:
-                a[y, x] = rgba(SILV[2] if (w(x, y) // 26) % 2 else SILV[1])
-            elif 110 <= d < 140:
-                a[y, x] = rgba(SILV[0] if (w(x, y) // 26) % 3 else SILV[3])
-    # a silver cuff where her sleeve ends at the hand, and a gold clasp at her collar
-    for x, y, c in ((43, 47, SILV[2]), (43, 48, SILV[3]), (44, 51, SILV[1]), (43, 50, SILV[1]), (45, 51, SILV[2])):
-        if solid[y, x] and col(x, y) != OUTLINE:
-            a[y, x] = rgba(c)
-    for x, y, c in ((40, 42, GOLD[1]), (41, 42, GOLD[0]), (40, 43, GOLD[0])):
-        if solid[y, x] and col(x, y) != OUTLINE:
-            a[y, x] = rgba(c)
+    inside = lambda x, y: all(0 <= y + dy < 64 and 0 <= x + dx < 64 and solid[y + dy, x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))   # noqa: E731
+    robe = []
+    for y in range(42, 64):
+        for x in range(30, 64):
+            if not solid[y, x] or (43 <= x <= 49 and 46 <= y <= 53):
+                continue                                            # her hand and the light in it stay
+            c = col(x, y)
+            if c in NAVY or c in SPECK or (c == OUTLINE and y >= 59 and (inside(x, y) or y == 63) and x > 47):
+                robe.append((x, y))
+    cs = [(26 * x - 16 * y) / 30.5 for x, y in robe]
+    ts = [(16 * x + 26 * y) / 30.5 for x, y in robe]
+    c0, c1, t0, t1 = min(cs), max(cs), min(ts), max(ts)
+    for (x, y), c in zip(robe, cs):
+        rel = (c - c0) / (c1 - c0)
+        tone = MID
+        for f in (0.22, 0.50, 0.78):                                # a fold: its lit side, then its shadow
+            d = (rel - f) * (c1 - c0)
+            if -0.6 <= d < 0.5:
+                tone = LIGHT
+            elif 0.5 <= d < 1.6:
+                tone = DEEP
+        a[y, x] = rgba(tone)
+    where = lambda ft, fc: min(robe, key=lambda q: abs((16 * q[0] + 26 * q[1]) / 30.5 - (t0 + ft * (t1 - t0))) + abs((26 * q[0] - 16 * q[1]) / 30.5 - (c0 + fc * (c1 - c0))))   # noqa: E731
+    rset = set(robe)
+    for ft, fc, big in ((0.30, 0.36, True), (0.78, 0.64, True), (0.12, 0.64, False), (0.52, 0.10, False), (0.56, 0.90, False), (0.92, 0.30, False)):
+        x, y = where(ft, fc)
+        a[y, x] = rgba(WHITE)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + dx, y + dy) in rset:
+                a[y + dy, x + dx] = rgba(STAR if big else DIM)
+        if big:
+            for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+                if (x + dx, y + dy) in rset:
+                    a[y + dy, x + dx] = rgba(DIM)
+    for x, y in robe:                                               # where an old star stood on her edge the outline now closes
+        if y < 63 and not inside(x, y):
+            a[y, x] = rgba(OUTLINE)
+    for x in (38, 39, 40, 41):                                      # collar: a silver band, lighter along its upper edge
+        for y, c in ((42, SILV[3]), (43, SILV[2])):
+            if solid[y, x] and col(x, y) != OUTLINE:
+                a[y, x] = rgba(c)
+    for j, row in enumerate(((1, 1, 0), (1, 0, 0), (0, 0, 0))):     # the clasp
+        for i, g in enumerate(row):
+            if solid[44 + j, 38 + i]:
+                a[44 + j, 38 + i] = rgba(GOLD[g])
+    for x, c in ((44, SILV[2]), (45, SILV[3])):                     # cuff
+        for y in (52, 53):
+            if solid[y, x]:
+                a[y, x] = rgba(c)
     return a
 
 
-def east():
+def close(a):
+    """Her figure ran off the bottom of the square. It is moved up and left, and the robe is carried on four rows to a
+    hem: the silver band, its lighter edge, and the outline under it."""
+    dx, dy = MOVE
+    b = np.zeros_like(a)
+    b[:64 + dy, :64 + dx] = a[-dy:, -dx:]
+    y0 = 63 + dy
+    xs = np.nonzero(b[y0, :, 3])[0]
+    xa, xb = int(xs.min()), int(xs.max())
+    for i in range(1, 6):
+        sh = (i * 3 + 2) // 5
+        y = y0 + i
+        for x in range(xa + sh, xb + sh + 1):
+            edge = x in (xa + sh, xb + sh) or i == 5
+            src = b[y0, min(max(x - sh, xa + 1), xb - 1)]
+            b[y, x] = rgba(OUTLINE) if edge else rgba(SILV[2]) if i == 3 else rgba(SILV[3]) if i == 4 else src
+    for x in range(xa, xb + 1):                                     # the cut row itself was all outline: it becomes cloth
+        if tuple(int(q) for q in b[y0, x][:3]) == OUTLINE and xa < x < xb:
+            b[y0, x] = rgba(MID)
+    return b
+
+
+def crescent_up(s, approved_s):
+    """Facing south the crescent stands upright on her crown, points up, as in the south Jay saw before (rule R11:
+    what must differ is changed on the flipped picture, and said). Its pixels are that picture's own."""
+    cres = {GOLD[0], GOLD[1]}
+    ys, xs = np.nonzero(np.array([[bool(approved_s[y, x, 3]) and tuple(int(q) for q in approved_s[y, x][:3]) in cres and y < 34 for x in range(64)] for y in range(64)]))
+    y0, y1, x0, x1 = ys.min() - 1, ys.max() + 1, xs.min() - 1, xs.max() + 1
+    hy, hx = np.nonzero(s[..., 3])
+    top = hy.min()
+    cx = int(round(hx[hy <= top + 2].mean()))
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            c = tuple(int(q) for q in approved_s[y, x][:3])
+            if approved_s[y, x, 3] and (c in cres or (y, x) in zip(ys, xs)) or (approved_s[y, x, 3] and y <= ys.max() and c == (0x10, 0x0c, 0x18)):
+                Y, X = top - 1 - (y1 - 1 - y), cx + (x - (x0 + x1) // 2)
+                if 0 <= Y < 64 and 0 <= X < 64:
+                    s[Y, X] = approved_s[y, x]
+    return s
+
+
+def east(crescent=True):
     approved = np.array(Image.open(A / "E_0.png").convert("RGBA"))
-    a = dress(head(approved.copy(), approved))
-    assert ((a[..., 3] > 0) == (approved[..., 3] > 0))[36:].all(), "her outline below the head must not change"
-    return a
+    a = dress(hair(head(approved.copy(), approved), approved))
+    if not crescent:
+        a[:30] = 0
+    return close(a)
 
 
 def main():
     D.mkdir(parents=True, exist_ok=True)
     e = east()
-    s = np.ascontiguousarray(e.transpose(1, 0, 2))                 # south is east flipped corner to corner
+    s = np.ascontiguousarray(east(crescent=False).transpose(1, 0, 2))      # south is east flipped corner to corner
+    s = crescent_up(s, np.array(Image.open(A / "S_0.png").convert("RGBA")))
     Image.fromarray(e).save(D / "E_0.png")
     Image.fromarray(s).save(D / "S_0.png")
     print("wrote", D)
