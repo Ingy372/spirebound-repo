@@ -405,14 +405,21 @@ def nightly(argv):
     print(f"nightly: {kind}: {why}", flush=True)
     NC.OUT.mkdir(parents=True, exist_ok=True)
     mark.write_text(json.dumps(dict(kind="roaming" if both else kind, played=kind, why=why, at=time.strftime("%Y-%m-%d %H:%M"))))
-    if kind == "guided":
+    def guided_alone():
         stop_at, hours = opt(argv, "--stop-at"), float(opt(argv, "--hours", 8))
         if stop_at:
             now = time.localtime()
             left = (int(stop_at[:2]) * 60 + int(stop_at[3:]) - now.tm_hour * 60 - now.tm_min) % 1440
             hours = min(hours, left / 60)
-        return main(["guided", "--hours", str(hours)])
-    return run(argv + (["--guided"] if both else []))
+        return main(["guided", "--hours", f"{hours:.2f}"])
+
+    if kind == "guided":
+        return guided_alone()
+    code = run(argv + (["--guided"] if both else []))
+    if both and code == 4:                       # the roaming testers failed their pre-check: the directions still get played
+        print("nightly: the roaming testers failed their pre-check; the guided test plays alone", flush=True)
+        return guided_alone()
+    return code
 
 
 def finish(out, testers, tags, climb, RP, count_run=True, save_climb=True):
