@@ -15,6 +15,8 @@ SpireFinisher.LONGEST = 1000
 SpireFinisher.LOOKS = SpireFinisher.LOOKS or {}
 -- The lightning bolt (the shop's "finisher_lightning"; Jay, 2026-12-27: "approve"): it strikes two tenths of a second in
 SpireFinisher.LOOKS.lightning = { pieces = { SpireFx.FIN_BOLT_A, SpireFx.FIN_BOLT_B, SpireFx.FIN_BOLT_C, SpireFx.FIN_BOLT_D }, land = 200 }
+-- The falling star (Jay, 2026-12-27: "the timing is much better"; the redrawn look: "approve"): the rock lands three tenths of a second in
+SpireFinisher.LOOKS.star = { pieces = { SpireFx.FIN_STAR_A, SpireFx.FIN_STAR_B, SpireFx.FIN_STAR_C, SpireFx.FIN_STAR_D }, land = 300 }
 
 -- Pure: how long the fall is held for a look
 function SpireFinisher.holdFor(look)

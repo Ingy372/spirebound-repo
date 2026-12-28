@@ -57,3 +57,5 @@ Newest at the bottom. 2–3 lines per finished task, plain English. Older entrie
 
 - 2026-12-27 (lead): the second set's looks went live about 12:09; the finisher test (SH4) was a slow stopwatch in the test, fixed, 4 of 4 runs.
 - 2026-12-27 (lead, face): Jay stopped the outfits ("get the face back down"). The shop faces had been drawn by eye, never from the approved head. 29 of Tibia's people measured from all sides: a head is two drawings, the other two are flips (`art/FACE_RULES.md`); `art/workbench/facerules.py` refuses anything else; our one head is `art/heads/face.py`, waiting for his yes. No shop outfit is drawn before it.
+
+- 2026-12-27 (SP3, Fable): Jay's "approve" on the three redraws, installed: Pinning Shot fires its own stake arrow and leaves it standing at the target's feet (no longer the borrowed arrow and hit), Arc Bolt throws its tight bolt and its strike and eight forks show together, and the redrawn falling star is a finisher (`SpireFinisher.LOOKS.star`, strikes at 300 ms). Boot test passed with 0 errors; the real-character cases SP4, SP4b and SH4 (twice) pass. Nothing of Fable's is waiting on the page for spells now.

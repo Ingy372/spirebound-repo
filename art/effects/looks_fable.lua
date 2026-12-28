@@ -6,15 +6,11 @@
 -- Swift Foot, Gale Step, Camouflage, Challenge, the five Conjure Rune spells, the two Summons.
 do
 	local N = {}
-	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge", "fork_strike", "fork_tine_e", "fork_tine_ne", "fork_tine_n", "fork_tine_nw", "fork_tine_w", "fork_tine_sw", "fork_tine_s", "fork_tine_se", "pin_stand" }) do
+	for i, name in ipairs({ "blossom_burst", "petal_pop", "winter_flake", "winter_gale", "winter_gale_b", "elder_tree", "elder_crown", "gold_leaves", "root_surge" }) do
 		N[name] = 659 + i
 	end
 	local LOOKS = {
-		-- Waiting for Jay (2026-12-27, second set)
-		-- Pinning Shot (was Snare): one more arrow of the Ranger's family, a black-iron stake; where it lands it stands in the ground at the target's feet
-		["Pinning Shot"] = { shoot = 118, effect = N.pin_stand },
-		-- Arc Bolt (was Forked Arc): a tight streak of lightning; where it lands one hard strike, and a fork thrown outward on each tile round it
-		["Arc Bolt"] = { shoot = 115, effect = N.fork_strike, fork = { share = 0.6, looks = { N.fork_tine_nw, N.fork_tine_n, N.fork_tine_ne, N.fork_tine_w, N.fork_tine_e, N.fork_tine_sw, N.fork_tine_s, N.fork_tine_se } } },
+		-- nothing is waiting for Jay just now (Pinning Shot and Arc Bolt were installed on 2026-12-27)
 	}
 	for _, row in ipairs(SpireSpells.list) do
 		local look = LOOKS[row.name] or {}

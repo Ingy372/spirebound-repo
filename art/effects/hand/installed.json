@@ -136,6 +136,20 @@
   "fin_bolt_a",
   "fin_bolt_b",
   "fin_bolt_c",
-  "fin_bolt_d"
+  "fin_bolt_d",
+  "pin_stand",
+  "fork_strike",
+  "fork_tine_e",
+  "fork_tine_ne",
+  "fork_tine_n",
+  "fork_tine_nw",
+  "fork_tine_w",
+  "fork_tine_sw",
+  "fork_tine_s",
+  "fork_tine_se",
+  "fin_star_a",
+  "fin_star_b",
+  "fin_star_c",
+  "fin_star_d"
  ]
 }

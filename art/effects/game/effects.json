@@ -131,7 +131,23 @@
   },
   {
    "file": "sheet_32.bmp.lzma",
-   "count": 27
+   "count": 36
+  },
+  {
+   "file": "sheet_33.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_34.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_35.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_36.bmp.lzma",
+   "count": 4
   }
  ],
  "effects": [
@@ -2524,6 +2540,258 @@
     33,
     2,
     2
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "pin_stand",
+   "id": 539,
+   "first": 1179,
+   "frames": 9,
+   "ms": 100,
+   "box": [
+    39,
+    42,
+    25,
+    22
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fork_strike",
+   "id": 540,
+   "first": 1188,
+   "frames": 8,
+   "ms": 70,
+   "box": [
+    26,
+    26,
+    36,
+    35
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fork_tine_e",
+   "id": 541,
+   "first": 1196,
+   "frames": 7,
+   "ms": 70,
+   "box": [
+    17,
+    35,
+    46,
+    24
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fork_tine_ne",
+   "id": 542,
+   "first": 1203,
+   "frames": 7,
+   "ms": 70,
+   "box": [
+    24,
+    29,
+    40,
+    35
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fork_tine_n",
+   "id": 543,
+   "first": 1210,
+   "frames": 7,
+   "ms": 70,
+   "box": [
+    38,
+    29,
+    22,
+    35
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fork_tine_nw",
+   "id": 544,
+   "first": 1217,
+   "frames": 7,
+   "ms": 70,
+   "box": [
+    29,
+    29,
+    35,
+    35
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fork_tine_w",
+   "id": 545,
+   "first": 1224,
+   "frames": 7,
+   "ms": 70,
+   "box": [
+    31,
+    37,
+    33,
+    21
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fork_tine_sw",
+   "id": 546,
+   "first": 1231,
+   "frames": 7,
+   "ms": 70,
+   "box": [
+    29,
+    24,
+    35,
+    40
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fork_tine_s",
+   "id": 547,
+   "first": 1238,
+   "frames": 7,
+   "ms": 70,
+   "box": [
+    37,
+    18,
+    21,
+    43
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fork_tine_se",
+   "id": 548,
+   "first": 1245,
+   "frames": 7,
+   "ms": 70,
+   "box": [
+    14,
+    15,
+    50,
+    49
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fin_star_a",
+   "id": 549,
+   "first": 1252,
+   "frames": 12,
+   "ms": 100,
+   "box": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fin_star_b",
+   "id": 550,
+   "first": 1264,
+   "frames": 12,
+   "ms": 100,
+   "box": [
+    32,
+    35,
+    32,
+    29
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fin_star_c",
+   "id": 551,
+   "first": 1276,
+   "frames": 12,
+   "ms": 100,
+   "box": [
+    3,
+    32,
+    61,
+    24
+   ],
+   "light": [
+    2,
+    215
+   ],
+   "top": true
+  },
+  {
+   "name": "fin_star_d",
+   "id": 552,
+   "first": 1288,
+   "frames": 12,
+   "ms": 100,
+   "box": [
+    34,
+    32,
+    21,
+    18
    ],
    "light": [
     2,

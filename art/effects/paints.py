@@ -607,6 +607,22 @@ HAND_ONLY = [
     ("fin_bolt_b", 536, 11, 100, False),
     ("fin_bolt_c", 537, 11, 100, False),
     ("fin_bolt_d", 538, 11, 100, False),
+    # 539 to 552: Jay's "approve" of 2026-12-27, third set: Pinning Shot's arrow standing at the feet, Arc Bolt's strike and
+    # its eight forks, and the falling star finisher drawn again (four tile pieces)
+    ("pin_stand", 539, 9, 100, False),
+    ("fork_strike", 540, 8, 70, False),
+    ("fork_tine_e", 541, 7, 70, False),
+    ("fork_tine_ne", 542, 7, 70, False),
+    ("fork_tine_n", 543, 7, 70, False),
+    ("fork_tine_nw", 544, 7, 70, False),
+    ("fork_tine_w", 545, 7, 70, False),
+    ("fork_tine_sw", 546, 7, 70, False),
+    ("fork_tine_s", 547, 7, 70, False),
+    ("fork_tine_se", 548, 7, 70, False),
+    ("fin_star_a", 549, 12, 100, False),
+    ("fin_star_b", 550, 12, 100, False),
+    ("fin_star_c", 551, 12, 100, False),
+    ("fin_star_d", 552, 12, 100, False),
 ]
 
 PAINTERS = {name: globals()[name] for name, *_ in EFFECTS}

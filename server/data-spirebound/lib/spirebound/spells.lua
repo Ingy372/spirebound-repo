@@ -171,6 +171,12 @@ SpireFx = {
 	MERCY_SEAL = 533, -- Mercy Shot: a pale gold flash
 	VOLLEY_PINS = 534, -- Rapid Volley: five stings of steel light
 	FIN_BOLT_A = 535, FIN_BOLT_B = 536, FIN_BOLT_C = 537, FIN_BOLT_D = 538, -- the shop's lightning bolt finisher, four tile pieces (finisher.lua)
+	-- 539 to 552: Jay's "approve" on 2026-12-27, third set
+	PIN_STAND = 539, -- Pinning Shot: the arrow stands in the ground at the target's feet, a kick of earth
+	FORK_STRIKE = 540, -- Arc Bolt where it lands: a white knot of lightning with eight arms
+	-- Arc Bolt's forks, one drawing for the tile on each side of the target
+	FORK_TINE_E = 541, FORK_TINE_NE = 542, FORK_TINE_N = 543, FORK_TINE_NW = 544, FORK_TINE_W = 545, FORK_TINE_SW = 546, FORK_TINE_S = 547, FORK_TINE_SE = 548,
+	FIN_STAR_A = 549, FIN_STAR_B = 550, FIN_STAR_C = 551, FIN_STAR_D = 552, -- the falling star finisher, four tile pieces (finisher.lua)
 }
 
 -- Hand-drawn looks Jay approved on 2026-12-23 (installed by art/effects/hand/handfx.py install). ON = false puts
@@ -207,6 +213,8 @@ SpireMissile = {
 	MARK_ARROW = 120, -- Tracker's Mark: red feathers and a ribbon
 	RICOCHET_ARROW = 121, RICOCHET_ARROW3 = 122, -- Ricochet: steel; gold-banded at rank 3
 	PIERCE_ARROW2 = 123, PIERCE_ARROW3 = 124, -- Piercing Shot's arrow at rank 2 (a steel head) and rank 3 (a gold one)
+	ARC_BOLT = 115, -- Arc Bolt: a tight jagged streak of lightning, no head
+	PIN_ARROW = 118, -- Pinning Shot: a stake of an arrow, a black-iron spike with a stop bar
 }
 
 SpireSpells.list = {
@@ -260,7 +268,7 @@ SpireSpells.list = {
 	{ name = "Keen Sight", words = "keen sight", voc = { R }, level = 13, mana = 40, cd = 10, kind = "reveal", radius = 6, cast = SpireFx.KEEN_EYE, effect = CONST_ME_MAGIC_BLUE },
 	{ name = "Scatter Shot", ranks = true, big = true, evolve = { { impact2 = SpireFx.SCATTER_MORE }, { impact2 = SpireFx.SCATTER_MOST } }, rankAt = "tiles", words = "scatter shot", voc = { R }, level = 16, mana = 45, cd = 4, kind = "attack_area", area = "wave", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.7, max = 1.3, cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_HITAREA_GREEN, effects = { SpireFx.SCATTER_STICK_A, SpireFx.SCATTER_STICK_B }, anim = "sweep", step = 70 },
 	{ name = "Recoil Shot", words = "recoil shot", voc = { R }, level = 11, mana = 40, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.7, max = 1.2, push = 2, shoot = SpireMissile.RECOIL_ARROW, effect = SpireFx.RECOIL_BLAST, gains = { { level = 52, name = "Hobble", text = "it also slows the monster for 4 seconds", set = { slow = { seconds = 4, strength = 0.4 } } } } },
-	{ name = "Pinning Shot", words = "pinning shot", voc = { R }, level = 14, mana = 60, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.2, max = 0.3, range = 7, root = 3, shoot = SpireMissile.TRAIL_ARROW, effect = SpireFx.ARROW_HIT },
+	{ name = "Pinning Shot", words = "pinning shot", voc = { R }, level = 14, mana = 60, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.2, max = 0.3, range = 7, root = 3, shoot = SpireMissile.PIN_ARROW, effect = SpireFx.PIN_STAND },
 	{ name = "Ambush Shot", words = "ambush shot", voc = { R }, level = 22, mana = 40, cd = 8, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 1.0, max = 1.6, opener = { bonus = 0.6 }, shoot = CONST_ANI_ONYXARROW, effect = CONST_ME_CLAW_GREEN, retired = "Piercing Shot" },
 	{ name = "Hawk's Retreat", words = "hawks retreat", voc = { R }, level = 25, mana = 60, cd = 12, kind = "leap_away", tiles = 2, shoves = { SpireFx.HAWK_SHOVE_NW, SpireFx.HAWK_SHOVE_N, SpireFx.HAWK_SHOVE_NE, SpireFx.HAWK_SHOVE_W, 0, SpireFx.HAWK_SHOVE_E, SpireFx.HAWK_SHOVE_SW, SpireFx.HAWK_SHOVE_S, SpireFx.HAWK_SHOVE_SE }, effect = SpireFx.HAWK_FEATHERS },
 	{ name = "Tracker's Mark", words = "trackers mark", voc = { R }, level = 22, mana = 60, cd = 15, kind = "mark", pct = 10, duration = 15, shoot = SpireMissile.MARK_ARROW, effect = SpireFx.MARK_RIBBON },
@@ -291,7 +299,7 @@ SpireSpells.list = {
 	{ name = "Mending Spark", words = "mending spark", voc = { A }, level = 4, mana = 25, cd = 1, kind = "heal_self", min = 1.0, max = 1.6, base = 10, effect = SpireFx.MEND_SPARK },
 	{ name = "Volt Strike", words = "volt strike", voc = { A }, level = 9, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 1.2, max = 2.0, shoot = SpireMissile.VIOLET_SPARK, effect = SpireFx.VIOLET_HIT, evolve = { { level = 50, impact2 = CONST_ME_ENERGYHIT }, { level = 120, effect = SpireFx.VIOLET_BOLT, impact2 = false } } }, -- the violet bolt is the hit: the cyan after it read as a second spell (seen 2026-12-23)
 	{ name = "Mana Ward", words = "mana ward", voc = { A }, level = 7, mana = 20, cd = 14, kind = "manashield", duration = 180, effect = CONST_ME_PURPLETELEPORT, ranks = "ward" },
-	{ name = "Arc Bolt", words = "arc bolt", voc = { A }, level = 12, mana = 45, cd = 6, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 0.9, max = 1.5, fork = { share = 0.6 }, shoot = CONST_ANI_ENERGY, effect = CONST_ME_PURPLE_ELECTRIC_SPARK },
+	{ name = "Arc Bolt", words = "arc bolt", voc = { A }, level = 12, mana = 45, cd = 6, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 0.9, max = 1.5, fork = { share = 0.6, looks = { SpireFx.FORK_TINE_NW, SpireFx.FORK_TINE_N, SpireFx.FORK_TINE_NE, SpireFx.FORK_TINE_W, SpireFx.FORK_TINE_E, SpireFx.FORK_TINE_SW, SpireFx.FORK_TINE_S, SpireFx.FORK_TINE_SE } }, shoot = SpireMissile.ARC_BOLT, effect = SpireFx.FORK_STRIKE },
 	{ name = "Fireburst Wave", ranks = true, big = true, evolve = { { impact2 = SpireFx.FIRE_LICK }, { impact2 = SpireFx.FIRE_LICK3, cast = CONST_ME_FIREAREA } }, rankAt = "tiles", rankDelay = 650, words = "fireburst wave", voc = { A }, level = 14, mana = 80, cd = 4, kind = "attack_area", area = "wave", element = COMBAT_FIREDAMAGE, min = 1.3, max = 2.1, cast = CONST_ME_ORANGE_ENERGY_SPARK, effect = CONST_ME_FIREAREA, anim = "sweep", step = 80 },
 	{ name = "Ember Barrage", words = "ember barrage", voc = { A }, level = 17, mana = 50, cd = 6, kind = "attack_target", element = COMBAT_FIREDAMAGE, min = 0.5, max = 0.8, hits = 4, hitGap = 150, shoot = CONST_ANI_FIRE, effect = CONST_ME_FIREATTACK, gains = { { level = 52, name = "Comet", big = true, text = "its last bolt is a comet", set = { finale = { mult = 2.5, shoot = CONST_ANI_FIRE, effect = SpireFx.METEOR }, extraMana = 40 } } } },
 	{ name = "Arc Beam", ranks = true, big = true, evolve = { { impact2 = SpireFx.ARC_NODE }, { impact2 = SpireFx.ARC_NODE3, cast = CONST_ME_PURPLEENERGY } }, rankAt = "tiles", words = "arc beam", voc = { A }, level = 22, mana = 110, cd = 4, kind = "attack_area", area = "beam", element = COMBAT_ENERGYDAMAGE, min = 1.6, max = 2.6, cast = CONST_ME_PURPLE_ELECTRIC_SPARK, effect = CONST_ME_ENERGYHIT, anim = "sweep", step = 45 },
