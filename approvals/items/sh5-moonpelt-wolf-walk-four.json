@@ -1,0 +1,17 @@
+{
+  "id": "sh5-moonpelt-wolf-walk-four",
+  "kind": "art",
+  "date": "2026-12-28",
+  "status": "open",
+  "title": "Moonpelt Wolf: the walk in the other three directions",
+  "ask": "You approved his east walk with the head carried level. Here are west, south and north, each facing its own way. West is the same wolf from our model facing left, lit from the upper left like east (not a flipped picture), with the same life: the skull held level while the shoulders sink and rise, one ear flick a loop, the ruff's ripple and the brush swinging about its root. South is the approved east walk turned about the diagonal and north is west turned the same way, frame for frame, which is how Tibia builds its four-legged creatures. First picture: the four directions walking, three times game size; second: every frame at game size. Numbers: west, the skull's height over the ground in the eight frames: 25, 25, 25, 25, 25, 25, 25, 25, while the shoulders sink 0, 1, 2, 1, 0, 1, 2, 1 (the same as east); each frame differs from the one before by 756 to 916 pixels in west and north, 790 to 967 in east and south; one empty row or column is left at the nose and the brush in every direction, and the paws stand on the edge of the square as in the approved east; no hole opens that the standing picture does not have. East is the walk you approved, untouched. Are the three right?",
+  "recommend": "Weakest points, plainly: south and north are the side view turned about the diagonal, so his legs point to the side of the picture and not toward the bottom; that is Tibia's own way for four-legged creatures and how the Emberstag was built, but say so if he reads as lying down and I will draw those two as their own pictures. In west his brush is half hidden behind the haunch, so its swing shows less than in east. Staged loops on grey, not filmed in the game client; I can read them only frame by frame.",
+  "old": [],
+  "new": [
+    "art/shop/out/moonpelt_wolf/life/W_0.png"
+  ],
+  "pictures": [
+    "art/shop/out/moonpelt_wolf/life/film_four_walk.png",
+    "art/shop/out/moonpelt_wolf/life/sheet_four_walk.png"
+  ]
+}

@@ -350,6 +350,67 @@ def wolf_walk_east():
     return out
 
 
+def wolf_walk_four():
+    """Jay, 2026-12-28, on the east walk with the level head: "approve". The other three directions, each facing its
+    own way. West is the same wolf from our model facing left, lit from the upper left like east (not a flipped
+    picture), with the same life: level skull, one ear flick, the ruff's ripple, the brush swinging about its root.
+    South is the approved east walk turned about the diagonal and north is west turned the same way, frame for
+    frame, as Tibia builds its four-legged creatures. Written to art/shop/out/moonpelt_wolf/life/<view>/walk_NN.png
+    with the standing picture as <view>_0.png."""
+    import contextlib, io
+    sys.path.insert(0, str(ROOT / "art" / "sketches"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    with contextlib.redirect_stdout(io.StringIO()):
+        import sh5_mounts as SM
+    import holes
+    d = OUT / "moonpelt_wolf"
+    out = d / "life"
+    east = [np.array(Image.open(d / "E_life" / f"E_{k}.png").convert("RGBA")) for k in range(9)]       # 0 standing, 1..8 the walk he approved
+    n = 1                                                               # the west wolf has two empty columns each side: one to the left gives the brush three
+    stand_w = np.array(Image.open(d / "W_0.png").convert("RGBA"))
+    assert not stand_w[:, :n, 3].any()
+    west = [np.zeros_like(stand_w)]
+    west[0][:, :64 - n] = stand_w[:, n:]                               # moved left by what east moved right
+    gaps = [q for patch in holes.enclosed(stand_w) for q in patch]
+    skulls, filled = [], 0
+    for k in range(8):
+        life = dict(wolf_life(k), ox=-n)
+        step = SM.moonpelt(west=True, pose=SM.gait2(k, swing=21.0, bend=40.0, px=0.95), life=life)
+        fr = np.zeros_like(step)
+        fr[SM.BOB[k]:] = step[:64 - SM.BOB[k]]
+        skulls.append(64 - (SM.moonpelt.skull[1] + SM.BOB[k]))
+        for patch in holes.enclosed(fr):
+            (x, y), = patch if len(patch) == 1 else ((None, None),)
+            if x is not None and not any(abs(x - hx) <= 2 and abs(y - hy) <= 2 for hx, hy in gaps):
+                fr[y, x] = fr[y - 1, x]
+                filled += 1
+        x0, y0, x1, y1 = MOON["W"]
+        fr[y0 + SM.BOB[k]:y1 + 1 + SM.BOB[k], x0 - n:x1 + 1 - n] = stand_w[y0:y1 + 1, x0:x1 + 1]         # the moon keeps its spot on the cloth
+        west.append(fr)
+    T = lambda a: np.ascontiguousarray(a.transpose(1, 0, 2))           # noqa: E731
+    views = {"E": east, "W": west, "S": [T(a) for a in east], "N": [T(a) for a in west]}
+    for v, fr in views.items():
+        (out / v).mkdir(parents=True, exist_ok=True)
+        Image.fromarray(fr[0]).save(out / f"{v}_0.png")
+        for k in range(8):
+            Image.fromarray(fr[k + 1]).save(out / v / f"walk_{k:02d}.png")
+        box = [np.nonzero(a[..., 3]) for a in fr]
+        print(v, "empty rows/columns at top, left, bottom, right over its nine pictures:",
+              min(int(b[0].min()) for b in box), min(int(b[1].min()) for b in box), 63 - max(int(b[0].max()) for b in box), 63 - max(int(b[1].max()) for b in box),
+              "; holes beyond the standing picture's:", [len(holes.enclosed(a)) - len(holes.enclosed(fr[0])) for a in fr[1:]],
+              "; pixels that differ from the frame before:", [int((fr[k + 1] != fr[(k - 1) % 8 + 1]).any(-1).sum()) for k in range(8)])
+    print("west: the skull's height over the ground in the eight frames:", skulls, "; the shoulders sink", list(SM.BOB), "; lone pixels closed:", filled)
+    four = []
+    for k in range(8):
+        row = np.zeros((64, 4 * 70, 4), np.uint8)
+        for i, v in enumerate("ESNW"):
+            row[:, i * 70:i * 70 + 64] = views[v][k + 1]
+        four.append(row)
+    film(four, out / "film_four_walk.png", 100, z=3, title="The Moonpelt Wolf walking: east, south, north, west")
+    strip(four, out / "sheet_four_walk.png", z=1, title="The Moonpelt Wolf walking: every frame")
+    return out
+
+
 if __name__ == "__main__":
     for k in sys.argv[1:]:
         print(globals()[k]())
