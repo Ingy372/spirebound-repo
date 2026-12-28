@@ -581,6 +581,20 @@ def brass_frame(f, n):
     L.px(vx + 2, vy + 2, c(glass, 0.5))
     b_ = f % 4                                                       # bubbles climb it
     L.px(vx + 1 + (f // 4) % 2, vy + 5 - b_, (255, 255, 255, 255))
+    # ---- neck, collar and shoulders (Jay's page, 2026-12-28, the lead: "head detached and too big, needs a neck and collar"):
+    # the coat used to stop three rows under his chin with nothing between. A broad leather yoke now carries the
+    # shoulders up to the jaw, a neck shows under the chin, and a turned-up collar stands round it, light on its front edge.
+    L.poly([(32.5, 43.5), (35, 40), (41.5, 37.6), (47.5, 40.6), (50, 45), (44, 42.6), (36, 45.5)], c(APRON[2]))           # the yoke across both shoulders
+    L.poly([(32.5, 43.5), (35, 40), (38, 39), (37, 44.6)], c(APRON[1]))                                                 # its back, in shade
+    for y in range(41, 48):                                                                                              # the near shoulder, rounded
+        for x in range(33, 41):
+            if ((x - 36.8) / 3.6) ** 2 + ((y - 44.2) / 3.0) ** 2 <= 1:
+                L.px(x, y, c(APRON[4] if y < 43 and x > 35 else APRON[3] if y < 45 else APRON[1]))
+    L.poly([(37, 39.6), (40.5, 38.2), (41.5, 40.2), (38, 41.6)], c(SKIN_C[1]))                                           # the neck
+    L.line([(38.5, 39.4), (40.5, 38.8)], c(SKIN_C[2]), 1)
+    L.line([(35.5, 40.6), (37, 42.4), (40, 42)], c(APRON[0]), 1)                                                         # the collar: its dark fold,
+    L.line([(40.6, 41.6), (43.4, 39.4)], c(APRON[4]), 2)                                                                 # and its turned-up front edge
+    L.line([(35, 39.8), (36.6, 39)], c(APRON[4]), 1)
     a = L.a
     # ---- the head: copper hair, goggles on the brow
     at = (25, 26)
