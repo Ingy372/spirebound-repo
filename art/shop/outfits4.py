@@ -497,91 +497,79 @@ VIALS = [(90, 230, 255), (140, 255, 120), (255, 110, 220)]
 
 
 def brass_frame(f, n):
+    """Second drawing (the lead, 2026-12-27: "the chest is noise at game size. One idea each for three places:
+    goggles on the brow, one large glowing vial at the chest, one turning cog on the hip. Drop the spanner. Leather
+    coat with a clear light side and dark side")."""
     L = F.Layer(64, 64)
     w = lambda ph: math.sin(2 * math.pi * (f / n) + ph)             # noqa: E731
-    # ---- a great spanner slung across the back
-    L.line([(27, 49), (36, 40)], c(STEEL[0]), 3)
-    L.line([(27, 48.6), (36, 39.6)], c(STEEL[2]), 1)
-    L.poly([(24, 50), (27.5, 47), (30, 49.5), (28.6, 51), (27.4, 49.8), (26, 51.4)], c(STEEL[1]))                                    # its open jaw
-    # ---- boots and trousers under the apron
-    L.poly([(50, 57), (56, 55), (61, 59.5), (60.5, 62.4), (52, 62.4)], c(APRON[0]))
-    L.line([(53, 62), (60, 62)], c(BRASS[1]), 1)
-    L.px(57, 58, c(BRASS[3]))
-    L.poly([(44, 55), (50, 53), (55, 56.5), (50.5, 58.5), (46.5, 59.5)], c(TROUS[1]))
-    # ---- the apron coat: leather, long, three brass buckles down its front
+    # ---- legs: dark trousers, heavy boots with brass toe caps
+    L.line([(44, 54), (47, 58.5), (50.5, 61.5)], c(TROUS[0]), 4)
+    L.poly([(48.5, 60.2), (53, 60.2), (53.5, 62.4), (48, 62.4)], c(APRON[0]))
+    L.line([(48.5, 52.5), (53, 56.5), (57.5, 60.2)], c(TROUS[1]), 5)
+    L.line([(49.4, 52.4), (53.6, 56), (57.6, 59.6)], c(TROUS[2]), 1)
+    L.poly([(55.5, 59.4), (60.5, 59.8), (61.5, 62.4), (55, 62.4)], c(APRON[1]))
+    L.line([(59, 62), (61, 62)], c(BRASS[3]), 1)
+    L.line([(56, 59.8), (60, 60.2)], c(APRON[3]), 1)
+    # ---- the leather coat: one light side (his front), one dark side (his back), a stitched hem
     sw = 0.7 * w(0.8)
-    coat = [(34.5, 43), (43, 40.5), (49.5, 45), (52, 51), (57 + sw * 0.5, 56.5), (54.5 + sw, 59.4), (45.5 + sw, 60), (42, 55), (37.5, 51.5), (34, 47)]
-    L.poly(coat, c(APRON[2]))
-    L.poly([(34, 47), (37.5, 51.5), (42, 55), (45.5 + sw, 60), (48 + sw, 59.8), (44.5, 54), (40, 50), (36, 46)], c(APRON[1]))
-    L.poly([(43, 40.5), (49.5, 45), (52, 51), (49.5, 51.5), (47, 46), (42, 42.5)], c(APRON[3]))
-    L.poly([(35, 43), (43, 40.5), (49.5, 45), (47.5, 47.5), (41, 44), (36.5, 46)], c(SHIRT[2]))                                     # the shirt above the apron's bib
-    L.poly([(43, 40.5), (49.5, 45), (48.5, 46.2), (42.5, 42)], c(SHIRT[3]))
-    L.line([(36.5, 46), (41, 44), (47.5, 47.5)], c(APRON[0]), 1)                                                                    # the bib's top edge
-    L.line([(45.5 + sw, 59.6), (54.5 + sw, 59)], c(APRON[0]), 1)                                                                    # the hem's stitching
-    L.line([(38, 50.6), (46.5, 51.2), (51, 49)], c(APRON[0]), 2)                                                                    # the belt
-    for (bx, by) in ((47, 51), (50, 49)):                                                                                           # its brass buckles
-        L.px(bx, by, c(BRASS[3]))
-        L.px(bx + 1, by, c(BRASS[4]))
-    W4.gear(L, (40.5, 53.5), 3.3, 6, 60.0 * f / n * 2)                                                                              # a cog at the hip, turning: two teeth a loop
-    # ---- the tool harness down the front, three glowing vials hung on it
-    L.line([(44, 42), (51.5, 53)], c(APRON[0]), 2)
-    L.line([(44.6, 41.8), (52, 52.6)], c(APRON[4]), 1)
-    glows = []
-    for i, (vx, vy) in enumerate(((46, 44), (48, 47.5), (50, 51))):
-        lit = 0.5 + 0.5 * math.sin(2 * math.pi * f / n - i * 2.1)   # each vial brightens in its turn
-        col = VIALS[i]
-        for dx in (0, 1):
-            L.px(vx + dx, int(vy), c(STEEL[2]))                      # its stopper
-            L.px(vx + dx, int(vy) + 1, mixc(col, (255, 255, 255), 0.7 * lit))
-            L.px(vx + dx, int(vy) + 2, c(col, 0.6 + 0.4 * lit))
-            L.px(vx + dx, int(vy) + 3, c(col, 0.45 + 0.35 * lit))
-        b_ = (f + i * 4) % n                                         # a bubble climbs it
-        if b_ < 3:
-            L.px(vx + (b_ % 2), int(vy) + 3 - b_, (255, 255, 255, 255))
-        glows.append((vx, int(vy) + 2, col, lit))
+    L.poly([(34.5, 43), (43, 40.5), (49.5, 45), (51.5, 51), (56 + sw * 0.5, 56), (53.5 + sw, 58.6), (46 + sw, 59.4), (42, 55), (37.5, 51.5), (34, 47)], c(APRON[1]))
+    L.poly([(39.5, 41.6), (43, 40.5), (49.5, 45), (51.5, 51), (56 + sw * 0.5, 56), (53.5 + sw, 58.6), (50 + sw, 59), (46.5, 53), (43.5, 48.5)], c(APRON[3]))
+    L.line([(40.5, 42), (44, 48.5), (47, 53), (50.4 + sw, 58.6)], c(APRON[4]), 1)                                                    # the light catches the coat's front fold
+    L.line([(46 + sw, 59), (53.5 + sw, 58.2)], c(APRON[0]), 1)
+    L.line([(38.5, 50.4), (45, 51.6), (51, 49.6)], c(APRON[0]), 2)                                                                   # the belt
+    L.line([(36.5, 41.6), (42.5, 40)], c(SHIRT[2]), 2)                                                                               # the shirt's collar
+    # ---- the hip: one brass cog, turning
+    W4.gear(L, (41.5, 53), 4.3, 8, 90.0 * f / n)
     # ---- the near arm: a rolled sleeve, a bare forearm, a heavy glove
     L.line([(38, 45), (41, 48.4)], c(SHIRT[0]), 5)
     L.line([(38, 44.6), (40.8, 47.8)], c(SHIRT[2]), 3)
     L.line([(38.5, 44.4), (40.4, 46.6)], c(SHIRT[3]), 1)
-    L.line([(41.2, 49.2), (42.6, 47.6)], c(SHIRT[1]), 1)                                                                            # the roll
-    L.line([(42, 49), (45.5, 50)], c(SKIN_C[1]), 3)
-    L.line([(42, 48.6), (45.5, 49.6)], c(SKIN_C[3]), 1)
-    L.poly([(45.5, 48.4), (48.5, 49.2), (48.5, 52), (45.5, 51.6)], c(APRON[1]))
-    L.px(46, 49, c(APRON[3]))
-    L.line([(36, 41.5), (42.5, 40)], c(SHIRT[2]), 2)                                                                                # the collar
+    L.line([(41.6, 49), (45, 49.6)], c(SKIN_C[1]), 3)
+    L.line([(41.6, 48.6), (45, 49.2)], c(SKIN_C[3]), 1)
+    L.poly([(45, 48), (48, 48.6), (48, 51.4), (45, 51)], c(APRON[0]))
+    L.px(46, 49, c(APRON[2]))
+    # ---- the chest: one large vial on a strap, its liquid alight
+    lit = 0.5 + 0.5 * w(0.0)
+    L.line([(42.5, 40.6), (46.5, 43.2)], c(APRON[0]), 1)
+    vx, vy = 45, 43
+    L.line([(vx + 0.5, vy), (vx + 2.5, vy)], c(STEEL[2]), 1)                                                                        # the stopper
+    glass = (90, 230, 255)
+    for dy in range(1, 7):
+        for dx in range(0, 4):
+            edge_ = dx in (0, 3) or dy == 6
+            L.px(vx + dx, vy + dy, mixc(c(glass, 0.55), (255, 255, 255), 0.25) if edge_ else mixc(glass, (255, 255, 255), 0.55 * lit if dy > 2 else 0.1))
+    L.px(vx + 1, vy + 2, c(glass, 0.5))                                                                                              # the air above the liquid
+    L.px(vx + 2, vy + 2, c(glass, 0.5))
+    b_ = f % 4                                                       # bubbles climb it
+    L.px(vx + 1 + (f // 4) % 2, vy + 5 - b_, (255, 255, 255, 255))
     a = L.a
-    # ---- the head: copper hair, goggles pushed up on it, a geared half-mask on the jaw
+    # ---- the head: copper hair, goggles on the brow
     at = (25, 26)
     head(a, "citizen", at, SKIN_C, HAIR_COP)
-    rows = face.HEADS["citizen"]["E"]
-    for (x, y) in ((31, 36), (32, 36), (33, 36), (31, 37), (32, 37), (33, 37), (34, 37), (32, 38), (33, 38), (34, 38)):              # the half-mask: a brass plate
-        if rows[y - at[1]][x - at[0]] in "12345":                                                                                   # over the ear and jaw, on the hair
-            a[y, x] = c(BRASS[2] if y < 38 else BRASS[1])                                                                            # side: no face pixel is covered
-    gx, gy = 32, 37
-    a[gy, gx] = c(BRASS[0])                                           # its little cog: a dark hub and four bright teeth that step round
-    for dx, dy in (((1, 0), (-1, 0), (0, 1), (0, -1)) if (f // 2) % 2 == 0 else ((1, 1), (-1, -1), (1, -1), (-1, 1))):
-        if rows[gy + dy - at[1]][gx + dx - at[0]] in "12345":
-            a[gy + dy, gx + dx] = c(BRASS[4])
-    G = F.Layer(64, 64)                                              # goggles on the hair above the brow
-    G.line([(30, 28.5), (38, 28.5)], c(APRON[0]), 1)                 # the strap
+    G = F.Layer(64, 64)
+    G.line([(29, 29), (39, 29)], c(APRON[0]), 1)                     # the strap
     for (cx_, cy_) in ((33, 28), (37, 28)):
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
                 G.px(cx_ + dx, cy_ + dy, c(BRASS[2] if (dx, dy) != (0, 0) else (60, 200, 150)))
         G.px(cx_ - 1, cy_ - 1, c(BRASS[4]))
+        G.px(cx_ + 1, cy_ + 1, c(BRASS[0]))
     a = F.over(a, G.a)
     a = outline(a)
-    # ---- light: the goggles' lenses glint in turn, the vials light the leather round them
+    # ---- light: the goggles' lenses glint in turn; the vial lights the coat, shirt and jaw round it
     for i, (cx_, cy_) in enumerate(((33, 28), (37, 28))):
         if f % n == 2 + i * 5:
             a[cy_, cx_] = (255, 255, 255, 255)
             a[cy_ - 1, cx_ + 1] = (220, 255, 240, 255)
-    for (vx, vy, col, lit) in glows:
-        if lit > 0.55:
-            for dx, dy in ((2, 0), (-1, 0), (0, 2), (1, 2), (2, 1), (-1, 1), (-1, -1), (2, -1)):
-                x, y = vx + dx, vy + dy
-                if a[y, x, 3] and tuple(int(v) for v in a[y, x, :3]) in [tuple(q) for q in APRON + SHIRT]:
-                    a[y, x] = mixc(tuple(int(v) for v in a[y, x, :3]), col, 0.45 * lit)
+    r = 3.5 + 2.5 * lit
+    vial = np.zeros((64, 64), bool)
+    vial[vy:vy + 7, vx:vx + 4] = True
+    for y in range(36, 56):
+        for x in range(38, 56):
+            d = math.hypot(x - (vx + 1.5), y - (vy + 3.5))
+            px_ = tuple(int(v) for v in a[y, x, :3])
+            if d <= r and a[y, x, 3] and not vial[y, x] and px_ in [tuple(q) for q in APRON + SHIRT]:
+                a[y, x] = mixc(px_, glass, 0.5 * (1 - d / r) * (0.4 + 0.6 * lit))
     return a
 
 
