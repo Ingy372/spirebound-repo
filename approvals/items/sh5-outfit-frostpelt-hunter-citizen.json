@@ -1,0 +1,19 @@
+{
+  "id": "sh5-outfit-frostpelt-hunter-citizen",
+  "title": "The Frostpelt Hunter with the citizen face (east, standing)",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "The east picture you approved, with the stored citizen face set under his hood in his own skin tones. His hood showed only four rows of face and the two eye dots stand five rows apart, so the hood's edge is opened by one row: four pixels of its dark edge became face and the four fur pixels above them became the edge. The fur collar still covers his chin and the hood his brow; both eye dots show. His approved live motion is kept: the same patch on each of the eight frames. Picture: approved beside new, game size, three times, and the head large; then the loop. Checks: keep check on the standing picture: 'keepcheck: ok, 22 pixels changed, all inside the part he named' (the face's box, 6 by 6 pixels, the opened row of hood included), and the same line on each of the eight live frames; hole check none. Is his face right now? South, north and west follow your yes.",
+  "recommend": "Weakest points, plainly: facerules wears prints FAIL on him ('the approved face is not on this picture'). Read by hand, 20 of the citizen face's 30 pixels show at their places, both eyes among them, and 10 are covered by hood and fur, which is the third the rule allows and no more. The check fails because, with so much covered, it takes the white fur for one of the skin tones. That is not a pass and it is said here as it is; the lead decides whether the check or the face needs changing. The hood's edge was changed by one row, which is more than the face alone. At game size his face is four or five pixels of skin with two dark dots.",
+  "old": [
+    "art/shop/out/frostpelt_views/E_0.png"
+  ],
+  "new": [
+    "art/shop/out/frostpelt_hunter_citizen/E_0.png"
+  ],
+  "pictures": [
+    "art/shop/out/frostpelt_hunter_citizen/sheet.png",
+    "art/shop/out/frostpelt_hunter_citizen/film.png"
+  ]
+}
