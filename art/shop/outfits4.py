@@ -342,14 +342,37 @@ def masq_frame(f, n):
             a[y, x] = c(col)
     P_ = F.Layer(64, 64)                                              # the mask's plume, rising from its back edge over the hair
     sw2 = 1.5 * w(1.7)
-    spine = [(32.5, 29.5), (30, 25), (26, 21.5), (21, 20), (16.5 + sw2 * 0.4, 21.5), (13.5 + sw2 * 0.8, 25), (13.5 + sw2, 29)]   # a broad feather that rises
-    for (col, off, wd, k0) in ((VELVET[1], 1.2, 5, 0), (VELVET[2], 0.0, 4, 0), (VELVET[3], -1.0, 2, 1), (VELVET[4], -1.6, 1, 2)):   # from the mask and curls back
-        pts = [(x, y + off) for x, y in spine[k0:len(spine) - (1 if k0 else 0)]]                                                 # and down over her head
-        P_.line(pts, c(col), wd)
-    P_.line([spine[-2], spine[-1]], c(VELVET[2]), 2)                 # it thins to its curling end
-    for i in range(1, 5):                                            # the barbs' dark partings along its under side
-        x, y = spine[i]
-        P_.px(int(round(x + 1)), int(round(y + 2)), c(VELVET[0]))
+    # Jay's page, 2026-12-28 (the lead): "the plume is one thick even tube and reads as a tentacle; it needs a quill with
+    # barbs, wide in the middle, tapering to a soft tip, about two thirds the length". A pale quill rises from the mask and
+    # curls back over her head; barbs stand out from it on both sides, swept toward the tip, longest at the middle of the
+    # feather and shrinking to nothing at both ends, the upper vane lit and the under vane dark, with partings between them.
+    ctrl = [(32.5, 29.5), (30.6, 25.4), (27.2, 22.2), (22.8, 20.8), (18.8 + sw2 * 0.5, 21.8), (16.6 + sw2, 24.6)]
+    spine = []
+    for i in range(len(ctrl) - 1):                                    # the quill, a point every half pixel or so
+        for t_ in range(8):
+            u_ = t_ / 8
+            spine.append((ctrl[i][0] + (ctrl[i + 1][0] - ctrl[i][0]) * u_, ctrl[i][1] + (ctrl[i + 1][1] - ctrl[i][1]) * u_))
+    spine.append(ctrl[-1])
+    m = len(spine) - 1
+    for i in range(2, m):
+        t_ = i / m
+        (x0, y0), (x1, y1) = spine[i - 1], spine[i + 1] if i + 1 <= m else spine[i]
+        L_ = max(1e-6, math.hypot(x1 - x0, y1 - y0))
+        tx, ty = (x1 - x0) / L_, (y1 - y0) / L_                       # along the quill, toward the tip
+        nx, ny = ty, -tx                                              # its upper side
+        wide = 3.6 * math.sin(math.pi * min(1.0, t_ * 1.05)) ** 0.75  # the vane: nothing at the mask, widest in the middle, nothing at the tip
+        parting = (i % 5 == 0)
+        for side, tones in ((-1, (VELVET[3], VELVET[4])), (1, (VELVET[2], VELVET[1]))):
+            for d in range(1, int(round(wide)) + 1):
+                bx = spine[i][0] + side * nx * d + tx * d * 0.6       # each barb leans toward the tip
+                by = spine[i][1] + side * ny * d + ty * d * 0.6
+                col = VELVET[0] if parting and d > 1 else tones[0] if d < wide * 0.6 else tones[1]
+                P_.px(int(round(bx)), int(round(by)), c(col))
+    for i in range(0, m - 2):                                         # the quill itself, pale, stopping short of the soft tip
+        P_.px(int(round(spine[i][0])), int(round(spine[i][1])), c(IVORY[1] if i < m * 0.75 else VELVET[4]))
+    tipx, tipy = spine[-1]
+    P_.px(int(round(tipx)), int(round(tipy)), c(VELVET[3]))           # the soft tip: two pale barbs and no more
+    P_.px(int(round(tipx - 0.6)), int(round(tipy + 1)), c(VELVET[4]))
     plume = P_.a
     keep = a[..., 3] > 0                                              # the plume lies behind the face, over the hair
     facecells = np.zeros((64, 64), bool)
