@@ -3,7 +3,7 @@
  "title": "The horse's Parade tack, east standing",
  "kind": "art",
  "date": "2026-12-27",
- "status": "held",
+ "status": "open",
  "ask": "The horse's third skin, on Jay's approved horse (east, standing): a pennant on a pole at the back of the saddle, our red with a gold edge and a gold diamond, waving back from the pole; a red plume between the ears that sways; gold beads and tassels along the saddle cloth's lower edge that swing; gold studs on the breast strap. Left the approved horse, right the Parade tack, game size then three times. Checks: keepcheck ok, 226 pixels changed, all inside the box 8 7 54 49; 0 pixels differ from the approved horse outside the skin's own pixels in any frame; the loop closes (the wave runs once round in 8 frames; 41 in 100 of the skin changes at the join, 24 to 42 elsewhere); nothing touches the picture's edge. Weakest points: the pole stands very tall and bare above the horse's back, where a rider will sit in front of it, and nobody has seen it with a rider; the pennant is 12 pixels long so its gold diamond breaks up as it waves; the tassels are single gold pixels; the horse's own tack under it is unchanged, so it is ornaments added, not a new saddle cloth.",
  "recommend": "Approve if the pennant reads at game size; the other directions and the walk follow.",
  "old": [],
