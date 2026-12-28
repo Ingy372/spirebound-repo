@@ -694,9 +694,9 @@ def n1(argv):
 
 
 def main(argv):
-    if not argv:
+    if not argv or any(a in ("-h", "--help") for a in argv):    # asking for help must never start a night
         print(__doc__)
-        return 2
+        return 0 if argv else 2
     cmd, rest = argv[0], list(argv[1:])
     if cmd == "run":
         return run(rest)
