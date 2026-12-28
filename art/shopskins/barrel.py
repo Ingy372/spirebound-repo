@@ -32,26 +32,29 @@ def frame(i):
     look, st, ar = LOOK[i], STEP[i], ARMS[i]
     bob = 1 if st else 0
     f = Fig()
-    for side, lift in ((-3.5, st > 0), (3.5, st < 0)):             # boots
-        f.box(side - 2, 31, side + 2, 36.5 - (1.5 if lift else 0), BOOT, group="boot")
-        f.ell(side + 1.2, 36.5 - (1.5 if lift else 0), 3.2, 1.7, BOOT, group="boot")
-    for side in (-1, 1):                                           # arms, out of the sides
-        v = 18 + bob - (ar if side > 0 else -ar + 1)
-        f.poly([(side * 8, v - 1.6), (side * 12.5, v + 1 - 1.6), (side * 12.5, v + 1 + 1.6), (side * 8, v + 1.6)], [WOOD[1], WOOD[2], WOOD[3]], group="arm")
-        f.ell(side * 13.5, v + 1, 1.9, 1.9, SKIN, group="hand")
+    for side, lift, far in ((-3.0, st > 0, 1), (2.5, st < 0, 0)):  # boots, toes east, soles flat; the far one a pixel higher
+        base = 36.4 - far - (1.0 if lift else 0)
+        f.box(side - 2, 31, side + 2, base, BOOT[:2] if far else BOOT, group="boot")
+        f.box(side - 2, base - 1.4, side + 4.4, base + 1.2, BOOT[:2] if far else BOOT, group="boot")
+    v = 17 + bob + ar                                              # the far arm: out of the far side, reaching east past the barrel
+    f.poly([(7, v - 1.5), (12.5, v - 0.5), (12.5, v + 2.5), (7, v + 1.5)], [WOOD[0], WOOD[1], WOOD[2]], group="arm")
+    f.ell(13.5, v + 1, 1.8, 1.8, SKIN[:2], group="hand")
     f._add(lambda u, v: 6 + bob <= v <= 32 + bob and abs(u) <= 7.6 + 2.4 * math.sin(math.pi * (v - 6 - bob) / 26),
            (0, 19 + bob, 10, 13), WOOD, "barrel", lambda u, v, t: staves(u, v - bob, t), False)
     f.ell(0, 6.5 + bob, 7.4, 2.6, [WOOD[2], WOOD[3], WOOD[4]], group="lid")
     f.ell(0, 6.5 + bob, 5.6, 1.7, [WOOD[3], WOOD[4], WOOD[4]], group="lid2")
-    hv = 18.5 + bob                                                # the knothole and the eye in it
-    f.ell(3.2, hv, 3.9, 3.3, [(20, 12, 10), (30, 18, 14)], group="hole", flat=True)
+    v = 24 + bob - ar                                              # the near arm: out of the near side, swinging east
+    f.poly([(-3, v - 1.6), (2.5, v - 0.6), (2.5, v + 2.4), (-3, v + 1.6)], [WOOD[2], WOOD[3], WOOD[4]], group="arm2")
+    f.ell(3.6, v + 0.9, 2.0, 2.0, SKIN, group="hand2")
+    hv = 16.5 + bob                                                # the knothole, on the east side of the staves, and the eye in it
+    f.ell(4.2, hv, 3.6, 3.1, [(20, 12, 10), (30, 18, 14)], group="hole", flat=True)
     if look is None:
         for du in (-1.6, -0.6, 0.4, 1.4):
-            f.dot(3.2 + du, hv + 0.4, (120, 78, 52))               # the eyelid, shut
+            f.dot(4.2 + du, hv + 0.4, (120, 78, 52))               # the eyelid, shut
     else:
-        f.ell(3.2 + look * 0.6, hv, 2.5, 1.9, [(206, 206, 214), (244, 244, 246), (255, 255, 255)], group="eye")
+        f.ell(4.2 + look * 0.5, hv, 2.4, 1.9, [(206, 206, 214), (244, 244, 246), (255, 255, 255)], group="eye")
         for du, dv in ((0, -0.5), (1, -0.5), (0, 0.6), (1, 0.6)):
-            f.dot(3.0 + look * 1.5 + du, hv + dv, (22, 18, 24))
+            f.dot(4.4 + look * 1.2 + du, hv + dv, (22, 18, 24))
     return f.render()
 
 

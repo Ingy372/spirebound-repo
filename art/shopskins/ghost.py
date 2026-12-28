@@ -30,9 +30,10 @@ def frame(i):
     arm, hem, sw = ARM[i], HEM[i], SWAY[i] * 0.5
     far = ARM[(i + 4) % 8]
     f = Fig()
-    for side, lift in ((-3.2, 0), (3.2, 0)):                           # the boots, showing under the hem
-        f.box(side - 2.0, 31, side + 2.0, 35.6, BOOT, group="boot")
-        f.ell(side + 1.2, 36, 3.2, 1.8, BOOT, group="boot")
+    for side, far in ((-3.0, 1), (2.0, 0)):                            # the boots under the hem: toes east, soles flat, the far one a pixel higher
+        base = 36.6 - far
+        f.box(side - 2.0, 31, side + 2.0, base, BOOT[:2] if far else BOOT, group="boot")
+        f.box(side - 2.0, base - 1.4, side + 4.4, base + 1.2, BOOT[:2] if far else BOOT, group="boot")
     f.ell(-9.5 + sw, 15.5 - far, 3.6, 4.2, SHEET, group="sheet", col=folds)        # the far arm, up under the sheet
     pts = [(-7.5 + sw, 9), (8.5 + sw, 9), (10.5, 30)]
     for k in range(6):                                                 # the hem, scalloped and rippling
@@ -43,10 +44,10 @@ def frame(i):
     f.poly(pts, SHEET, group="sheet", col=folds)
     f.ell(0.8 + sw, 8.5, 7.8, 7.6, SHEET, group="sheet", col=folds)                # the head under it
     f.ell(11.0 + sw, 15.0 - arm, 4.0, 4.4, SHEET, group="sheet", col=folds)        # the near arm, up under the sheet
-    f.ell(4.6 + sw, 8.2, 2.5, 2.9, HOLE, group="hole", flat=True)                  # one eye hole far too big
-    f.ell(-0.6 + sw, 9.4, 1.2, 1.3, HOLE, group="hole2", flat=True)                # and one too small
-    f.dot(5.0 + sw, 8.6, (236, 236, 244))                                          # an eye, looking out of the big one
-    f.dot(5.0 + sw, 9.6, (60, 44, 34))
+    f.ell(6.0 + sw, 8.2, 2.3, 2.9, HOLE, group="hole", flat=True)                  # one eye hole far too big, on the side he faces
+    f.ell(1.4 + sw, 9.6, 1.2, 1.3, HOLE, group="hole2", flat=True)                 # and one too small
+    f.dot(6.6 + sw, 8.6, (236, 236, 244))                                          # an eye, looking east out of the big one
+    f.dot(6.6 + sw, 9.6, (60, 44, 34))
     return f.render()
 
 

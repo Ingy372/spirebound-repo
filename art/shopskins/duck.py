@@ -19,16 +19,15 @@ TAIL = (0, 1, 0, -1, 0, 1, 0, 0)
 def frame(i):
     s, b, t = SQUASH[i], BILL[i], TAIL[i]
     f = Fig()
-    for du in (-4, 4):                                             # feet
-        f.ell(du + 2, 36.5, 3.6, 1.8, ORA, group="feet")
+    f.box(-4.5, 35.2, 2.5, 36.6, ORA[:3], group="farfoot")                       # the far foot, a pixel higher and a step ahead
+    f.box(-1.5, 36.2, 6.5, 37.8, ORA, group="feet")                            # the near foot: both flat on the ground, toes east
     f.poly([(-9, 22 + s), (-13, 15 + s - t), (-10.5, 14 + s - t), (-6, 19 + s)], YEL, group="body")   # the tail, flicked up behind
     f.ell(0, 25 + s, 10.5 + s * 0.6, 10.5 - s, YEL, group="body")
     f.ell(-2.5, 25 + s, 5.5, 3.6, [YEL[1], YEL[1], YEL[2]], group="body")                              # a little wing, a shade darker
     hv = 9.5 + s * 1.5
     f.ell(1.5, hv, 7.4, 7.2, YEL, group="head")
-    # the bill: fat, and tilted down in the figure's own space so that it points east on the square
-    f.poly([(6.5, hv - 2.5), (11, hv - 0.5 - b * 0.5), (15.5, hv + 3.5 - b * 0.5), (14.5, hv + 5 - b * 0.5), (7, hv + 2.2)], ORA, group="bill")
-    f.poly([(6.5, hv + 2.6), (13.5, hv + 5.6 + b), (12.5, hv + 7 + b), (6, hv + 4.4)], [ORA[0], ORA[1], ORA[2]], group="bill2" if b else "bill")
+    f.poly([(7, hv - 1.8), (12, hv - 1.4 - b * 0.5), (15.5, hv + 0.2 - b * 0.5), (15.5, hv + 1.6 - b * 0.5), (7, hv + 1.8)], ORA, group="bill")   # the bill, pointing east
+    f.poly([(7, hv + 2.0), (14, hv + 2.0 + b), (14, hv + 3.2 + b), (7, hv + 3.6)], [ORA[0], ORA[1], ORA[2]], group="bill2" if b else "bill")
     for du, dv, c in ((3.4, -2.6, (20, 16, 20)), (4.6, -2.6, (20, 16, 20)), (3.4, -1.4, (20, 16, 20)), (4.6, -1.4, (20, 16, 20)), (3.4, -2.8, (250, 250, 250))):
         f.dot(du, hv + dv, c)                                      # the eye: black with one light pixel
     return f.render()

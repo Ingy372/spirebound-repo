@@ -1,0 +1,18 @@
+{
+  "id": "sh6u-rubber-duck",
+  "title": "Rubber Duck, upright (east)",
+  "kind": "art",
+  "date": "2026-12-28",
+  "status": "open",
+  "ask": "Redrawn standing upright, both soles flat on the ground and facing true east, as you asked (\"they arent drawn with their feet to the ground\"). Left: the slanted one you saw. Right: the new one; game size first, then enlarged. The design, colours and moves are the ones you approved; only the stance changed. The new upright check passes on all 8 frames and fails all 8 of the old slanted ones. Weakest point: the feet are small flat orange slabs, half hidden under the belly.",
+  "recommend": "Approve the stance if it now stands properly; the other three directions follow your yes.",
+  "old": [
+    "art/shopskins/out/rubber_duck/tilted/loop.gif"
+  ],
+  "new": [
+    "art/shopskins/out/rubber_duck/loop.gif"
+  ],
+  "pictures": [
+    "art/shopskins/out/rubber_duck/sheet.png"
+  ]
+}

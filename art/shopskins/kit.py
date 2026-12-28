@@ -2,8 +2,11 @@
 """The silly skins' drawing kit (Spire Shop, SH5; brief docs/design/shop-art-night-brief-2026-12-27.md).
 
 Every pixel is ours: a figure is described as shapes in its own upright space (u across, v down the body) and laid
-onto the 64x64 square through the game's lean, the stance the approved Snowman Suit stands in (head up-left, feet
-down-right; a turn of 35 degrees, so round things stay round). Nothing is read from Tibia's pictures.
+onto the 64x64 square as it stands: UPRIGHT, both soles flat on one ground line, facing the way it walks. Nothing
+here turns a drawing, and nothing may (Jay, 2026-12-28: "all of the silly skins are on a 45 slant ... they arent
+drawn with their feet to the ground"). The camera shows in which faces are drawn (the top and the near side) and in
+the far foot standing a pixel higher, never in a tilt. `python art/workbench/uprightcheck.py <frames>` fails a
+figure whose soles are not level or whose body is not upright. Nothing is read from Tibia's pictures.
 
   Fig()                 a frame under construction
   .ell/.box/.poly       a shaded shape (ramp dark to light; `group` names the part it belongs to, for the inner lines)
@@ -27,30 +30,20 @@ GREY = (128, 128, 128, 255)
 DARK = (44, 44, 50, 255)
 LINE = (26, 18, 16)
 import math
-X0, Y0, LEAN = 27.0, 26.0, math.radians(35)      # the lean: the figure turned 35 degrees, head up-left, feet down-right; round stays round
-CA, SA = math.cos(LEAN), math.sin(LEAN)
+X0, Y0 = 44.0, 24.0                          # where a figure's own space sits on the square: upright, the soles near the bottom
 
 
 def to_xy(u, v):
-    return X0 + u * CA + v * SA, Y0 - u * SA + v * CA
+    return X0 + u, Y0 + v
 
 
 class Fig:
     def __init__(self, level=False):
         # level=True: a mount, which stands level on the square; figure space is then the square itself
-        self.o = (0.0, 0.0, 1.0, 0.0) if level else (X0, Y0, CA, SA)
-        self.k = 1.0
+        self.o = (0.0, 0.0, 1.0, 0.0) if level else (X0, Y0, 1.0, 0.0)
         self.shapes = []
         self.dots = []
         self.pixels = []
-
-    def lean(self, degrees, about=(32.0, 40.0), move=(0.0, 0.0), scale=1.0):
-        """a level mount turned onto Tibia's lean: rump low on the left, head high on the right, legs trailing down-right"""
-        ca, sa = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
-        cx, cy = about
-        self.k = scale
-        self.o = (cx - (cx * ca + cy * sa) * scale + move[0], cy - (-cx * sa + cy * ca) * scale + move[1], ca, sa)
-        return self
 
     def _add(self, inside, box, ramp, group, col, flat):
         self.shapes.append(dict(inside=inside, box=box, ramp=ramp, group=group or f"g{len(self.shapes)}", col=col, flat=flat))
@@ -87,9 +80,7 @@ class Fig:
         names = {}
         for y in range(64):
             for x in range(64):
-                ox, oy, ca, sa = self.o
-                dx, dy = (x + 0.5 - ox) / self.k, (y + 0.5 - oy) / self.k
-                u, v = dx * ca - dy * sa, dx * sa + dy * ca
+                u, v = x + 0.5 - self.o[0], y + 0.5 - self.o[1]       # a figure's space is only ever moved, never turned
                 for s in reversed(self.shapes):
                     if s["inside"](u, v):
                         cu, cv, ru, rv = s["box"]
@@ -111,8 +102,7 @@ class Fig:
                     b[y, x, :3] = [int(v * 0.42) for v in a[y, x, :3]]
         a = b
         for u, v, c in self.dots:
-            ox, oy, ca, sa = self.o
-            x, y = ox + (u * ca + v * sa) * self.k, oy + (-u * sa + v * ca) * self.k
+            x, y = self.o[0] + u, self.o[1] + v
             if 0 <= int(x) < 64 and 0 <= int(y) < 64:
                 a[int(y), int(x)] = (*c, 255)
         for x, y, c in self.pixels:
