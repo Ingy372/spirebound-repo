@@ -1,0 +1,16 @@
+{
+  "id": "sh5-wings-magmavein",
+  "title": "Magmavein wings (east, standing): a drake's wings with molten light in the veins",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "The idea in one line: a drake's dark wing skin stretched on clawed finger bones, and once a loop a pulse of molten light runs out from his back through every vein to the tips. Meant to take Ember's place. First picture: the loop at game size on grey and on dark ground, then three times; then every frame; then the pair alone in black. Twelve frames of 110 ms; the wings lift and settle 3 degrees on their roots and the fingers spread as they do. Drawn from nothing: no Tibia picture was opened or used. Checks: size 41 to 43 wide and 41 to 42 high over the loop (Aurora's, the one size: 45 to 49 wide, 40 to 46 high; 1,067 px standing against Aurora's 993); rooted at the Aurora pair's two places on his back; hole check: none in 12 frames; no frame touches the picture's edge; the loop closes (the last frame differs from the first by about as many pixels as any two neighbours). Would you buy these?",
+  "recommend": "Weakest points, plainly: I can read it only frame by frame, not watch it play, so whether the pulse reads as flowing lava or as flicker is for your eye. The far wing hardly shows behind the near one. At game size the veins are single-pixel lines and the skin's two dark reds sit close together, so between pulses the wing is a dark red shape with claws. In black it is known by its claws and scalloped edge, though it is rounder than a dragon's wing in a painting would be, because it has to fit the one size.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shop/out/wings_magma/film.png",
+    "art/shop/out/wings_magma/sheet.png",
+    "art/shop/out/wings_magma/black.png"
+  ]
+}

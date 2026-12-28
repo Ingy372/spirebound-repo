@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""More wings for the Spire Shop (Jay, 2026-12-27: "i would like a few more wings to be worked on over night"; brief:
+docs/design/shop-art-night-brief-2026-12-27.md). One pair a design, facing east, standing, alive, on the same player
+as the Aurora pair and at its size (wings3.ONE_SIZE: 47 wide, 43 high). Every pixel is ours: nothing here starts from
+a Tibia picture.
+
+  python art/shop/wings4.py magma | moth | wraith | clock | chicken
+      -> art/shop/out/wings_<name>/{f_NN.png, E_still.png, film.png, sheet.png, black.png}
+"""
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).parent))
+import fx as F  # noqa: E402
+import fx2 as X  # noqa: E402
+import motion as M  # noqa: E402
+import wings2 as A  # noqa: E402
+import holes  # noqa: E402
+
+NEAR, FAR = (A.OX + 35, A.OY + 45), (A.OX + 35, A.OY + 43)      # where the Aurora pair joins his back, facing east
+GREY, DARK = (128, 128, 128, 255), (34, 40, 34, 255)
+
+
+def rgba(c, k=1.0):
+    return tuple(int(max(0, min(255, v * k))) for v in c[:3]) + (255,)
+
+
+def mix(a, b, t):
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3)) + (255,)
+
+
+def at(root, dx, dy, turn=0.0, k=1.0):
+    """A point of a wing given from its root: back is -x, up is -y; turned by `turn` degrees (up positive), scaled k."""
+    g = math.radians(turn)
+    x, y = dx * k, dy * k
+    return (root[0] + x * math.cos(g) - y * math.sin(g), root[1] + x * math.sin(g) + y * math.cos(g))
+
+
+def man():
+    m = np.zeros((A.H_, A.W_, 4), np.uint8)
+    m[A.OY:A.OY + 64, A.OX:A.OX + 64] = np.array(Image.open(X.VAN / "E_0.png").convert("RGBA"))
+    return m
+
+
+def finish(name, title, pairs, ms, extra=None):
+    """pairs: for each frame (far layer array, near layer array), rims already drawn. Writes the folder and prints
+    the size of the pair, what shows of it, and the hole check."""
+    d = M.OUT / f"wings_{name}"
+    d.mkdir(parents=True, exist_ok=True)
+    for old in d.glob("f_*.png"):
+        old.unlink()
+    m = man()
+    frames, wings = [], []
+    for f, (a, b) in enumerate(pairs):
+        w = F.over(a, b)
+        for patch in holes.enclosed(w):                             # no lone empty pixel shut inside a wing
+            if len(patch) == 1:
+                (x, y), = patch
+                w[y, x] = w[y, x - 1]
+        st = F.over(w, m)
+        if extra:
+            st = F.over(st, extra[f])
+        Image.fromarray(w[:, :118]).save(d / f"f_{f:02d}.png")
+        wings.append(w)
+        frames.append(np.ascontiguousarray(st[14:, :118]))
+    Image.fromarray(frames[0]).save(d / "E_still.png")
+    film = []
+    h, wd = frames[0].shape[:2]
+    for a in frames:
+        im = Image.new("RGBA", (12 + 2 * (wd + 8) + 2 * (wd * 3 + 8) + 4, 26 + h * 3 + 12), (60, 60, 66, 255))
+        ImageDraw.Draw(im).text((12, 6), title + ":  game size on grey and on dark ground  |  then three times the size", fill=(235, 235, 235, 255))
+        x = 12
+        for z in (1, 3):
+            for bg in (GREY, DARK):
+                t = Image.new("RGBA", (wd, h), bg)
+                t.alpha_composite(Image.fromarray(a))
+                im.alpha_composite(t.resize((wd * z, h * z), Image.NEAREST), (x, 26))
+                x += wd * z + 8
+        film.append(im)
+    film[0].save(d / "film.png", save_all=True, append_images=film[1:], duration=ms, loop=0)
+    n = len(frames)
+    per = min(n, 6)
+    sh = Image.new("RGBA", (12 + per * (wd * 2 + 6), 12 + math.ceil(n / per) * (h * 2 + 6)), GREY)
+    bl = Image.new("RGBA", (12 + n * (wd // 2 + 6), 12 + 60), GREY)
+    for f, a in enumerate(frames):
+        t = Image.new("RGBA", (wd, h), DARK if (f // per) % 2 else GREY)
+        t.alpha_composite(Image.fromarray(a))
+        sh.alpha_composite(t.resize((wd * 2, h * 2), Image.NEAREST), (12 + (f % per) * (wd * 2 + 6), 12 + (f // per) * (h * 2 + 6)))
+        k = np.zeros((A.H_, A.W_, 4), np.uint8)
+        k[..., 3] = (wings[f][..., 3] > 0) * 255                    # the pair alone, in plain black, at game size
+        bl.alpha_composite(Image.fromarray(k).crop((32, 40, 32 + wd // 2 + 6, 100)), (12 + f * (wd // 2 + 6), 12))
+    sh.save(d / "sheet.png")
+    bl.save(d / "black.png")
+    sizes = []
+    for w in wings:
+        ys, xs = np.nonzero(w[..., 3])
+        sizes.append((int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)))
+    w0 = wings[0]
+    shows = (w0[..., 3] > 0) & ~(m[..., 3] > 0)
+    ys, xs = np.nonzero(shows)
+    print(f"{name}: the pair is {min(s[0] for s in sizes)} to {max(s[0] for s in sizes)} wide and {min(s[1] for s in sizes)} to {max(s[1] for s in sizes)} high over its {n} frames"
+          f" (Aurora: 45 to 49 wide, 40 to 46 high); standing {sizes[0][0]} x {sizes[0][1]}, {int((w0[..., 3] > 0).sum())} px; what shows beside him {xs.max() - xs.min() + 1} x {ys.max() - ys.min() + 1}")
+    print("  pixels that differ from the frame before:", [int((frames[f] != frames[f - 1]).any(-1).sum()) for f in range(n)])
+    print("  enclosed empty pixels in each frame:", [sum(len(p) for p in holes.enclosed(w)) for w in wings], "; touches the picture's edge:", any(w[0].any() or w[:, 0].any() for w in wings))
+    return d
+
+
+# ------------------------------------------------------------------------------------------ 1. Magmavein wings
+SKIN = [(34, 12, 16), (58, 16, 20), (84, 24, 24), (112, 34, 28)]            # a drake's wing skin, dark to light
+HOT = [(150, 30, 10), (226, 84, 16), (255, 150, 30), (255, 220, 96), (255, 250, 214)]
+BONE = (26, 10, 14, 255)
+
+
+def glow(u, f, n):
+    """Molten light: a bright pulse runs out from the root along the veins once a loop; u is how far out a point is."""
+    p = (u - f / n) % 1.0
+    k = max(0.0, 1.0 - min(p, 1.0 - p) * 3.4)                        # 1 at the pulse, falling to 0 a third of the way either side
+    return rgba(HOT[min(4, int(0.6 + k * 4.4))])
+
+
+def magma_wing(lay, root, f, n, far=False):
+    beat = math.sin(2 * math.pi * f / n)
+    k = 0.84 if far else 0.93
+    turn = (10 if far else 0) + 3 * beat
+    P = lambda dx, dy: at(root, dx, dy, turn, k)                     # noqa: E731
+    elbow, wrist = P(-7, -13), P(-15, -21)
+    spread = 1.0 + 0.05 * beat
+    tips = [P(-41 * spread, -15), P(-39 * spread, 0), P(-31 * spread, 11), P(-19, 17 * spread)]
+    hip = P(-3, 9)
+    pts = [wrist] + tips + [hip]
+    dark = 0.6 if far else 1.0
+    for i in range(len(pts) - 1):                                    # the skin between the fingers, its edge scalloped
+        p, q = (wrist if i == 0 else pts[i]), pts[i + 1]
+        if i == 0:
+            p, q = wrist, tips[0]
+            continue
+        mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+        sag = (mid[0] + (wrist[0] - mid[0]) * 0.25, mid[1] + (wrist[1] - mid[1]) * 0.25)
+        lay.poly([wrist, p, sag, q], rgba(SKIN[1 + i % 2], dark))
+        lay.poly([wrist, p, ((p[0] + sag[0]) / 2, (p[1] + sag[1]) / 2)], rgba(SKIN[2 + i % 2] if i % 2 == 0 else SKIN[2], dark))   # the lit side of each panel
+    lay.poly([root, elbow, wrist, hip], rgba(SKIN[1], dark))          # the skin from the arm down to his back
+    # the veins: one down the middle of each panel, forking, lit by the pulse
+    for i in range(1, len(pts) - 1):
+        p, q = pts[i], pts[i + 1]
+        end = ((p[0] + q[0]) / 2 + (wrist[0] - (p[0] + q[0]) / 2) * 0.42, (p[1] + q[1]) / 2 + (wrist[1] - (p[1] + q[1]) / 2) * 0.42)
+        for s in range(10):
+            u0, u1 = s / 10, (s + 1) / 10
+            a_ = (wrist[0] + (end[0] - wrist[0]) * u0, wrist[1] + (end[1] - wrist[1]) * u0)
+            b_ = (wrist[0] + (end[0] - wrist[0]) * u1, wrist[1] + (end[1] - wrist[1]) * u1)
+            lay.line([a_, b_], rgba(glow(0.25 + u0 * 0.75, f, n), 0.75 if far else 1.0), 1)
+        for u, side in ((0.5, p), (0.75, q)):                        # two forks
+            a_ = (wrist[0] + (end[0] - wrist[0]) * u, wrist[1] + (end[1] - wrist[1]) * u)
+            b_ = (a_[0] + (side[0] - a_[0]) * 0.4, a_[1] + (side[1] - a_[1]) * 0.4)
+            lay.line([a_, b_], rgba(glow(0.25 + u * 0.75 + 0.08, f, n), 0.75 if far else 1.0), 1)
+    for t in tips:                                                   # the finger bones, dark, each ending in a claw
+        lay.line([wrist, t], BONE, 1)
+    for s in range(6):                                               # the arm: molten light climbs it first
+        for a_, b_ in ((root, elbow), (elbow, wrist)):
+            u0, u1 = s / 6, (s + 1) / 6
+            lay.line([(a_[0] + (b_[0] - a_[0]) * u0, a_[1] + (b_[1] - a_[1]) * u0), (a_[0] + (b_[0] - a_[0]) * u1, a_[1] + (b_[1] - a_[1]) * u1)],
+                     rgba(SKIN[3], dark), 3)
+    lay.line([root, elbow, wrist], rgba(glow(0.12, f, n), 0.75 if far else 1.0), 1)
+    if not far:
+        cl = at(wrist, -2, -3, turn)                                 # the thumb claw on the wrist
+        lay.line([wrist, cl], rgba((226, 214, 190)), 1)
+
+
+def magma():
+    n, pairs = 12, []
+    for f in range(n):
+        a, b = F.Layer(A.W_, A.H_), F.Layer(A.W_, A.H_)
+        magma_wing(a, FAR, f, n, far=True)
+        magma_wing(b, NEAR, f, n)
+        pairs.append((a.rim(BONE).a, b.rim(BONE).a))
+    return finish("magma", "Magmavein wings", pairs, 110)
+
+
+ALL = {"magma": magma}
+
+if __name__ == "__main__":
+    for k in sys.argv[1:]:
+        print(ALL[k]())
