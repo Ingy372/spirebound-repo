@@ -3,7 +3,7 @@
   "title": "Shop footprints: flowers that open and close",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "held",
+  "status": "open",
   "ask": "FOOTPRINTS: where each foot comes down a shoot breaks the ground, buds, and opens into a five-petalled flower (gold, pink, violet in turn), which later closes and draws back into the ground. One flower a footfall, standing apart: no clumps. Shown facing east only, at game size on grey and on dark ground, then three times the size. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures. Not seen in the game: no client was opened.",
   "recommend": "Weakest: the flowers are about nine pixels across, so pretty but quiet; on flowered grass they may be lost. Checks run (art/shopfx/kit.py): loop: 8 frames of 110 ms; pixels changed frame to frame 311 to 349, last back to first 345; empty frames none; cover: at most 3% of the wearer's own pixels are drawn over (frame 6); reach from the feet: -82 to 10 px across, -9 to 6 px up and down. Every frame is drawn afresh, so nothing can be left behind. Not run: the hole, face and construction checks, which are for figures.",
   "old": [],

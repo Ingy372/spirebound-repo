@@ -7,6 +7,9 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent / "out"
 MODEL = "Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures."
 
+OPEN = {"walk-ducklings", "trail-flower-prints", "aura-rain-cloud", "finisher-anvil", "finisher-scythe"}   # passed by the lead, 2026-12-27
+DROPPED = {"aura-blossom-branches", "trail-ink-prints"}            # never shown to Jay
+
 ITEMS = {
     "aura-snow-crystals": ("sh4_aura_crystals", "Shop aura: snow crystals",
         "Four six-armed snow crystals, two large and two small, ride a ring close round his middle: behind his back, across in front, each turning on itself, the nearest one glinting. Nothing falls and nothing lies on the ground.",
@@ -49,12 +52,14 @@ def main():
         d = OUT / folder
         checks = (d / "checks.txt").read_text(encoding="utf8").strip().replace("\n", "; ")
         it = {
-            "id": "sh4-" + key, "title": title, "kind": "art", "date": "2026-12-27", "status": "held",
+            "id": "sh4-" + key, "title": title, "kind": "art", "date": "2026-12-27", "status": "open" if key in OPEN else "held",
             "ask": f"{idea} Shown facing east only, at game size on grey and on dark ground, then three times the size. {MODEL} Not seen in the game: no client was opened.",
             "recommend": f"{weak} Checks run (art/shopfx/kit.py): {checks}. Every frame is drawn afresh, so nothing can be left behind. Not run: the hole, face and construction checks, which are for figures.",
             "old": [], "new": [],
             "pictures": [f"art/shopfx/out/{folder}/film.png", f"art/shopfx/out/{folder}/sheet.png"],
         }
+        if key in DROPPED:
+            it["recommend"] = "Dropped by the lead, 2026-12-27; never shown to Jay. " + it["recommend"]
         (ROOT / "approvals" / "items" / f"sh4-{key}.json").write_text(json.dumps(it, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
         print("held:", it["id"])
 

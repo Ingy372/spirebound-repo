@@ -3,7 +3,7 @@
   "title": "Shop finisher: the reaper's scythe (in place of the shattering glass)",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "held",
+  "status": "open",
   "ask": "A pale spectral scythe comes out of the air over the monster, is drawn back and sweeps down through it in one stroke that leaves a crescent of light; the monster falls and its body stays; the scythe thins to nothing and a thin wisp rises from the body. Staged on our Gate Hound and its own body. Shown facing east only, at game size on grey and on dark ground, then three times the size. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures. Not seen in the game: no client was opened.",
   "recommend": "Weakest: nobody holds the scythe, so it swings by itself; the blade is thin on the frame it strikes; the wisp is small. Checks run (art/shopfx/kit.py): plays once: 13 drawn frames, 2980 ms on the film with its still beats; pixels still drawn in the last frame: 0; the blow lands on drawn frame 4, 400 ms after it starts; the monster stands until then and its body lies there after. Every frame is drawn afresh, so nothing can be left behind. Not run: the hole, face and construction checks, which are for figures.",
   "old": [],

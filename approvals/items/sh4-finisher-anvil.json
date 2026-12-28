@@ -3,7 +3,7 @@
   "title": "Shop finisher (a joke): an anvil (in place of the petals)",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "held",
+  "status": "open",
   "ask": "A shadow gathers under the monster, an anvil drops out of the sky and lands on it with a clang (stars, strokes, dust to both sides), bounces once, and thins away, leaving the body on the floor. Staged on our Gate Hound and its own body. Shown facing east only, at game size on grey and on dark ground, then three times the size. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures. Not seen in the game: no client was opened.",
   "recommend": "Weakest: the fall is two frames, so it is nearly instant; the anvil thins away as a mesh of dots, which is plain; a joke may not suit every player's taste beside the blade and the star. Checks run (art/shopfx/kit.py): plays once: 13 drawn frames, 2980 ms on the film with its still beats; pixels still drawn in the last frame: 0; the blow lands on drawn frame 3, 300 ms after it starts; the monster stands until then and its body lies there after. Every frame is drawn afresh, so nothing can be left behind. Not run: the hole, face and construction checks, which are for figures.",
   "old": [],
