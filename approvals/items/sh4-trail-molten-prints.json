@@ -1,0 +1,15 @@
+{
+  "id": "sh4-trail-molten-prints",
+  "title": "Shop footprints: molten rock",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "FOOTPRINTS: where each foot comes down the ground cracks open, a ragged patch of dark rock split by white-hot cracks with sparks; behind him the cracks redden and go out, and the patch cools to black crust that breaks up and is gone. In place of the ink prints. Shown facing east only, at game size on grey and on dark ground, then three times the size. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures. Not seen in the game: no client was opened.",
+  "recommend": "Weakest: the cooled black patches will be hard to see on dark ground; the two feet's crack patterns repeat. Checks run (art/shopfx/kit.py): loop: 8 frames of 110 ms; pixels changed frame to frame 444 to 509, last back to first 480; empty frames none; cover: at most 8% of the wearer's own pixels are drawn over (frame 6); reach from the feet: -82 to 14 px across, -9 to 8 px up and down. Every frame is drawn afresh, so nothing can be left behind. Not run: the hole, face and construction checks, which are for figures.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shopfx/out/sh4_trail_molten/film.png",
+    "art/shopfx/out/sh4_trail_molten/sheet.png"
+  ]
+}

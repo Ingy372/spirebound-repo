@@ -14,37 +14,44 @@ SKY = pal("1e2a5e 3c54a4 6c8ce0 a4c0ff ffffff")
 
 
 def trail_comet(n=8):
-    """A TRAIL: a comet's tail. A ribbon of starlight streams from behind his shoulders, widest and white where it
-    leaves him, waving as it goes, thinning to a blue thread and breaking up some forty pixels back; it hangs in the
-    air at shoulder height and sinks only a little. Four-armed stars ride in it and are left behind. The wave travels
-    one whole length in a walk, so the loop closes."""
-    st = Stage(144, 96, 68, 22, walk=True)
-    sx, sy = st.chest[0] - 9, st.chest[1] - 6                      # where it leaves him: behind the shoulder
-    LEN = 44
+    """A TRAIL: a comet's tail. Light streams back from behind his shoulders: white and widest where it leaves him,
+    narrowing fast, and from a third of the way back no longer a ribbon at all but separate stars and a dust of
+    sparks that spread, sink a little and thin to nothing some sixty pixels behind. No outline anywhere: it is light,
+    not cloth. The stars are fixed in the air and fall behind as he walks."""
+    st = Stage(160, 96, 84, 22, walk=True)
+    sx, sy = st.chest[0] - 9, st.chest[1] - 6
+    LEN = 60
     frames, alone = [], []
     for f in range(n):
         lay = st.layer()
-        ph = 2 * math.pi * f / n
-        bobs = (0, -1, -1, 0, 0, -1, -1, 0)[f]                     # it rides his step
-        for d in range(LEN, -1, -1):                               # from the far end to him, so the near part lies on top
-            u = d / LEN                                            # 0 at him, 1 at the end
-            y = sy + bobs * (1 - u) + 3.0 * u * u * 2 + math.sin(d * 2 * math.pi / 32 - ph) * (1.0 + 2.2 * u)
-            x = sx - d
-            half = 3.2 * (1 - u) ** 0.8 + 0.4
-            if u > 0.72 and (d + f * 4) % 3 == 0:
-                continue                                           # the end breaks into dashes
+        bob = (0, -1, -1, 0, 0, -1, -1, 0)[f]
+        for d in range(0, 34):                                     # the head of the tail: a tapering tongue of light
+            u = d / 34.0
+            half = 5.0 * (1 - u) ** 1.6
+            y = sy + bob * (1 - u) + math.sin((d + f * 4) * 2 * math.pi / 32) * 0.8 * u
             for w in range(-int(half + 0.5), int(half + 0.5) + 1):
-                t = abs(w) / (half + 0.01)
-                c = SKY[4] if t < 0.35 and u < 0.45 else SKY[3] if t < 0.7 and u < 0.7 else SKY[2] if u < 0.85 else SKY[1]
-                lay.px(x, y + w, c)
-        for k in range(5):                                         # stars left behind in the ribbon, fixed to the air
-            d = (k * 13 + f * STEP + 5) % 64
-            if d > LEN + 6:
+                t = abs(w) / (half + 0.3)
+                if u > 0.4 and hsh(d + f * 4, w, 2) < (u - 0.4) * 1.7:
+                    continue                                       # it breaks up
+                lay.px(sx - d, y + w, SKY[4] if t < 0.45 and u < 0.5 else SKY[3] if t < 0.8 and u < 0.75 else SKY[2])
+        for j in range(72):                                        # stars and dust, fixed in the air; the pattern repeats every 32 px (one walk)
+            i = j // 2
+            d = (i * 37 % 32 + f * 4 + (j % 2) * 32) % 64          # distance behind him now
+            if d < 6 or d > LEN:
                 continue
-            u = min(1.0, d / LEN)
-            y = sy + 6 * u * u + math.sin(d * 2 * math.pi / 32 - ph) * (1.0 + 2.2 * u) + (-5 if k % 2 else 5) * (0.3 + u)
-            X.star(lay, sx - d, y, 3 if (k + f) % 4 == 0 and u < 0.7 else 2 if u < 0.8 else 1, SKY)
-        lay.rim(SKY[0])
+            u = d / LEN
+            spread = 2 + 9 * u
+            y = sy + (hsh(i, 9) - 0.5) * 2 * spread + 5 * u * u
+            x = sx - d
+            big = hsh(i, 4)
+            if u > 0.8 and hsh(i, d, 6) < (u - 0.8) * 4:
+                continue                                           # the last of it winks out
+            if big > 0.62 and u < 0.85:
+                X.star(lay, x, y, 3 if u < 0.5 else 2, SKY)
+            elif big > 0.4:
+                lay.px(x, y, SKY[4] if u < 0.5 else SKY[3]); lay.px(x - 1, y, SKY[3] if u < 0.5 else SKY[2])
+            else:
+                lay.px(x, y, SKY[3] if u < 0.6 else SKY[2] if u < 0.85 else SKY[1])
         frames.append(over(lay.a, st.man(f)))
         alone.append(lay.a)
     return frames, alone, 110
@@ -106,47 +113,69 @@ def trail_flowers(n=8):
     return frames, alone, 110
 
 
-INK = pal("0a0e2a 1a2470 3a56d8 7ab4ff e6f6ff")
-STROKES = [                                                        # one flourish for each foot, as points from the print's middle
-    [(-7, 1), (-4, -2), (-1, -3), (2, -1), (1, 2), (-2, 2), (-3, 0), (0, -1), (4, 0), (7, -2)],
-    [(-7, -1), (-5, 2), (-2, 2), (0, 0), (-1, -3), (2, -3), (4, 0), (3, 2), (6, 2), (8, 0)],
-]
+LAVA = pal("0c0a0a 2a1410 7a1c08 d8480c ff9a1c ffe26a ffffff")
 
 
-def trail_ink(n=8):
-    """FOOTPRINTS of glowing ink that write themselves. Where each foot comes down a line of ink starts and runs out
-    into a looping flourish, as if a pen were signing the ground behind him: its head is a white-blue point of light,
-    the line behind it glows blue and then dries to dark ink and thins away. Each foot writes its own flourish."""
+def trail_molten(n=8):
+    """FOOTPRINTS of molten rock. Where each foot comes down the ground cracks open: a small jagged patch split by
+    white-hot cracks with an orange glow round them; behind him the cracks narrow and redden, the glow goes out, and
+    the patch cools to a black crust that breaks up and is gone. Two crack patterns, one for each foot."""
     st = Stage(144, 96, 68, 22, walk=True)
+    CR = [  # cracks as strokes from the print's middle
+        [(-6, 0, -2, -1), (-2, -1, 1, 1), (1, 1, 5, 0), (-2, -1, -3, -3), (1, 1, 2, 3), (5, 0, 7, -2)],
+        [(-6, 1, -3, 0), (-3, 0, 0, -2), (0, -2, 3, 0), (3, 0, 6, 1), (0, -2, 0, -4), (-3, 0, -4, 3), (3, 0, 4, 3)],
+    ]
     frames, alone = [], []
     for f in range(n):
         back, front = st.layer(), st.layer()
         for (x, y, age, foot) in X3.steps(st, f, landed=X3.LANDED):
+            if age > 22:
+                continue
             lay = front if foot == 0 else back
-            pts = STROKES[foot]
-            L = len(pts) - 1
-            head = min(1.0, (age + 1) / 6.0)                       # written in six frames
-            dry = max(0.0, (age - 9) / 8.0)                        # dries from its start, from frame 9
-            gone = max(0.0, (age - 16) / 7.0)
-            for i in range(L):
-                for q in range(6):
-                    u = (i + q / 6.0) / L
-                    if u > head or u < gone:
+            x, y = int(round(x)), int(round(y))
+            cells = []
+            for (x0, y0, x1, y1) in CR[foot]:
+                m = max(abs(x1 - x0), abs(y1 - y0))
+                for i in range(m + 1):
+                    cells.append((x + round(x0 + (x1 - x0) * i / m), y + round(y0 + (y1 - y0) * i / m), i / m, CR[foot].index((x0, y0, x1, y1))))
+            grow = min(1.0, (age + 1) / 3.0)                       # the cracks run out from the middle in three frames
+            shown = [(cx_, cy_) for (cx_, cy_, t, si) in cells if (si < 3 or t <= grow) and (si >= 3 or grow > 0.3 or abs(cx_ - x) < 3)]
+            if age < 18:                                           # the crust: a ragged patch of dark rock the cracks lie in
+                for dy in range(-5, 6):
+                    for dx in range(-9, 10):
+                        e = (dx / 8.5) ** 2 + (dy / 4.2) ** 2 + (hsh(dx, dy, 11 + foot) - 0.5) * 0.5
+                        if e > 1.0 * min(1.0, 0.5 + age * 0.25):
+                            continue
+                        if age >= 13 and hsh(dx, dy, 3) < (age - 12) * 0.18:
+                            continue
+                        lay.px(x + dx, y + dy, LAVA[1] if e < 0.45 and age < 9 else LAVA[0])
+            if age < 7:                                            # the glow beside the cracks
+                for (cx_, cy_) in shown:
+                    for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        lay.px(cx_ + d[0], cy_ + d[1], LAVA[4] if age < 2 else LAVA[3] if age < 5 else LAVA[2])
+            for (cx_, cy_) in shown:                               # the cracks themselves
+                if age < 3:
+                    c = LAVA[6] if age < 2 else LAVA[5]
+                elif age < 6:
+                    c = LAVA[5] if hsh(cx_, cy_, 1) > 0.5 else LAVA[4]
+                elif age < 10:
+                    c = LAVA[4] if hsh(cx_, cy_, 1) > 0.6 else LAVA[3]
+                elif age < 14:
+                    c = LAVA[3] if hsh(cx_, cy_, 1) > 0.7 else LAVA[2]
+                elif age < 18:
+                    if hsh(cx_, cy_, 1) > 0.35:
                         continue
-                    px_ = x + pts[i][0] + (pts[i + 1][0] - pts[i][0]) * q / 6.0
-                    py_ = y + pts[i][1] + (pts[i + 1][1] - pts[i][1]) * q / 6.0
-                    near = head - u                                # how far behind the pen
-                    c = INK[4] if (near < 0.12 and age < 7) else INK[3] if u > dry + 0.35 or age < 9 else INK[2] if u > dry else INK[1]
-                    lay.px(px_, py_, c)
-                    if u < 0.5 and u > dry * 0.8 and not gone:     # the stroke is thicker where it starts
-                        lay.px(px_, py_ + 1, INK[3] if age < 8 else INK[2] if u > dry else INK[1])
-            if age < 6:                                            # the pen's point of light
-                i = min(L - 1, int(head * L)); t = head * L - i
-                hx = x + pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t
-                hy = y + pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t
-                X.star(lay, hx, hy, 2, INK)
+                    c = LAVA[2]
+                else:
+                    if hsh(cx_, cy_, 8) < (age - 17) * 0.2:
+                        continue
+                    c = LAVA[0]
+                lay.px(cx_, cy_, c)
+            if age < 2:                                            # sparks thrown up as it opens
+                for k in range(3):
+                    lay.px(x - 4 + k * 4, y - 4 - age * 2 - (k % 2), LAVA[5])
         man = st.man(f)
-        frames.append(over(back.rim(INK[0]).a, man, front.rim(INK[0]).a))
+        frames.append(over(back.a, man, front.a))
         alone.append(over(back.a, front.a))
     return frames, alone, 110
 
@@ -202,7 +231,7 @@ def trail_ducklings(n=8):
 
 
 FX = {"trail_comet": ("Trail: a comet's tail", trail_comet), "trail_flowers": ("Footprints: flowers", trail_flowers),
-      "trail_ink": ("Footprints: glowing ink", trail_ink), "trail_ducklings": ("Walk: ducklings", trail_ducklings)}
+      "trail_molten": ("Footprints: molten rock", trail_molten), "trail_ducklings": ("Walk: ducklings", trail_ducklings)}
 
 if __name__ == "__main__":
     for key in (sys.argv[1:] or list(FX)):

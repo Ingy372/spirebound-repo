@@ -8,8 +8,5 @@
   "recommend": "Dropped by the lead, 2026-12-27; never shown to Jay. Weakest: the flourishes are scribbles, not writing, and the oldest dark ones will be hard to see on dark ground. Checks run (art/shopfx/kit.py): loop: 8 frames of 110 ms; pixels changed frame to frame 443 to 491, last back to first 476; empty frames none; cover: at most 5% of the wearer's own pixels are drawn over (frame 5); reach from the feet: -79 to 7 px across, -7 to 8 px up and down. Every frame is drawn afresh, so nothing can be left behind. Not run: the hole, face and construction checks, which are for figures.",
   "old": [],
   "new": [],
-  "pictures": [
-    "art/shopfx/out/sh4_trail_ink/film.png",
-    "art/shopfx/out/sh4_trail_ink/sheet.png"
-  ]
+  "pictures": []
 }

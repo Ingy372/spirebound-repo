@@ -56,7 +56,7 @@ def banner(lay, gx, gy, side, drop, cloth, wave, fade=0, f=0):
 
 def lvl_banners(n=26):
     """Level-up: a ring of banners. Five crimson and gold war banners fall out of the air one after another and plant
-    themselves upright in a ring round the player (three behind, one at each side; none in front of them), each
+    themselves upright in a ring round the player (three behind, one out at each side and a little forward, clear of the face; none in front), each
     kicking up dust as it lands and unrolling its cloth; when the last stands, a round gold ring flashes on the ground
     through all five and their spearheads flare; they fly a moment and then dissolve from the ground upward."""
     st = Stage(128, 152, 30, 58)
@@ -84,6 +84,8 @@ def lvl_banners(n=26):
                 continue
             a = math.radians(deg)
             gx, gy = int(round(tx + R * math.cos(a))), int(round(ty + R * math.sin(a)))
+            if i >= 3:                                             # the two at his sides stand out past him and lower, so his face is clear
+                gx, gy = (tx + 27, ty + 9) if side > 0 else (st.feet[0] - 34, ty + 9)
             drop = 46 if t == -2 else 18 if t == -1 else -1 if t == 0 else 0     # it lands a pixel deep, then stands
             cloth = 0 if t < 0 else min(16, 3 + t * 4)
             lay = back if math.sin(a) < 0.1 else front

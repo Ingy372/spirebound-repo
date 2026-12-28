@@ -4,8 +4,8 @@
   "kind": "art",
   "date": "2026-12-27",
   "status": "held",
-  "ask": "A TRAIL: a waving ribbon of starlight streams from behind his shoulders, white where it leaves him, thinning to a blue thread that breaks up some forty pixels back, with small stars left in it. Shown facing east only, at game size on grey and on dark ground, then three times the size. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures. Not seen in the game: no client was opened.",
-  "recommend": "Weakest: it is one ribbon at shoulder height and does not fall, so it can read as a scarf; the stars in it are small. Checks run (art/shopfx/kit.py): loop: 8 frames of 110 ms; pixels changed frame to frame 267 to 326, last back to first 285; empty frames none; cover: at most 0% of the wearer's own pixels are drawn over (frame 0); reach from the feet: -66 to -14 px across, -25 to -5 px up and down. Every frame is drawn afresh, so nothing can be left behind. Not run: the hole, face and construction checks, which are for figures.",
+  "ask": "A TRAIL: light streams back from behind his shoulders, white and widest where it leaves him, and breaks at once into separate stars and a dust of sparks that spread, sink a little and thin to nothing some sixty pixels back. No outline: it is light, not cloth. Redrawn after the lead's look. Shown facing east only, at game size on grey and on dark ground, then three times the size. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures. Not seen in the game: no client was opened.",
+  "recommend": "Weakest: at game size the far half is single pixels and may be lost on bright ground; it sinks only a little, so it hangs more than it falls. Checks run (art/shopfx/kit.py): loop: 8 frames of 110 ms; pixels changed frame to frame 282 to 361, last back to first 298; empty frames none; cover: at most 0% of the wearer's own pixels are drawn over (frame 0); reach from the feet: -78 to -17 px across, -24 to -4 px up and down. Every frame is drawn afresh, so nothing can be left behind. Not run: the hole, face and construction checks, which are for figures.",
   "old": [],
   "new": [],
   "pictures": [
