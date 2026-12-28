@@ -3,7 +3,7 @@
   "title": "The Heron King: walking east, with a real bird's head-bob",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "You asked for more motion, the head bobbling like the flamingo's. Measured on Tibia's flamingo, step by step: facing east its head stands at columns 49, 48, 46, 44, 42, 44, 46, 48 over the eight steps, 7 px from furthest forward to furthest back; facing west the same 7 px (33 to 40). It darts forward and then hangs while the body catches up. Ours now: head at columns 37, 36, 34, 32, 29, 32, 34, 36, a range of 8 px (it was 1), the same dart and hang, and the S of the neck stretches and folds with it row by row. The body and legs are as you saw them (0 body pixels repainted between the neck's base and the hips in all 8 steps; one piece in every step). The share of the picture that changes from step to step is now 32 to 81 in 100 against the flamingo's 47 to 78. Weakest points: his beak is 3 px from the edge of his picture, so the range is taken backward from where he stands and could not be scaled up to his larger size beyond 8 px; in the step where the head is furthest back the neck has a slight kink; the wing still does not move. No fresh reader was used: a reader cannot watch a film.",
   "recommend": "Approve if the head now bobs like a wading bird's; the other three directions follow.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     ".local/review/season2/heron_king/walk_e/strip.png"
-  ]
+  ],
+  "answer": {
+    "words": "Yes, approve the Heron",
+    "date": "2026-12-27"
+  }
 }

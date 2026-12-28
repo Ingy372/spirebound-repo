@@ -553,4 +553,4 @@ Forty-five answers, 26 December, about 18:05
 - [ ] Moonpelt Wolf's walk: "the tail is right, the head is bobbling like a horse. wolves heads dont move like that." Rule: motion is measured against the same KIND of animal. A wolf carries its head low and level; only a horse nods, only a bird bobs.
 - [x] Tibia's horse in our colours: "approve"
 - [x] The Watchman's walks, all four directions: "approve"
-- The Heron King's head-bob (`ai2-heron-king-walk-east-2`) has no answer yet.
+- [x] Heron King's walk, east, with the head-bob: "Yes, approve the Heron"
