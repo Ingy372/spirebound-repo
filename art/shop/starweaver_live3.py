@@ -53,7 +53,10 @@ def lift(c, steps):
     return None
 
 
-def frame(base, a, f, S):
+def frame(base, a, f, S, con=True, shoot=True, die=False):
+    """con, shoot: draw the constellation and the shooting star. die: Jay's correction of 2026-12-28 (art/shop/jay28.py):
+    the two orbiting stars fall apart into sparks at frame 13, as the constellation used to, and are away until the loop
+    starts over."""
     cloth = np.array([[bool(base[y, x, 3]) and L.col(base, x, y) in L.CLOTH and y >= 36 for x in range(64)] for y in range(64)])
     star = np.array([[bool(base[y, x, 3]) and L.col(base, x, y) == WHITE and y >= 36 and any(abs(x - sx) <= 2 and abs(y - sy) <= 2 for sx, sy in S) for x in range(64)] for y in range(64)])
     # ---- the beat of near dark, then the wave of light up the robe
@@ -87,7 +90,9 @@ def frame(base, a, f, S):
                         L.put(a, sx + dx, sy + dy, WHITE if k < 3 else PALE, L.CLOTH | {WHITE} | set(UP))
                 L.put(a, sx, sy, WHITE)
     # ---- the constellation behind her shoulder
-    if f <= 12:
+    if not con:
+        pass
+    elif f <= 12:
         shown = min(len(CON), f * 0.8 + 1)                            # a new star every frame and a bit
         for (i, k) in JOIN:
             if k < int(shown):
@@ -108,6 +113,16 @@ def frame(base, a, f, S):
                     air(base, a, int(round(x + vx * age)), int(round(y + vy * age + 0.25 * age * age)), WHITE if age <= 1 else PALE if age <= 3 else BLUE)
     # ---- two stars going round her
     for o in (0, 1):
+        if die and f >= 13:
+            if f <= 17:                                               # the star falls apart where it was: three sparks dropping away
+                t_ = 2 * math.pi * (12.5 / N + o / 2)
+                u, v = 19 * math.cos(t_), 6.5 * math.sin(t_)
+                x0, y0 = 40 + 0.707 * u + 0.707 * v, 42 - 0.707 * u + 0.707 * v
+                age = f - 12
+                for s_, (vx, vy) in enumerate(((-0.9, 1.2), (0.8, 1.5), (0.1, 2.0), (-0.2, 0.6))):
+                    if age <= 5 - (o + s_) % 2:
+                        air(base, a, int(round(x0 + vx * age)), int(round(y0 + vy * age + 0.25 * age * age)), WHITE if age <= 1 else PALE if age <= 3 else BLUE)
+            continue
         th = 2 * math.pi * (f / N + o / 2)
         tail = []
         for back in range(4):
@@ -127,7 +142,7 @@ def frame(base, a, f, S):
         elif not base[y, x, 3]:
             glint(base, a, x, y, 2)                                   # out in the air; behind her it is simply hidden
     # ---- the shooting star, through the open air in front of her
-    if 8 <= f <= 13:
+    if shoot and 8 <= f <= 13:
         way = L.line((62, 3), (44, 27))
         i = int((f - 8) / 5 * (len(way) - 1))
         for back, tone in enumerate((WHITE, WHITE, WHITE, PALE, PALE, PALE, BLUE, BLUE, BLUE, DEEP, DEEP)):

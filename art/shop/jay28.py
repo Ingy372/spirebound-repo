@@ -275,7 +275,66 @@ def hunter():
                  "The Frostpelt Hunter: fixed dark blue lines that brighten and fade, a small breath")
 
 
-ALL = {"duelist": duelist, "hunter": hunter}
+# ------------------------------------------------------------------------------------------------ the Starweaver
+def starweaver():
+    """Jay: "yep to busy, the 6 stars connecting is to much ... the shooting star towards the end is a bit much as well.
+    i think the light twinkle that happens as the orbiting sparks pop out if good, the orbiting sparks are good, and
+    if we can borrow the effect at the end as the 6 connected stars die. i would like to put that on the orbiting
+    sparks towards the end as they are disappearing". The constellation and the shooting star are not drawn. The two
+    orbiting stars go round as they did for frames 0 to 12; at 13 each falls apart into sparks that drop away (the
+    constellation's ending), and they are away through the dark beat and the wave until the loop starts over."""
+    import starweaver_live3 as S3
+    L = S3.L
+    base = np.array(Image.open(L.SRC / "E_0.png").convert("RGBA"))
+    S = L.stars(base)
+    path = []
+    for p_, q in zip(S, S[1:]):
+        path += L.line(p_, q)[:-1]
+    path.append(S[-1])
+    rng = np.random.default_rng(11)                                    # the hem's stars, exactly as in the loop he saw
+    edge = [(x, y) for y in range(55, 62) for x in range(42, 58) if base[y, x, 3] and not base[y, x - 1, 3]] + [(x, 60) for x in range(48, 57) if base[59, x, 3]]
+    hem = []
+    for j in range(S3.N):
+        x, y = edge[int(rng.integers(len(edge)))]
+        hem.append((x - 1, y, -rng.uniform(0.8, 1.6), -rng.uniform(0.4, 1.2), j))
+    frames = [S3.frame(base, L.frame(base, f, S, path, hem), f, S, con=False, shoot=False, die=True) for f in range(S3.N)]
+    for a in frames:
+        for patch in holes.enclosed(a):
+            if len(patch) == 1:
+                (x, y), = patch
+                a[y, x] = (*S3.BLUE, 255)
+    saw = OUT / "starweaver_live3"
+    d = OUT / "starweaver_live4"
+    d.mkdir(exist_ok=True)
+    olds = [np.array(Image.open(saw / f"f_{f:02d}.png").convert("RGBA")) for f in range(S3.N)]
+    solid = base[..., 3] > 0
+    for f, a in enumerate(frames):
+        Image.fromarray(a).save(d / f"f_{f:02d}.png")
+        Image.fromarray(a).save(d / f"E_{f}.png")
+    for v in "SNW":
+        Image.open(saw / f"{v}_0.png").save(d / f"{v}_0.png")
+    print("starweaver_live4:", S3.N, "frames of", S3.MS, "ms")
+    print("  pixels ON HER that differ from the frame he saw:", [int(((a != o).any(-1) & solid).sum()) for a, o in zip(frames, olds)])
+    print("  pixels in the air that differ from the frame he saw:", [int(((a != o).any(-1) & ~solid).sum()) for a, o in zip(frames, olds)])
+    print("  lit pixels in the air, he saw:", [int(((o[..., 3] > 0) & ~solid).sum()) for o in olds])
+    print("  lit pixels in the air, now:   ", [int(((a[..., 3] > 0) & ~solid).sum()) for a in frames])
+    DK = (34, 40, 34, 255)
+    g = []
+    for o, a in zip(olds, frames):
+        t = Image.new("RGBA", (2 * (64 + 12 + 192) + 24, 192), DK)
+        for k, pic in enumerate((o, a)):
+            x = k * (64 + 12 + 192 + 24)
+            t.alpha_composite(Image.fromarray(pic), (x, 0))
+            t.alpha_composite(Image.fromarray(pic).resize((192, 192), Image.NEAREST), (x + 76, 0))
+        g.append(t)
+    g[0].save(d / "film.png", save_all=True, append_images=g[1:], duration=S3.MS, loop=0)
+    sh = Image.new("RGBA", (8 * 196 + 4, 3 * 196 + 4), DK)
+    for i, fr in enumerate(frames):
+        sh.alpha_composite(Image.fromarray(fr).resize((192, 192), Image.NEAREST), (4 + (i % 8) * 196, 4 + (i // 8) * 196))
+    sh.save(d / "sheet.png")
+
+
+ALL = {"duelist": duelist, "hunter": hunter, "starweaver": starweaver}
 
 if __name__ == "__main__":
     for k in sys.argv[1:]:
