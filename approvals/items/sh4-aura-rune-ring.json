@@ -1,0 +1,15 @@
+{
+  "id": "sh4-aura-rune-ring",
+  "title": "Shop aura: a ring of runes underfoot",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "Eight signs of our own lie in a round ring on the ground round his tile; a light goes round them, each flaring white with a short spark as it is reached and cooling behind. Nothing touches the body. Shown standing or walking east only, at game size on grey and on dark ground, then three times the size. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures. Not seen in the game: no client was opened.",
+  "recommend": "Weakest: the signs are five pixels wide, so at game size they read as glowing marks, not as letters; the ring sits off to the east of the figure because the Vanguard's picture stands in the tile's corner, as every ground ring does. Checks run (art/shopfx/kit.py): loop: 24 frames of 120 ms; pixels changed frame to frame 7 to 182, last back to first 150; empty frames none; cover: at most 0% of the wearer's own pixels are drawn over (frame 0); reach from the feet: -18 to 26 px across, -33 to 21 px up and down. Every frame is drawn afresh, so nothing can be left behind. Not run: the hole, face and construction checks, which are for figures.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shopfx/out/sh4_aura_runes/film.png",
+    "art/shopfx/out/sh4_aura_runes/sheet.png"
+  ]
+}
