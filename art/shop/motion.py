@@ -202,6 +202,9 @@ def wolf_views():
     return d
 
 
+MOON = {"E": (19, 36, 26, 43), "S": (36, 19, 43, 26), "N": (34, 35, 42, 43), "W": (35, 34, 43, 42)}     # the moon and the cloth round it, standing
+
+
 def wolf_walk():
     """The Moonpelt Wolf walking in all four directions, built as the Emberstag's walk: each leg turns from its own
     shoulder or hip under the same coat, and the body is one picture that sinks and rises through three levels. The
@@ -225,6 +228,12 @@ def wolf_walk():
                 if x is not None and not any(abs(x - hx) <= 2 and abs(y - hy) <= 2 for hx, hy in gaps):   # picture has stay
                     fr[y, x] = fr[y - 1, x]
                     filled += 1
+            # the moon rides with the cloth (Jay, 2026-12-27: "the moon jumps as the wolf walks"): the cloth's middle is the
+            # standing picture's own, moved only as the body sinks, so the moon keeps its spot on the cloth in every frame
+            sink = (0, 0, 1, 2, 1, 0, 1, 2, 1)[k]
+            dx, dy = (0, sink) if v in "EW" else (sink, 0)
+            x0, y0, x1, y1 = MOON[v]
+            fr[y0 + dy:y1 + 1 + dy, x0 + dx:x1 + 1 + dx] = raw[v][0][y0:y1 + 1, x0:x1 + 1]
             Image.fromarray(fr).save(d / v / f"walk_{k - 1:02d}.png")
             raw[v].append(fr)
     lines, ok = H.ghosts(types.SimpleNamespace(frames=raw), {v: 34 for v in "NESW"})
