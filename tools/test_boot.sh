@@ -92,6 +92,10 @@ CHARS=$("${MY[@]}" -N -e "SELECT COUNT(*) FROM players p JOIN accounts a ON a.id
 if [[ "$ACC" != "1" || "$CHARS" != "2" ]]; then echo "FAIL: dev accounts (accounts=$ACC characters=$CHARS)"; exit 1; fi
 echo "dev account jay: 1 account, 2 characters"
 
+# a command of ours that Canary also has: Canary's answers and ours never does (!bless, found by the guided test 2026-12-28)
+words() { grep -rhoE '^[^-]*TalkAction\("[^"]+"' "$1" --include='*.lua' | sed -E 's/.*TalkAction\("//; s/"$//' | sort -u; }
+CLASH="$(comm -12 <(words "$B/data/scripts") <(words "$B/data-spirebound/scripts") | tr '\n' ' ')"
+[[ -z "$CLASH" ]] || { echo "FAIL: commands both Canary and ours answer (empty Canary's in server/core-overrides): $CLASH"; exit 1; }
 LOG="$ROOT/.build/boot.log"
 cd "$B"
 SPIRE_TESTS=1 ./canary > "$LOG" 2>&1 &

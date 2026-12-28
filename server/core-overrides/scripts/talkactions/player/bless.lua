@@ -1,0 +1,3 @@
+-- Spirebound override of Canary's !bless (server/core-overrides): empty on purpose. Canary's own answered before ours, at
+-- another price, with two blessings no priest of ours sells, and served murderers (found by the guided test, 2026-12-28).
+-- Ours is in data-spirebound/scripts/spirebound/difficulty_events.lua (SpireDifficulty.buyBlessings).

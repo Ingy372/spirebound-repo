@@ -351,15 +351,20 @@ end
 
 -- !bless (Jay, 2026-12-28: "you shouldnt have to talk to someone for a blessing, we need to use the command !bless"):
 -- every blessing the player still lacks, at the priest's price, paid from the backpack and then the bank, wherever they
--- stand. Refused in a fight (or a dying player would buy them with the last breath) and, as the priest does, to murderers
+-- stand. Refused in a fight outside a safe zone (or a dying player would buy them with the last breath) and, as the priest does, to murderers
 -- (Claude's call, Jay can veto both). Returns whether any were bought, and the line to show.
+function SpireDifficulty.inSafeZone(player)
+	local tile = Tile(player:getPosition())
+	return tile ~= nil and tile:hasFlag(TILESTATE_PROTECTIONZONE)
+end
+
 function SpireDifficulty.buyBlessings(player)
 	local missing, cost = SpireDifficulty.priestPrice(player)
 	if #missing == 0 then
 		return false, "You already carry every blessing."
 	elseif SpirePvP and SpirePvP.isMurderer(player) then
 		return false, "No blessing is sold to a murderer."
-	elseif player:getCondition(CONDITION_INFIGHT) then
+	elseif player:getCondition(CONDITION_INFIGHT) and not SpireDifficulty.inSafeZone(player) then
 		return false, "You can't be blessed in a fight. Get away first, then say !bless."
 	elseif not player:removeMoneyBank(cost) then
 		return false, "Your blessings cost " .. cost .. " gold. You don't have that much, in your backpack and the bank together."
