@@ -147,7 +147,79 @@ def magma():
     return W4.finish("magmavein2", "Magma Vein wings", pairs, 110)
 
 
-ALL = {"magma": magma}
+# ------------------------------------------------------------------------------------------------ Leaf-fall
+BARK = W4.BARK
+
+
+def cluster(x, y):
+    """A number from -1 to 1 that is the same for leaves growing near each other: a cluster shares its colour."""
+    h = (int(x // 5) * 73856093) ^ (int(y // 5) * 19349663)
+    return ((h % 1000) / 500.0) - 1.0
+
+
+def leafwing(lay, root, f, n, far=False):
+    """Jay: "it looks more like a banded fan rather than wings. can we use a bunch of clustered leaves to build the wings
+    ... they need to be modeled more like wings". The old one was an arc of bough with leaves radiating from it: a fan.
+    This is a bird's wing: an arm up from the shoulder to a bend, a long straight leading edge from the bend out to a
+    point, and a lower edge that tapers from his hip to that point. It is built of leaves lying like feathers, all
+    pointing back along the wing, small ones over the arm, longer rows under them, the longest at the tip; leaves that
+    grow together share a colour, so the green-to-red runs in clusters and not in bands."""
+    beat = math.sin(2 * math.pi * f / n)
+    k = 0.5 if far else 0.66
+    turn = (36 if far else -12) + 2.0 * beat
+    dim = 0.84 if far else 1.0
+    P = lambda dx, dy: at(root, dx, dy, turn, k)                     # noqa: E731
+    arm = [P(1, 0), P(-8, -15), P(-22, -19), P(-34, -15)]            # shoulder, bend, along the leading edge, the last joint
+
+    def on_arm(u):
+        seg = u * (len(arm) - 1.001)
+        j = int(seg)
+        return (arm[j][0] + (arm[j + 1][0] - arm[j][0]) * (seg - j), arm[j][1] + (arm[j + 1][1] - arm[j][1]) * (seg - j))
+
+    lay.line(arm[:2], rgba(BARK, 1.0), 2)                             # the bough shows only at the shoulder
+    cols = 7
+    for depth in (1.0, 0.72, 0.44, 0.16):                  # the trailing row first; each row above laps the one below
+        for i in range(cols + 1):
+            u = (i + (0.5 if int(round(depth * 50)) % 2 else 0.0)) / cols
+            if u > 1:
+                continue
+            a_ = math.radians(turn + 96 - 78 * u)                     # by his back the leaves hang down; toward the tip they lie back
+            dx, dy = -math.cos(a_), math.sin(a_)
+            gust = max(0.0, math.sin(2 * math.pi * (u * 0.9 - f / n)))
+            length = (19.0 - 7.0 * u) * k * depth
+            lift = 2.2 * gust * depth
+            b0 = on_arm(u)
+            cx, cy = b0[0] + dx * length + dy * lift, b0[1] + dy * length - dx * lift
+            tone = u * 0.85 + 0.1 * depth + 0.16 * cluster(cx - root[0], cy - root[1])
+            col = W4.leaf_col(tone)
+            one = F.Layer(A.W_, A.H_)                                 # each leaf is its own shape with its own dark edge, so the
+            W4.one_leaf(one, cx, cy, math.atan2(dy, dx) - 0.45 * gust, col, dim, ((1.0 if depth < 0.2 else 1.2) + 0.2 * depth) * (0.85 if far else 1.0))   # wing reads as leaves, not fur
+            one.rim(mix(tuple(int(v * dim) for v in col[:3]), BARK, 0.38))
+            lay.a[:] = F.over(lay.a, one.a)
+
+
+def leaves():
+    n, pairs, extra = 12, [], []
+    for f in range(n):
+        a, b = F.Layer(A.W_, A.H_), F.Layer(A.W_, A.H_)
+        leafwing(a, (FAR[0] - 3, FAR[1] - 2), f, n, far=True)
+        leafwing(b, NEAR, f, n)
+        e = F.Layer(A.W_, A.H_)                                       # the three falling leaves, exactly as he saw them
+        for j, (born, sx, sy, colu) in enumerate(((1, NEAR[0] - 31, NEAR[1] - 9, 0.95), (5, NEAR[0] - 27, NEAR[1] + 4, 0.7), (9, NEAR[0] - 17, NEAR[1] + 12, 0.45))):
+            age = (f - born) % n
+            if age <= 5:
+                x = sx - 1.6 * age
+                y = sy + 0.5 * age + 0.45 * age * age * 0.5 + 1.5 * math.sin(age * 1.3 + j)
+                if x > W4.EDGE + 1:
+                    W4.one_leaf(e, x, y, age * 1.1 + j, W4.leaf_col(colu), 1.0, 0.9)
+        e.rim(rgba(BARK))
+        extra.append(e.a)
+        pairs.append((a.rim(rgba(BARK)).a, b.rim(rgba(BARK)).a))
+    two("leaves", pairs)
+    return W4.finish("leaffall2", "Leaf-fall wings", pairs, 120, extra=extra)
+
+
+ALL = {"magma": magma, "leaves": leaves}
 
 if __name__ == "__main__":
     for k in sys.argv[1:]:
