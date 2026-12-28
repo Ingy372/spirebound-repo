@@ -1,0 +1,14 @@
+{
+  "id": "sh5-wings-aurora-west-5",
+  "title": "Aurora wings, facing west: the smooth pair, on his back",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "Your two pictures: the first for its smoothness, the second for its place. This is the earlier smooth pair exactly as it was in your first picture (the same feathers, the near wing two pixels below and one behind the far one), set at the place of your second picture, lying directly on his back and over the cape. The joint, its three small blades and the shadow from last time are gone, and a wing has no dark rim where it lies on him or on the other wing; the rim stays only against open air. His hips and legs still stand in front of the feathers that hang behind them. First picture: the smooth one, last time's, and the new one, at game size and large, then all twelve standing and all eight walking pictures of each. Checks: only the west pictures changed (east, south and north files are identical to the approved ones); walking, the root rides with his back by at most one pixel a frame. Is this the look and the place?",
+  "recommend": "Weakest points, plainly: with no rim on his back the white root of the near wing meets his pale armour softly, which is what you asked for but makes the join less crisp at game size; the cape is now almost wholly covered. The hole check does not read this folder's layout, so gaps between feathers were judged by eye only.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shop/out/wings_aurora/west_old_new.png"
+  ]
+}

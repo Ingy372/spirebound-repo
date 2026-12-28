@@ -95,7 +95,14 @@ ROOTS = {
     # other wing by maybe a pixel or a few ... on the new wings you drew, they arent as detailed in connecting to the
     # back." The near wing goes up two pixels, to the height of the far one, and where it leaves his back it now has
     # a joint: a shoulder knob, three short covert blades over the root, and its shadow on his back (joint()).
-    "W": dict(near=((38, 42), -1, 24), far=((37, 42), -1, 52), front=False, near_front=True, joint=True),
+    # Jay, 2026-12-27 (fifth note, with two pictures): "its getting worse not better. the placement of the second image
+    # is more right, but it doesnt connect to the back smooth and has hard lines and edges. it needs to be more smooth
+    # like the first image, just directly on his back, covering some or all of the cape." The pair is the earlier
+    # smooth one (W_before: the near wing two pixels below and one behind the far one), set at the place of his
+    # second picture and laid over his back and cape. No joint, no shadow, and no dark rim where a wing lies on him:
+    # the rim is kept only where the wing stands against open air (soft).
+    "W": dict(near=((38, 42), -1, 24), far=((37, 40), -1, 52), front=False, near_front=True, soft=True),
+    "W_joint": dict(near=((38, 42), -1, 24), far=((37, 42), -1, 52), front=False, near_front=True, joint=True),   # as he last saw it
     "W_last": dict(near=((38, 44), -1, 24), far=((37, 42), -1, 52), front=False, near_front=True),   # as he last saw it
     "W_before": dict(near=((43, 41), -1, 24), far=((42, 39), -1, 52), front=False),      # as he last saw it, for the old-beside-new sheet
     "S": dict(near=((32, 42), 1, 40), far=((42, 41), -1, 40), front=False, pair=True),
@@ -144,6 +151,16 @@ def stage(r, man, a, b, hip=H_, root=None, f=0):
                 for x in range(x0 - 7, x0 + 3):
                     if body[y, x, 3] and not near[y, x, 3] and (near[y, x + 1, 3] or near[y - 1, x, 3] or near[y - 1, x + 1, 3]):
                         body[y, x, :3] = (body[y, x, :3] * 0.55).astype(np.uint8)
+        if r.get("soft"):                                           # both wings lie on his back, far one first, and neither
+            far = a.rim(RIM).a                                      # carries its dark rim across him or across the other wing
+            for lay in (far, near):
+                rim = (lay[..., 3] > 0) & (lay[..., 0] == RIM[0]) & (lay[..., 1] == RIM[1]) & (lay[..., 2] == RIM[2])
+                lay[rim & (man[..., 3] > 0)] = 0
+            near[(near[..., 0] == RIM[0]) & (near[..., 1] == RIM[1]) & (near[..., 2] == RIM[2]) & (far[..., 3] > 0)] = 0
+            st = F.over(F.over(F.over(man, far), near))
+            low = np.zeros_like(man)
+            low[hip:] = man[hip:]
+            return wings, F.over(st, low)
         st = F.over(F.over(a.rim(RIM).a, body), near)               # stay in front of the feathers that hang behind them
         low = np.zeros_like(man)
         low[hip:] = man[hip:]
@@ -289,7 +306,7 @@ def west_old_new():
     d = M.OUT / "wings_aurora"
     c = (40, 0, 164, 108)
     cut = lambda st: Image.fromarray(np.ascontiguousarray(st[c[1]:c[3], c[0]:c[2]]))
-    sets = (("old", "W_before"), ("last", "W_last"), ("new", None))
+    sets = (("the smooth one (his first picture)", "W_before"), ("last (his second picture)", "W_joint"), ("new", None))
     stand = {k: [cut(view("W", f, roots=r)[1]) for f in range(N)] for k, r in sets}
     walks = {k: [Image.fromarray(np.ascontiguousarray(t[:, :124])) for t in walk(west=r, save=False)] for k, r in sets}
     w, h, z = 124, 108, 3
