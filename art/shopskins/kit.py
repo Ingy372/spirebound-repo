@@ -36,7 +36,9 @@ def to_xy(u, v):
 
 
 class Fig:
-    def __init__(self):
+    def __init__(self, level=False):
+        # level=True: a mount, which stands level on the square; figure space is then the square itself
+        self.o = (0.0, 0.0, 1.0, 0.0) if level else (X0, Y0, CA, SA)
         self.shapes = []
         self.dots = []
         self.pixels = []
@@ -76,8 +78,9 @@ class Fig:
         names = {}
         for y in range(64):
             for x in range(64):
-                dx, dy = x + 0.5 - X0, y + 0.5 - Y0
-                u, v = dx * CA - dy * SA, dx * SA + dy * CA
+                ox, oy, ca, sa = self.o
+                dx, dy = x + 0.5 - ox, y + 0.5 - oy
+                u, v = dx * ca - dy * sa, dx * sa + dy * ca
                 for s in reversed(self.shapes):
                     if s["inside"](u, v):
                         cu, cv, ru, rv = s["box"]
@@ -99,7 +102,8 @@ class Fig:
                     b[y, x, :3] = [int(v * 0.42) for v in a[y, x, :3]]
         a = b
         for u, v, c in self.dots:
-            x, y = to_xy(u, v)
+            ox, oy, ca, sa = self.o
+            x, y = ox + u * ca + v * sa, oy - u * sa + v * ca
             if 0 <= int(x) < 64 and 0 <= int(y) < 64:
                 a[int(y), int(x)] = (*c, 255)
         for x, y, c in self.pixels:
