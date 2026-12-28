@@ -99,9 +99,11 @@ ROOTS = {
     # is more right, but it doesnt connect to the back smooth and has hard lines and edges. it needs to be more smooth
     # like the first image, just directly on his back, covering some or all of the cape." The pair is the earlier
     # smooth one (W_before: the near wing two pixels below and one behind the far one), set at the place of his
-    # second picture and laid over his back and cape. No joint, no shadow, and no dark rim where a wing lies on him:
-    # the rim is kept only where the wing stands against open air (soft).
-    "W": dict(near=((38, 42), -1, 24), far=((37, 40), -1, 52), front=False, near_front=True, soft=True),
+    # second picture's height, on the cape in the middle of his back, and laid over him. The wing pixels are the
+    # first picture's own, outline and open gaps included, only moved (two left, one down): west_old_new() proves it,
+    # 0 pixels different. (The round before this drew the rim two and three times over, which made thick dark edges and
+    # filled the gaps between the feather tips: rim() adds to the layer each time it is called.)
+    "W": dict(near=((41, 42), -1, 24), far=((40, 40), -1, 52), front=False, over_back=True),
     "W_joint": dict(near=((38, 42), -1, 24), far=((37, 42), -1, 52), front=False, near_front=True, joint=True),   # as he last saw it
     "W_last": dict(near=((38, 44), -1, 24), far=((37, 42), -1, 52), front=False, near_front=True),   # as he last saw it
     "W_before": dict(near=((43, 41), -1, 24), far=((42, 39), -1, 52), front=False),      # as he last saw it, for the old-beside-new sheet
@@ -142,6 +144,10 @@ def stage(r, man, a, b, hip=H_, root=None, f=0):
     if r.get("joint") and root is not None:
         joint(b, root, f, flip=r["near"][1], base=r["near"][2])
     wings = F.over(a.rim(RIM).a, b.rim(RIM).a)
+    if r.get("over_back"):                                         # the whole pair, exactly as drawn, lies on his back and cape;
+        low = np.zeros_like(man)                                    # his hips and legs stay in front of the feathers behind them
+        low[hip:] = man[hip:]
+        return wings, F.over(F.over(man, wings), low)
     if r.get("near_front"):                                        # the near wing lies over his back, but his hips and legs
         near = b.rim(RIM).a
         body = man.copy()
@@ -151,16 +157,6 @@ def stage(r, man, a, b, hip=H_, root=None, f=0):
                 for x in range(x0 - 7, x0 + 3):
                     if body[y, x, 3] and not near[y, x, 3] and (near[y, x + 1, 3] or near[y - 1, x, 3] or near[y - 1, x + 1, 3]):
                         body[y, x, :3] = (body[y, x, :3] * 0.55).astype(np.uint8)
-        if r.get("soft"):                                           # both wings lie on his back, far one first, and neither
-            far = a.rim(RIM).a                                      # carries its dark rim across him or across the other wing
-            for lay in (far, near):
-                rim = (lay[..., 3] > 0) & (lay[..., 0] == RIM[0]) & (lay[..., 1] == RIM[1]) & (lay[..., 2] == RIM[2])
-                lay[rim & (man[..., 3] > 0)] = 0
-            near[(near[..., 0] == RIM[0]) & (near[..., 1] == RIM[1]) & (near[..., 2] == RIM[2]) & (far[..., 3] > 0)] = 0
-            st = F.over(F.over(F.over(man, far), near))
-            low = np.zeros_like(man)
-            low[hip:] = man[hip:]
-            return wings, F.over(st, low)
         st = F.over(F.over(a.rim(RIM).a, body), near)               # stay in front of the feathers that hang behind them
         low = np.zeros_like(man)
         low[hip:] = man[hip:]
@@ -325,6 +321,12 @@ def west_old_new():
             for i, im in enumerate(rows[k]):
                 sh.alpha_composite(im, (10 + i * (w + 4), y + 16))
             y += h + 22
+    for f in range(N):                                              # the proof: the new wings moved back are the first picture's wings
+        old, new = view("W", f, roots="W_before")[0], view("W", f)[0]
+        dx, dy = ROOTS["W_before"]["near"][0][0] - ROOTS["W"]["near"][0][0], ROOTS["W_before"]["near"][0][1] - ROOTS["W"]["near"][0][1]
+        back = np.zeros_like(new)
+        back[max(0, dy):H_ + min(0, dy), max(0, dx):W_ + min(0, dx)] = new[max(0, -dy):H_ - max(0, dy), max(0, -dx):W_ - max(0, dx)]
+        print(f"picture {f}: wing layer moved back by ({dx}, {dy}) differs from the first picture's in {int((back != old).any(-1).sum())} pixels")
     sh.save(d / "west_old_new.png")
     return d / "west_old_new.png"
 
