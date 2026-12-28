@@ -1,0 +1,1009 @@
+{
+ "label": "four_l18",
+ "commit": "b71251e5",
+ "at": "2026-12-28 15:06",
+ "minutes": 15.0,
+ "cells": [
+  {
+   "cls": "Ranger",
+   "ground": "thornsnap_hollow",
+   "title": "Thornsnap Hollow",
+   "level": 18,
+   "error": null,
+   "town_reason": "carrying too much",
+   "cap_free": 0,
+   "cap_total": 0,
+   "seconds": 900,
+   "experience": 9744,
+   "end_level": 18,
+   "kit": "attack [Piercing Shot, Double Nock, Scatter Shot, Recoil Shot, Pinning Shot] heal [Field Dressing] ally [Field Dressing] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 29,
+   "potions": 0,
+   "manaPots": 0,
+   "died_h": 0.0,
+   "kills_h": 116.0,
+   "potions_h": 0.0,
+   "manaPots_h": 0.0,
+   "xp_h": 38960,
+   "earned": 0,
+   "earned_h": 0,
+   "mana_left": 20,
+   "loot": {
+    "coins": 333,
+    "goods": 138,
+    "bodies": 37,
+    "heavy": 34,
+    "unpriced": {
+     "trailwarden spear": 1,
+     "health potion": 1
+    },
+    "lucky": {}
+   },
+   "dropped_h": 1883,
+   "arrows": 36,
+   "used_h": 144,
+   "spells": {
+    "double nock": [
+     "attack_target",
+     12
+    ],
+    "field dressing": [
+     "heal_target",
+     2
+    ]
+   },
+   "damage_h": {
+    "weapon": 14379,
+    "spell": 6621,
+    "skill": 0,
+    "all": 21000
+   }
+  },
+  {
+   "cls": "Arcanist",
+   "ground": "shard_fields",
+   "title": "Shard Fields",
+   "level": 18,
+   "error": null,
+   "town_reason": null,
+   "cap_free": 138,
+   "cap_total": 0,
+   "seconds": 900,
+   "experience": 35568,
+   "end_level": 20,
+   "kit": "attack [Ember Strike, Volt Strike, Arc Bolt, Fireburst Wave, Cinder Burst, Ember Barrage] heal [Mending Spark] ally [] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 95,
+   "potions": 0,
+   "manaPots": 29,
+   "died_h": 0.0,
+   "kills_h": 379.8,
+   "potions_h": 0.0,
+   "manaPots_h": 115.9,
+   "xp_h": 142204,
+   "earned": 2418,
+   "earned_h": 9667,
+   "mana_left": 47,
+   "loot": {
+    "coins": 1355,
+    "goods": 953,
+    "bodies": 100,
+    "heavy": 0,
+    "unpriced": {
+     "rough hearth shard": 4,
+     "mana potion": 6,
+     "tattered map": 1,
+     "throwing star": 1
+    },
+    "lucky": {}
+   },
+   "dropped_h": 9228,
+   "arrows": 0,
+   "used_h": 6496,
+   "spells": {
+    "mana ward": [
+     "manashield",
+     6
+    ],
+    "cinder burst": [
+     "attack_area",
+     15
+    ],
+    "fireburst wave": [
+     "attack_area",
+     20
+    ],
+    "ember strike": [
+     "attack_target",
+     86
+    ],
+    "mending spark": [
+     "heal",
+     1
+    ]
+   },
+   "damage_h": {
+    "weapon": 12277,
+    "spell": 44710,
+    "skill": 0,
+    "all": 56987
+   }
+  },
+  {
+   "cls": "Vanguard",
+   "ground": "bramble_run",
+   "title": "The Bramble Run",
+   "level": 18,
+   "error": null,
+   "town_reason": null,
+   "cap_free": 283,
+   "cap_total": 0,
+   "seconds": 900,
+   "experience": 27096,
+   "end_level": 19,
+   "kit": "attack [Heavy Strike, Rending Blow, Whirlwind, Crescent Cut, Shield Bash] heal [Second Wind] ally [] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 97,
+   "potions": 0,
+   "manaPots": 8,
+   "died_h": 0.0,
+   "kills_h": 387.8,
+   "potions_h": 0.0,
+   "manaPots_h": 32.0,
+   "xp_h": 108325,
+   "earned": 1340,
+   "earned_h": 5357,
+   "mana_left": 0,
+   "loot": {
+    "coins": 769,
+    "goods": 325,
+    "bodies": 109,
+    "heavy": 0,
+    "unpriced": {
+     "health potion": 2,
+     "trailwarden spear": 1
+    },
+    "lucky": {}
+   },
+   "dropped_h": 4374,
+   "arrows": 0,
+   "used_h": 1792,
+   "spells": {
+    "whirlwind": [
+     "attack_area",
+     3
+    ],
+    "heavy strike": [
+     "attack_target",
+     59
+    ],
+    "second wind": [
+     "heal",
+     3
+    ],
+    "crescent cut": [
+     "attack_area",
+     5
+    ]
+   },
+   "damage_h": {
+    "weapon": 28723,
+    "spell": 22920,
+    "skill": 0,
+    "all": 51643
+   }
+  },
+  {
+   "cls": "Mystic",
+   "ground": "wolf_copse",
+   "title": "Wolf Copse",
+   "level": 18,
+   "error": null,
+   "town_reason": null,
+   "cap_free": 115,
+   "cap_total": 0,
+   "seconds": 900,
+   "experience": 42912,
+   "end_level": 20,
+   "kit": "attack [Frost Strike, Sapdrain, Thorn Strike, Hailshards] heal [Dewfall, Mend Other, Springtide] ally [Springtide, Mend Other] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 161,
+   "potions": 0,
+   "manaPots": 19,
+   "died_h": 0.0,
+   "kills_h": 643.7,
+   "potions_h": 0.0,
+   "manaPots_h": 76.0,
+   "xp_h": 171559,
+   "earned": 1502,
+   "earned_h": 6005,
+   "mana_left": 51,
+   "loot": {
+    "coins": 1289,
+    "goods": 645,
+    "bodies": 171,
+    "heavy": 85,
+    "unpriced": {
+     "reedroot rod": 1,
+     "health potion": 2,
+     "cut hearth shard": 1
+    },
+    "lucky": {}
+   },
+   "dropped_h": 7732,
+   "arrows": 0,
+   "used_h": 4256,
+   "spells": {
+    "hailshards": [
+     "attack_target",
+     3
+    ],
+    "frost strike": [
+     "attack_target",
+     179
+    ],
+    "mist veil": [
+     "manashield",
+     5
+    ],
+    "dewfall": [
+     "heal",
+     2
+    ]
+   },
+   "damage_h": {
+    "weapon": 15441,
+    "spell": 55641,
+    "skill": 0,
+    "all": 71082
+   }
+  },
+  {
+   "cls": "Vanguard",
+   "ground": "thornsnap_hollow",
+   "title": "Thornsnap Hollow",
+   "level": 18,
+   "error": null,
+   "town_reason": null,
+   "cap_free": 283,
+   "cap_total": 0,
+   "seconds": 900,
+   "experience": 10416,
+   "end_level": 18,
+   "kit": "attack [Heavy Strike, Rending Blow, Whirlwind, Crescent Cut, Shield Bash] heal [Second Wind] ally [] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 31,
+   "potions": 0,
+   "manaPots": 3,
+   "died_h": 0.0,
+   "kills_h": 123.9,
+   "potions_h": 0.0,
+   "manaPots_h": 12.0,
+   "xp_h": 41646,
+   "earned": 456,
+   "earned_h": 1823,
+   "mana_left": 5,
+   "loot": {
+    "coins": 322,
+    "goods": 150,
+    "bodies": 34,
+    "heavy": 0,
+    "unpriced": {
+     "health potion": 2,
+     "cut hearth shard": 1
+    },
+    "lucky": {}
+   },
+   "dropped_h": 1887,
+   "arrows": 0,
+   "used_h": 672,
+   "spells": {
+    "whirlwind": [
+     "attack_area",
+     3
+    ],
+    "heavy strike": [
+     "attack_target",
+     19
+    ],
+    "second wind": [
+     "heal",
+     4
+    ],
+    "crescent cut": [
+     "attack_area",
+     1
+    ]
+   },
+   "damage_h": {
+    "weapon": 9930,
+    "spell": 8070,
+    "skill": 0,
+    "all": 18000
+   }
+  },
+  {
+   "cls": "Ranger",
+   "ground": "shard_fields",
+   "title": "Shard Fields",
+   "level": 18,
+   "error": null,
+   "town_reason": "carrying too much",
+   "cap_free": 0,
+   "cap_total": 0,
+   "seconds": 900,
+   "experience": 37188,
+   "end_level": 20,
+   "kit": "attack [Piercing Shot, Double Nock, Scatter Shot, Recoil Shot, Pinning Shot] heal [Field Dressing] ally [Field Dressing] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 99,
+   "potions": 2,
+   "manaPots": 20,
+   "died_h": 0.0,
+   "kills_h": 395.9,
+   "potions_h": 8.0,
+   "manaPots_h": 80.0,
+   "xp_h": 148732,
+   "earned": 97,
+   "earned_h": 388,
+   "mana_left": 0,
+   "loot": {
+    "coins": 1296,
+    "goods": 1116,
+    "bodies": 103,
+    "heavy": 82,
+    "unpriced": {
+     "mana potion": 7,
+     "rough hearth shard": 3
+    },
+    "lucky": {}
+   },
+   "dropped_h": 9647,
+   "arrows": 196,
+   "used_h": 5664,
+   "spells": {
+    "double nock": [
+     "attack_target",
+     15
+    ],
+    "field dressing": [
+     "heal_target",
+     73
+    ]
+   },
+   "damage_h": {
+    "weapon": 54557,
+    "spell": 6407,
+    "skill": 0,
+    "all": 60964
+   }
+  },
+  {
+   "cls": "Arcanist",
+   "ground": "wolf_copse",
+   "title": "Wolf Copse",
+   "level": 18,
+   "error": null,
+   "town_reason": null,
+   "cap_free": 173,
+   "cap_total": 0,
+   "seconds": 900,
+   "experience": 32544,
+   "end_level": 20,
+   "kit": "attack [Ember Strike, Volt Strike, Arc Bolt, Fireburst Wave, Ember Barrage, Cinder Burst] heal [Mending Spark] ally [] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 130,
+   "potions": 0,
+   "manaPots": 18,
+   "died_h": 0.0,
+   "kills_h": 519.8,
+   "potions_h": 0.0,
+   "manaPots_h": 72.0,
+   "xp_h": 130125,
+   "earned": 1394,
+   "earned_h": 5574,
+   "mana_left": 52,
+   "loot": {
+    "coins": 933,
+    "goods": 663,
+    "bodies": 165,
+    "heavy": 31,
+    "unpriced": {
+     "hearthguard axe": 1,
+     "rough hearth shard": 2,
+     "wand of hearth sparks": 1,
+     "health potion": 2
+    },
+    "lucky": {}
+   },
+   "dropped_h": 6381,
+   "arrows": 0,
+   "used_h": 4032,
+   "spells": {
+    "fireburst wave": [
+     "attack_area",
+     17
+    ],
+    "cinder burst": [
+     "attack_area",
+     13
+    ],
+    "ember strike": [
+     "attack_target",
+     106
+    ],
+    "mending spark": [
+     "heal",
+     1
+    ],
+    "mana ward": [
+     "manashield",
+     5
+    ]
+   },
+   "damage_h": {
+    "weapon": 13084,
+    "spell": 55954,
+    "skill": 0,
+    "all": 69038
+   }
+  },
+  {
+   "cls": "Mystic",
+   "ground": "bramble_run",
+   "title": "The Bramble Run",
+   "level": 18,
+   "error": null,
+   "town_reason": null,
+   "cap_free": 115,
+   "cap_total": 0,
+   "seconds": 900,
+   "experience": 28464,
+   "end_level": 19,
+   "kit": "attack [Frost Strike, Sapdrain, Thorn Strike, Hailshards] heal [Dewfall, Mend Other, Springtide] ally [Springtide, Mend Other] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 105,
+   "potions": 0,
+   "manaPots": 7,
+   "died_h": 0.0,
+   "kills_h": 419.9,
+   "potions_h": 0.0,
+   "manaPots_h": 28.0,
+   "xp_h": 113835,
+   "earned": 1177,
+   "earned_h": 4707,
+   "mana_left": 63,
+   "loot": {
+    "coins": 796,
+    "goods": 551,
+    "bodies": 118,
+    "heavy": 30,
+    "unpriced": {
+     "beacon ember": 2,
+     "health potion": 3,
+     "cut hearth shard": 1
+    },
+    "lucky": {}
+   },
+   "dropped_h": 5387,
+   "arrows": 0,
+   "used_h": 1568,
+   "spells": {
+    "frost strike": [
+     "attack_target",
+     115
+    ],
+    "dewfall": [
+     "heal",
+     1
+    ],
+    "mist veil": [
+     "manashield",
+     5
+    ]
+   },
+   "damage_h": {
+    "weapon": 11644,
+    "spell": 41241,
+    "skill": 0,
+    "all": 52885
+   }
+  },
+  {
+   "cls": "Vanguard",
+   "ground": "shard_fields",
+   "title": "Shard Fields",
+   "level": 18,
+   "error": null,
+   "town_reason": null,
+   "cap_free": 283,
+   "cap_total": 0,
+   "seconds": 902,
+   "experience": 33492,
+   "end_level": 20,
+   "kit": "attack [Crescent Cut, Heavy Strike, Shield Bash, Rending Blow, Whirlwind] heal [Second Wind] ally [] buff [Challenge] food [Hearth Ration]",
+   "died": 0,
+   "kills": 91,
+   "potions": 8,
+   "manaPots": 15,
+   "died_h": 0.0,
+   "kills_h": 363.2,
+   "potions_h": 31.9,
+   "manaPots_h": 59.9,
+   "xp_h": 133663,
+   "earned": 2398,
+   "earned_h": 9570,
+   "mana_left": 1,
+   "loot": {
+    "coins": 1032,
+    "goods": 1255,
+    "bodies": 91,
+    "heavy": 0,
+    "unpriced": {
+     "mana potion": 8,
+     "tattered map": 1,
+     "rough hearth shard": 5
+    },
+    "lucky": {}
+   },
+   "dropped_h": 9127,
+   "arrows": 0,
+   "used_h": 4949,
+   "spells": {
+    "heavy strike": [
+     "attack_target",
+     18
+    ],
+    "second wind": [
+     "heal",
+     41
+    ],
+    "whirlwind": [
+     "attack_area",
+     2
+    ],
+    "crescent cut": [
+     "attack_area",
+     8
+    ]
+   },
+   "damage_h": {
+    "weapon": 39583,
+    "spell": 12210,
+    "skill": 0,
+    "all": 51793
+   }
+  },
+  {
+   "cls": "Ranger",
+   "ground": "wolf_copse",
+   "title": "Wolf Copse",
+   "level": 18,
+   "error": null,
+   "town_reason": "carrying too much",
+   "cap_free": 0,
+   "cap_total": 0,
+   "seconds": 900,
+   "experience": 33516,
+   "end_level": 20,
+   "kit": "attack [Piercing Shot, Scatter Shot, Recoil Shot, Pinning Shot, Double Nock] heal [Field Dressing] ally [Field Dressing] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 135,
+   "potions": 0,
+   "manaPots": 9,
+   "died_h": 0.0,
+   "kills_h": 539.9,
+   "potions_h": 0.0,
+   "manaPots_h": 36.0,
+   "xp_h": 134035,
+   "earned": 300,
+   "earned_h": 1200,
+   "mana_left": 11,
+   "loot": {
+    "coins": 1191,
+    "goods": 605,
+    "bodies": 161,
+    "heavy": 132,
+    "unpriced": {
+     "health potion": 3,
+     "cut hearth shard": 2
+    },
+    "lucky": {}
+   },
+   "dropped_h": 7182,
+   "arrows": 163,
+   "used_h": 2668,
+   "spells": {
+    "double nock": [
+     "attack_target",
+     30
+    ],
+    "scatter shot": [
+     "attack_area",
+     2
+    ],
+    "field dressing": [
+     "heal_target",
+     25
+    ]
+   },
+   "damage_h": {
+    "weapon": 53421,
+    "spell": 14867,
+    "skill": 0,
+    "all": 68288
+   }
+  },
+  {
+   "cls": "Mystic",
+   "ground": "thornsnap_hollow",
+   "title": "Thornsnap Hollow",
+   "level": 18,
+   "error": null,
+   "town_reason": null,
+   "cap_free": 115,
+   "cap_total": 0,
+   "seconds": 900,
+   "experience": 13752,
+   "end_level": 19,
+   "kit": "attack [Thorn Strike, Hailshards, Frost Strike, Sapdrain] heal [Dewfall, Mend Other, Springtide] ally [Springtide, Mend Other] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 37,
+   "potions": 0,
+   "manaPots": 8,
+   "died_h": 0.0,
+   "kills_h": 147.9,
+   "potions_h": 0.0,
+   "manaPots_h": 32.0,
+   "xp_h": 54984,
+   "earned": 1160,
+   "earned_h": 4638,
+   "mana_left": 62,
+   "loot": {
+    "coins": 804,
+    "goods": 145,
+    "bodies": 43,
+    "heavy": 0,
+    "unpriced": {
+     "health potion": 1,
+     "tattered map": 1,
+     "strong health potion": 2,
+     "rough hearth shard": 1,
+     "cut hearth shard": 1
+    },
+    "lucky": {}
+   },
+   "dropped_h": 3794,
+   "arrows": 0,
+   "used_h": 1792,
+   "spells": {
+    "mist veil": [
+     "manashield",
+     5
+    ],
+    "frost strike": [
+     "attack_target",
+     51
+    ]
+   },
+   "damage_h": {
+    "weapon": 6306,
+    "spell": 19614,
+    "skill": 0,
+    "all": 25920
+   }
+  },
+  {
+   "cls": "Arcanist",
+   "ground": "bramble_run",
+   "title": "The Bramble Run",
+   "level": 18,
+   "error": null,
+   "town_reason": null,
+   "cap_free": 173,
+   "cap_total": 0,
+   "seconds": 900,
+   "experience": 25032,
+   "end_level": 19,
+   "kit": "attack [Cinder Burst, Ember Strike, Volt Strike, Arc Bolt, Fireburst Wave, Ember Barrage] heal [Mending Spark] ally [] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 88,
+   "potions": 0,
+   "manaPots": 15,
+   "died_h": 0.0,
+   "kills_h": 351.8,
+   "potions_h": 0.0,
+   "manaPots_h": 60.0,
+   "xp_h": 100074,
+   "earned": 1415,
+   "earned_h": 5657,
+   "mana_left": 55,
+   "loot": {
+    "coins": 732,
+    "goods": 398,
+    "bodies": 101,
+    "heavy": 4,
+    "unpriced": {
+     "rough hearth shard": 2,
+     "flawless hearth shard": 1
+    },
+    "lucky": {}
+   },
+   "dropped_h": 4518,
+   "arrows": 0,
+   "used_h": 3360,
+   "spells": {
+    "mana ward": [
+     "manashield",
+     5
+    ],
+    "fireburst wave": [
+     "attack_area",
+     15
+    ],
+    "cinder burst": [
+     "attack_area",
+     15
+    ],
+    "ember strike": [
+     "attack_target",
+     74
+    ]
+   },
+   "damage_h": {
+    "weapon": 10213,
+    "spell": 40384,
+    "skill": 0,
+    "all": 50597
+   }
+  },
+  {
+   "cls": "Vanguard",
+   "ground": "wolf_copse",
+   "title": "Wolf Copse",
+   "level": 18,
+   "error": null,
+   "town_reason": null,
+   "cap_free": 283,
+   "cap_total": 0,
+   "seconds": 900,
+   "experience": 30888,
+   "end_level": 20,
+   "kit": "attack [Heavy Strike, Shield Bash, Rending Blow, Crescent Cut, Whirlwind] heal [Second Wind] ally [] buff [Challenge] food [Hearth Ration]",
+   "died": 0,
+   "kills": 123,
+   "potions": 0,
+   "manaPots": 8,
+   "died_h": 0.0,
+   "kills_h": 492.0,
+   "potions_h": 0.0,
+   "manaPots_h": 32.0,
+   "xp_h": 123544,
+   "earned": 1589,
+   "earned_h": 6356,
+   "mana_left": 0,
+   "loot": {
+    "coins": 1176,
+    "goods": 430,
+    "bodies": 141,
+    "heavy": 0,
+    "unpriced": {
+     "rough hearth shard": 1,
+     "health potion": 2
+    },
+    "lucky": {}
+   },
+   "dropped_h": 6424,
+   "arrows": 0,
+   "used_h": 1792,
+   "spells": {
+    "crescent cut": [
+     "attack_area",
+     6
+    ],
+    "heavy strike": [
+     "attack_target",
+     40
+    ],
+    "whirlwind": [
+     "attack_area",
+     3
+    ],
+    "second wind": [
+     "heal",
+     8
+    ]
+   },
+   "damage_h": {
+    "weapon": 43523,
+    "spell": 17458,
+    "skill": 0,
+    "all": 60981
+   }
+  },
+  {
+   "cls": "Arcanist",
+   "ground": "thornsnap_hollow",
+   "title": "Thornsnap Hollow",
+   "level": 18,
+   "error": null,
+   "town_reason": null,
+   "cap_free": 173,
+   "cap_total": 0,
+   "seconds": 900,
+   "experience": 15564,
+   "end_level": 19,
+   "kit": "attack [Ember Strike, Volt Strike, Arc Bolt, Fireburst Wave, Ember Barrage, Cinder Burst] heal [Mending Spark] ally [] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 42,
+   "potions": 0,
+   "manaPots": 15,
+   "died_h": 0.0,
+   "kills_h": 168.0,
+   "potions_h": 0.0,
+   "manaPots_h": 60.0,
+   "xp_h": 62253,
+   "earned": 1143,
+   "earned_h": 4572,
+   "mana_left": 55,
+   "loot": {
+    "coins": 636,
+    "goods": 156,
+    "bodies": 48,
+    "heavy": 0,
+    "unpriced": {
+     "cut hearth shard": 1,
+     "strong health potion": 3,
+     "tattered map": 1,
+     "health potion": 1
+    },
+    "lucky": {}
+   },
+   "dropped_h": 3168,
+   "arrows": 0,
+   "used_h": 3360,
+   "spells": {
+    "fireburst wave": [
+     "attack_area",
+     11
+    ],
+    "ember strike": [
+     "attack_target",
+     40
+    ],
+    "cinder burst": [
+     "attack_area",
+     5
+    ],
+    "mana ward": [
+     "manashield",
+     5
+    ]
+   },
+   "damage_h": {
+    "weapon": 7407,
+    "spell": 22316,
+    "skill": 0,
+    "all": 29723
+   }
+  },
+  {
+   "cls": "Ranger",
+   "ground": "bramble_run",
+   "title": "The Bramble Run",
+   "level": 18,
+   "error": null,
+   "town_reason": "carrying too much",
+   "cap_free": 0,
+   "cap_total": 0,
+   "seconds": 900,
+   "experience": 27624,
+   "end_level": 19,
+   "kit": "attack [Piercing Shot, Double Nock, Scatter Shot, Recoil Shot, Pinning Shot] heal [Field Dressing] ally [Field Dressing] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 100,
+   "potions": 0,
+   "manaPots": 12,
+   "died_h": 0.0,
+   "kills_h": 399.9,
+   "potions_h": 0.0,
+   "manaPots_h": 48.0,
+   "xp_h": 110470,
+   "earned": 340,
+   "earned_h": 1360,
+   "mana_left": 8,
+   "loot": {
+    "coins": 698,
+    "goods": 640,
+    "bodies": 103,
+    "heavy": 89,
+    "unpriced": {
+     "cut hearth shard": 1,
+     "health potion": 3,
+     "reedroot rod": 1,
+     "beacon ember": 1
+    },
+    "lucky": {}
+   },
+   "dropped_h": 5351,
+   "arrows": 136,
+   "used_h": 3232,
+   "spells": {
+    "field dressing": [
+     "heal_target",
+     40
+    ],
+    "double nock": [
+     "attack_target",
+     26
+    ]
+   },
+   "damage_h": {
+    "weapon": 36724,
+    "spell": 9766,
+    "skill": 0,
+    "all": 46490
+   }
+  },
+  {
+   "cls": "Mystic",
+   "ground": "shard_fields",
+   "title": "Shard Fields",
+   "level": 18,
+   "error": null,
+   "town_reason": null,
+   "cap_free": 115,
+   "cap_total": 0,
+   "seconds": 904,
+   "experience": 35688,
+   "end_level": 20,
+   "kit": "attack [Frost Strike, Thorn Strike, Sapdrain, Hailshards] heal [Dewfall, Mend Other, Springtide] ally [Mend Other, Springtide] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 96,
+   "potions": 0,
+   "manaPots": 14,
+   "died_h": 0.0,
+   "kills_h": 382.1,
+   "potions_h": 0.0,
+   "manaPots_h": 55.7,
+   "xp_h": 142055,
+   "earned": 2782,
+   "earned_h": 11074,
+   "mana_left": 59,
+   "loot": {
+    "coins": 1270,
+    "goods": 1824,
+    "bodies": 101,
+    "heavy": 1,
+    "unpriced": {
+     "mana potion": 3,
+     "cut hearth shard": 1,
+     "rough hearth shard": 8,
+     "throwing star": 1
+    },
+    "lucky": {}
+   },
+   "dropped_h": 12316,
+   "arrows": 0,
+   "used_h": 3122,
+   "spells": {
+    "frost strike": [
+     "attack_target",
+     114
+    ],
+    "mist veil": [
+     "manashield",
+     6
+    ]
+   },
+   "damage_h": {
+    "weapon": 11086,
+    "spell": 44810,
+    "skill": 0,
+    "all": 55896
+   }
+  }
+ ],
+ "custom": true
+}
