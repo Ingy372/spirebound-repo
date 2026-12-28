@@ -39,9 +39,18 @@ class Fig:
     def __init__(self, level=False):
         # level=True: a mount, which stands level on the square; figure space is then the square itself
         self.o = (0.0, 0.0, 1.0, 0.0) if level else (X0, Y0, CA, SA)
+        self.k = 1.0
         self.shapes = []
         self.dots = []
         self.pixels = []
+
+    def lean(self, degrees, about=(32.0, 40.0), move=(0.0, 0.0), scale=1.0):
+        """a level mount turned onto Tibia's lean: rump low on the left, head high on the right, legs trailing down-right"""
+        ca, sa = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+        cx, cy = about
+        self.k = scale
+        self.o = (cx - (cx * ca + cy * sa) * scale + move[0], cy - (-cx * sa + cy * ca) * scale + move[1], ca, sa)
+        return self
 
     def _add(self, inside, box, ramp, group, col, flat):
         self.shapes.append(dict(inside=inside, box=box, ramp=ramp, group=group or f"g{len(self.shapes)}", col=col, flat=flat))
@@ -79,7 +88,7 @@ class Fig:
         for y in range(64):
             for x in range(64):
                 ox, oy, ca, sa = self.o
-                dx, dy = x + 0.5 - ox, y + 0.5 - oy
+                dx, dy = (x + 0.5 - ox) / self.k, (y + 0.5 - oy) / self.k
                 u, v = dx * ca - dy * sa, dx * sa + dy * ca
                 for s in reversed(self.shapes):
                     if s["inside"](u, v):
@@ -103,7 +112,7 @@ class Fig:
         a = b
         for u, v, c in self.dots:
             ox, oy, ca, sa = self.o
-            x, y = ox + u * ca + v * sa, oy - u * sa + v * ca
+            x, y = ox + (u * ca + v * sa) * self.k, oy + (-u * sa + v * ca) * self.k
             if 0 <= int(x) < 64 and 0 <= int(y) < 64:
                 a[int(y), int(x)] = (*c, 255)
         for x, y, c in self.pixels:

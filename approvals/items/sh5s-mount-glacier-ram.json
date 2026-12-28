@@ -1,0 +1,17 @@
+{
+ "id": "sh5s-mount-glacier-ram",
+ "title": "Shop mount: the Glacier Ram, east standing",
+ "kind": "art",
+ "date": "2026-12-27",
+ "status": "held",
+ "ask": "The shop's shaggy white ram with ice-blue curled horns, redrawn through the mount camera: seen from above and in front as Tibia's mounts are (the back, the saddle cloth lying over it and the top of the head show; the far legs are all but hidden; the far horn shows over the head), and stood on Tibia's lean, rump low on the left and head high on the right. A cold light runs round the curl of each horn, his breath puffs frost and the wool fringe sways. Blue saddle cloth with a silver edge and a snow crystal, a leather seat, ice-blue hooves. One picture, east, standing; every pixel our own drawing. The last picture shows him with a rider up beside Tibia's horse with the same rider (kept on this PC only). Tools run: the camera's block figure for a sheep's build through the horse camera (55 degrees down) was the underlay; the rider stage placed the rider at the same shift as Tibia's horse (0, 0) and he sits on the saddle cloth. Checks: one piece in all 8 frames; the loop closes; 6 pixels on the bottom row are his hind hoof, standing on the row Tibia's horse stands on. NOT run: the construction study and the leg count against a Tibia look, which need the look installed. Weakest points: it is built from shaded shapes, not hand-laid pixel by pixel, so the wool is a smooth mass with a lock pattern and falls short of the Emberstag's detail; the horns are the only strong idea; only 3 to 10 in 100 of the picture moves in the loop; with a rider up the saddle cloth is hidden and he reads as a white sheep with blue horns.",
+ "recommend": "For the lead: good enough to show Jay as the idea, or send back for a hand pass on the wool and legs.",
+ "old": [],
+ "new": [
+  "art/shopskins/out/glacier_ram/loop.gif"
+ ],
+ "pictures": [
+  "art/shopskins/out/glacier_ram/sheet.png",
+  ".local/review/shopmounts/glacier_ram/rider.png"
+ ]
+}

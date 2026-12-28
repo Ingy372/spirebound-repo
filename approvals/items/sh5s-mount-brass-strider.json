@@ -4,14 +4,15 @@
  "kind": "art",
  "date": "2026-12-27",
  "status": "held",
- "ask": "The shop's long-legged clockwork bird: a riveted brass body with a great steel gear turning on its flank, a neck of brass rings, a long steel beak, an amber lamp for an eye that brightens and dims, a small red crest, three tail blades that fan open and shut, a little pipe that puffs steam, and a red seat with a gold edge. One picture, east, standing, in its live motion; every pixel our own drawing, nothing from Tibia. Shown at game size on grey and on dark ground, then three times the size; the black shape is on the sheet. Checks: the loop closes (the gear turns exactly one tooth in the loop, 3 in 100 changes at the join); nothing touches the edge of the square; one piece in six frames, two in the two frames where the steam puff has left the pipe (meant). NOT run: the mount stage with a rider on it, the camera check and the comparison with a Tibia mount; it is drawn from the side, and Jay has sent a side-view horse back before. Weakest points: it is a side view, flatter than Tibia's mounts; at game size the gear's turning is a small flicker and the tail fan is what shows; the legs are thin sticks with one joint; the neck rings read as a striped rope; the rider's place on the seat is not proven. The Glacier Ram was drawn too and is not on the page: it came out as a stiff side-view sheep with a blue ring for a horn, below the mount bar (script art/shopskins/ram.py kept for a redraw).",
- "recommend": "For the lead: decide whether a side view may go to Jay as a sketch of the idea, or whether it is redrawn through the mount camera first.",
+ "ask": "The shop's long-legged clockwork bird, redrawn on Tibia's lean with a rider in mind: a long riveted brass body, a great steel gear turning on its chest in front of the rider's knee, a neck of brass rings, a long steel beak, an amber lamp for an eye that brightens and dims, a small red crest, three tail blades that fan open and shut behind the saddle, a little pipe that puffs steam, a red seat with a gold edge. One picture, east, standing, in its live motion; every pixel our own drawing. The last picture shows it with a rider up beside Tibia's horse with the same rider (kept on this PC only): the gear, neck, head, tail blades and a leg show round the rider. Tools run: the rider stage, rider at the same shift as Tibia's horse (0, 0). Checks: the loop closes (the gear turns exactly one tooth; 2 in 100 changes at the join); nothing touches the edge of the square; one piece in seven frames, two in the one frame where the steam puff has left the pipe (meant). NOT run: the camera's block figure (there is none for a two-legged bird), the construction study and the leg count. Weakest points: turned onto the lean, a standing bird looks as if it is pitching forward; the plate seams came out mottled; the legs are thin sticks with one joint; at game size the gear's turning is a small flicker; with a rider up most of the body is hidden, so it is a neck, a gear and a tail.",
+ "recommend": "For the lead: this is still a sketch of the idea; it needs a hand-drawn pass before Jay sees it.",
  "old": [],
  "new": [
   "art/shopskins/out/brass_strider/loop.gif"
  ],
  "pictures": [
   "art/shopskins/out/brass_strider/sheet.png",
-  "art/shopskins/out/brass_strider/black.png"
+  "art/shopskins/out/brass_strider/black.png",
+  ".local/review/shopmounts/brass_strider/rider.png"
  ]
 }
