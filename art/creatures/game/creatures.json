@@ -3220,45 +3220,6 @@
    "size": 50
   },
   {
-   "name": "fell_pony_c",
-   "file": "fell_pony_c.bmp.lzma",
-   "count": 36,
-   "looks": [],
-   "new_look": 2359,
-   "shift": [
-    0,
-    0
-   ],
-   "boxes": [
-    [
-     22,
-     1,
-     41,
-     60
-    ],
-    [
-     2,
-     11,
-     61,
-     52
-    ],
-    [
-     11,
-     2,
-     50,
-     61
-    ],
-    [
-     1,
-     20,
-     60,
-     43
-    ]
-   ],
-   "addons": 0,
-   "size": 61
-  },
-  {
    "name": "frenzied_boar",
    "file": "frenzied_boar.bmp.lzma",
    "count": 36,

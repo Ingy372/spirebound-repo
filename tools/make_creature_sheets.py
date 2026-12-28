@@ -79,7 +79,10 @@ NEW_LOOKS = {"vanguard": 2001, "ranger": 2002, "arcanist": 2003, "mystic": 2004,
              # the Fell Pony, Floor 2's first mount, tacked (Jay, 2026-12-11, on the east frame: "yes on the pony. lets
              # give it a shot, animated it and import it and see how it looks in game"): art/studio/fell_pony_c, placed
              # like the animals. tools/gen_mounts.py points the Dun Fell Pony at this look.
-             "fell_pony_c": 2359,
+             # 2359 was fell_pony_c. Jay, 2026-12-27: "scrap our horse, recolor the tibia horse". The Dun Fell Pony keeps look
+             # 2359, but its pictures are now Tibia's horse in our dun (art/sketches/hl20_tibia_horse.py), local-only like
+             # the creatures below (art/creatures/local_looks.json "dun_horse"; packed by tools/pack_local_look.py).
+             # art/output/fell_pony_c and art/creatures/game/fell_pony_c.bmp.lzma are kept, unused.
              # PL4, Floor 1's rare creatures in four views with their walks (Jay: approve pl4c-undermother, pl4c-gloamthorn,
              # pl4c-frenzied-boar, pl4c-dimming-prism): built on the mole, blackthorn, boar and prism shardling, placed like the animals
              "frenzied_boar": 2360, "undermother": 2361, "gloamthorn": 2362, "dimming_prism": 2363,
@@ -88,7 +91,7 @@ NEW_LOOKS = {"vanguard": 2001, "ranger": 2002, "arcanist": 2003, "mystic": 2004,
              # six creatures drawn by hand in the studio, four views and walks (PL4 and HL9; Jay, 2026-12-25), placed like the animals
              "ember_sprite": 2365, "vault_rat": 2366, "sunscale": 2367, "mesa_wyrmling": 2368, "fell_wether": 2369,
              "crowned_aurochs": 2370,
-             # 2371 to 2378 are taken by the local-only creatures (art/creatures/local_looks.json); the next free one is 2379
+             # 2371 to 2378 are taken by the local-only creatures (art/creatures/local_looks.json); the 2379 is the Unrelieved Watchman, local-only too; the next free one is 2380
              # PL5, the NPCs of Floors 1 and 2 in our own looks (Jay: approve pl5-first-ten-npcs-round2): people, placed like people (the 8 px shift)
              "npc_ketta": 2029, "npc_hesta": 2030, "npc_tamsin": 2031, "npc_roan": 2032, "npc_osric": 2033,
              "npc_rhen": 2034, "npc_halsey": 2035, "npc_gimble": 2036, "npc_nell": 2037, "npc_maren": 2038,
