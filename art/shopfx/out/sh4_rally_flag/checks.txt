@@ -1,0 +1,5 @@
+frames: approved 20, redrawn 20
+frame 2: approved reaches x 53 to 63, y 29 to 57; redrawn x 53 to 63, y 27 to 57
+frame 3: approved reaches x 53 to 63, y 29 to 57; redrawn x 53 to 63, y 27 to 57
+frame 4: approved reaches x 53 to 63, y 29 to 57; redrawn x 53 to 63, y 27 to 57
+colours in a flying frame: approved 6, redrawn 16

@@ -1,0 +1,2 @@
+plays once: 26 drawn frames, 2950 ms on the film with its still beats; pixels still drawn in the last frame: 0
+cover: at most 0% of the wearer's own pixels are drawn over (frame 0)

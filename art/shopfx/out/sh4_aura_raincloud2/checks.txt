@@ -1,0 +1,3 @@
+loop: 16 frames of 110 ms; pixels changed frame to frame 106 to 456, last back to first 104; empty frames none
+cover: at most 4% of the wearer's own pixels are drawn over (frame 1)
+reach from the feet: -24 to 9 px across, -50 to 5 px up and down

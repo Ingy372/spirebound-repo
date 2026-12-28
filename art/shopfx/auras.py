@@ -148,11 +148,13 @@ ZAP = pal("8a6a10 e0b82a ffe66a fffbd0 ffffff")
 
 def aura_raincloud(n=16):
     """The joke: a small storm cloud of your own, hanging over your head, raining on you and on nobody else. The cloud
-    bobs and its three lobes swell in turn; rain streaks fall from it past the shoulders and stop at the knee (nothing
-    reaches the ground, which is a trail's); twice a loop a tiny fork of lightning flicks inside it and the cloud
+    sits over the middle of him, bobs, and its lobes swell in turn; the rain falls all the way to his feet; twice a loop a tiny fork of lightning flicks inside it and the cloud
     flashes pale; a drop bounces off the helmet."""
     st = Stage(96, 112, 16, 36)
-    hx, hy = st.head[0] + 4, st.head[1] - 15                       # the cloud's middle: just over the head
+    import numpy as _np
+    _ys, _xs = _np.nonzero(st.man()[..., 3])
+    hx, hy = int(round((_xs.min() + _xs.max()) / 2)) + 1, int(_ys.min()) - 9      # over the middle of him (Jay, 2026-12-28: "shift it to the right")
+    feet_y = int(_ys.max())
     drops = [(-9, 0), (-5, 5), (-1, 2), (3, 7), (7, 3), (-7, 9), (1, 11), (5, 13), (-3, 14), (-11, 6), (9, 10), (-1, 8), (11, 1), (-8, 13)]
     frames, alone = [], []
     for f in range(n):
@@ -163,23 +165,21 @@ def aura_raincloud(n=16):
         # rain first (behind the cloud): streaks three long, falling four a frame, sixteen apart, so the loop closes
         for i, (dx, ph) in enumerate(drops):
             fall = (f * 4 + ph * 2) % 32
-            if fall > 26:
-                continue
-            x, y = hx + dx, hy + 6 + bob + fall
+            x, y = hx + int(dx * 1.25), hy + 7 + bob + fall * (feet_y - hy - 7) / 31.0
             lay = front if i % 3 else back
             lay.px(x, y, RAIN[4]); lay.px(x, y - 1, RAIN[3]); lay.px(x, y - 2, RAIN[3]); lay.px(x, y - 3, RAIN[2])
-            if fall > 22:                                          # it ends in a small splash on him
+            if fall > 28:                                          # it ends in a small splash at his feet
                 lay.px(x - 1, y, RAIN[3]); lay.px(x + 1, y, RAIN[3])
         if f % 8 in (2, 3):                                        # a drop bounces off the helmet
-            sx, sy = st.head[0] + 2, st.head[1] - 6
+            sx, sy = hx - 6, st.head[1] - 6
             for d in ((-2, -1), (2, -1)) if f % 8 == 2 else ((-3, -2), (3, -2), (0, -3)):
                 front.px(sx + d[0], sy + d[1], RAIN[4])
         cl = st.layer()
         swell = (f // 4) % 3
-        for i, (dx, dy, r) in enumerate(((-7, 1, 4.6), (0, -2, 6.0), (7, 1, 4.8), (-3, 3, 4.2), (4, 3, 4.2))):
+        for i, (dx, dy, r) in enumerate(((-10, 1, 5.6), (-1, -3, 7.4), (9, 1, 6.0), (-5, 4, 5.2), (4, 4, 5.4))):
             rr = r + (0.9 if i == swell else 0)
-            for yy in range(-8, 9):
-                for xx in range(-8, 9):
+            for yy in range(-10, 11):
+                for xx in range(-10, 11):
                     if xx * xx + yy * yy * 1.5 <= rr * rr:
                         t = (xx * 0.5 + yy) / rr                   # lit from above
                         cl.px(hx + dx + xx, hy + dy + bob + yy, p[4] if t < -0.75 else p[3] if t < -0.25 else p[2] if t < 0.35 else p[1])
@@ -194,36 +194,63 @@ def aura_raincloud(n=16):
     return frames, alone, 110
 
 
-BLADE = pal("1c2a5a 4c6cc0 94b8f4 d8e8ff ffffff")
-HILT = pal("5a3c08 a87818 e8b83a ffe27a ffffff")
+STEELB = pal("1a2030 465068 7c8aa4 b4c2d8 e6eefa ffffff")
+GOLDB = pal("3e2804 8a5c10 c89024 f0c040 ffe888")
+GRIP = pal("2a1408 5a3018 8a5028")
 
 
-def light_blade(lay, x, y, glint):
-    """A short sword of light hanging point down: a gold pommel and guard, a pale blade fifteen long."""
+def sword(lay, x, y, turn):
+    """A sword hanging point down, its guard at (x, y). turn 0 = seen flat on (the blade five wide), 1 = turned three
+    quarters (three wide), 2 = seen edge on (two wide). Steel with a lit edge, a shaded edge and a dark fuller; a gold
+    guard with down-turned ends; a wrapped leather grip; a round gold pommel."""
     x, y = int(round(x)), int(round(y))
-    lay.px(x, y - 10, HILT[3]); lay.px(x, y - 9, HILT[2]); lay.px(x, y - 8, HILT[2])
-    for dx in (-2, -1, 0, 1, 2):
-        lay.px(x + dx, y - 7, HILT[3] if dx < 1 else HILT[2])
+    hw = (2, 1, 0)[turn]
     for k in range(13):                                            # the blade
-        yy = y - 6 + k
-        if k < 10:
-            lay.px(x - 1, yy, BLADE[3]); lay.px(x, yy, BLADE[4]); lay.px(x + 1, yy, BLADE[2])
-        elif k < 12:
-            lay.px(x, yy, BLADE[4]); lay.px(x + 1, yy, BLADE[2] if k == 10 else BLADE[3])
+        yy = y + 1 + k
+        w = hw if k < 9 else max(0, hw - (k - 8) // 2 - (1 if k > 10 else 0))
+        if turn == 2:
+            lay.px(x, yy, STEELB[4] if k < 11 else STEELB[3]); lay.px(x + 1, yy, STEELB[2]) if k < 10 else None
+            continue
+        for dx in range(-w, w + 1):
+            if dx == -w:
+                c = STEELB[5] if k % 6 < 4 else STEELB[4]          # the lit edge
+            elif dx == w:
+                c = STEELB[1]                                      # the shaded edge
+            elif dx == 0 and k < 8:
+                c = STEELB[2]                                      # the fuller
+            else:
+                c = STEELB[4] if dx < 0 else STEELB[3]
+            lay.px(x + dx, yy, c)
+    gw = (4, 3, 1)[turn]
+    for dx in range(-gw, gw + 1 + (1 if turn == 2 else 0)):        # the guard
+        lay.px(x + dx, y, GOLDB[4] if dx < 0 else GOLDB[3] if dx < gw else GOLDB[2])
+        lay.px(x + dx, y - 1, GOLDB[3] if dx < 1 else GOLDB[2]) if abs(dx) < gw else None
+    if turn < 2:
+        lay.px(x - gw, y + 1, GOLDB[3]); lay.px(x + gw, y + 1, GOLDB[1])
+    for k in range(2, 5):                                          # the grip
+        lay.px(x, y - k, GRIP[2] if k % 2 else GRIP[1])
+        if turn < 2:
+            lay.px(x - 1, y - k, GRIP[2] if k % 2 == 0 else GRIP[1]); lay.px(x + 1, y - k, GRIP[0])
         else:
-            lay.px(x, yy, BLADE[3])
-    if glint:
-        lay.px(x - 2, y - 2, BLADE[4]); lay.px(x + 2, y - 2, BLADE[4]); lay.px(x, y - 12, BLADE[4])
+            lay.px(x + 1, y - k, GRIP[0])
+    for dy in (-7, -6, -5):                                        # the pommel
+        for dx in ((-1, 0, 1) if dy == -6 and turn < 2 else (0, 1) if turn == 2 else (0,)):
+            lay.px(x + dx, y + dy, GOLDB[4] if dx <= 0 and dy < -5 else GOLDB[2])
+    if turn < 2:
+        lay.px(x - 1, y - 7, GOLDB[3]); lay.px(x + 1, y - 7, GOLDB[2]); lay.px(x - 1, y - 5, GOLDB[2]); lay.px(x + 1, y - 5, GOLDB[1])
 
 
 def aura_blades(n=20):
-    """A slow ring of floating blades of light. Five short swords of pale light, gold at the hilt, hang point down and
-    circle the player at the waist, passing behind the back and across in front, each rising and sinking a little out
-    of step with the next; the one coming nearest glints. A guard of honour that never leaves. The loop is a fifth of
-    a turn, so it never jumps; nothing touches the ground."""
-    st = Stage(96, 96, 16, 16)
-    cx, cy = st.chest[0] - 2, st.chest[1] + 4
-    RX, RY = 20.0, 8.0
+    """A ring of blades (Jay, 2026-12-28: "this should look like tibia quality blades floating around him"). Five real
+    swords, steel with a lit and a shaded edge and a fuller, gold guards, wrapped grips, hang point down and circle
+    him at the waist, and each turns as it goes: seen flat on as it crosses in front of him or behind, three quarters
+    on the way round, edge on as it passes his side. Each rises and sinks a little; the one nearest catches the light.
+    The loop is a fifth of a turn, so it never jumps; nothing touches the ground."""
+    st = Stage(104, 104, 22, 22)
+    import numpy as _np
+    _ys, _xs = _np.nonzero(st.man()[..., 3])
+    cx, cy = (_xs.min() + _xs.max()) / 2.0, (_ys.min() + _ys.max()) / 2.0 - 2      # the ring is centred on the middle of him
+    RX, RY = 24.0, 9.0
     frames, alone = [], []
     for f in range(n):
         back, front = st.layer(), st.layer()
@@ -233,10 +260,18 @@ def aura_blades(n=20):
             a = k * 2 * math.pi / 5 + turn
             near = math.sin(a)
             x = cx + RX * math.cos(a)
-            y = cy + RY * near - 3 * math.cos(a) + round(math.sin(a * 2) * 1.5)      # it rides the ring's own wave, so the loop closes
-            lay = front if near > 0 else back
-            light_blade(lay, x, y, near > 0.85)
-        back.rim(BLADE[0]); front.rim(BLADE[0])
+            y = cy + RY * near + round(math.sin(a * 2) * 1.5) - 4
+            side = abs(math.cos(a))                                # 1 at his sides, 0 in front and behind
+            tn = 2 if side > 0.88 else 1 if side > 0.5 else 0
+            lay = st.layer()
+            sword(lay, x, y, tn)
+            lay.rim((14, 16, 26, 255))
+            if near > 0.9:                                         # it catches the light as it comes nearest
+                lay.px(x - 3, y + 4, STEELB[5]); lay.px(x - 4, y + 4, STEELB[5]); lay.px(x - 3, y + 3, STEELB[5]); lay.px(x - 3, y + 5, STEELB[5])
+            if near > 0:
+                front.a = over(front.a, lay.a)
+            else:
+                back.a = over(back.a, lay.a)
         frames.append(over(back.a, st.man(), front.a))
         alone.append(over(back.a, front.a))
     return frames, alone, 120
@@ -245,6 +280,8 @@ def aura_blades(n=20):
 FX = {"aura_crystals": ("Aura: snow crystals", aura_crystals), "aura_runes": ("Aura: a ring of runes", aura_runes),
       "aura_raincloud": ("Aura: your own rain cloud", aura_raincloud), "aura_blades": ("Aura: a ring of blades of light", aura_blades)}
 
+REDRAWN = {"aura_raincloud": "aura_raincloud2", "aura_blades": "aura_blades2", "aura_runes": "aura_runes2"}   # answered items keep their pictures
+
 if __name__ == "__main__":
     for key in (sys.argv[1:] or list(FX)):
-        build("sh4_" + key, *FX[key])
+        build("sh4_" + REDRAWN.get(key, key), *FX[key])

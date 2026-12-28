@@ -1,0 +1,15 @@
+{
+  "id": "sh4-rally-flag-redraw",
+  "title": "Rally Cry's flag (Vanguard): cloth and pole redrawn to Tibia's quality, NOT installed",
+  "kind": "art",
+  "date": "2026-12-28",
+  "status": "open",
+  "ask": "Left: the flag you approved on 27 December. Right: the same flag with only its cloth and pole redrawn: a pole with a lit and a shaded side and a gold band, a small steel point on a gold collar, cloth in six tones with folds, a gold edge and a small gold lozenge. Size, place and timing are the approved ones (same twenty frames; the measured reach is the same but two pixels taller for the steel point). Nothing is installed until you say yes. Drawn by Claude Fable 5.2, our own design; Tibia's pictures were studied beside it on this PC and no pixel was taken. Not seen in the game.",
+  "recommend": "Weakest: the flag is about ten pixels long, so there is room for only a hint of folds and the lozenge is five pixels; the steel point makes it two pixels taller than the approved one. Checks run: frames: approved 20, redrawn 20; frame 2: approved reaches x 53 to 63, y 29 to 57; redrawn x 53 to 63, y 27 to 57; frame 3: approved reaches x 53 to 63, y 29 to 57; redrawn x 53 to 63, y 27 to 57; frame 4: approved reaches x 53 to 63, y 29 to 57; redrawn x 53 to 63, y 27 to 57; colours in a flying frame: approved 6, redrawn 16.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shopfx/out/sh4_rally_flag/film.png",
+    "art/shopfx/out/sh4_rally_flag/sheet.png"
+  ]
+}
