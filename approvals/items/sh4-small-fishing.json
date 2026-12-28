@@ -3,7 +3,7 @@
   "title": "Shop fishing looks: two rods and two bobbers",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Both rods redrawn as fishing rods: a wrapped grip, a reel under the shaft, a shaft thinning to a tip that bends under the line, and a line hanging from the tip with a hook, swaying. Glowing: a pale rod, its line and hook made of light, a pulse running up the shaft. Carved: dark wood cut in a spiral, a plain fish's head for a butt, a bone reel and hook, no spikes. Bobbers as before: a tiny lantern afloat, and a star afloat with sparks dropping onto it. Shown at game size on grey and on dark ground, then enlarged. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures.",
   "recommend": "Laid beside Tibia's four fishing rods at game size (picture kept on this PC only): Tibia's lie tip low right with a line curled in loops; ours lie tip high right, bent, with the line hanging straight to a hook. Weakest: at game size the carved rod's fish head and spiral are a few pixels and read only as a dark rod with a pale reel; drawn by hand, not through the item model pipeline. Checks run (art/shopfx/small.py): loop: 8 frames of 130 ms; pixels changed frame to frame 2646 to 6984, last back to first 6354; sizes drawn: rod_glowing 29 x 24 px; rod_carved 31 x 25 px; bobber_lantern 19 x 18 px; bobber_star 19 x 22 px.",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     "art/shopfx/out/sh4_small_fishing/film.png",
     "art/shopfx/out/sh4_small_fishing/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "i see you drew bobbers, but unless you built a different fishing system than what im use to, thats not how tibias fishing works. you just click your pole and use with, get the cross hairs and click on the water. you either got the fish or you didnt. did you build a new system?",
+    "date": "2026-12-28"
+  }
 }

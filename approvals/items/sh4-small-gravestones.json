@@ -3,7 +3,7 @@
   "title": "Shop memorials: three gravestones and the candle ring",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Three gravestones at item size, each a slab on a plinth with a stepped spire for a head: weathered granite (its point broken off, cracked, mossed), black marble (polished, a streak of light sliding down it, silver letters), white stone with a gilt cap and gilt letters that glint. And a ring of nine candles of three heights round the stone's foot, each flame flickering on its own beat; shown alone and round the white stone. Shown at game size on grey and on dark ground, then enlarged. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures.",
   "recommend": "Laid beside Tibia's own at game size (picture kept on this PC only): Tibia's grave stones are flat slabs lying on the ground or leaning plaques, and its candles stand in candlesticks and candelabra; ours are upright stones with a spire head and bare candles in a ring, so none can be taken for Tibia's. Weakest: the granite one's spire is the broken one, so it is the plainest; drawn by hand at 32 x 32, not through the item model pipeline. Checks run (art/shopfx/small.py): loop: 12 frames of 130 ms; pixels changed frame to frame 702 to 1890, last back to first 1224; sizes drawn: grave_granite 22 x 28 px; grave_marble 22 x 29 px; grave_gilt 22 x 30 px; candle_ring 28 x 25 px; candle_ring_on_a_stone 28 x 32 px.",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     "art/shopfx/out/sh4_small_graves/film.png",
     "art/shopfx/out/sh4_small_graves/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve (these are easy and you did a good job. add a few more tough looking ones, some pretty ones, and some silly ones too.)",
+    "date": "2026-12-28"
+  }
 }

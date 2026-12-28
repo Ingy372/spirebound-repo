@@ -3,7 +3,7 @@
   "title": "Shop aura (a joke): your own rain cloud",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "A small grey storm cloud hangs over your head and rains on you alone; it bobs, its lobes swell, a tiny fork of lightning flicks inside it twice a loop and a drop bounces off the helmet. The rain stops at the knee: nothing reaches the ground. Shown facing east only, at game size on grey and on dark ground, then three times the size. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures. Not seen in the game: no client was opened.",
   "recommend": "Weakest: it will sit where a name and health bar are drawn, so it must be tried in the game before a yes; the rain is thin at game size. Checks run (art/shopfx/kit.py): loop: 16 frames of 110 ms; pixels changed frame to frame 93 to 315, last back to first 95; empty frames none; cover: at most 6% of the wearer's own pixels are drawn over (frame 5); reach from the feet: -28 to -2 px across, -45 to -5 px up and down. Every frame is drawn afresh, so nothing can be left behind. Not run: the hole, face and construction checks, which are for figures.",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     "art/shopfx/out/sh4_aura_raincloud/film.png",
     "art/shopfx/out/sh4_aura_raincloud/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "shift it to the right and make the rain stretch to his feet. you may need to make the could a little bigger",
+    "date": "2026-12-28"
+  }
 }

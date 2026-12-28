@@ -1,16 +1,20 @@
 {
- "id": "hl21-horse-war-armour-east",
- "title": "Horse skin: war armour (east, standing)",
- "kind": "art",
- "date": "2026-12-27",
- "status": "open",
- "ask": "The horse's war armour on Jay's approved horse (east, standing), drawn as real plates: five curved lames down the back of the neck, each with a light upper edge and a dark lower one; a face plate from brow to nose with the eye clear; a breastplate of three overlapping plates that wraps from the base of the neck round the front of the chest to the top of the foreleg, darker toward the belly; a rump plate over the top of the haunch ending in a scalloped edge. Dark steel, a thin gold edge, red lining under the lower edges; the saddle cloth and reins lie over the plates. One quiet glint crosses the breastplate once in 16 seconds. Left the approved horse, right the armour, game size then three times. Checks: keepcheck ok, all changed pixels inside the box 12 19 60 52; 0 pixels differ from the approved horse outside the plates and their lining in any frame; the eye's light pixel is kept. Weakest points: the neck lames are paler than the other plates and a little busy at game size; the face plate is only 36 pixels, mostly its gold edge; the rump plate is cut by the saddle cloth's red edge; the breastplate's three plates are small enough that the gold edges take up much of them.",
- "recommend": "Say whether the plates should be bigger and change the horse's outline (a spike on the brow, a skirt under the rump) before the other directions are drawn.",
- "old": [],
- "new": [
-  ".local/review/hl21/war_armour/loop.gif"
- ],
- "pictures": [
-  ".local/review/hl21/war_armour/sheet.png"
- ]
+  "id": "hl21-horse-war-armour-east",
+  "title": "Horse skin: war armour (east, standing)",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "answered",
+  "ask": "The horse's war armour on Jay's approved horse (east, standing), drawn as real plates: five curved lames down the back of the neck, each with a light upper edge and a dark lower one; a face plate from brow to nose with the eye clear; a breastplate of three overlapping plates that wraps from the base of the neck round the front of the chest to the top of the foreleg, darker toward the belly; a rump plate over the top of the haunch ending in a scalloped edge. Dark steel, a thin gold edge, red lining under the lower edges; the saddle cloth and reins lie over the plates. One quiet glint crosses the breastplate once in 16 seconds. Left the approved horse, right the armour, game size then three times. Checks: keepcheck ok, all changed pixels inside the box 12 19 60 52; 0 pixels differ from the approved horse outside the plates and their lining in any frame; the eye's light pixel is kept. Weakest points: the neck lames are paler than the other plates and a little busy at game size; the face plate is only 36 pixels, mostly its gold edge; the rump plate is cut by the saddle cloth's red edge; the breastplate's three plates are small enough that the gold edges take up much of them.",
+  "recommend": "Say whether the plates should be bigger and change the horse's outline (a spike on the brow, a skirt under the rump) before the other directions are drawn.",
+  "old": [],
+  "new": [
+    ".local/review/hl21/war_armour/loop.gif"
+  ],
+  "pictures": [
+    ".local/review/hl21/war_armour/sheet.png"
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-28"
+  }
 }

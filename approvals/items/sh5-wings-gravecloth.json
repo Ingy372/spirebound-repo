@@ -3,7 +3,7 @@
   "title": "Gravecloth wings (east, standing): a wraith's wings of torn shadow with cold blue edges",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "The idea in one line: a wraith's wings, one dark cloth hung from a thin spectral bone and torn at its lower edge into seven long rags; the rags sway like smoke, each in its own time, and every edge burns in cold blue, a curl of it trailing off each rag's end. Meant to take Raven's place. First picture: the loop at game size on grey and on dark ground, then three times; then every frame; then the pair alone in black. Twelve frames of 120 ms. Nothing is shed: the smoke is the rags themselves, so no loose pixel leaves the wing. Drawn from nothing: no Tibia picture was opened or used. Checks: size 48 to 49 wide and 43 to 44 high over the loop (Aurora's, the one size: 45 to 49 wide, 40 to 46 high; 1,020 px standing against Aurora's 993); rooted at the Aurora pair's two places on his back; enclosed empty pixels 0 in all 12 frames (gaps of up to 8 pixels shut in between two rags are closed by the builder); no frame touches the picture's edge. Would you buy these?",
   "recommend": "Weakest points, plainly: the edge is a bright blue line on grey ground and may read as an outline more than as a glow; on dark ground it is the best of the set. The far wing is hidden behind the near one. To keep the pair inside the one size, a rag that would sway past it is drawn shorter in that frame: 9 to 60 pixels a frame differ from the first showing (none in two frames), about half of them hidden behind him. The first showing ran to 55 wide, and the extra was the rags nearest his back swaying forward under his body, not the trailing end as first written. I can read it only frame by frame, not watch it play, so whether the sway reads as smoke or as wobble is for your eye.",
   "old": [],
@@ -12,5 +12,9 @@
     "art/shop/out/wings_wraith/film.png",
     "art/shop/out/wings_wraith/sheet.png",
     "art/shop/out/wings_wraith/black.png"
-  ]
+  ],
+  "answer": {
+    "words": "they look clumped together. i cant see much from the second wing. i do notice the feathers dancing at the bottom signaling that there is another wing there, but can we try it again? i love the color scheme and concept",
+    "date": "2026-12-28"
+  }
 }

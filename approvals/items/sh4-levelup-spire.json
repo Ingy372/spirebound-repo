@@ -3,7 +3,7 @@
   "title": "Shop level-up: the Spire rises",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Plays once when you gain a level: a tall tower of pale blue light climbs out of the ground behind you, four storeys narrowing to a pointed roof; its windows light gold storey by storey from the ground up, as floors are climbed; when the top one lights a beacon flares at the roof's point; then the tower lets go from the ground upward and is gone. About 2.7 seconds. It stands behind the player and covers none of them. Shown facing east only, at game size on grey and on dark ground, then three times the size. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures. Not seen in the game: no client was opened.",
   "recommend": "Weakest: it is about 96 pixels tall, three tiles, so it will stand over whatever is north of the player for those seconds; its walls are every other pixel, which reads as light on grey but has not been seen on grass; it rises a little to the player's rear, not dead centre. Checks run (art/shopfx/kit.py): plays once: 30 drawn frames, 3310 ms on the film with its still beats; pixels still drawn in the last frame: 0; cover: at most 0% of the wearer's own pixels are drawn over (frame 0).",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     "art/shopfx/out/sh4_lvl_spire/film.png",
     "art/shopfx/out/sh4_lvl_spire/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "we can try once more. the quality of the tower needs to improve.",
+    "date": "2026-12-28"
+  }
 }

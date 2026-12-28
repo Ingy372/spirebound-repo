@@ -1,17 +1,21 @@
 {
- "id": "sh5s-bee-costume",
- "title": "Silly skin: the Bee Costume",
- "kind": "art",
- "date": "2026-12-27",
- "status": "open",
- "ask": "A joke skin: a fat yellow and black striped bee suit with the wearer's own face looking out (the noble head, stamped from the stored face), two antennae on springs that wobble, wings far too small that buzz as hard as they can, and a short black pointed stinger sticking out of the lower back above the legs that sags, hangs, and springs back up once a loop. Shown at game size on grey and on dark ground, then three times the size. Checks: the stored face is there pixel for pixel in all 8 frames (28 of 28; the face tool's RESULT is FAIL only because it wants all four directions and this is the one east picture); one piece in all 8 frames; the loop closes; nothing touches the edge of the square; every pixel our own drawing. Weakest points: the stinger is 5 pixels long, so its droop is a small movement at game size; only one wing really shows; the arm is a black stub.",
- "recommend": "Approve if it is funny at game size.",
- "old": [],
- "new": [
-  "art/shopskins/out/bee_costume/loop.gif"
- ],
- "pictures": [
-  "art/shopskins/out/bee_costume/sheet.png",
-  "art/shopskins/out/bee_costume/black.png"
- ]
+  "id": "sh5s-bee-costume",
+  "title": "Silly skin: the Bee Costume",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "answered",
+  "ask": "A joke skin: a fat yellow and black striped bee suit with the wearer's own face looking out (the noble head, stamped from the stored face), two antennae on springs that wobble, wings far too small that buzz as hard as they can, and a short black pointed stinger sticking out of the lower back above the legs that sags, hangs, and springs back up once a loop. Shown at game size on grey and on dark ground, then three times the size. Checks: the stored face is there pixel for pixel in all 8 frames (28 of 28; the face tool's RESULT is FAIL only because it wants all four directions and this is the one east picture); one piece in all 8 frames; the loop closes; nothing touches the edge of the square; every pixel our own drawing. Weakest points: the stinger is 5 pixels long, so its droop is a small movement at game size; only one wing really shows; the arm is a black stub.",
+  "recommend": "Approve if it is funny at game size.",
+  "old": [],
+  "new": [
+    "art/shopskins/out/bee_costume/loop.gif"
+  ],
+  "pictures": [
+    "art/shopskins/out/bee_costume/sheet.png",
+    "art/shopskins/out/bee_costume/black.png"
+  ],
+  "answer": {
+    "words": "denied",
+    "date": "2026-12-28"
+  }
 }

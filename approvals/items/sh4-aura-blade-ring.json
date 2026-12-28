@@ -3,7 +3,7 @@
   "title": "Shop aura: a ring of blades of light",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Five short swords of pale light, gold at the hilt, hang point down and circle the player slowly at the waist, behind the back and across in front, each rising and sinking out of step with the next; the nearest glints. A guard that never leaves. In place of the blossom branches. Shown facing east only, at game size on grey and on dark ground, then three times the size. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures. Not seen in the game: no client was opened.",
   "recommend": "Weakest: a blade crossing in front covers a strip of the body (12% of the figure at most); the blades do not turn as they go round, they slide. Checks run (art/shopfx/kit.py): loop: 20 frames of 120 ms; pixels changed frame to frame 282 to 495, last back to first 314; empty frames none; cover: at most 12% of the wearer's own pixels are drawn over (frame 11); reach from the feet: -33 to 13 px across, -29 to 7 px up and down. Every frame is drawn afresh, so nothing can be left behind. Not run: the hole, face and construction checks, which are for figures.",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     "art/shopfx/out/sh4_aura_blades/film.png",
     "art/shopfx/out/sh4_aura_blades/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "needs refinement. this should look like tibia quality blades floating around him",
+    "date": "2026-12-28"
+  }
 }

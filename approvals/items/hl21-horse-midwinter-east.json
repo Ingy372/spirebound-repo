@@ -1,16 +1,20 @@
 {
- "id": "hl21-horse-midwinter-east",
- "title": "Horse skin: Midwinter lights (east, standing)",
- "kind": "art",
- "date": "2026-12-27",
- "status": "open",
- "ask": "The first skin on the horse you approved, facing east and standing: left the plain horse, right the skin, game size first and then three times the size. A dark wire is wound along the breast strap and reins and round the saddle cloth; single bright bulbs sit on it with a soft pixel beside each, four colours (red, green, yellow, blue) taking turns and every other bulb dimming in turn, as the loop shows. A small santa hat sits behind the ear, and the eye is the horse's own. The horse under it is your approved picture: keepcheck says ok, 168 pixels changed, all inside the skin's box, and 0 pixels differ outside the skin's own pixels in any of the 8 frames. Weakest points: on the red saddle cloth the red bulbs are hard to see; the bulbs along the rein are one row, so they read as a dotted line at game size; the hat hides the top of the mane behind the ear. No fresh reader was used: a reader cannot watch a film.",
- "recommend": "Approve if it is worth paying for; the other directions and the walk follow.",
- "old": [],
- "new": [
-  ".local/review/hl21/midwinter/loop.gif"
- ],
- "pictures": [
-  ".local/review/hl21/midwinter/sheet.png"
- ]
+  "id": "hl21-horse-midwinter-east",
+  "title": "Horse skin: Midwinter lights (east, standing)",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "answered",
+  "ask": "The first skin on the horse you approved, facing east and standing: left the plain horse, right the skin, game size first and then three times the size. A dark wire is wound along the breast strap and reins and round the saddle cloth; single bright bulbs sit on it with a soft pixel beside each, four colours (red, green, yellow, blue) taking turns and every other bulb dimming in turn, as the loop shows. A small santa hat sits behind the ear, and the eye is the horse's own. The horse under it is your approved picture: keepcheck says ok, 168 pixels changed, all inside the skin's box, and 0 pixels differ outside the skin's own pixels in any of the 8 frames. Weakest points: on the red saddle cloth the red bulbs are hard to see; the bulbs along the rein are one row, so they read as a dotted line at game size; the hat hides the top of the mane behind the ear. No fresh reader was used: a reader cannot watch a film.",
+  "recommend": "Approve if it is worth paying for; the other directions and the walk follow.",
+  "old": [],
+  "new": [
+    ".local/review/hl21/midwinter/loop.gif"
+  ],
+  "pictures": [
+    ".local/review/hl21/midwinter/sheet.png"
+  ],
+  "answer": {
+    "words": "looking great, make sure the santa hat moves around and i approve.",
+    "date": "2026-12-28"
+  }
 }

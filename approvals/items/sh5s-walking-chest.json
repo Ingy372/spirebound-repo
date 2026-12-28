@@ -1,17 +1,21 @@
 {
- "id": "sh5s-walking-chest",
- "title": "Silly skin: the Walking Chest",
- "kind": "art",
- "date": "2026-12-27",
- "status": "open",
- "ask": "A joke skin: a treasure chest on two short legs, panting like a happy dog, so the joke covers the face. Green lacquer with brass bands and a round brass lock, two round eyes on the lid. The lid flaps open and shut, and a long pink tongue lolls out over the front and swings; when the lid is shut only the tip shows. Our own chest: no teeth, nothing of Tibia's mimic, no coins. Shown at game size on grey and on dark ground, then three times the size; the black shape is on the sheet. Checks: one piece in all 8 frames; the loop closes (1 in 100 changes at the join); nothing touches the edge of the square; every pixel is our own drawing. Weakest points: it stands in the people's lean, so the chest is tipped over on its corner, which reads as tumbling more than standing; the brass rims come out as a dotted line; the eyes are small at game size; in black it is a lump with two feet until the tongue is out.",
- "recommend": "Approve if it is funny at game size, or say if the chest should stand level instead of leaning.",
- "old": [],
- "new": [
-  "art/shopskins/out/walking_chest/loop.gif"
- ],
- "pictures": [
-  "art/shopskins/out/walking_chest/sheet.png",
-  "art/shopskins/out/walking_chest/black.png"
- ]
+  "id": "sh5s-walking-chest",
+  "title": "Silly skin: the Walking Chest",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "answered",
+  "ask": "A joke skin: a treasure chest on two short legs, panting like a happy dog, so the joke covers the face. Green lacquer with brass bands and a round brass lock, two round eyes on the lid. The lid flaps open and shut, and a long pink tongue lolls out over the front and swings; when the lid is shut only the tip shows. Our own chest: no teeth, nothing of Tibia's mimic, no coins. Shown at game size on grey and on dark ground, then three times the size; the black shape is on the sheet. Checks: one piece in all 8 frames; the loop closes (1 in 100 changes at the join); nothing touches the edge of the square; every pixel is our own drawing. Weakest points: it stands in the people's lean, so the chest is tipped over on its corner, which reads as tumbling more than standing; the brass rims come out as a dotted line; the eyes are small at game size; in black it is a lump with two feet until the tongue is out.",
+  "recommend": "Approve if it is funny at game size, or say if the chest should stand level instead of leaning.",
+  "old": [],
+  "new": [
+    "art/shopskins/out/walking_chest/loop.gif"
+  ],
+  "pictures": [
+    "art/shopskins/out/walking_chest/sheet.png",
+    "art/shopskins/out/walking_chest/black.png"
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-28"
+  }
 }

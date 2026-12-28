@@ -1,17 +1,21 @@
 {
- "id": "sh5s-barrel",
- "title": "Silly skin: the Barrel",
- "kind": "art",
- "date": "2026-12-27",
- "status": "open",
- "ask": "A joke skin: somebody is hiding in a barrel, so the joke covers the face. Wooden staves, two iron hoops, a lid; two arms out of the sides, two boots under it, and one eye at a dark knothole that looks one way, then the other, and blinks, while the barrel shuffles from boot to boot. Shown at game size on grey and on dark ground, then three times the size; the black shape is on the sheet. Checks: one piece in all 8 frames; the loop closes (the last frame leads back into the first with the same shuffle as every other step); nothing touches the edge of the square; every pixel is our own drawing. Weakest points: the eye is 2 to 3 pixels at game size, so the looking about is small and the blink is the part that shows; the arms are stubs; the shuffle moves the whole barrel a pixel, nothing bends.",
- "recommend": "Approve if it is funny at game size; the other directions and the walk follow.",
- "old": [],
- "new": [
-  "art/shopskins/out/barrel/loop.gif"
- ],
- "pictures": [
-  "art/shopskins/out/barrel/sheet.png",
-  "art/shopskins/out/barrel/black.png"
- ]
+  "id": "sh5s-barrel",
+  "title": "Silly skin: the Barrel",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "answered",
+  "ask": "A joke skin: somebody is hiding in a barrel, so the joke covers the face. Wooden staves, two iron hoops, a lid; two arms out of the sides, two boots under it, and one eye at a dark knothole that looks one way, then the other, and blinks, while the barrel shuffles from boot to boot. Shown at game size on grey and on dark ground, then three times the size; the black shape is on the sheet. Checks: one piece in all 8 frames; the loop closes (the last frame leads back into the first with the same shuffle as every other step); nothing touches the edge of the square; every pixel is our own drawing. Weakest points: the eye is 2 to 3 pixels at game size, so the looking about is small and the blink is the part that shows; the arms are stubs; the shuffle moves the whole barrel a pixel, nothing bends.",
+  "recommend": "Approve if it is funny at game size; the other directions and the walk follow.",
+  "old": [],
+  "new": [
+    "art/shopskins/out/barrel/loop.gif"
+  ],
+  "pictures": [
+    "art/shopskins/out/barrel/sheet.png",
+    "art/shopskins/out/barrel/black.png"
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-28"
+  }
 }

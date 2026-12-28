@@ -3,7 +3,7 @@
   "title": "Magmavein wings (east, standing): a drake's wings with molten light in the veins",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "The idea in one line: a drake's wings: the upper arm goes back and up from the shoulder to an elbow, the forearm climbs to a clawed wrist at the top, four long finger bones leave the wrist backward and downward, and dark skin is stretched between them with a scalloped lower edge; once a loop molten light runs from the shoulder out along the arm and every finger, and between pulses the bones still glow dull red. Meant to take Ember's place. This is the third drawing: the second was still a fan because every bone left one point beside his head. First picture: the loop at game size on grey and on dark ground, then three times; then every frame; then the pair alone in black. Twelve frames of 110 ms. Drawn from nothing: no Tibia picture was traced or recoloured. Checks, as the builder printed them: the pair is 46 to 47 wide and 46 to 47 high over its 12 frames (Aurora: 45 to 49 wide, 40 to 46 high); standing 47 x 47, 1208 px; what shows beside him 43 x 47; enclosed empty pixels 0 in all 12 frames; no frame touches the picture's edge. Would you buy these?",
   "recommend": "Weakest points, plainly: the elbow sits behind his head, so only the forearm and wrist of the bent limb show. One pixel taller than Aurora's tallest in some frames. At the height of the pulse the wrist is a bright knot. I can read it only frame by frame, not watch it play.",
   "old": [],
@@ -12,5 +12,9 @@
     "art/shop/out/wings_magma/film.png",
     "art/shop/out/wings_magma/sheet.png",
     "art/shop/out/wings_magma/black.png"
-  ]
+  ],
+  "answer": {
+    "words": "with it called magma vein wings you can do a lot better. lets go for a darks wing color with channels of glowing \"Magma veins\" through it",
+    "date": "2026-12-28"
+  }
 }

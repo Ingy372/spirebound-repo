@@ -3,7 +3,7 @@
   "title": "Shop aura: a ring of runes underfoot",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "open",
+  "status": "answered",
   "ask": "Eight angular signs of our own (none a letter) lie dim in a round ring on the ground round his tile. One takes light; a thin line of light runs on along the ring to the next, and so round, each staying lit; when the line comes home the circle is whole and flashes white once, then cools to dim and begins again. About three and a half seconds a round. Nothing touches the body. Redrawn after the lead's look. Shown facing east only, at game size on grey and on dark ground, then three times the size. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures. Not seen in the game: no client was opened.",
   "recommend": "Weakest: part of the ring always lies under the figure, since the picture stands in the corner of its tile as every ground ring does; when it cools the whole ring dims at once. Checks run (art/shopfx/kit.py): loop: 32 frames of 110 ms; pixels changed frame to frame 0 to 746, last back to first 72; empty frames none; cover: at most 0% of the wearer's own pixels are drawn over (frame 0); reach from the feet: -22 to 30 px across, -29 to 25 px up and down. Every frame is drawn afresh, so nothing can be left behind. Not run: the hole, face and construction checks, which are for figures.",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     "art/shopfx/out/sh4_aura_runes/film.png",
     "art/shopfx/out/sh4_aura_runes/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "are there any rune paintings in game? make sure it makes tibia quality and isnt cartoony. if it matches then i approve.",
+    "date": "2026-12-28"
+  }
 }

@@ -13,6 +13,11 @@ All four classes were measured on the same grounds at level 15. Monsters drop ab
 - **Recommendation:** sell the basic mana potion for 28 gold instead of 56, in every shop. On the measured hunts that would leave the Arcanist about 1,150 an hour and the Mystic about 2,450 (more than the target, so the Mystic's extra mana could come back down). Strong and great mana potions stay as they are. Nothing is changed until you answer, because it touches the whole economy.
 - **Other way:** leave the price, and accept that an Arcanist who casts at everything loses gold until it hunts more carefully.
 
+### Q203. Should fishing go back to plain Tibia fishing? (2026-12-28, roadmap SH5)
+Jay, 2026-12-28: "thats not how tibias fishing works. you just click your pole and use with, get the cross hairs and click on the water. you either got the fish or you didnt. did you build a new system?" Yes, Claude did: you still use the rod on the water, but if something takes the bait you see "Something is biting!" 2 to 6 seconds later and must use the rod again within 3 seconds to land it. It was built so nobody can fish while away. No bobber is drawn anywhere in the game.
+- **Recommendation:** go back to plain Tibia fishing: one use on the water, and you got the fish or you didn't. Keep our fish, weights, fishing log, titles and derby. Drop the two bobbers from the shop and keep the two rod looks. Nothing is changed until you answer.
+- **Other way:** keep the second click. It stops unattended fishing, and the bobbers would then need to be made to show on the water.
+
 ## Answered
 
 ### Q200. How much gold should each class make? (2026-12-26, roadmap PL1)
