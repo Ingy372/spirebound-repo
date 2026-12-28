@@ -1,0 +1,16 @@
+{
+  "id": "sh5-outfit-masquerade",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "title": "The Masquerade (east, standing, alive): a velvet ball gown, a feathered drape, a jewelled mask",
+  "ask": "The idea in one line: a guest at the masked ball: a wide bell skirt of crimson velvet with gold lace at the hem, a black bodice laced in gold, a drape of long teal feathers with gold eyes falling from the near shoulder down her back, a gold mask across both eyes with a ruby between them and a crimson plume, a long black glove and an ivory fan. She wears the stored noble face with black hair; the mask is a band laid over seven of the face's skin pixels and both eye dots show through it. Alive: the fan snaps open at the top of the loop and flutters, the skirt swings, the drape's feathers and the plume sway each in its own time, and the three jewels glint in turn. Twelve frames of 130 ms. Painted from nothing: no Tibia picture was opened or used. First picture: the loop at game size on grey and on dark ground, then three times, then six times; second: every frame. Checks: facerules wears: 'RESULT: ok, every rule kept' (the approved face, 21 of 28 pixels on every frame, the other seven being the mask); hole check: 'HOLES: none (27 frames)'; the figure fills x 14 to 62 and y 19 to 63 of the square and stands on its bottom row, as the approved outfits do; each frame differs from the one before by 84 to 190 pixels. This is the gown; the tailcoat is the other sex's and is not drawn yet. Would you buy this?",
+  "recommend": "Weakest points, plainly: a first picture, and the body is simple: the bodice and the gloved arm are one dark knot between the feathers and the skirt, and no waist or second arm reads. At game size the mask is four or five gold pixels on the face and could be taken for blonde fringe; the plume is a thin line and the weakest part. The feather drape is as large as the skirt and may read as a tail. Not run on her: onepic.py and facecheck.py, which lay Tibia's pictures beside ours; say if you want them. South for the face check is her east flipped by the computer; north and west are a bare stamped head only. I can read the loop only frame by frame, not watch it play.",
+  "new": [
+    "art/shop/out/outfit_masquerade/f_02.png"
+  ],
+  "pictures": [
+    "art/shop/out/outfit_masquerade/film.png",
+    "art/shop/out/outfit_masquerade/sheet.png"
+  ]
+}

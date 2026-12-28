@@ -227,7 +227,121 @@ def regent():
     return write("regent", "The Spire Regent", frames, 140, "noble", (25, 26), bare_north("noble", (25, 26), SKIN_F, HAIR_DK))
 
 
-ALL = {"regent": regent}
+# ------------------------------------------------------------------------------------------ 2. The Masquerade
+VELVET = [(62, 8, 22), (112, 16, 38), (164, 28, 54), (212, 62, 86), (244, 132, 144)]              # crimson velvet, dark to light
+NIGHT = [(18, 16, 28), (40, 36, 58), (70, 64, 96)]                                                # the black bodice and gloves
+TEAL = [(10, 60, 70), (20, 112, 122), (44, 172, 170), (140, 226, 214)]                            # the feathers
+IVORY = [(170, 150, 120), (226, 212, 182), (250, 244, 226)]
+HAIR_BLK = [(26, 22, 34), (40, 34, 52), (58, 50, 74), (80, 70, 100), (104, 92, 126)]      # black hair with a violet light, so the gold mask reads
+
+
+def feather(L, root, ang, length, f, n, ph, eye=True):
+    """One long drape feather from root, pointing ang degrees below "straight back", its end swaying."""
+    sw = 1.2 * math.sin(2 * math.pi * f / n + ph)
+    a_ = math.radians(ang)
+    dx, dy = -math.cos(a_), math.sin(a_)
+    px, py = -dy, dx
+    pts = [(root[0] + dx * length * u + px * sw * u * u, root[1] + dy * length * u + py * sw * u * u) for u in (0, 0.35, 0.7, 1.0)]
+    L.line(pts, c(TEAL[0]), 4)
+    L.line(pts, c(TEAL[1]), 2)
+    L.line(pts[1:], c(TEAL[2]), 1)
+    if eye:                                                          # the eye at its end: gold round a dark blue heart
+        ex, ey = pts[-1]
+        for dx_, dy_ in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            L.px(int(round(ex + dx_)), int(round(ey + dy_)), c(GOLD_[3] if (dx_, dy_) != (0, 0) else (30, 40, 150)))
+
+
+def masq_frame(f, n):
+    L = F.Layer(64, 64)
+    w = lambda ph: math.sin(2 * math.pi * (f / n) + ph)             # noqa: E731
+    # ---- the feathered drape, behind: long feathers falling from the near shoulder down her back
+    for i, (ang, ln) in enumerate(((58, 21), (44, 23), (30, 22), (72, 18))):
+        feather(L, (35, 43), ang, ln, f, n, i * 1.3)
+    # ---- the gown's skirt: a wide bell of crimson velvet, swinging a little
+    sw = 1.0 * w(0.6)
+    skirt = [(37, 48), (47, 47), (55, 51.5), (61 + sw * 0.5, 58), (60.5 + sw, 62.4), (30 + sw, 62.4), (31.5 + sw * 0.6, 56), (34.5, 51)]
+    L.poly(skirt, c(VELVET[2]))
+    L.poly([(37, 48), (34.5, 51), (31.5 + sw * 0.6, 56), (30 + sw, 62.4), (37 + sw, 62.4), (37.5, 55), (40, 49.5)], c(VELVET[1]))       # the shaded back of the bell
+    L.poly([(47, 47), (55, 51.5), (61 + sw * 0.5, 58), (57 + sw * 0.6, 58.5), (51, 52.5)], c(VELVET[3]))                               # the lit front
+    for j, (x0, x1) in enumerate(((41, 39), (44.5, 45), (48, 51.5), (51, 56.5))):                                                      # folds from the waist to the hem
+        L.line([(x0, 49.5 + j * 0.6), (x1 + sw, 61)], c(VELVET[0] if j % 2 == 0 else VELVET[1]), 1)
+    L.line([(44, 50), (48.5 + sw * 0.7, 60)], c(VELVET[4]), 1)                                                                          # the velvet's sheen
+    L.line([(30.5 + sw, 62), (60 + sw, 62)], c(GOLD_[2]), 1)                                                                            # gold lace at the hem
+    for x in range(32, 60, 3):
+        L.px(int(x + sw), 61, c(GOLD_[3]))
+    # ---- the bodice: black velvet laced with gold, a jewel at the throat
+    L.poly([(35.5, 42.5), (43, 40.5), (48.5, 44.5), (47, 48.5), (38, 49)], c(NIGHT[1]))
+    L.poly([(41, 41.2), (43, 40.5), (48.5, 44.5), (47.5, 46.5)], c(NIGHT[2]))
+    L.line([(40, 42.5), (44.5, 47.5)], c(GOLD_[2]), 1)
+    L.line([(42.5, 41.8), (46.5, 46.5)], c(GOLD_[2]), 1)
+    L.line([(37.5, 49), (47, 48.4)], c(GOLD_[2]), 1)                                                                                    # the sash
+    L.px(43, 41, c(RUBY))
+    # ---- the feathered drape, in front: a ruff of short feathers on the near shoulder
+    for i, (ang, ln) in enumerate(((100, 6), (128, 6), (156, 5), (20, 7), (-10, 6))):
+        feather(L, (36.5, 42.5), ang, ln, f, n, i * 0.9 + 2, eye=False)
+    L.px(36, 42, c(GOLD_[3]))
+    L.px(37, 43, c(RUBY))                                                                                                               # its clasp
+    # ---- the near arm: a long black glove, and a fan that opens and flutters
+    L.line([(39, 45), (43, 48), (48.5, 46)], c(NIGHT[0]), 4)
+    L.line([(39.5, 44.8), (43, 47.4), (48, 45.6)], c(NIGHT[2]), 1)
+    hand = (49.5, 45.5)
+    span = 78 + 14 * w(0) if f % n not in (0, 1) else 78 - 30 * (2 - f % n) / 2 + 10       # it snaps open at the top of the loop, then flutters
+    span = max(40, span)
+    ribs = 6
+    pts = []
+    for i in range(ribs + 1):
+        a_ = math.radians(-12 - span * i / ribs + 6 * w(0.5))
+        pts.append((hand[0] + 9.5 * math.cos(a_), hand[1] + 9.5 * math.sin(a_)))
+    L.poly([hand] + pts, c(IVORY[1]))
+    L.poly([hand] + pts[:ribs // 2 + 1], c(IVORY[2]))
+    for i, q in enumerate(pts):
+        L.line([hand, q], c(GOLD_[1] if i % 2 else IVORY[0]), 1)
+    for a_, b_ in zip(pts, pts[1:]):
+        L.line([a_, b_], c(VELVET[2]), 1)                                                                                               # its crimson edge
+    L.px(int(hand[0]), int(hand[1]), c(NIGHT[0]))
+    L.px(int(hand[0]) - 1, int(hand[1]), c(NIGHT[1]))
+    a = L.a
+    # ---- the head, hair fair; then the jewelled mask across the eyes, the eyes showing through it
+    at = (25, 26)
+    head(a, "noble", at, SKIN_F, HAIR_BLK)
+    eyes = [(at[0] + x, at[1] + y) for y, row in enumerate(face.HEADS["noble"]["E"]) for x, ch in enumerate(row) if ch == "e"]
+    (e0x, e0y), (e1x, e1y) = sorted(eyes, key=lambda q: q[1])
+    rows = face.HEADS["noble"]["E"]
+    for y in range(e0y - 1, e1y + 2):                                 # a band of gold across both eyes (they stand one above the other
+        for x in (e0x - 1, e0x):                                      # in the lean), two pixels deep at each eye, the eyes left showing
+            if (x, y) in eyes or (x == e0x - 1 and y not in (e0y, e1y)):
+                continue
+            if rows[y - at[1]][x - at[0]] in "abcd":
+                a[y, x] = c(GOLD_[3] if y <= (e0y + e1y) // 2 else GOLD_[2])
+    a[(e0y + e1y) // 2, e0x] = c(RUBY)                                # its jewel, between the eyes
+    P_ = F.Layer(64, 64)                                              # the mask's plume, rising from its back edge over the hair
+    sw2 = 1.5 * w(1.7)
+    P_.line([(30, 29), (27, 25), (24 + sw2 * 0.6, 22), (21 + sw2, 21)], c(VELVET[2]), 2)
+    P_.line([(29, 27), (26, 24), (23 + sw2 * 0.6, 22)], c(VELVET[4]), 1)
+    plume = P_.a
+    keep = a[..., 3] > 0                                              # the plume lies behind the face, over the hair
+    facecells = np.zeros((64, 64), bool)
+    for y, row in enumerate(face.HEADS["noble"]["E"]):
+        for x, ch in enumerate(row):
+            if ch in "abcde":
+                facecells[at[1] + y, at[0] + x] = True
+    plume[facecells] = 0
+    a = F.over(a, plume)
+    a = outline(a)
+    # ---- light: the jewels glint in turn
+    for i, (gx, gy) in enumerate(((43, 41), (e0x, (e0y + e1y) // 2), (37, 43))):
+        if f % n == i * 4:
+            a[gy, gx] = (255, 255, 255, 255)
+    return a
+
+
+def masquerade():
+    n = 12
+    frames = [masq_frame(f, n) for f in range(n)]
+    return write("masquerade", "The Masquerade", frames, 130, "noble", (25, 26), bare_north("noble", (25, 26), SKIN_F, HAIR_BLK))
+
+
+ALL = {"regent": regent, "masquerade": masquerade}
 
 if __name__ == "__main__":
     for k in sys.argv[1:]:
