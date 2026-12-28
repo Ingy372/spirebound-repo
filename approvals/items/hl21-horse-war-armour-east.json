@@ -1,0 +1,16 @@
+{
+ "id": "hl21-horse-war-armour-east",
+ "title": "Horse skin: war armour (east, standing)",
+ "kind": "art",
+ "date": "2026-12-27",
+ "status": "held",
+ "ask": "The second skin on the horse you approved, facing east and standing: left the plain horse, right the skin, game size first and then three times the size. Steel plates on the face, the neck (in bands), the breast and the rump; each takes the horse's own light and shade under it so it follows the horse's shape, with a thin gold line, and our red band on breast and rump. The glint is turned right down: one short line crosses the breast plate once in 16 seconds, so the loop stands still for 16 seconds and then shows it; the sheet shows the glint frames. The horse under it is your approved picture: keepcheck says ok, 327 pixels changed, all inside the skin's box, and 0 pixels differ outside the skin's own pixels in any frame. Weakest points: the breast plate is small, because the raised foreleg and the strap cover most of the chest in this pose; the face plate is little more than a light patch with a gold edge; the steel is mid grey, not very dark, because darker steel was lost against the blue-black mane; the outline of the horse is unchanged, so from a distance it is the same horse with grey patches. No fresh reader was used.",
+ "recommend": "Say whether the plates should be bigger and change the horse's outline (a spike on the brow, a skirt under the rump) before the other directions are drawn.",
+ "old": [],
+ "new": [
+  ".local/review/hl21/war_armour/loop.gif"
+ ],
+ "pictures": [
+  ".local/review/hl21/war_armour/sheet.png"
+ ]
+}
