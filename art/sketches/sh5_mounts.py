@@ -356,7 +356,7 @@ def moonpelt(west=False, pose=None, life=None):
     level, forelegs with a wrist, hind legs with a high hock, small ears, and the coat laid in a few large clumps that
     follow the body. Tibia's wolves were looked at for stance and proportion only."""
     rng = np.random.default_rng(7)
-    mo = Model(oy=59, ox=35 if west else 27, k=0.95, mirror=west)
+    mo = Model(oy=59, ox=(35 if west else 27) + int((life or {}).get("ox", 0)), k=0.95, mirror=west)   # life["ox"]: moved whole in its square
     # life (Jay, 2026-12-27: "this needs to have more life to it. the tail can move, head can sway"): in a walk frame
     # the head and neck turn about the shoulder by life["head"] degrees (up is positive), the ruff's clumps lean by
     # life["ruff"], and the brush swings from its root by life["tail"] (forward is positive) with its tip bent a
