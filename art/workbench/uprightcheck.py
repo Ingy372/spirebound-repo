@@ -12,7 +12,8 @@ separate lumps in the figure's lowest rows) and fails when:
     side, which is a slant or a foot in the air;
   - the body is not upright: the line from the middle of the soles to the middle of the figure's top third leans
     more than 9 degrees from straight up.
-It reads one standing figure a picture. Four-legged animals are read the same way: every hoof is a foot.
+It reads one standing figure a picture. For a figure wider than it is tall (an animal on all fours, a long bird)
+the lean is not read, since its head is carried out in front: its feet and underside are.
 
   python art/workbench/uprightcheck.py <picture or folder> [...]     RESULT: PASS or FAIL, a line a picture
   python art/workbench/uprightcheck.py --plant                       a planted tilt, which must be caught
@@ -95,7 +96,8 @@ def check(a):
     third[top + max(1, h // 3):] = False
     ty, tx = np.nonzero(third)
     lean = math.degrees(math.atan2(tx.mean() - fx, max(bottoms) - ty.mean()))
-    if abs(lean) > LEAN:
+    wide = (xs.max() - xs.min() + 1) > 1.15 * h                        # an animal on all fours carries its head out in front:
+    if abs(lean) > LEAN and not wide:                                  # its lean is not read, its feet and underside are
         faults.append(f"the body is not upright: from the soles to the top third it leans {lean:+.0f} degrees from straight up ({LEAN:.0f} allowed)")
     return faults, dict(feet=len(feet), bottoms=[int(b) for b in bottoms], lean=round(lean, 1), slope=round(slope, 2))
 

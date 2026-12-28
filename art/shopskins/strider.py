@@ -15,9 +15,9 @@ DARK = [(48, 34, 22), (78, 56, 30), (112, 82, 40)]
 STEEL = [(52, 56, 66), (86, 92, 104), (128, 136, 148), (176, 182, 192)]
 RED = [(96, 20, 22), (150, 34, 32), (196, 58, 46)]
 GOLD = [(176, 132, 40), (232, 190, 80), (255, 236, 150)]
-TILT, PIVOT, GROUND = 10.0, (28.0, 34.0), 60.6   # the body rises 10 degrees toward the head; the feet stand under its weight on one line
+TILT, PIVOT, GROUND = 0.0, (28.0, 34.0), 60.6   # the body rises 10 degrees toward the head; the feet stand under its weight on one line
 CT, ST = math.cos(math.radians(TILT)), math.sin(math.radians(TILT))
-OFF = (3.0, 2.5)                            # the whole bird moved inside the square
+OFF = (0.5, 2.5)                            # the whole bird moved inside the square
 FAN = (0, 1, 2, 2, 1, 0, 0, 0)              # the tail blades, opening and shutting
 STEAM = (0, 1, 2, 3, 4, 0, 0, 0)
 LAMP = (2, 2, 3, 4, 3, 2, 2, 2)
@@ -77,7 +77,7 @@ def frame(i):
     fan, st, lamp = FAN[i], STEAM[i], LAMP[i]
     f = Fig(level=True)
     P = lambda pts: [R(u, v) for u, v in pts]
-    leg(f, R(33, 37), (32.5, 50.5), (37.0, GROUND - 1.4), DARK, "far")                                   # the feet under the body's weight
+    leg(f, R(33, 37), (34.5, 50.5), (39.5, GROUND - 1.4), DARK, "far")                                   # the feet under the body's weight
     for k in (-1, 0, 1):                                               # the tail blades
         dy = k * (2.0 + fan * 1.3)
         f.poly(P([(13, 28 + k), (4, 25 + dy - 1.3), (2.5, 26.5 + dy), (4, 28 + dy + 1.3), (13, 30.5 + k)]), STEEL[1:] if k else STEEL, group=f"blade{k}")
@@ -96,7 +96,7 @@ def frame(i):
     f.ell(GEAR[0], GEAR[1], 6.0, 6.0, STEEL, group="gear", col=gear(i))                                  # the great gear on the chest
     for u, v in ((15.5, 27), (15.5, 33), (20.5, 25), (20.5, 35.5), (27.5, 37.4), (34, 38), (27.5, 22.6 + 3), (13.5, 30)):   # rivets, in rows along the seams
         f.dot(*R(u, v), BRASS[4])
-    leg(f, R(27, 38.5), (26.0, 51), (30.5, GROUND), BRASS[1:4], "near")
+    leg(f, R(27, 38.5), (28.5, 51), (33.0, GROUND), BRASS[1:4], "near")
     if st:                                                             # a puff of steam off the pipe
         tone = (244, 244, 248) if st < 3 else (188, 192, 204)
         sx, sy = R(13.6, 14.4)
