@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent / "out"
 MODEL = "Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures."
 
-OPEN = {"levelup-banners", "walk-ducklings", "trail-flower-prints", "aura-rain-cloud", "finisher-anvil", "finisher-scythe"}   # passed by the lead, 2026-12-27
+OPEN = {"aura-blade-ring", "aura-rune-ring", "trail-molten-prints", "trail-comet", "aura-snow-crystals", "levelup-banners", "walk-ducklings", "trail-flower-prints", "aura-rain-cloud", "finisher-anvil", "finisher-scythe"}   # passed by the lead, 2026-12-27
 DROPPED = {"aura-blossom-branches", "trail-ink-prints"}            # never shown to Jay
 
 ITEMS = {
