@@ -127,6 +127,19 @@ def crescent_up(s, approved_s):
     return s
 
 
+def south_edge(s):
+    """Facing south only: where the crescent's post stood in the east picture the flip left a black stub, a notch and
+    the post's silver on the hair's upper left edge. The stub goes, the notch is filled with her own hair tones and
+    edged in her hair's dark lilac as the rest of her hair is, and the crescent gets a short post on her crown."""
+    L = dict(zip("IHOEK", HAIR), J=(0xd5, 0xcb, 0xec), g=GOLD[0], B=(0x10, 0x0c, 0x18))
+    for x, y, ch in ((26, 22, "I"), (25, 23, "I"), (26, 23, "E"), (24, 24, "I"), (25, 24, "J"), (26, 24, "K"),
+                     (23, 25, "I"), (24, 25, "E"), (25, 25, "J"), (26, 25, "K"), (23, 26, "I"), (24, 26, "H"), (25, 26, "E"), (26, 26, "J"),
+                     (23, 27, "I"), (24, 27, "E"), (24, 28, "J"), (25, 28, "E"),
+                     (28, 22, "B"), (29, 22, "g"), (30, 22, "B"), (29, 23, "g")):
+        s[y, x] = rgba(L[ch])
+    return s
+
+
 def build():
     """(the picture on the tall sheet before the move, the keep check's lines)."""
     STEPS.mkdir(parents=True, exist_ok=True)
@@ -163,6 +176,7 @@ def main():
     nc = a.copy()
     nc[:30] = 0                                                     # south is east flipped corner to corner, the crescent set upright
     s = crescent_up(np.ascontiguousarray(moved(nc).transpose(1, 0, 2)), np.array(Image.open(A / "S_0.png").convert("RGBA")))
+    s = south_edge(s)
     Image.fromarray(e).save(D / "E_0.png")
     Image.fromarray(s).save(D / "S_0.png")
     grey = (128, 128, 128, 255)
