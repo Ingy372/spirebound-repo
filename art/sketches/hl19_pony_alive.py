@@ -42,11 +42,13 @@ import hl10_pony_walk_east as W  # noqa: E402
 OUT = ROOT / ".local" / "review" / "hl19"
 GREY = (128, 128, 128, 255)
 INK = W.INK
-NOD = (0, 0, 1, 1, 0, 0, 1, 1)            # the head's own drop, on top of the body's
-TAIL = (0, 1, 2, 3, 3, 2, 1, 0)           # how far the tail's tip stands out from the rump
-SLACK = (1, 2, 0, 0, 1, 2, 0, 0)          # how far the rein hangs: tight while the head is down and forward
+NOD = (0, 1, 2, 1, 0, 1, 2, 1)            # the head's own drop, on top of the body's: 0 2 4 2 in all, as Tibia's 4 px
+REACH = (0, 1, 1, 0, 0, 1, 1, 0)          # and its reach forward at the bottom of the nod
+TAIL = (3.5, 2.5, 0.0, -2.5, -3.5, -2.5, 0.0, 2.5)   # the tail's tip: across the haunch, then out behind, 7 px in all
+SLACK = (2, 1, 0, 1, 2, 1, 0, 1)          # how far the rein hangs: tight at the bottom of the nod
 HEAD_X, CREST_Y, JAW_Y = 46, 24, 30       # the head is right of this column; the reach moves the rows above CREST_Y
-TAIL_ROOT, TAIL_TIP = 36, 47
+TAIL_ROOT, TAIL_LEN = 35, 15
+MANE = [(36, 37, 47), (58, 61, 77), (104, 111, 134)]
 
 
 def is_mane(px):
@@ -58,63 +60,79 @@ def dark(px):
 
 
 def mane_lift(a, i, bob):
-    """locks of the mane lift 1 px off the neck, one after the other from the poll down"""
+    """locks of the mane lift clear of the neck, one after the other from the poll down: the lock's middle rows stand
+    2 px out and its edge rows 1 px, so the neck's outline changes from step to step"""
     out = a.copy()
-    for y in range(17 + bob, 36 + bob):
-        lock = (y - 17 - bob) // 4
+    for y in range(17 + bob, 37 + bob):
+        lock, row = divmod(y - 17 - bob, 4)
         if (i - 1 - lock) % 4 >= 2:
             continue
+        lift = (1, 2, 2, 1)[row]
         xs = [x for x in range(28, 48) if is_mane(a[y, x])]
         if not xs:
             continue
         x0 = min(xs)                                              # the lock's outer edge; its outline is at x0 - 1
-        if x0 < 2 or a[y, x0 - 2, 3]:
+        if x0 - 1 - lift < 0 or a[y, x0 - 2, 3]:
             continue
-        out[y, x0 - 2] = a[y, x0 - 1]                             # the outline steps out
-        out[y, x0 - 1] = a[y, x0]                                 # and the lock is a pixel fuller
+        for n in range(1, lift + 1):
+            out[y, x0 - n] = a[y, x0] if n < lift else a[y, min(x0 + 1, 63)]
+        out[y, x0 - 1 - lift] = a[y, x0 - 1]                      # the outline steps out with it
     return out
 
 
 def tail_swing(a, i, bob):
-    """the tail swings out from the rump: each row below the root moves left, the tip furthest"""
-    s = TAIL[i]
-    if not s:
-        return a
+    """the tail is drawn for the step: the standing tail comes off below its root and a longer one swings from the
+    root, over the haunch at one end of the swing and 3 px out behind at the other"""
     out = a.copy()
-    for y in range(TAIL_ROOT + bob, TAIL_TIP + bob + 1):
-        dx = int(round(s * (y - TAIL_ROOT - bob) / (TAIL_TIP - TAIL_ROOT)))
-        xs = [x for x in range(0, 9) if is_mane(a[y, x])]
-        if not dx or not xs:
-            continue
-        x0, x1 = min(xs) - 1, max(xs)                             # with its outline on the left
-        if x0 - dx < 0:
-            dx = x0
-        strip = a[y, x0:x1 + 1].copy()
-        out[y, x0:x1 + 1] = 0
-        out[y, x0 - dx:x1 + 1 - dx] = strip
-        out[y, x1 + 1 - dx] = (*INK, 255)                         # the tail's own edge on the rump side
-        for x in range(x1 + 2 - dx, x1 + 1):                      # the gap between tail and rump is open
-            out[y, x] = 0
-        if a[y, x1 + 1, 3] and dx > 1:
-            out[y, x1 + 1] = (*INK, 255)                          # and the rump gets its edge back
+    r0 = TAIL_ROOT + bob
+    for y in range(r0 + 1, 50 + bob):                              # the old tail off, with its outline
+        for x in range(0, 8):
+            if not a[y, x, 3] or not (is_mane(a[y, x]) or dark(a[y, x])):
+                continue
+            right = a[y, x + 1]
+            coat = right[3] and not is_mane(right) and not dark(right)
+            if is_mane(a[y, x]) or not coat:
+                out[y, x] = (*INK, 255) if coat else 0             # where it lay on the rump, the rump's edge
+    new = np.zeros_like(a)
+    for n in range(TAIL_LEN + 1):
+        t = n / TAIL_LEN
+        cx = 4.5 + TAIL[i] * t - 0.35 * TAIL[i] * np.sin(np.pi * t)   # swung from the root; its middle lags behind its tip
+        w = 3 if t < 0.55 else 2 if t < 0.9 else 1                 # a lock that tapers to a point
+        y = r0 + n
+        x0 = int(round(cx - w / 2))
+        for k in range(w):
+            if 0 <= x0 + k < 64:
+                tone = 2 if (k == 0 and w > 1 and n % 3 != 2) else 0 if (k == w - 1 and w == 3) else 1
+                new[y, x0 + k] = (*MANE[tone], 255)
+    op = new[..., 3] > 0
+    pd = np.pad(op, 1)
+    ring = (pd[:-2, 1:-1] | pd[2:, 1:-1] | pd[1:-1, :-2] | pd[1:-1, 2:]) & ~op
+    ring[:r0 + 1] = False                                          # at the root it runs into the standing picture
+    out[ring] = (*INK, 255)
+    out[op] = new[op]
     return out
 
 
+def head_drop(x, nod):
+    """how far a column of the head drops: the poll least, the muzzle most, so the nose dips as the head goes down"""
+    w = 0.5 if x < HEAD_X else 1.0 if x < 57 else 1.5
+    return int(nod * w + 0.5) if x >= HEAD_X - 3 else 0
+
+
 def head_nod(a, i, bob):
-    """the head reaches 1 px forward and drops 1 px further than the body, in whole pixels"""
-    if not NOD[i]:
-        return a
+    """the head reaches forward and drops further than the body, the nose furthest, in whole pixels"""
     out = a.copy()
-    top = CREST_Y + bob
-    out[:top, 1:] = a[:top, :-1]                                  # reach: everything above the crest line, mane and all
-    out[:top, 0] = 0
+    if REACH[i]:
+        top = CREST_Y + bob
+        out[:top, 1:] = a[:top, :-1]                              # reach: everything above the crest line, mane and all
+        out[:top, 0] = 0
     b = out.copy()
     jaw = JAW_Y + bob
-    out[1:jaw + 1, HEAD_X:] = b[:jaw, HEAD_X:]                    # nod: the head's columns, down to the throat
-    out[0, HEAD_X:] = 0
-    for x in range(HEAD_X, 64):                                   # under the jaw the old row would show twice: keep the chest
-        if b[jaw, x, 3] and b[jaw + 1, x, 3]:
-            out[jaw, x] = b[jaw, x]
+    for x in range(HEAD_X - 3, 64):
+        d = head_drop(x - REACH[i], NOD[i])
+        if d:
+            out[d:jaw + d, x] = b[:jaw, x]
+            out[:d, x] = 0
     return out
 
 
@@ -219,7 +237,7 @@ def main():
     for k in range(1, 9):
         i = k - 1
         bob = W.BOB[i]
-        nose = (R.PONY_NOSE[0] + NOD[i], R.PONY_NOSE[1] + bob + NOD[i])
+        nose = (R.PONY_NOSE[0] + REACH[i], R.PONY_NOSE[1] + bob + head_drop(R.PONY_NOSE[0], NOD[i]))
         cells = [seated(new[k], (R.ON_PONY[0], R.ON_PONY[1] + bob), nose, SLACK[i], False),
                  seated(calf[k], (calf_at[0], calf_at[1] + c_back[k]), (CALF.CALF_BRIDLE[0], CALF.CALF_BRIDLE[1] + c_head[k]), 0, True),
                  tib[k].crop((cx - 38, cy - 38, cx + 38, cy + 38))]
@@ -228,7 +246,7 @@ def main():
         red = bool(((near[..., 0] > 100) & (near[..., 1] < 60) & (near[..., 3] > 0)).any())
         sx, sy = R.ON_PONY[0] + R.SEAT[0], R.ON_PONY[1] + bob + R.SEAT[1]
         gap = int((new[k][sy:sy + 4, sx - 2:sx + 3, 3] == 0).sum())
-        report.append((k, bob, bob + NOD[i], red, gap))
+        report.append((k, bob, bob + head_drop(R.PONY_NOSE[0], NOD[i]), red, gap))
 
     def sheet(cells, z, with_labels):
         w = 76 * z
