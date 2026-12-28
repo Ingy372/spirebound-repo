@@ -1,0 +1,16 @@
+{
+  "id": "sh5-wings-glasswing",
+  "title": "Glasswing wings (east, standing): a great moth's wings as a leaded window",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "The idea in one line: a great moth's wings made as a stained-glass window, amber panes by his back, rose and violet in the middle, sapphire and teal at the edge, dark leading between them and an eye of pale glass near the tip; once a loop a band of daylight crosses the panes from his back to the tips. Meant to take Glass's place. First picture: the loop at game size on grey and on dark ground, then three times; then every frame; then the pair alone in black. Twelve frames of 120 ms; the wings draw together a little and open again. Drawn from nothing: no Tibia picture was opened or used. Checks are printed in the commit's run: size at the one size (Aurora's is 45 to 49 wide, 40 to 46 high; this pair's numbers are in the weakest points), rooted at the Aurora pair's two places on his back, enclosed empty pixels 0 in all 12 frames, no frame touches the picture's edge. Would you buy these?",
+  "recommend": "Weakest points, plainly: moth: the pair is 40 to 41 wide and 46 to 49 high over its 12 frames. I can read it only frame by frame, not watch it play. The far wing sits almost wholly behind the near one, so in black the pair is one butterfly wing with a notch and a tail, not two. The leading is one pixel and the panes four to eight pixels across, so at game size it reads as a bright fan of colour more than as separate panes. The band of light turns the panes it crosses pale, nearly white, for two frames; if that reads as a flash and not as light through glass, it should be dimmed.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shop/out/wings_moth/film.png",
+    "art/shop/out/wings_moth/sheet.png",
+    "art/shop/out/wings_moth/black.png"
+  ]
+}

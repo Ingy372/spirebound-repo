@@ -179,7 +179,72 @@ def magma():
     return finish("magma", "Magmavein wings", pairs, 110)
 
 
-ALL = {"magma": magma}
+# ------------------------------------------------------------------------------------------ 2. Glasswing (moth) wings
+LEAD = (38, 26, 58, 255)                                                     # the leading between the panes
+# the glass by ring, from his back outward: amber, then rose and violet, then sapphire and teal; two shades a ring
+JEWEL = [[(255, 184, 52), (242, 128, 40)], [(228, 62, 112), (164, 82, 216)], [(60, 122, 238), (44, 192, 206)]]
+FORE = [(1, 0), (-7, -15), (-19, -24), (-36, -26), (-41, -21), (-37, -10), (-30, -4), (-18, -1), (-9, 2)]
+HIND = [(1, 1), (-10, 3), (-22, 3), (-30, 6), (-32, 13), (-26, 16), (-23, 23), (-17, 15), (-6, 9)]
+EYE = (-30, -16)
+
+
+def moth_wing(lay, root, f, n, far=False):
+    """A great moth's wing as a leaded window: panes cut by veins that fan from the root and by two arcs across them,
+    an eye of pale glass near the tip, and a band of daylight that crosses the panes once a loop."""
+    beat = math.sin(2 * math.pi * f / n)
+    k = 0.8 if far else 0.9
+    turn = (9 if far else 0) + 2.5 * beat
+    close = 1.0 - 0.05 * (1 - beat) / 2                              # the wings draw together a little and open again
+    g = math.radians(turn)
+    for shape, lo, hi, bands in ((FORE, -150.0, 10.0, (13.0, 25.0)), (HIND, -200.0, -20.0, (11.0, 21.0))):
+        im = Image.new("L", (A.W_, A.H_), 0)
+        ImageDraw.Draw(im).polygon([at(root, x * close, y, turn, k) for x, y in shape], fill=255)
+        mask = np.array(im) > 0
+        ys, xs = np.nonzero(mask)
+        pane = {}
+        for y, x in zip(ys, xs):
+            dx, dy = (x - root[0]) / k, (y - root[1]) / k             # back into the wing's own measure
+            ux, uy = (dx * math.cos(-g) - dy * math.sin(-g)) / close, dx * math.sin(-g) + dy * math.cos(-g)
+            r = math.hypot(ux, uy)
+            a_ = math.degrees(math.atan2(-uy, -ux))                   # 0 straight back, 90 straight up
+            e = math.hypot(ux - EYE[0], uy - EYE[1]) if shape is FORE else 99
+            if e < 1.6:
+                pane[(y, x)] = ("eye", 0)
+            elif e < 4.2:
+                pane[(y, x)] = ("ring", 0)
+            else:
+                pane[(y, x)] = (int((a_ + 200) // 17), sum(r > b for b in bands))
+        for (y, x), p in pane.items():
+            lead = any(pane.get(q, p) != p for q in ((y, x + 1), (y + 1, x)))
+            if lead and p[0] != "eye":
+                lay.a[y, x] = rgba(LEAD, 0.7 if far else 1.0)
+                continue
+            if p[0] == "eye":
+                c = (255, 244, 190)
+            elif p[0] == "ring":
+                c = (30, 40, 110)
+            else:
+                c = JEWEL[p[1]][p[0] % 2]
+            u = ((x - root[0]) * 0.75 - (y - root[1]) * 0.66) / 46.0   # 0 at his back, about -1 at the far tips
+            d = (u + f / n) % 1.0
+            d = min(d, 1.0 - d)
+            lit = max(0.0, 1.0 - d * 5.0)                             # the band of light
+            c = mix(rgba(c, 0.78), (255, 255, 244), 0.62 * lit)
+            lay.a[y, x] = rgba(c, 0.6) if far else c
+    lay.line([at(root, 1, 0, turn, k), at(root, -7, -1, turn, k)], rgba((70, 52, 46), 0.7 if far else 1.0), 2)   # the stalk it hangs on
+
+
+def moth():
+    n, pairs = 12, []
+    for f in range(n):
+        a, b = F.Layer(A.W_, A.H_), F.Layer(A.W_, A.H_)
+        moth_wing(a, FAR, f, n, far=True)
+        moth_wing(b, NEAR, f, n)
+        pairs.append((a.rim(LEAD).a, b.rim(LEAD).a))
+    return finish("moth", "Glasswing wings", pairs, 120)
+
+
+ALL = {"magma": magma, "moth": moth}
 
 if __name__ == "__main__":
     for k in sys.argv[1:]:
