@@ -249,6 +249,11 @@ SHADE = [(14, 12, 26), (30, 26, 52), (52, 46, 86)]                           # t
 COLD = [(44, 84, 150), (92, 178, 250), (196, 236, 255)]                      # its cold edge
 
 
+# The one size (Aurora's widest is 49). Measured, the pair ran to 55 wide in ten frames of twelve, and not at the trailing end, as
+# first said: the rags nearest his back swayed forward under his body, where they are hidden. No rag is drawn past these two columns.
+EDGE, INNER = 43.6, 90.4
+
+
 def wraith_wing(lay, root, f, n, far=False):
     """A wing of torn shadow: a thin spectral bone, and hanging from it one dark cloth whose lower edge is torn into
     seven long rags. The rags sway like smoke, each in its own time, and each burns away at its end in cold blue,
@@ -270,7 +275,11 @@ def wraith_wing(lay, root, f, n, far=False):
         dx, dy = -math.cos(a_), math.sin(a_)
         L = (15 + 12 * math.sin(math.pi * (0.2 + 0.62 * u))) * (1 - 0.42 * u) * k * depth
         b0 = on_arm(u)
-        return (b0[0] + dx * L - dy * sway, b0[1] + dy * L + dx * sway)
+        q = (b0[0] + dx * L - dy * sway, b0[1] + dy * L + dx * sway)
+        while (q[0] < EDGE or q[0] > INNER) and L > 1:                                  # the one size: a rag that would sway past Aurora's width is
+            L -= 0.5                                                  # drawn shorter by as much as it takes, and nothing else moves
+            q = (b0[0] + dx * L - dy * sway, b0[1] + dy * L + dx * sway)
+        return q
 
     rags, edge, tips = 7, [], []
     for i in range(rags):
