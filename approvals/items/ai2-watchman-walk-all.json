@@ -1,16 +1,16 @@
 {
- "id": "ai2-watchman-walk-all",
- "title": "The Watchman: walking south, west and north",
- "kind": "art",
- "date": "2026-12-27",
- "status": "held",
- "ask": "You approved his walk east. Here he walks the other three ways, beside Tibia's ghost. His approved south is not his east flipped corner to corner (697 of 1,013 pixels differ), and west and north are their own drawings too, so each approved standing picture is moved the way east was: it drifts as the ghost drifts in that direction, the robe's lower third trails up to 3 px behind and its hem opens 2 px and closes twice in the walk, the sleeve hangs a pixel lower on alternate steps (south and west), and the lantern swings 2 px each way on its cord with a flickering flame. Checks, all three directions: helm, face and halberd differ from the approved pictures by 0 pixels in every step; step 1 is the standing picture; one piece in every step; 0 pixels lost at the picture's edge. South follows the ghost's full slide (4 px left, 10 px up; the ghost's 4 and 10). Weakest points: west and north drift only about half as far as the ghost (west 3 px right and 4 down, north 4 right and 3 down, against the ghost's 7 and 7), because those two figures stand 3 to 4 px from the edge of their picture and a longer drift would cut them off; the cloth changes 28 to 111 pixels a step, less than the ghost's whole body does; the lantern swings side to side in every direction, also when he walks toward you. No fresh reader was used: a reader cannot watch a film.",
- "recommend": "Approve if he drifts like a watch-ghost in all four directions; he is installed after that.",
- "old": [],
- "new": [
-  ".local/review/season2/watchman/walk4/walk.gif"
- ],
- "pictures": [
-  ".local/review/season2/watchman/walk4/strip.png"
- ]
+  "id": "ai2-watchman-walk-all",
+  "title": "The Watchman: walking south, west and north",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "open",
+  "ask": "You approved his walk east. Here he walks the other three ways, beside Tibia's ghost. His approved south is not his east flipped corner to corner (697 of 1,013 pixels differ), and west and north are their own drawings too, so each approved standing picture is moved the way east was: it drifts as the ghost drifts in that direction, the robe's lower third trails up to 3 px behind and its hem opens 2 px and closes twice in the walk, the sleeve hangs a pixel lower on alternate steps (south and west), and the lantern swings 2 px each way on its cord with a flickering flame. Checks, all three directions: helm, face and halberd differ from the approved pictures by 0 pixels in every step; step 1 is the standing picture; one piece in every step; 0 pixels lost at the picture's edge. South follows the ghost's full slide (4 px left, 10 px up; the ghost's 4 and 10). Weakest points: west and north drift only about half as far as the ghost (west 3 px right and 4 down, north 4 right and 3 down, against the ghost's 7 and 7), because those two figures stand 3 to 4 px from the edge of their picture and a longer drift would cut them off; the cloth changes 28 to 111 pixels a step, less than the ghost's whole body does; the lantern swings side to side in every direction, also when he walks toward you. No fresh reader was used: a reader cannot watch a film.",
+  "recommend": "Approve if he drifts like a watch-ghost in all four directions; he is installed after that.",
+  "old": [],
+  "new": [
+    ".local/review/season2/watchman/walk4/walk.gif"
+  ],
+  "pictures": [
+    ".local/review/season2/watchman/walk4/strip.png"
+  ]
 }
