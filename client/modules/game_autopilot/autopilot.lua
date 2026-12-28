@@ -1676,14 +1676,19 @@ function handlers.pickup(player)
 end
 
 -- (party playtests) drop junk on the floor under you, as a player does: { "do": "drop", "ids": [3577] }
+-- "at": another tile; "max": no more than this many stacks. Last slot first: a stack that leaves the bag moves every
+-- later one up a slot, so dropping from the front reached for empty slots and left half behind (guided test, 2026-12-28).
 function handlers.drop(player)
     if not stepData.t then
         stepData.t = now()
-        local pos = player:getPosition()
+        local pos, left = step.at and toPos(step.at) or player:getPosition(), step.max or 100
         for _, c in pairs(g_game.getContainers()) do
-            for _, it in ipairs(c:getItems()) do
+            local items = c:getItems()
+            for i = #items, 1, -1 do
+                local it = items[i]
                 for _, id in ipairs(step.ids or {}) do
-                    if it:getId() == id then
+                    if left > 0 and it:getId() == id then
+                        left = left - 1
                         g_game.move(it, pos, math.max(1, it:getCount()))
                         log('dropped item ' .. id .. ' x' .. it:getCount())
                     end

@@ -1412,17 +1412,17 @@ def p_junk():
     """Rule 2: a bag nearly full of a heavy item the shops paid little for: it drops that, and keeps what pays."""
     import weights as WT
     heavy = next(i for i, (n, w) in sorted(WT.items().items()) if n == "plate armor")
-    how = prepare("Vanguard", level=20, add=((heavy, 1),) * 8, clear_loot=False)
+    how = prepare("Vanguard", level=20, add=((heavy, 1),) * 8, clear_loot=True)   # room in sight for all eight: a bag shows 20 slots
     p = Proof("junk", "Vanguard")
     try:
         st = p.start()
         HD = p.HD
         p.t.prices = {"plate armor": 40}             # as a shop paid it on an earlier trip (learn_prices)
         before = HD.count(st, (heavy,))
-        tight = st.get("cap", 999)
+        tight, potions = st.get("cap", 999), HD.count(st, HD.HP_POTIONS)
         p.t.drop_junk()
         after = HD.count(p.t.st, (heavy,))
-        ok = before > 0 and after < before
+        ok = before == 8 and after == 0 and HD.count(p.t.st, HD.HP_POTIONS) == potions > 0
         return ok, (f"plate armor ({WT.weight(heavy)} oz, paid 40 gold) {before} -> {after}; free capacity was {tight} oz; "
                     f"potions kept {HD.count(p.t.st, HD.HP_POTIONS)} [{how}]"), p
     finally:
