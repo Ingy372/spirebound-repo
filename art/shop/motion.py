@@ -253,8 +253,18 @@ def wolf_walk():
 LIFE_SHIFT = 3                                  # the wolf stood against the square's left edge: it moves right so the brush has room
 
 
-TAIL_LOW = ((-23.4, 19.6), (-21.6, 10.6))       # the brush's middle and tip (the model's own units) at the low end of its swing
-TAIL_HIGH = ((-25.2, 21.6), (-29.0, 16.4))      # and at the high end
+TAIL_WAVE = (None,                 # 0: hanging along the haunch, the standing picture's own brush
+             (-60, -68, -80),      # 1: hanging, about to lift
+             (-15, -45, -80),      # 2: the root lifts, the tip trails down
+             (55, 30, -50),        # 3: through level, hooked over
+             (50, 58, 62),         # 4: highest, the tip above the line of the back
+             (10, 50, 80),         # 5: the root falls, the tip still up: bent the other way
+             (-35, 30, 80),        # 6
+             (-65, -55, -10))      # 7: nearly down, the tip last
+
+
+TAIL_SEG = (None, 4.6, 4.8, 5.2, 5.8, 5.8, 5.4, 4.8)     # each joint's length: longest where the brush stands in the air, since
+                                                         # the square leaves no room behind the wolf
 
 
 def wolf_life(k):
@@ -265,12 +275,13 @@ def wolf_life(k):
     lag = SM.BOB[(k - 1) % 8]
     head = 5.0 - 5.5 * lag + 1.5 * math.sin(2 * math.pi * k / 8)
     lag2 = SM.BOB[(k - 2) % 8]
-    # the brush stands clear of the haunch and swings as one soft curve, once a stride: its middle leads, its tip a
-    # beat behind; low it hangs behind the hind leg, high it is carried back and up
-    um, ut = (1 + math.sin(2 * math.pi * k / 8)) / 2, (1 + math.sin(2 * math.pi * (k - 1) / 8)) / 2
-    mix = lambda a, b, u: (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)                     # noqa: E731
-    brush = (mix(TAIL_LOW[0], TAIL_HIGH[0], um), mix(TAIL_LOW[1], TAIL_HIGH[1], ut))
-    return dict(head=head, ruff=(5.0 - 5.5 * lag2) * 0.8, brush=brush)
+    # the brush moves as a wave, up and down, where there is room (the wolf fills its square from side to side, but
+    # there is air above the back): it hangs as in the standing picture, lifts with its tip trailing, stands highest
+    # with the tip above the line of the back, and comes down with the tip bent the other way
+    out = dict(head=head, ruff=(5.0 - 5.5 * lag2) * 0.8)
+    if TAIL_WAVE[k]:
+        out["chain"], out["seg"] = TAIL_WAVE[k], TAIL_SEG[k]
+    return out
 
 
 def wolf_walk_east():
@@ -295,12 +306,13 @@ def wolf_walk_east():
 
     stand = np.array(Image.open(d / "E_0.png").convert("RGBA"))
     gaps = [q for patch in holes.enclosed(stand) for q in patch]
-    frames, legs, filled, tips = [right(stand)], [], 0, []
+    frames, legs, filled, tips, masks = [right(stand)], [], 0, [], []
     for k in range(8):
         step = SM.moonpelt(pose=SM.gait2(k, swing=21.0, bend=40.0, px=0.95), life=wolf_life(k))
         fr = np.zeros_like(step)
         fr[SM.BOB[k]:] = step[:64 - SM.BOB[k]]
-        tips.append(SM.moonpelt.tail_tip)
+        tips.append((SM.moonpelt.tail_tip[0], SM.moonpelt.tail_tip[1] + SM.BOB[k]))
+        masks.append(SM.moonpelt.tail_mask.copy())
         for patch in holes.enclosed(fr):
             (x, y), = patch if len(patch) == 1 else ((None, None),)
             if x is not None and not any(abs(x - hx) <= 2 and abs(y - hy) <= 2 for hx, hy in gaps):
@@ -317,6 +329,20 @@ def wolf_walk_east():
         assert not (f[0].any() or f[:, 0].any() or f[:, -1].any()), k      # the paws stand on the bottom row, as approved
         Image.fromarray(f).save(out / f"E_{k}.png")
     tx, ty = [t[0] for t in tips], [t[1] for t in tips]
+    ty = [t[1] - SM.BOB[k] for k, t in enumerate(tips)]
+    row = Image.new("RGBA", (12 + 8 * 36, 12 + 40 + 12 + 120), GREY)   # the test: the brush alone, black, at game size (and 3x below)
+    for k, m in enumerate(masks):
+        t = np.zeros((40, 30, 4), np.uint8)
+        t[..., 3] = m[20:60, 0:30] * 255
+        im = Image.fromarray(t)
+        row.alpha_composite(im, (12 + k * 36, 12))
+    big = row.crop((0, 0, row.width, 12 + 40)).resize((row.width * 3, (12 + 40) * 3), Image.NEAREST)
+    both = Image.new("RGBA", (big.width, 52 + big.height), GREY)
+    both.alpha_composite(row.crop((0, 0, row.width, 52)), (0, 0))
+    both.alpha_composite(big, (0, 52))
+    both.save(out / "tail_black.png")
+    sil = [np.array(m) for m in masks]
+    print("brush outline: pixels that differ from the frame before:", [int((sil[k] != sil[k - 1]).sum()) for k in range(8)], "of about", int(np.mean([m.sum() for m in sil])))
     print(f"the brush's tip against the back: up and down {max(ty) - min(ty)} px {ty}; forward and back {max(tx) - min(tx)} px {tx}")
     print("leg pixels changed in each walk frame:", [a for a, b in legs], "; cloth and moon pixels changed:", [b for a, b in legs])
     print("lone empty pixels closed at the leg joins:", filled, "; holes:", [len(holes.enclosed(f)) - len(holes.enclosed(frames[0])) for f in frames[1:]])

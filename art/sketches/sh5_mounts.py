@@ -373,9 +373,15 @@ def moonpelt(west=False, pose=None, life=None):
     t_mid = turn((-22.5, 18, 0), t_root, life.get("tail", 0.0) * 0.55)
     t_tip = turn(turn((-25, 9, 0), t_root, life.get("tail", 0.0)), t_mid, life.get("curl", 0.0))
     t_rad, t_lock = [2.6, 4.2, 1.6], 4.2
-    if life.get("brush"):                                           # a walking brush carried clear of the haunch: (middle, tip) given
-        (mx_, my_), (tx_, ty_) = life["brush"]                      # outright, a little slimmer so grey shows between it and the leg
-        t_mid, t_tip, t_rad, t_lock = (mx_, my_, 0), (tx_, ty_, 0), [2.4, 3.7, 1.5], 3.7
+    t_pts, t_lay = [t_root, t_mid, t_tip], (-0.3, -1.0, 0.0)
+    if life.get("chain"):                                           # a walking brush: three joints from the root, each given as the
+        seg, t_pts = life.get("seg", 4.6), [t_root]                 # angle it points at (0 straight back, up positive), so it can
+        for g in life["chain"]:                                     # lift into the air above the back and bend as a wave
+            x_, y_ = t_pts[-1][0] - seg * math.cos(math.radians(g)), t_pts[-1][1] + seg * math.sin(math.radians(g))
+            t_pts.append((x_, y_, 0))
+        t_rad, t_lock, t_mid, t_tip = [2.4, 3.0, 2.5, 0.6], 3.0, t_pts[1], t_pts[-1]
+        g = math.radians(life["chain"][1])
+        t_lay = (-math.cos(g), math.sin(g), 0.0)                    # its fur lies along it
     moonpelt.tail_tip = mo.px(t_tip)
     fore = ([(10.5, 20), (10.0, 12.0), (11.2, 10.0), (10.6, 3)], [3.6, 2.0, 2.1, 1.6])            # elbow, forearm, a wrist that kinks forward, the foot
     hind = ([(-13, 21), (-8.5, 14.5), (-16.5, 10.0), (-14.0, 3)], [5.8, 3.8, 2.5, 2.0])           # thigh, stifle, a high hock well back, the foot
@@ -396,7 +402,7 @@ def moonpelt(west=False, pose=None, life=None):
             else:
                 mo.limb([(off[-1][0] - 0.5, py_, sd * 5.2), (off[-1][0] + 3.0, py_ - 0.4, sd * 5.2)], [2.1, 1.7], W_PAW)   # a paw, toes forward
     mo.limb([(-14, 23, 0), (-3, 23.5, 0), (9, 24, 0)], [6.6, 5.6, 7.8], W_PELT)                    # a long body: lean waist, deep chest
-    mo.limb([t_root, t_mid, t_tip], t_rad, W_TAIL, 0.0, 1.0)                             # the brush, hanging
+    mo.limb(t_pts, t_rad, W_TAIL, 0.0, 1.0)                             # the brush, hanging
     mo.ball((10.5, 26, 0), 7.8, W_PELT)                                                            # the ruff's mass over the shoulders
     mo.limb([(12, 26.5, 0), hd((19, 26.5, 0))], [6.6, 5.6], W_PELT)                                # the neck, carried forward and level
     mo.ball(hd((22.5, 26.5, 0)), 5.6, W_PELT)                                                      # the skull
@@ -411,8 +417,9 @@ def moonpelt(west=False, pose=None, life=None):
     locks(mo, (10.5, 26, 0), 7.8, 3, 3, 8.0, 2.6, rng, lat=(20, 130), bare=CLOTH, **ruff)           # the ruff: a few big clumps lying back
     locks(mo, (-12, 23, 0), 6.6, 2, 3, 6.5, 2.4, rng, lat=(30, 120), lon=(-60, 80), bare=CLOTH, **clump)   # and over the haunch
     locks(mo, (8.5, 23, 0), 7.8, 1, 4, 4.5, 1.9, rng, lat=(120, 160), lay=(-0.6, -0.8, 0.0), out=0.1)  # the chest's fringe
-    locks(mo, t_mid, t_lock, 2, 3, 5.0, 1.9, rng, lat=(40, 160), mat=W_TAIL, lay=(-0.3, -1.0, 0.0), out=0.12)   # the brush
+    locks(mo, t_mid, t_lock, 2, 3, 5.0, 1.9, rng, lat=(40, 160), mat=W_TAIL, lay=t_lay, out=0.12)   # the brush
     a = shade(mo, {W_PELT: PELT, W_PAW: PAW, W_NOSE: HOOF, W_EAR: PELT, W_TAIL: PELT[:5]}, floor=0.1, gamma=0.8)
+    moonpelt.tail_mask = mo.M == W_TAIL
     tip = (mo.M == W_TAIL) & (mo.T > 0.72)
     for y, x in zip(*np.nonzero(tip)):
         c = tuple(int(v) for v in a[y, x, :3])
