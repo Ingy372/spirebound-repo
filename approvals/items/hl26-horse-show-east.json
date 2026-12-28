@@ -1,0 +1,18 @@
+{
+  "id": "hl26-horse-show-east",
+  "title": "Horse, Parade: dressed as a show horse (east)",
+  "kind": "art",
+  "date": "2026-12-28",
+  "status": "open",
+  "ask": "You said: \"it should look like a show horse. it should be better decorated. and idk what the thing on top of its head is but remove it please.\" Left: the one you sent back. Right: the new one, game size first. The plume on its head is gone (0 pixels above the head now). The dress: a long royal-blue show cloth over back and flank with a gold embroidered lattice, a gold border and a gold fringe that swings; the mane tied in plaits with gold ties, red ribbon ends and three red rosettes; a wide red breast collar with gold studs and a medallion with tassels; a gold-studded bridle; the tail tied with a red bow and two gold bands. The pennant behind the saddle still flies, now in the cloth's blue: say the word and it comes off too. The horse underneath is your approved one: 0 pixels differ outside the dress. East only. Weakest points: at game size the mane's ties and the bridle's studs are a speckle of gold and red, not readable plaits; the medallion and its tassels are small on the short strap; the lattice is busy. Pictures stay on this PC (the horse is built on Tibia's frames).",
+  "recommend": "Approve if it now reads as a show horse; say if the pennant should go or the mane be calmer.",
+  "old": [
+    ".local/review/hl21/parade/sent_back/loop.gif"
+  ],
+  "new": [
+    ".local/review/hl21/parade/loop.gif"
+  ],
+  "pictures": [
+    ".local/review/hl21/parade/sheet.png"
+  ]
+}
