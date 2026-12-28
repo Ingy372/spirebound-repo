@@ -215,8 +215,9 @@ const Art = (() => {
         g.layer(b => { for (let i = 0; i < 17; i++) { const row = i % 3, a = 1.2 - (i / 17) * 1.95 + fl, l = 11 + row * 8 - i * .25, x = cx + s * (3 + cos(a) * l), yy = y - sin(a) * l, c = ['#d9541e', '#e98c24', '#f2bc3a', '#a8321e', '#c96a1c'][i % 5]; b.poly([x - s * 4, yy + 3, x - s, yy - 3, x + s * 5, yy - 3, x + s * 2, yy + 3], c); b.line(x - s * 4, yy + 3, x + s * 4, yy - 2, tone(c, 2)); } });
         for (let i = 0; i < 3; i++) { const p = fr(t * .2 + i * .33); g.rect(cx + s * (12 + i * 6 + sin(p * 9) * 3), y + p * 28, 2, 1, i & 1 ? '#f2bc3a' : '#d9541e', 1 - p * p); }
       } else {
-        const P = r === 'raven' ? ['#7a72b4', '#4c4680', '#322c5c'] : ['#ffe28a', '#ff8a2c', '#c4301c'];
+        const P = r === 'raven' ? ['#7a72b4', '#4c4680', '#322c5c'] : r === 'midnight' ? ['#33419c', '#18205e', '#0a0e30'] : r === 'aurora' ? ['#f4f6ff', s < 0 ? '#e88ad8' : '#7ab8f4', '#8a5ad0'] : ['#ffe28a', '#ff8a2c', '#c4301c'];
         g.layer(b => { for (let i = 8; i >= 0; i--) pen(b, s, 1.25 - i * .245 + fl * (1 + i * .1), 30 - i * 1.7 + (i === 1 || i === 2 ? 2 : 0), 3, P[0], P[1], P[2]); for (let i = 5; i >= 0; i--) pen(b, s, 1.1 - i * .3 + fl, 15 - i, 2.6, tone(P[0], .6), P[0], P[1]); }, r === 'ember' ? '#5a1010' && [80, 18, 16] : INK);
+        if (r === 'midnight') for (let i = 0; i < 5; i++) { const a = 1.15 - i * .42 + fl, d = 14 + (i * 7) % 13, l = max(0, sin(t * 1.6 + i * 2.2 + (s > 0 ? 1.1 : 0))), x = cx + s * (4 + cos(a) * d), v = y - sin(a) * d; g.px(x, v, '#ffffff', .35 + .65 * l); for (const e of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.px(x + e[0], v + e[1], '#9cc4ff', l); }
         if (r === 'raven') for (let i = 0; i < 5; i++) { const a = 1.1 - i * .4 + fl, p = .35 + .5 * fr(t * .35 + i * .13); g.px(cx + s * (4 + cos(a) * 27 * p), y - sin(a) * 27 * p, '#9a8cff', .9); }
         if (r === 'raven') { const p = fr(t * .16 + (s > 0 ? .5 : 0)); g.line(cx + s * (16 + sin(p * 9) * 3), y + 4 + p * 26, cx + s * (18 + sin(p * 9) * 3), y + 2 + p * 26, '#4a4470', 1, 1 - p); }
       }
@@ -234,6 +235,21 @@ const Art = (() => {
       for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + t * .35, x = cx + cos(a) * 19.5, y = gy - 1 + sin(a) * 7, l = .5 + .5 * sin(t * 2 + i * 1.7); g.line(x, y - 2, x, y + 1, '#e8fdff', 1, .4 + .6 * l); g.px(x + (i & 1 ? 1 : -1), y - 1, '#e8fdff', .4 + .6 * l); g.px(x, y - 3 - fr(t * .5 + i * .3) * 14, '#8ff0ff', .7 - .7 * fr(t * .5 + i * .3)); }
       return;
     }
+    if (r === 'star_ring') {                       // a ring of stars turning round the climber
+      for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + t * .5, z = sin(a); if ((z > 0) === !!front) g.px(cx + cos(a) * 24, gy - 18 + z * 9, '#6f8cf0', .55); }
+      for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t * .5, z = sin(a); if ((z > 0) === !!front) flake(g, cx + cos(a) * 24, gy - 18 + z * 9, .7 + .3 * sin(t * 3 + i * 2), true); }
+      return;
+    }
+    if (r === 'sunwheel') {                        // a golden wheel turning behind
+      if (front) return; const y = gy - 24; g.glow(cx, y, 34, '#ffc24a', .3);
+      for (const q of [26, 17, 8]) g.ring(cx, y, q, q, '#ffd45a', .9);
+      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + t * .35, q = i % 3 ? 26 : 32; g.line(cx + cos(a) * 8, y + sin(a) * 8, cx + cos(a) * q, y + sin(a) * q, i % 3 ? '#e8a92c' : '#fff2b0', 1, .9); }
+      return;
+    }
+    if (r === 'spirits') {                         // three pale spirits circling, tails behind them
+      for (let i = 0; i < 3; i++) for (let j = 11; j >= 0; j--) { const a = t * 1.3 + i * TAU / 3 - j * .09, z = sin(a); if ((z > 0) !== !!front) continue; const x = cx + cos(a) * 23, y = gy - 14 - i * 9 + z * 7; g.ell(x, y, j < 2 ? 2.4 : 1.8 - j * .1, j < 2 ? 1.9 : 1.3 - j * .07, j < 3 ? '#dcfff8' : '#4cc8d0', 1, 1 - j / 13); if (!j) g.px(x, y - .5, '#123c44'); }
+      return;
+    }
     if (!front && r === 'gold_motes') { g.glow(cx, gy - 22, 30, '#ffc24a', .28); g.ring(cx, gy - 1, 17, 6, '#ffd070', .35); }
     if (!front && r === 'fireflies') g.glow(cx, gy - 20, 28, '#8fffb0', .1);
     const N = r === 'snow' ? 30 : r === 'fireflies' ? 11 : 20;
@@ -247,12 +263,12 @@ const Art = (() => {
   }
   // the climber walks towards you, down and to the right; what they leave lies up and to the left
   function trail(g, cx, gy, id, t, len = 9, sl = 2.7) {
-    if (id === 'trail_frost' || id === 'trail_ink') {
-      const ice = id === 'trail_frost', m = fr(t * .75) * 2;
+    if (id === 'trail_frost' || id === 'trail_ink' || id === 'trail_storm') {
+      const storm = id === 'trail_storm', ink = storm ? '#2a1c54' : '#4a38c8', ice = id === 'trail_frost', m = fr(t * .75) * 2;
       for (let i = 0; i < len; i++) {
         const q = i + m / 2, x = cx - 3 - q * 6.2, y = gy + 1 - q * sl + (i + Math.floor(t * .75) & 1 ? 2.4 : -1.4), a = max(0, 1 - q / len);
         if (ice) { g.glow(x, y, 6, '#7ad4ff', .4 * a); g.ell(x, y, 2.6, 1.3, '#dff6ff', 1, a); g.px(x + 3.4, y + 1, '#ffffff', a); for (const s of [[-4, -1], [4, -1], [0, -3], [-2, 2], [3, 2]]) g.px(x + s[0], y + s[1], '#a8e4ff', a * (.5 + .5 * sin(t * 4 + i + s[0]))); }
-        else { g.ell(x, y, 2.8, 1.5, '#4a38c8', 1, a); g.px(x + 3.4, y + 1, '#4a38c8', a); g.px(x - 1, y - .6, '#c4bcff', a); g.px(x - 4, y + 1, '#4a38c8', a * .8); g.px(x + 1, y + 3, '#4a38c8', a * .7); }
+        else { g.ell(x, y, 2.8, 1.5, ink, 1, a); g.px(x + 3.4, y + 1, ink, a); g.px(x - 1, y - .6, '#c4bcff', a); g.px(x - 4, y + 1, ink, a * .8); g.px(x + 1, y + 3, ink, a * .7); if (storm && fr(t * 1.7 + i * .37) < .55) { g.glow(x, y - 3, 5, '#7a9cff', .5 * a); g.line(x - 3, y, x - 1, y - 4, '#bfe4ff', 1, a); g.line(x - 1, y - 4, x + 2, y - 2, '#8a7cff', 1, a); g.line(x + 2, y - 2, x + 3, y - 7, '#ffffff', 1, a); } }
       }
       return;
     }
