@@ -111,7 +111,10 @@ NEW_LOOKS = {"vanguard": 2001, "ranger": 2002, "arcanist": 2003, "mystic": 2004,
 CORPSE_ITEMS = {"corpse_sentinel": [13865, 13866, 13867, 13868],       # was "dead crawler"
                 "corpse_underkeeper": [12340, 12337, 12338, 12339],    # was "dead midnight panther"
                 "corpse_vault_wraith": [10430, 10431, 10432, 10433],   # was "dead terramite"
-                "corpse_gate_hound": [9001, 9002, 9003, 9004]}         # was "dead nightstalker"
+                "corpse_gate_hound": [9001, 9002, 9003, 9004],         # was "dead nightstalker"
+                # Floor 2 (Jay, 2026-12-27: bodies and both rotting stages approved; drawn by art/sketches/hl9_*.py)
+                "corpse_mesa_wyrmling": [4239, 4321, 4322, 4323],      # was "dead lizard templar"
+                "corpse_sunscale": [5984, 4062, 4063, 4064]}           # was "dead dragon" (the dragon lord's)
 CORPSE_STEPS = ["1_fresh", "2_rot", "3_end"]
 CORPSE_OF_ITEM = [0, 0, 1, 2]
 

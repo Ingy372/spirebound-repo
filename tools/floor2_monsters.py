@@ -113,7 +113,7 @@ ROAMERS = {
     # Sunscale: a golden wyrmling off the Roost that glides over the far grounds, breathes fire in a line and flies
     # off when hurt (it runs at a quarter of its health).
     "Sunscale": dict(id="sunscale", band=(48, 60), grounds=["f2_steppe", "f2_mesa", "f2_canyon"], desc="Sunscale",
-                     look=(2367, 0, 0, 0, 0, 0), corpse=18050, hp=3800, xp_mult=0.4, speed=170, race="blood",
+                     look=(2367, 0, 0, 0, 0, 0), corpse=5984, hp=3800, xp_mult=0.4, speed=170, race="blood",
                      armor=26, defense=26, light=(5, 206), run=950, elements={"fire": 80, "ice": -15},
                      attacks=[("melee", 0, -120), ("fire", -80, -170, 4)],
                      voices=["Sunscale's wings flash gold.", "SKREEEEE!"], events=["SpireOneMechThink", "SpireOneMechDeath"], spell_chance=10,

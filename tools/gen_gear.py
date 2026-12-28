@@ -1759,7 +1759,11 @@ def main():
                ([10430, 10431, 10432, 10433], "faded vault wraith", "faded vault wraiths",
                 "An empty purple shroud beside the strongbox it guarded."),
                ([9001, 9002, 9003, 9004], "slain gate hound", "slain gate hounds",
-                "Three heads on the ground, each still in its spiked iron collar.")]
+                "Three heads on the ground, each still in its spiked iron collar."),
+               ([4239, 4321, 4322, 4323], "dead mesa wyrmling", "dead mesa wyrmlings",
+                "A young red drake of the mesa, slumped where it fell."),
+               ([5984, 4062, 4063, 4064], "fallen Sunscale", "fallen Sunscales",
+                "The golden drake of the far grounds, flat on its belly, its sail folded.")]
     for ids, name, plural, desc in corpses:
         for i in ids:
             renames[str(i)] = dict(name=name, plural=plural, description=desc)

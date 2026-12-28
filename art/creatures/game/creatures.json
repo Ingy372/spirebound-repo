@@ -6193,6 +6193,30 @@
    }
   },
   {
+   "name": "corpse_mesa_wyrmling",
+   "file": "corpse_mesa_wyrmling.bmp.lzma",
+   "count": 3,
+   "looks": [],
+   "items": {
+    "4239": 0,
+    "4321": 0,
+    "4322": 1,
+    "4323": 2
+   }
+  },
+  {
+   "name": "corpse_sunscale",
+   "file": "corpse_sunscale.bmp.lzma",
+   "count": 3,
+   "looks": [],
+   "items": {
+    "5984": 0,
+    "4062": 0,
+    "4063": 1,
+    "4064": 2
+   }
+  },
+  {
    "name": "monument",
    "file": "monument.bmp.lzma",
    "count": 1,

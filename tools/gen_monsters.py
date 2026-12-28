@@ -515,7 +515,7 @@ OWN_LOOKS = {"Hill Cutthroat": 2210, "Blight Wasp": 2302, "Ridge Cat": 2303, "He
 # ...and the corpse of the animal it was drawn as (Tibia corpse items until our own corpse art is approved)
 OWN_CORPSES = {"Hill Cutthroat": 18050, "Blight Wasp": 13983, "Ridge Cat": 5986, "Herd Bull": 17422, "Stonehide Bull": 17422,
                "Horned Grazer": 42230, "Dust Strider": 12329,
-               "Mesa Wyrmling": 17427}  # a dead salamander (floors-1, 2026-12-26: the nearest fit)
+               "Mesa Wyrmling": 4239}  # its own body and rotting stages (Jay approved 2026-12-27; CORPSE_ITEMS)
 
 
 # Floor 2's camp monsters, one trick each (R13). Each returns an attack row from the floor's base damage.

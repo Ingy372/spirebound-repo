@@ -41,7 +41,9 @@ bull
 captain
 chain_ghoul
 corpse_gate_hound
+corpse_mesa_wyrmling
 corpse_sentinel
+corpse_sunscale
 corpse_underkeeper
 corpse_vault_wraith
 corwin
