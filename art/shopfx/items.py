@@ -53,19 +53,28 @@ ITEMS = {
 }
 
 
+MORE = {
+    "levelup-spire": ("sh4_lvl_spire", "Shop level-up: the Spire rises",
+        "Plays once when you gain a level: a tall tower of pale blue light climbs out of the ground behind you, four storeys narrowing to a pointed roof; its windows light gold storey by storey from the ground up, as floors are climbed; when the top one lights a beacon flares at the roof's point; then the tower lets go from the ground upward and is gone. About 2.7 seconds. It stands behind the player and covers none of them.",
+        "Weakest: it is about 96 pixels tall, three tiles, so it will stand over whatever is north of the player for those seconds; its walls are every other pixel, which reads as light on grey but has not been seen on grass; it rises a little to the player's rear, not dead centre."),
+    "finisher-hawk": ("sh4_fin_hawk", "Shop finisher: the hawk's stoop",
+        "A hawk of gold light drops out of the sky in a folded dive, throws its wings wide and strikes the monster with its talons; the monster falls and its body stays; the hawk beats once, climbs away off the picture, and a few gold feathers rock down onto the body and fade. Staged on our Gate Hound and its own body.",
+        "Weakest: folded in the dive it reads as a dart more than a bird until the wings open; the feathers are small; the streaks behind the dive barely show."),
+}
+
 SMALL = {
     "small-gravestones": ("sh4_small_graves", "Shop memorials: three gravestones and the candle ring",
         "Three gravestones at item size, each a slab on a plinth with a stepped spire for a head: weathered granite (its point broken off, cracked, mossed), black marble (polished, a streak of light sliding down it, silver letters), white stone with a gilt cap and gilt letters that glint. And a ring of nine candles of three heights round the stone's foot, each flame flickering on its own beat; shown alone and round the white stone.",
-        "Weakest: the granite one reads as an ordinary headstone, since its spire is the broken one; the stones were not laid beside Tibia's own gravestones (no client files were opened tonight), so the look-alike rule is unchecked; drawn by hand at 32 x 32, not through the item model pipeline."),
+        "Laid beside Tibia's own at game size (picture kept on this PC only): Tibia's grave stones are flat slabs lying on the ground or leaning plaques, and its candles stand in candlesticks and candelabra; ours are upright stones with a spire head and bare candles in a ring, so none can be taken for Tibia's. Weakest: the granite one's spire is the broken one, so it is the plainest; drawn by hand at 32 x 32, not through the item model pipeline."),
     "small-fishing": ("sh4_small_fishing", "Shop fishing looks: two rods and two bobbers",
-        "Rod look, glowing: a pale rod with light running up it and a glowing orb for a tip that pulses. Rod look, carved: dark wood cut in a spiral, a fish's head for a butt, a fin and bone rings. Bobber, a tiny lantern afloat, its light breathing, rings spreading on the water. Bobber, a star afloat with sparks dropping onto it.",
-        "Weakest: both rods are thin slivers at game size, as any rod is, and the carved one's fish head only reads enlarged; the bobbers are the stronger pair. Not laid beside Tibia's fishing rod; drawn by hand, not through the item model pipeline."),
+        "Both rods redrawn as fishing rods: a wrapped grip, a reel under the shaft, a shaft thinning to a tip that bends under the line, and a line hanging from the tip with a hook, swaying. Glowing: a pale rod, its line and hook made of light, a pulse running up the shaft. Carved: dark wood cut in a spiral, a plain fish's head for a butt, a bone reel and hook, no spikes. Bobbers as before: a tiny lantern afloat, and a star afloat with sparks dropping onto it.",
+        "Laid beside Tibia's four fishing rods at game size (picture kept on this PC only): Tibia's lie tip low right with a line curled in loops; ours lie tip high right, bent, with the line hanging straight to a hook. Weakest: at game size the carved rod's fish head and spiral are a few pixels and read only as a dark rod with a pale reel; drawn by hand, not through the item model pipeline."),
     "small-chat-emblems": ("sh4_small_emblems", "Shop chat emblems: lantern, sword, tower, star",
         "Four pictures of 12 x 12 pixels to stand beside a name in chat: a lit lantern, a sword, a tower with a red roof and a lit window, a gold star.",
         "Weakest: the tower is the hardest to read at true size; they are still pictures and have not been seen beside real chat text."),
     "small-title-frames": ("sh4_small_frames", "Shop title frames: gilt, silver, ivy",
-        "Three borders round a chosen title, 100 x 19 pixels, shown round a sample word: gilt (a doubled gold line, lozenge corners, a red stone at the head), silver (steel bars with pointed ends and rivets), ivy (a winding vine in leaf).",
-        "Weakest: drawn at one width, so a longer or shorter title needs the middle stretched or repeated at install; the sample word is in a plain stand-in font, not the game's."),
+        "Three borders round a chosen title, 100 x 21 pixels, shown round a sample word: gilt (a doubled gold line, lozenge corners, a red stone at the head), silver (steel bars with pointed ends and rivets), ivy (a winding vine in leaf).",
+        "The ivy now winds outward only and its leaves lie along the vine, so nothing touches the word (the check counts frame pixels within one pixel of the word: silver 0, ivy 0, gilt 1, the foot of its red stone, which is cleared). Weakest: drawn at one width, so a longer or shorter title needs the middle stretched or repeated at install; the sample word is in a plain stand-in font, not the game's."),
 }
 
 
@@ -74,15 +83,28 @@ def small():
         d = OUT / folder
         checks = (d / "checks.txt").read_text(encoding="utf8").strip().replace("\n", "; ")
         pics = [f"art/shopfx/out/{folder}/{n}" for n in ("film.png", "sheet.png") if (d / n).exists()]
-        it = {"id": "sh4-" + key, "title": title, "kind": "art", "date": "2026-12-27", "status": "held",
+        it = {"id": "sh4-" + key, "title": title, "kind": "art", "date": "2026-12-27", "status": "open",
               "ask": f"{idea} Shown at game size on grey and on dark ground, then enlarged. {MODEL}",
               "recommend": f"{weak} Checks run (art/shopfx/small.py): {checks}.", "old": [], "new": [], "pictures": pics}
         (ROOT / "approvals" / "items" / f"sh4-{key}.json").write_text(json.dumps(it, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
         print("held:", it["id"])
 
 
+def more():
+    for key, (folder, title, idea, weak) in MORE.items():
+        d = OUT / folder
+        checks = (d / "checks.txt").read_text(encoding="utf8").strip().replace("\n", "; ")
+        it = {"id": "sh4-" + key, "title": title, "kind": "art", "date": "2026-12-27", "status": "held",
+              "ask": f"{idea} Shown facing east only, at game size on grey and on dark ground, then three times the size. {MODEL} Not seen in the game: no client was opened.",
+              "recommend": f"{weak} Checks run (art/shopfx/kit.py): {checks}.", "old": [], "new": [],
+              "pictures": [f"art/shopfx/out/{folder}/film.png", f"art/shopfx/out/{folder}/sheet.png"]}
+        (ROOT / "approvals" / "items" / f"sh4-{key}.json").write_text(json.dumps(it, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
+        print("held:", it["id"])
+
+
 def main():
     small()
+    more()
     for key, (folder, title, idea, weak) in ITEMS.items():
         d = OUT / folder
         if key in DROPPED:

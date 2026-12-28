@@ -1,0 +1,2 @@
+plays once: 13 drawn frames, 2980 ms on the film with its still beats; pixels still drawn in the last frame: 0
+the blow lands on drawn frame 3, 300 ms after it starts; the monster stands until then and its body lies there after

@@ -136,61 +136,74 @@ BONE = pal("5a5040 a89c80 dcd4bc fffaea")
 
 
 def rod(f, kind):
-    """A rod look, lying as Tibia lays long things (butt low left, tip high right). glowing: a pale rod with a line of
-    light running up it and a glowing orb for a tip, which pulses. carved: dark wood cut in a spiral, its butt carved
-    as a fish's head and a fin for a guard, bone rings."""
-    lay = layer()
-    x0, y0, x1, y1 = 3, 28, 28, 3
-    n = 50
-    pulse = (0, 1, 2, 3, 3, 2, 1, 0)[f % 8]
+    """A rod look. Ours lies butt low left and tip high right (Tibia's own lies the other way), and it is a fishing
+    rod at a glance: a wrapped grip, a reel under the shaft, a shaft that thins to a tip bending under the line's
+    weight, and a line hanging from the tip with a hook. glowing: a pale rod whose line and hook are light, a pulse
+    running up the shaft. carved: dark wood cut in a spiral, a plain fish's head for a butt, a bone reel and hook."""
+    lay, line = layer(), layer()
+    P0, C, P2 = (4, 28), (23, 5), (29, 9)
+    wood = PALE if kind == "glowing" else CARV
+    n = 70
+    pts = []
     for i in range(n + 1):
         t = i / n
-        x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-        w = 1 if t > 0.55 else 2
-        if kind == "glowing":
-            lay.px(x, y, PALE[3]); lay.px(x + 1, y, PALE[2])
-            if w == 2:
-                lay.px(x, y + 1, PALE[1])
-            if t > 0.3 and (i - f * 3) % 12 < 3:                   # the light running up it
-                lay.px(x, y, GLOW[4] if (i - f * 3) % 12 == 1 else GLOW[3])
-        else:
-            band = (i // 3) % 2                                    # the spiral: light and dark turns
-            lay.px(x, y, CARV[4] if band else CARV[2]); lay.px(x + 1, y, CARV[3] if band else CARV[1])
-            if t < 0.75:
-                lay.px(x, y + 1, CARV[2] if band else CARV[0])
-            if t < 0.4:
-                lay.px(x + 1, y + 1, CARV[1] if band else CARV[0])
-    if kind == "glowing":
-        for i in range(0, 13):                                     # the grip: wound cord
-            x, y = x0 + i * 0.5, y0 - i * 0.5
+        pts.append(((1 - t) ** 2 * P0[0] + 2 * t * (1 - t) * C[0] + t * t * P2[0], (1 - t) ** 2 * P0[1] + 2 * t * (1 - t) * C[1] + t * t * P2[1], t))
+    for (x, y, t) in pts:
+        if t < 0.24:                                               # the grip: three wide, wrapped
+            band = int(t * 40) % 2
             for d in (-1, 0, 1):
-                lay.px(x + d, y + d, PALE[0] if i % 3 == 0 else PALE[1] if d < 1 else PALE[0])
-        lay.rim(PALE[0])
-        orb = layer()
+                lay.px(x + d, y + d, (wood[1] if band else wood[0]) if kind == "glowing" else (CARV[1] if band else CARV[0]))
+            lay.px(x, y, wood[2] if band else wood[1])
+        elif t < 0.62:                                             # the shaft: two wide
+            if kind == "carved":
+                band = int(t * 60) % 2
+                lay.px(x, y, CARV[4] if band else CARV[2]); lay.px(x, y + 1, CARV[2] if band else CARV[1])
+            else:
+                lay.px(x, y, PALE[3]); lay.px(x, y + 1, PALE[1])
+        else:                                                      # the tip: one wide
+            lay.px(x, y, wood[3] if kind == "glowing" else CARV[3])
+    rx, ry = pts[int(n * 0.30)][0] + 2, pts[int(n * 0.30)][1] + 3  # the reel, under the shaft
+    reel = BONE if kind == "carved" else PALE
+    for dy in range(-2, 3):
+        for dx in range(-2, 3):
+            if dx * dx + dy * dy <= 5:
+                lay.px(rx + dx, ry + dy, reel[3] if dx + dy < 0 else reel[2] if dx + dy < 2 else reel[1])
+    lay.px(rx, ry, reel[0]); lay.px(rx + 3, ry + 1, reel[1]); lay.px(rx + 4, ry + 2, reel[2])    # its hub and its crank
+    for t in (0.45, 0.62, 0.8):                                    # line guides
+        x, y, _ = pts[int(n * t)]
+        lay.px(x + 1, y + 2, reel[2])
+    if kind == "carved":                                           # the butt: a plain fish's head
         for dy in range(-2, 3):
-            for dx in range(-2, 3):
-                if dx * dx + dy * dy <= 4:
-                    orb.px(x1 + dx, y1 + dy, GLOW[4] if dx * dx + dy * dy <= 1 else GLOW[3] if dx + dy < 1 else GLOW[2])
-        for d in ((3 + pulse // 2, 0), (-3 - pulse // 2, 0), (0, 3 + pulse // 2), (0, -3 - pulse // 2)):
-            if pulse:
-                orb.px(x1 + d[0], y1 + d[1], GLOW[3] if pulse > 1 else GLOW[2])
-        orb.rim(GLOW[0])
-        return over(lay.a, orb.a)
-    for dy in range(-3, 4):                                        # the butt: a fish's head, round, with a bone eye and a cut mouth
-        for dx in range(-3, 4):
-            if dx * dx + dy * dy <= 10:
-                lay.px(x0 + 1 + dx, y0 - 1 + dy, CARV[4] if dx + dy < -2 else CARV[3] if dx + dy < 1 else CARV[2] if dx + dy < 3 else CARV[1])
-    lay.px(x0, y0 - 2, BONE[3]); lay.px(x0 + 1, y0 - 2, CARV[0])
-    lay.px(x0 - 1, y0 + 1, CARV[0]); lay.px(x0, y0 + 1, CARV[0]); lay.px(x0 + 1, y0 + 2, CARV[0])
-    for k in range(5):                                             # the gill fin behind the head
-        for q in range(0, 5 - k):
-            lay.px(x0 + 5 + k + q, y0 - 9 - k + q, CARV[4] if q == 0 else CARV[3] if k % 2 == 0 else CARV[1])
-    for t in (0.42, 0.62, 0.8, 0.97):                              # the bone rings
-        x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-        for d in (-1, 0, 1, 2):
-            lay.px(x - d, y - d, BONE[3] if d < 1 else BONE[2])   # a ring cut across the rod
-    lay.rim(CARV[0])
-    return lay.a
+            for dx in range(-3, 3):
+                if (dx / 3.0) ** 2 + (dy / 2.4) ** 2 <= 1:
+                    lay.px(P0[0] - 1 + dx, P0[1] + 1 + dy, CARV[4] if dx + dy < -2 else CARV[3] if dx + dy < 1 else CARV[2])
+        lay.px(P0[0] - 2, P0[1], BONE[3]); lay.px(P0[0] - 3, P0[1] + 2, CARV[0]); lay.px(P0[0] - 2, P0[1] + 2, CARV[0])
+    lay.rim(wood[0])
+    tx, ty = int(round(P2[0])), int(round(P2[1]))                  # the line from the tip, swaying a little, and the hook
+    sway = (0, 0, 1, 1, 0, 0, -1, -1)[f % 8]
+    lc = GLOW if kind == "glowing" else pal("3a3a3a 8a8a80 c8c8b8 e8e8dc ffffff")
+    hk = GLOW if kind == "glowing" else BONE + BONE[-1:]
+    for q in range(1, 15):
+        x = tx + round(sway * q / 14.0)
+        c = lc[2]
+        if kind == "glowing" and (q + f * 2) % 8 < 2:
+            c = lc[4]                                              # light running down the line
+        line.px(x, ty + q, c)
+    hx, hy = tx + sway, ty + 15
+    for (dx, dy) in ((0, 0), (0, 1), (0, 2), (-1, 3), (-2, 3), (-3, 2), (-3, 1)):
+        line.px(hx + dx, hy + dy, hk[3])
+    line.px(hx - 3, hy, hk[2])
+    if kind == "glowing":
+        if f % 8 in (2, 3, 4):
+            for d in ((2, 2), (-5, 2), (-1, 6)):
+                line.px(hx + d[0], hy + d[1], GLOW[3])
+        for i, (x, y, t) in enumerate(pts):                        # the pulse running up the shaft
+            if t > 0.26 and (i - f * 4) % 32 < 4:
+                lay.px(x, y, GLOW[4] if (i - f * 4) % 32 in (1, 2) else GLOW[3])
+        line.rim(GLOW[0])
+    else:
+        line.rim((40, 34, 26, 255))
+    return over(line.a, lay.a)
 
 
 WATER = pal("1c4a8a 3a7cc8 7cb8f0 c8e8ff")
@@ -289,9 +302,9 @@ VINE = pal("3a2410 6a4a24")
 
 
 def title_frame(kind, text="Wolfsbane"):
-    """A border round a chosen title, 100 x 19. gilt: a doubled gold line, lozenge corners and a red stone at the head.
+    """A border round a chosen title, 100 x 21. gilt: a doubled gold line, lozenge corners and a red stone at the head.
     silver: a steel bar above and below with pointed ends and rivets. ivy: a vine that winds round it, in leaf."""
-    W, H = 100, 19
+    W, H = 100, 21
     lay = layer(W, H)
     if kind == "gilt":
         for x in range(4, W - 4):
@@ -326,23 +339,38 @@ def title_frame(kind, text="Wolfsbane"):
     else:
         for x in range(2, W - 2):                                                  # the vine, above and below, winding
             for base, ph in ((2, 0.0), (H - 3, math.pi)):
-                y = base + round(math.sin(x / 5.0 + ph) * 1.0)
+                w_ = round(math.sin(x / 5.0 + ph) * 1.0)
+                y = base + (min(0, w_) if base == 2 else max(0, w_))   # it winds outward only, away from the word
                 lay.px(x, y, VINE[1]); lay.px(x, y + 1, VINE[0])
         for y in range(3, H - 3):
             lay.px(2 + round(math.sin(y / 2.0)), y, VINE[1]); lay.px(W - 3 + round(math.sin(y / 2.0 + 2)), y, VINE[1])
         k = 0
-        for x in range(6, W - 5, 8):                                               # leaves, turn about
-            for base, up in ((2, -1 if k % 2 else 1), (H - 3, 1 if k % 2 else -1)):
-                y = base + round(math.sin(x / 5.0 + (0 if base == 2 else math.pi)))
-                for (dx, dy, c) in ((0, 0, 2), (1, 0, 3), (2, 0, 2), (0, 1, 1), (1, 1, 2), (2, 1, 1), (3, 1, 1), (1, -1, 3), (2, -1, 2), (1, 2, 0)):
-                    lay.px(x + dx, y + up * (dy + 1) if up > 0 else y - dy - 1, IVY[c])
+        for x in range(6, W - 8, 9):                                               # leaves lying along the vine, turn about, never reaching in
+            for base, ph in ((2, 0.0), (H - 3, math.pi)):
+                w_ = round(math.sin(x / 5.0 + ph))
+                y = base + (min(0, w_) if base == 2 else max(0, w_))
+                out_ = -1 if base == 2 else 1                                      # which way is away from the word
+                yy = y + out_ if (k % 2 == 0) else y
+                for (dx, c) in ((0, 1), (1, 2), (2, 3), (3, 2), (4, 1)):
+                    lay.px(x + dx, yy, IVY[c])
+                for (dx, c) in ((1, 2), (2, 2), (3, 1)):
+                    lay.px(x + dx, yy + out_, IVY[c])
             k += 1
         lay.rim(IVY[0])
-    im = Image.fromarray(lay.a)
-    d = ImageDraw.Draw(im)
+    word = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(word)
     tw = d.textlength(text)
-    d.text(((W - tw) // 2, 4), text, fill=(240, 232, 208, 255))
-    return np.array(im)
+    d.text(((W - tw) // 2, 5), text, fill=(240, 232, 208, 255))
+    wa = np.array(word)
+    ys, xs = np.nonzero(wa[..., 3])
+    box = (xs.min() - 1, ys.min() - 1, xs.max() + 1, ys.max() + 1)                 # the word, and a clear pixel round it on every side
+    a = lay.a.copy()
+    TOUCH[kind] = int((a[box[1]:box[3] + 1, box[0]:box[2] + 1, 3] > 0).sum())
+    a[box[1]:box[3] + 1, box[0]:box[2] + 1] = 0
+    return np.array(Image.alpha_composite(Image.fromarray(a), word))
+
+
+TOUCH = {}
 
 
 def frames_(f):
@@ -401,6 +429,8 @@ def build(key):
     else:
         note = "still pictures"
     sizes = "; ".join(f"{k} {int((v[..., 3] > 0).any(axis=0).sum())} x {int((v[..., 3] > 0).any(axis=1).sum())} px" for k, v in sets[0].items())
+    if key == "frames":
+        sizes += "; frame pixels found inside the word's box with one clear pixel round it, before clearing: " + ", ".join(f"{k} {v}" for k, v in TOUCH.items())
     (d / "checks.txt").write_text(note + "\nsizes drawn: " + sizes + "\n", encoding="utf8")
     print(key + ": " + note + " | " + sizes)
 

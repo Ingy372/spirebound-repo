@@ -3,9 +3,9 @@
   "title": "Shop title frames: gilt, silver, ivy",
   "kind": "art",
   "date": "2026-12-27",
-  "status": "held",
-  "ask": "Three borders round a chosen title, 100 x 19 pixels, shown round a sample word: gilt (a doubled gold line, lozenge corners, a red stone at the head), silver (steel bars with pointed ends and rivets), ivy (a winding vine in leaf). Shown at game size on grey and on dark ground, then enlarged. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures.",
-  "recommend": "Weakest: drawn at one width, so a longer or shorter title needs the middle stretched or repeated at install; the sample word is in a plain stand-in font, not the game's. Checks run (art/shopfx/small.py): still pictures; sizes drawn: frame_gilt 100 x 19 px; frame_silver 100 x 19 px; frame_ivy 100 x 19 px.",
+  "status": "open",
+  "ask": "Three borders round a chosen title, 100 x 21 pixels, shown round a sample word: gilt (a doubled gold line, lozenge corners, a red stone at the head), silver (steel bars with pointed ends and rivets), ivy (a winding vine in leaf). Shown at game size on grey and on dark ground, then enlarged. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures.",
+  "recommend": "The ivy now winds outward only and its leaves lie along the vine, so nothing touches the word (the check counts frame pixels within one pixel of the word: silver 0, ivy 0, gilt 1, the foot of its red stone, which is cleared). Weakest: drawn at one width, so a longer or shorter title needs the middle stretched or repeated at install; the sample word is in a plain stand-in font, not the game's. Checks run (art/shopfx/small.py): still pictures; sizes drawn: frame_gilt 100 x 21 px; frame_silver 100 x 21 px; frame_ivy 100 x 21 px; frame pixels found inside the word's box with one clear pixel round it, before clearing: gilt 1, silver 0, ivy 0.",
   "old": [],
   "new": [],
   "pictures": [

@@ -237,9 +237,176 @@ def fin_anvil(n=13):
     return X3.kill_stage(draw, n, kill)
 
 
+SPI = pal("16244c 34508e 7092dc bcd2ff ffffff")
+
+
+def lvl_spire(n=30):
+    """Level-up: the Spire rises. A tall spectral tower of pale blue light climbs out of the ground behind the player,
+    four storeys narrowing to a pointed roof; its windows light gold storey by storey from the ground up, as floors
+    are climbed; when the top one lights, a beacon flares white at the roof's point; then the tower lets go from the
+    ground upward and is gone. It stands behind the player and never covers them."""
+    st = Stage(128, 160, 30, 66)
+    bx, base = st.feet[0] - 14, st.feet[1] + 4                    # it stands behind him, a little to his rear
+    ST = [(34, 20), (28, 20), (22, 20), (16, 18)]                  # storeys: width, height
+    ROOF = 16
+    total = sum(h for _, h in ST) + ROOF
+    frames, alone = [], []
+    for f in range(n):
+        lay, lit = st.layer(), st.layer()
+        rise = min(1.0, (f + 1) / 8.0)
+        rise = 1 - (1 - rise) ** 2
+        sunk = int(round(total * (1 - rise)))                      # how much of it is still under the ground
+        fade = max(0.0, (f - 22) / 7.0)
+
+        def put(layer_, x, y, c, solid=False):
+            yy = y + sunk
+            if yy > base:
+                return
+            if fade:
+                up = (base - yy) / total
+                if up < fade * 1.25 - 0.1 or hsh(x, yy, 3) < fade * 0.7:
+                    return
+                yy -= int(fade * 6)
+            layer_.px(x, yy, c)
+
+        y0 = base
+        for i, (w, h) in enumerate(ST):
+            x0, x1 = bx - w // 2, bx + w // 2 - 1
+            for y in range(y0 - h + 1, y0 + 1):
+                for x in range(x0, x1 + 1):
+                    edge = x in (x0, x1) or y == y0 - h + 1
+                    if edge:
+                        put(lay, x, y, SPI[3] if x == x0 or y == y0 - h + 1 else SPI[2])
+                    elif (x + y) % 2 == 0:
+                        put(lay, x, y, SPI[1] if x < bx + 3 else SPI[0])   # a wall of light: every other pixel
+            for x in range(x0 - 1, x1 + 2):                         # the ledge under each storey's top
+                put(lay, x, y0 - h, SPI[4] if x < bx else SPI[3])
+            on = f - (8 + i * 3)                                    # this storey's windows take light
+            for wx in ((-w // 4, w // 4) if w > 18 else (0,)):
+                for dy in range(0, 7):
+                    for dx in (-1, 0, 1):
+                        if dy == 0 and dx:
+                            continue
+                        c = SPI[0]
+                        if on >= 0:
+                            c = GOLD[4] if on < 2 else GOLD[3] if dx < 1 else GOLD[2]
+                        put(lit, bx + wx + dx, y0 - h + 6 + dy, c)
+                if 0 <= on < 2:
+                    for d in ((-3, 3), (3, 3), (0, -2)):
+                        put(lit, bx + wx + d[0], y0 - h + 6 + d[1], GOLD[3])
+            y0 -= h
+        for k in range(ROOF):                                       # the pointed roof
+            hw = int(round((ROOF - k) * 9.0 / ROOF))
+            for x in range(bx - hw, bx + hw):
+                if x in (bx - hw, bx + hw - 1) or k == 0:
+                    put(lay, x, y0 - k, SPI[4] if x < bx else SPI[2])
+                elif (x + k) % 2 == 0:
+                    put(lay, x, y0 - k, SPI[2] if x < bx else SPI[1])
+        top = y0 - ROOF
+        for q in range(5):
+            put(lay, bx - 1, top - q, SPI[4])
+        b = f - 19                                                  # the beacon
+        if 0 <= b < 8 and not sunk:
+            r = (3, 6, 9, 8, 6, 5, 3, 2)[b]
+            for k in range(8):
+                a_ = k * math.pi / 4
+                L = r * (1.0 if k % 2 == 0 else 0.6)
+                for q in range(int(L) + 1):
+                    lit.px(bx - 1 + q * math.cos(a_), top - 5 - int(fade * 6) + q * math.sin(a_), GOLD[4] if q < L * 0.6 else GOLD[3])
+            if b < 4:
+                for k in range(40):
+                    a_ = k * math.pi / 20
+                    if (k + b) % 2:
+                        lit.px(bx - 1 + (r + 5) * math.cos(a_), top - 5 + (r + 5) * math.sin(a_), SPI[3])
+        frames.append(over(lay.a, lit.a, st.man()))
+        alone.append(over(lay.a, lit.a))
+    return frames, alone, [90] * (n - 1) + [700]
+
+
+HAWK = pal("4a2a06 a86a14 e8ac30 ffe48a ffffff")
+
+
+def hawk(lay, cx, cy, deg, pose):
+    """A hawk of gold light seen from above, flying toward deg (0 = east, 90 = down the screen). pose: dive (wings
+    folded back, a dart), strike (wings thrown wide, talons out in front), climb (wings raised and back)."""
+    th = math.radians(deg)
+    ux, uy, vx, vy = math.cos(th), math.sin(th), -math.sin(th), math.cos(th)
+
+    def P(pts):
+        return [(cx + a * ux + b * vx, cy + a * uy + b * vy) for a, b in pts]
+
+    wings = {"dive": [(3, 2), (-3, 3), (-14, 9), (-8, 3)],
+             "strike": [(4, 2), (3, 15), (-1, 20), (-5, 18), (-4, 9), (-5, 3)],
+             "climb": [(3, 2), (-1, 12), (-8, 17), (-9, 12), (-6, 6), (-5, 3)]}[pose]
+    for sgn in (1, -1):
+        w = [(a, b * sgn) for a, b in wings]
+        lay.poly(P(w), HAWK[2])
+        inner = [(a * 0.8 + 0.3, b * sgn * 0.6) for a, b in wings]
+        lay.poly(P(inner), HAWK[3])
+        if pose != "dive":                                         # the long feathers at the wing's end
+            for k in range(4):
+                a0, b0 = wings[2][0] - k * 1.6, wings[2][1] - k * 1.2
+                lay.line(P([(a0 + 2, (b0 - 3) * sgn), (a0 - 1, (b0 + 1) * sgn)]), HAWK[1], 1)
+    lay.poly(P([(-7, 1.5), (-14, 4), (-15, 0), (-14, -4), (-7, -1.5)]), HAWK[2])     # the tail
+    lay.poly(P([(9, 0), (6, 2.5), (-3, 3.2), (-8, 1.5), (-8, -1.5), (-3, -3.2), (6, -2.5)]), HAWK[3])   # the body
+    lay.poly(P([(11, 0), (8, 2), (5, 1.5), (5, -1.5), (8, -2)]), HAWK[4])            # the head
+    for pt in P([(12, 0), (13, 0)]):
+        lay.px(pt[0], pt[1], HAWK[1])                              # the beak
+    if pose == "strike":
+        for sgn in (1, -1):
+            lay.line(P([(7, 2 * sgn), (13, 4 * sgn)]), HAWK[1], 1)
+            lay.line(P([(13, 4 * sgn), (16, 3 * sgn)]), HAWK[4], 1)
+
+
+def fin_hawk(n=13):
+    """A finisher: the hawk's stoop. A hawk of gold light drops out of the sky in a folded dive, streaks behind it;
+    it throws its wings wide and strikes the monster with its talons; the monster falls; the hawk beats once, climbs
+    away and is gone off the picture, and a few gold feathers rock down onto the body and fade."""
+    kill = 3
+    tx, ty = X3.TGT
+    path = [(86, 2, 135, "dive"), (74, 16, 135, "dive"), (61, 32, 135, "dive"), (52, 42, 125, "strike"),
+            (48, 38, 180, "strike"), (38, 28, 215, "climb"), (22, 14, 222, "climb"), (4, -2, 225, "climb")]
+    feathers = [(-12, -8, 0.0), (9, -12, 1.3), (-2, -18, 2.6), (15, -3, 0.7), (-17, 2, 2.0)]
+
+    def draw(f):
+        back, front = F.Layer(96, 96), F.Layer(96, 96)
+        if f < len(path):
+            x, y, deg, pose = path[f]
+            if pose == "dive":                                     # streaks of its speed
+                for k, off in enumerate((-5, 0, 5)):
+                    for q in range(8, 22 - abs(off)):
+                        if (q + k) % 4 != 3:
+                            back.px(x + q * 0.7 + off * 0.7, y - q * 0.7 + off * 0.7, HAWK[3] if q < 14 else HAWK[2])
+            hawk(front, x, y, deg, pose)
+            front.rim(HAWK[0])
+        if 3 <= f <= 5:                                            # the blow: short strokes thrown out from it
+            r0 = 10 + (f - 3) * 5
+            for k in range(8):
+                a_ = math.pi / 8 + k * math.pi / 4
+                for q in range(4 - (f - 3)):
+                    back.px(tx + (r0 + q) * math.cos(a_), ty - 4 + (r0 + q) * math.sin(a_) * 0.8, HAWK[4] if q < 2 else HAWK[3])
+        t = f - 4                                                  # feathers rocking down
+        if 0 <= t < 8:
+            fl = F.Layer(96, 96)
+            for (dx, dy, ph) in feathers:
+                yy = ty + dy + t * 2.2
+                xx = tx + dx + math.sin(t * 0.9 + ph) * 3
+                if t >= 5 and hsh(int(dx), t, 2) < (t - 4) * 0.3:
+                    continue
+                tilt = 1 if math.cos(t * 0.9 + ph) > 0 else -1
+                for q in range(-2, 3):
+                    fl.px(xx + q, yy + (q * tilt) // 2, HAWK[4] if q == 0 else HAWK[3] if abs(q) == 1 else HAWK[2])
+            front.a = over(front.a, fl.rim(HAWK[0]).a)
+        return over(back.a, front.a)
+
+    return X3.kill_stage(draw, n, kill)
+
+
 FX = {"lvl_banners": ("Level-up: a ring of banners", lvl_banners, None),
       "fin_scythe": ("Finisher: the reaper's scythe", fin_scythe, (4, 100)),
-      "fin_anvil": ("Finisher: an anvil", fin_anvil, (3, 100))}
+      "fin_anvil": ("Finisher: an anvil", fin_anvil, (3, 100)),
+      "lvl_spire": ("Level-up: the Spire rises", lvl_spire, None),
+      "fin_hawk": ("Finisher: the hawk's stoop", fin_hawk, (3, 100))}
 
 if __name__ == "__main__":
     for key in (sys.argv[1:] or list(FX)):

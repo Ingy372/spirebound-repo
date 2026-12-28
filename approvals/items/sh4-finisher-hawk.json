@@ -1,0 +1,15 @@
+{
+  "id": "sh4-finisher-hawk",
+  "title": "Shop finisher: the hawk's stoop",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "A hawk of gold light drops out of the sky in a folded dive, throws its wings wide and strikes the monster with its talons; the monster falls and its body stays; the hawk beats once, climbs away off the picture, and a few gold feathers rock down onto the body and fade. Staged on our Gate Hound and its own body. Shown facing east only, at game size on grey and on dark ground, then three times the size. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures. Not seen in the game: no client was opened.",
+  "recommend": "Weakest: folded in the dive it reads as a dart more than a bird until the wings open; the feathers are small; the streaks behind the dive barely show. Checks run (art/shopfx/kit.py): plays once: 13 drawn frames, 2980 ms on the film with its still beats; pixels still drawn in the last frame: 0; the blow lands on drawn frame 3, 300 ms after it starts; the monster stands until then and its body lies there after.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shopfx/out/sh4_fin_hawk/film.png",
+    "art/shopfx/out/sh4_fin_hawk/sheet.png"
+  ]
+}
