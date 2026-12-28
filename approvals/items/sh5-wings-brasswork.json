@@ -1,0 +1,16 @@
+{
+  "id": "sh5-wings-brasswork",
+  "title": "Brasswork wings (east, standing): clockwork wings whose blades fan open and fold",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "The idea in one line: wings a clockmaker built: a brass cog turns behind his shoulder with a smaller cog above it turning the other way, and on the big cog's axle six riveted blades, brass and steel by turns, fan open tick by tick, hold, and fold shut into one stack. First picture: the loop at game size on grey and on dark ground, then three times; then every frame; then the pair alone in black. Twelve frames of 130 ms: shut for two, four ticks open, held for two, four ticks shut; the big cog turns an eighth of a turn every three frames so the loop closes on a tooth. Drawn from nothing: no Tibia picture was opened or used. Checks: size 29 to 44 wide and 38 to 42 high over the loop, so inside the one size at its widest (Aurora's: 45 to 49 wide, 40 to 46 high) and much narrower when shut; enclosed empty pixels 0 in all 12 frames; no frame touches the picture's edge. Would you buy these?",
+  "recommend": "Weakest points, plainly: this is the weakest of the four so far. At game size the two cogs are about twelve and seven pixels across and read as gold knobs unless you watch the teeth move; I can read it only frame by frame, not watch it play. Shut, the wings are a single hanging stack that does not read as wings at all; the idea lives in the opening. The far wing shows blades only, no cogs, because four cogs together read as a lump. If the fold is wrong for a pair that is worn all day, the blades could stay open and only tick a few degrees.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shop/out/wings_clock/film.png",
+    "art/shop/out/wings_clock/sheet.png",
+    "art/shop/out/wings_clock/black.png"
+  ]
+}

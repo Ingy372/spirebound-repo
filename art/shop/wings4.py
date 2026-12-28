@@ -305,7 +305,80 @@ def wraith():
     return finish("wraith", "Gravecloth wings", pairs, 120)
 
 
-ALL = {"magma": magma, "moth": moth, "wraith": wraith}
+# ------------------------------------------------------------------------------------------ 4. Brasswork (clockwork) wings
+BRASS = [(70, 44, 16), (128, 86, 28), (190, 142, 48), (238, 200, 96), (255, 244, 196)]
+STEEL = [(52, 58, 70), (104, 114, 130), (176, 188, 204)]
+
+
+def gear(lay, c, r, teeth, turn_deg, dim=1.0):
+    """A cog seen flat: a brass disc with square teeth, a dark hub and spokes, turned by turn_deg."""
+    cx, cy = c
+    for y in range(int(cy - r - 2), int(cy + r + 3)):
+        for x in range(int(cx - r - 2), int(cx + r + 3)):
+            d = math.hypot(x - cx, y - cy)
+            a_ = (math.degrees(math.atan2(y - cy, x - cx)) - turn_deg) % (360 / teeth)
+            tooth = a_ < (360 / teeth) * 0.5
+            if d <= r - 0.3 or (d <= r + 1.2 and tooth):
+                if d < 1.3:
+                    col = BRASS[4]                                                      # the axle's bright cap
+                elif d <= r - 1.9:
+                    sp = (math.degrees(math.atan2(y - cy, x - cx)) - turn_deg) % 90     # four spokes, dark between them
+                    col = BRASS[3] if (sp < 20 or sp > 70) else BRASS[0]
+                elif d <= r - 0.3:
+                    col = BRASS[3] if (x - cx) + (y - cy) < 0 else BRASS[2]            # the rim, lit from the upper left
+                else:
+                    col = BRASS[4] if (x - cx) + (y - cy) < 0 else BRASS[1]            # the teeth
+                lay.px(x, y, rgba(col, dim))
+
+
+def clock_wing(lay, root, f, n, far=False):
+    """A wing a clockmaker built: a turning brass cog carried on an arm behind his shoulder, a smaller cog above it
+    turning the other way, and six riveted blades on the big cog's axle that fan open, hold, and fold shut again, one tick at a time."""
+    k = 0.82 if far else 0.92
+    dim = 0.62 if far else 1.0
+    # the fan: shut for two frames, opens in four ticks, held for two, folds in four
+    OPEN = [0.0, 0.0, 0.25, 0.5, 0.75, 1.0, 1.0, 1.0, 0.75, 0.5, 0.25, 0.0]
+    s_ = OPEN[f % n]
+    turn = (9 if far else 0)
+    P = lambda dx, dy: at(root, dx, dy, turn, k)                     # noqa: E731
+    hub, small = P(-12, -10), P(-13, -20)                           # the big cog the blades turn on, and the small one that drives it
+    blades = 6
+    for i in range(blades):                                          # the innermost first, so each outer blade laps the one inside it
+        t = i / (blades - 1)
+        b0 = hub
+        ang = math.radians(turn + 82 - (16 + 100 * s_) * t)           # shut: a stack hanging down; open: a fan from down to up and back
+        dx, dy = -math.cos(ang), math.sin(ang)
+        px, py = -dy, dx
+        L = (25 + 6 * t) * k
+        w = 3.1 * k
+        q = lambda u, v: (b0[0] + dx * L * u + px * w * v, b0[1] + dy * L * u + py * w * v)   # noqa: E731
+        steel = i % 2 == 1
+        lo, hi, edge = (STEEL[0], STEEL[1], STEEL[2]) if steel else (BRASS[1], BRASS[2], BRASS[3])
+        lay.poly([q(0, 0), q(0.3, 1), q(0.86, 1), q(1, 0.2), q(0.94, -1), q(0.3, -1)], rgba(BRASS[0], dim))          # its dark edge
+        lay.poly([q(0.04, 0), q(0.32, 0.7), q(0.84, 0.7), q(0.95, 0.1), q(0.9, -0.7), q(0.32, -0.7)], rgba(lo, dim))
+        lay.poly([q(0.04, 0), q(0.32, 0.7), q(0.84, 0.7), q(0.95, 0.1)], rgba(hi, dim))                              # the lit half
+        lay.line([q(0.34, 0.1), q(0.8, 0.1)], rgba(edge, dim), 1)                                                     # the ridge down it
+        r_ = q(0.16, 0)
+        lay.px(int(round(r_[0])), int(round(r_[1])), rgba(BRASS[4], dim))                                             # a rivet
+    lay.line([P(1, 0), hub], rgba(BRASS[0], dim), 4)                 # the arm that carries it on his back
+    lay.line([P(1, 0), hub], rgba(BRASS[2], dim), 2)
+    if far:                                                          # the far wing shows its blades only: four cogs in a heap read as a lump
+        return
+    gear(lay, hub, 6.4 * k, 8, 90.0 * f / n, dim)                    # an eighth of a turn every three frames: the loop closes on a tooth
+    gear(lay, small, 3.6 * k, 6, -120.0 * f / n, dim)
+
+
+def clock():
+    n, pairs = 12, []
+    for f in range(n):
+        a, b = F.Layer(A.W_, A.H_), F.Layer(A.W_, A.H_)
+        clock_wing(a, FAR, f, n, far=True)
+        clock_wing(b, NEAR, f, n)
+        pairs.append((a.rim(rgba(BRASS[0], 0.7)).a, b.rim(rgba(BRASS[0], 0.7)).a))
+    return finish("clock", "Brasswork wings", pairs, 130)
+
+
+ALL = {"magma": magma, "moth": moth, "wraith": wraith, "clock": clock}
 
 if __name__ == "__main__":
     for k in sys.argv[1:]:
