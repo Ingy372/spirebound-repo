@@ -60,7 +60,7 @@ local function creatureSayCallback(npc, player, type, msg)
 		end
 		return true
 	end
-	if BM and (MsgContains(lower, "mark") or MsgContains(lower, "blood")) and not lower:match("^buy") then
+	if BM and (MsgContains(lower, "mark") or MsgContains(lower, "marks") or MsgContains(lower, "blood")) and not lower:match("^buy") then
 		npcHandler:say(string.format("You carry %d Blood Marks. Earn them on Contested ground, each floor's apex hunt, where a kill paints no skull. Spend them on my {wares}.", BM.count(player)), npc, player)
 		return true
 	end

@@ -34,12 +34,27 @@ end
 -- rec = { slots = { [i] = { untilTime, by, guild } } }
 function SpireBeacons.get(floor)
 	local rec = store():get("floor-" .. floor) or {}
-	rec.slots = rec.slots or {}
+	local slots = {}
+	for k, s in pairs(rec.slots or {}) do -- saved under words ("2"), used by number
+		slots[tonumber(k) or k] = s
+	end
+	rec.slots = slots
 	return rec
 end
 
+-- (2026-12-28, found by the guided play test) the kv store keeps a numbered table only as a list counted from 1, so a
+-- fire lit in bowl 2, 3 or 4 while bowl 1 was cold was lost: the Ember was gone and the Beacon stayed dark. The bowls
+-- are saved under words instead.
 function SpireBeacons.put(floor, rec)
-	store():set("floor-" .. floor, rec)
+	local out = {}
+	for k, v in pairs(rec) do
+		out[k] = v
+	end
+	out.slots = {}
+	for i, s in pairs(rec.slots or {}) do
+		out.slots[tostring(i)] = s
+	end
+	store():set("floor-" .. floor, out)
 end
 
 -- Pure: is slot i burning at time now?

@@ -107,6 +107,32 @@ def jay_playing() -> bool:
 # them off screen at 10 a second so Jay's PC stays light)
 WATCH = False
 
+LIVE = []        # every client this program started (the guided test closes its own when it has to stop)
+
+
+class StartLock:
+    """One client at a time reads the run file, across programs too (2026-12-28: the guided test starts its client while a
+    roaming run may be restarting one of its own). A lock older than five minutes was left by a program that ended."""
+
+    def __enter__(self):
+        self.f = OUT / "client_start.lock"
+        OUT.mkdir(parents=True, exist_ok=True)
+        while True:
+            try:
+                os.close(os.open(self.f, os.O_CREAT | os.O_EXCL))
+                return self
+            except (FileExistsError, PermissionError):
+                try:
+                    if time.time() - self.f.stat().st_mtime > 300:
+                        self.f.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                time.sleep(1)
+
+    def __exit__(self, *_):
+        self.f.unlink(missing_ok=True)
+
+
 class Client:
     """One night-run game client in live mode."""
 
@@ -126,6 +152,12 @@ class Client:
         return None
 
     def start(self, timeout=240):
+        if self not in LIVE:
+            LIVE.append(self)
+        with StartLock():
+            return self._start(timeout)
+
+    def _start(self, timeout):
         self.keep_log()
         for i in range(3):
             path(self.tag, i).unlink(missing_ok=True)
@@ -162,7 +194,8 @@ class Client:
         if not f.exists():
             return None
         try:
-            s = json.loads(f.read_text(encoding="utf-8"))
+            # (2026-12-28) in Spanish or Portuguese the game sends accented letters one byte each: never a reason to stop
+            s = json.loads(f.read_text(encoding="utf-8", errors="replace"))
         except (json.JSONDecodeError, OSError):
             return None
         return s if s.get("seq") == self.seq else None

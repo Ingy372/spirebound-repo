@@ -30,7 +30,8 @@ local function creatureSayCallback(npc, player, type, msg)
 	local pid = player:getId()
 	local voc = player:getVocation()
 	local id = voc:getId()
-	if MsgContains(msg, "promot") or MsgContains(msg, "ascend") then
+	-- MsgContains hears whole words only (2026-12-28: it was given "promot", so {promoted} got no answer from her)
+	if msg:lower():find("promot", 1, true) or msg:lower():find("ascen", 1, true) then
 		if id >= 5 then
 			npcHandler:say("You have already ascended, " .. voc:getName() .. ". There is no higher step.", npc, player)
 		elseif id == 0 then

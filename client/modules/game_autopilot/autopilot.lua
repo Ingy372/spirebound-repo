@@ -232,6 +232,12 @@ local function remember(s)
     if #recent > 40 then table.remove(recent, 1) end
 end
 
+-- (guided test, 2026-12-28) a book-like text window the server opens (!rules, !top, a board): its words are heard too
+local function onBook(id, itemId, maxLength, text)
+    local s = tostring(text or ''):gsub('%s+', ' ')
+    if s ~= '' then remember('window: ' .. s:sub(1, 600)); log('window: ' .. s:sub(1, 600)) end
+end
+
 -- HL13: the last window with choices the server sent (a Waycrystal's "Where to?"), answered by the "modal" step
 local lastModal = nil
 local function onModal(id, title, message, buttons, enterButton, escapeButton, choices, priority)
@@ -3370,7 +3376,7 @@ function Autopilot.init()
     if plan.fair then pcall(function() g_sounds.setAudioEnabled(false) end) end
     log('autopilot run "' .. (plan.name or '?') .. '": ' .. #plan.steps .. ' steps; log folder ' .. g_resources.getWriteDir())
     connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd, onTextMessage = onText, onTalk = onTalk,
-        onOpenNpcTrade = onOpenTrade, onModalDialog = onModal })
+        onOpenNpcTrade = onOpenTrade, onModalDialog = onModal, onEditText = onBook })
     connect(LocalPlayer, { onHealthChange = onHealthChange, onStatesChange = onStatesChange })
     connect(Creature, { onOutfitChange = onOutfitChange, onDisappear = onDisappear })
     scheduleEvent(function() login(0) end, 2000)
@@ -3379,7 +3385,7 @@ end
 function Autopilot.terminate()
     if not plan then return end
     disconnect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd, onTextMessage = onText, onTalk = onTalk,
-        onOpenNpcTrade = onOpenTrade, onModalDialog = onModal })
+        onOpenNpcTrade = onOpenTrade, onModalDialog = onModal, onEditText = onBook })
     disconnect(LocalPlayer, { onHealthChange = onHealthChange, onStatesChange = onStatesChange })
     disconnect(Creature, { onOutfitChange = onOutfitChange, onDisappear = onDisappear })
     if tickEvent then removeEvent(tickEvent) end

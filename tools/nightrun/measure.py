@@ -36,7 +36,7 @@ ACCOUNTS = {"Vanguard": "autopilot2", "Ranger": "autopilot2", "Arcanist": "autop
 # that was "too heavy to carry", the casters worst: a Mystic picked up 472 gold an hour where an Arcanist took 3,652.)
 SUPPLIES = {"Vanguard": ((266, 25), (268, 8)), "Ranger": ((266, 20), (268, 20), (3447, 300)),
             "Arcanist": ((266, 4), (268, 70)), "Mystic": ((266, 4), (268, 70))}
-PRICE = {"mana": 56, "health": 50, "arrow": 3}         # what a player pays for what it used up
+PRICE = {"mana": 56, "health": 50, "arrow": 1}         # what a player pays for what it used up
 SPLIT = {"Vanguard": 100, "Ranger": 70, "Arcanist": 30, "Mystic": 30}      # Jay, Q200: gold kept beside the Vanguard's
 LUCKY = 500                                     # one piece worth this much is luck: listed, not averaged in
 SHORT = 0.10                                    # a cell that could not carry this share of its kills' loot is marked

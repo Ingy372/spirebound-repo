@@ -36,10 +36,10 @@
    "not_tested": "the friends' beta switch and welcome line (BT3): on only for the beta weekend, never on the night server; checked by the in-game test test_beta.lua and a real login on a test copy (tools/loadtest.py review --only BT3)"
   },
   "beacons.lua": {
-   "not_tested": "built: Floor Beacons, proved by in-game tests (test_beacons, test_stair_camp); the night run does not play it yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: beacon, beacon_status). built: Floor Beacons, proved by in-game tests (test_beacons, test_stair_camp)"
   },
   "boards.lua": {
-   "not_tested": "built: the bounty board, proved by in-game tests (test_boards); the night run does not play it yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: top, memorial). built: the bounty board, proved by in-game tests (test_boards)"
   },
   "boost.lua": {
    "not_tested": "boosted monsters: met only if boosted that day"
@@ -63,7 +63,7 @@
    "evidence": "CHEST opened"
   },
   "chronicle.lua": {
-   "not_tested": "built: the Chronicle, proved by in-game tests (test_chronicle, test_evening); the night run does not play it yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: chronicle). built: the Chronicle, proved by in-game tests (test_chronicle, test_evening)"
   },
   "cleanup.lua": {
    "test": "logging out and back in cleanly",
@@ -97,7 +97,7 @@
    "evidence": "Waycrystal to Highrest \\(.*\\): arrived"
   },
   "daily.lua": {
-   "not_tested": "built: daily and weekly rewards, proved by in-game tests (test_daily); the night run does not play it yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: daily). built: daily and weekly rewards, proved by in-game tests (test_daily)"
   },
   "deathgame.lua": {
    "not_tested": "the Death Game mode: the testers live on Normal"
@@ -222,7 +222,7 @@
    "evidence": "shard"
   },
   "moderation.lua": {
-   "not_tested": "moderation: the bans, unbans, report answers and closes are staff commands (PL14); a stranger's side (!report, the report number, a GM's answer reaching them, a banned login refused) is played by real characters in tools/pl14_moderation.py on a test copy"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: report). moderation: the bans, unbans, report answers and closes are staff commands (PL14); a stranger's side (!report, the report number, a GM's answer reaching them, a banned login refused) is played by real characters in tools/pl14_moderation.py on a test copy"
   },
   "oathroom.lua": {
    "not_tested": "the Oathroom: needs its level and a party (roadmap PT4)"
@@ -271,7 +271,7 @@
    "not_tested": "the season calendar's dates (PL17): settings, not play; checked by tools/gen_season.py --check at boot and the in-game test test_season_calendar.lua"
   },
   "season_path.lua": {
-   "not_tested": "built: the season path, proved by in-game tests (test_season_path, test_daily); the night run does not play it yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: path). built: the season path, proved by in-game tests (test_season_path, test_daily)"
   },
   "secrets.lua": {
    "not_tested": "secrets: found by solving riddle hints, which rules cannot do (design 6.4)"
@@ -291,7 +291,7 @@
    "evidence": "\\] cast: |heal spell: |mana shield: "
   },
   "stair_camp.lua": {
-   "not_tested": "built and on the map: the Stair Camp and Quartermaster Reyne, proved by in-game tests (test_stair_camp); the night run does not play it yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: camp). built and on the map: the Stair Camp and Quartermaster Reyne, proved by in-game tests (test_stair_camp)"
   },
   "style.lua": {
    "test": "the style line in the Next upgrade window",
@@ -347,7 +347,7 @@
    "not_tested": "the wilds of Floors 2-10: not open"
   },
   "works.lua": {
-   "not_tested": "built: Town Works, proved by in-game tests (test_ground_features); the night run does not play it yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: works). built: Town Works, proved by in-game tests (test_ground_features)"
   },
   "words.lua": {
    "not_tested": "helpers for the words of a line (one or several, plural names, on or in): checked by its own in-game tests and the translation sweeps tools/i18n_commands.py and tools/i18n_windows.py, not by playing"
@@ -366,7 +366,7 @@
    "not_tested": "one-time pointers (gap 7); the night run's testers do not read messages; covered by test_signposts.lua"
   },
   "company.lua": {
-   "not_tested": "the Company Board (gap 3): the night run's testers play alone; covered by test_company.lua"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: board). the Company Board (gap 3): the night run's testers play alone; covered by test_company.lua"
   },
   "dusk.lua": {
    "not_tested": "Dusk writs and the last story (levels 31-35): the night run's testers do not reach level 30; covered by in-game tests (line added by session floor-1 so the boot test passes)"
@@ -454,7 +454,7 @@
  "npcs": {
   "archivist_maren": {
    "name": "Archivist Maren",
-   "not_tested": "on the map; the Chronicle's archivist, met by in-game tests (test_dusk, test_first_climb); the night run does not play it yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: archivist). on the map; the Chronicle's archivist, met by in-game tests (test_dusk, test_first_climb)"
   },
   "floor10_banker": {
    "name": "Banker of Bluegate",
@@ -715,7 +715,7 @@
   },
   "hearthgate_coachman": {
    "name": "Coachman Ferro",
-   "not_tested": "on the map; coaches: the testers walk; no in-game test names him yet (roadmap FB4 b)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: coach_out). on the map; coaches: the testers walk; no in-game test names him yet (roadmap FB4 b)"
   },
   "hearthgate_fletcher": {
    "name": "Fletcher Tamsin",
@@ -724,11 +724,11 @@
   },
   "hearthgate_guild_registrar": {
    "name": "Guildwarden Sela",
-   "not_tested": "guilds: not a solo-test system"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: guild). guilds: not a solo-test system"
   },
   "hearthgate_housewright": {
    "name": "Housewright Orla",
-   "not_tested": "on the map; houses, met by in-game tests (test_house_fixtures, test_bosses); the night run does not play it yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: houses). on the map; houses, met by in-game tests (test_house_fixtures, test_bosses)"
   },
   "hearthgate_innkeeper": {
    "name": "Innkeeper Roan",
@@ -746,7 +746,7 @@
   },
   "hearthgate_postmaster": {
    "name": "Postmaster Hobb",
-   "not_tested": "mail: not a test system"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: post). mail: not a test system"
   },
   "hearthgate_priest": {
    "name": "Priest Odran",
@@ -755,19 +755,19 @@
   },
   "hearthgate_promoter": {
    "name": "Ascendant Veyra",
-   "not_tested": "promotion: a level the testers do not reach on Floor 1"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: promotion). promotion: a level the testers do not reach on Floor 1"
   },
   "hearthgate_quartermaster": {
    "name": "Quartermaster Bryn",
-   "not_tested": "on the map; the testers count his prices (head.py) and the no-potion-seller plant marks him unreachable; no tester trades with him yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: quartermaster). on the map; the testers count his prices (head.py) and the no-potion-seller plant marks him unreachable; no tester trades with him yet (roadmap FB4 c)"
   },
   "hearthgate_runewright": {
    "name": "Runewright Mael",
-   "not_tested": "on the map; runes, met by in-game tests (test_npc_talk, test_npc_pick); the night run does not play it yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: runes). on the map; runes, met by in-game tests (test_npc_talk, test_npc_pick)"
   },
   "hearthgate_tailor": {
    "name": "Tailor Quill",
-   "not_tested": "outfits: cosmetic"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: tailor). outfits: cosmetic"
   },
   "hearthgate_vesper": {
    "name": "Vesper",
@@ -900,15 +900,15 @@
   },
   "millcross_coachman": {
    "name": "Coachwoman Dara",
-   "not_tested": "on the map; coaches: met by an in-game test (test_stair_camp); the testers walk (roadmap FB4 b)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: coach_back). on the map; coaches: met by an in-game test (test_stair_camp); the testers walk (roadmap FB4 b)"
   },
   "millcross_innkeeper": {
    "name": "Innkeeper Bess",
-   "not_tested": "Millcross inn: Hearthgate's inn is used"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: inn). Millcross inn: Hearthgate's inn is used"
   },
   "quest_agna": {
    "name": "Miller Agna",
-   "not_tested": "on the map; the testers know her as a quest giver (head.py QUEST_GIVERS); her side quest is not played through yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: agna). on the map; the testers know her as a quest giver (head.py QUEST_GIVERS); her side quest is not played through yet (roadmap FB4 c)"
   },
   "quest_brannoch": {
    "name": "Hunter Brannoch",
@@ -939,7 +939,7 @@
   },
   "stair_quartermaster": {
    "name": "Quartermaster Reyne",
-   "not_tested": "on the map (the Stair Camp); talk covered by in-game tests (test_stair_camp, test_dusk); the night run does not play it yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: camp). on the map (the Stair Camp); talk covered by in-game tests (test_stair_camp, test_dusk)"
   },
   "taskmasters": {
    "name": "taskmasters",

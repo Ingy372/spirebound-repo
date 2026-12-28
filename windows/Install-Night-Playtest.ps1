@@ -1,7 +1,7 @@
-# Registers the night playtest with Windows' own scheduler (design 10, Q136): every third night at 23:00, running
-# windows\Run-Night-Playtest.bat. The run itself stops at 07:00, never starts while Jay's own game client is open and
+# Registers the night playtest with Windows' own scheduler (design 10, Q136): every night at 23:00 (two tests at once, Jay 2026-12-28), running
+# windows\Run-Night-Playtest.bat. The run itself stops at 06:50, never starts while Jay's own game client is open and
 # stops if he opens it. "remove" takes the task away again.
-param([string]$Action = "install", [string]$At = "23:00", [int]$EveryDays = 3)
+param([string]$Action = "install", [string]$At = "23:00", [int]$EveryDays = 1)
 $name = "Spirebound Night Playtest"
 if ($Action -eq "remove") {
     Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction SilentlyContinue

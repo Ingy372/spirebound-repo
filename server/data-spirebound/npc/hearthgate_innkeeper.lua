@@ -87,7 +87,7 @@ npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, function(npc, player, type, msg
 	if SpireCraft and SpireCraft.talk(npc, npcHandler, player, msg, npcConfig.name) then
 		return false
 	end
-	if MsgContains(msg, "cook") or MsgContains(msg, "recipe") or MsgContains(msg, "meal") then
+	if MsgContains(msg, "cook") or MsgContains(msg, "cooking") or MsgContains(msg, "recipe") or MsgContains(msg, "meal") then
 		npcHandler:say("Cook it yourself, climber, and it'll do more for you than anything I sell. Any fire works: the Hearth, a camp fire, the oven in a house. Keep the meat, ham and fish in your backpack, use the fire and try them together. What works goes in your Cookbook, and a good meal hits harder for half an hour. Say !cooking to see yours.", npc, player)
 		return false
 	end

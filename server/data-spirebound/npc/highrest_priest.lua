@@ -50,7 +50,7 @@ local function priestSay(npc, player, msg)
 		else
 			npcHandler:say("You are not hurt badly enough to need my help.", npc, player)
 		end
-	elseif MsgContains(msg, "bless") then
+	elseif MsgContains(msg, "bless") or MsgContains(msg, "blessing") or MsgContains(msg, "blessings") then
 		npcHandler:say(SpireDifficulty.priestOfferText(player), npc, player)
 		npcHandler:setTopic(pid, 1)
 	elseif MsgContains(msg, "yes") and npcHandler:getTopic(pid) == 1 then

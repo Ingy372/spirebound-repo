@@ -25,6 +25,19 @@ SpireTest.add("beacons: four fires, the guild cap and the hour", function()
 	B.put(floor, { slots = {} })
 end)
 
+-- (2026-12-28) the guided play test lit bowl 2 first: the Ember was gone and the Beacon stayed dark
+SpireTest.add("beacons: any bowl can be the first one lit", function()
+	local floor, t0 = 1, os.time()
+	for _, first in ipairs({ 2, 3, 4 }) do
+		B.put(floor, { slots = {} })
+		SpireTest.eq(select(1, B.light(floor, first, "Ann", 0, t0)), true, "bowl " .. first .. " is lit first")
+		SpireTest.eq(B.litCount(B.get(floor), t0), 1, "bowl " .. first .. " burns with the others cold")
+		SpireTest.eq(B.isLit(B.get(floor), first, t0), true, "and it is that bowl")
+		SpireTest.eq(select(1, B.light(floor, first, "Bob", 0, t0)), false, "a second Ember is not taken for it")
+	end
+	B.put(floor, { slots = {} })
+end)
+
 SpireTest.add("beacons: who drops Embers", function()
 	local always = function() return 0 end
 	local never = function() return 0.99 end

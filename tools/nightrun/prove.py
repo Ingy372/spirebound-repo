@@ -82,6 +82,9 @@ def mysql(q):
     return r
 
 
+SHARED = False       # the guided test beside a roaming run: the night server is never restarted under the other testers
+
+
 def offline():
     # also a proof character whose row was already replaced while it was still in the game (it would be rejoined by
     # the next login under the same name, old level and all)
@@ -158,7 +161,14 @@ def prepare(cls=None, level=None, bank=None, coins=None, pos=None, drop=(), add=
     # a client closed in a fight leaves its character standing in the game (the online list drops it at once), and the
     # next login under the same name would rejoin that old character: every proof starts on a freshly restarted night
     # server (25 seconds), and rows left by a character removed while it stood in the game are cleared
-    if restart:
+    if SHARED:                                   # wait for the last proof's character to leave the game instead
+        end = time.time() + 300
+        while not offline():
+            if time.time() > end:
+                raise RuntimeError("the last test character would not leave the game")
+            time.sleep(3)
+        time.sleep(3)
+    elif restart:
         NC.server("start")
     mysql("DELETE FROM player_items WHERE player_id NOT IN (SELECT id FROM players);")
     remove_char(CHAR)

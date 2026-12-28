@@ -43,6 +43,7 @@ python3 "$ROOT/tools/check_client_words.py" || { echo "FAIL: the client still sh
 python3 "$ROOT/tools/gen_client_names.py" --check || { echo "FAIL: a custom item would show Tibia's name in the client (python tools/gen_client_names.py)"; exit 1; }
 python3 "$ROOT/tools/check_materials.py" || { echo "FAIL: a material does not say where it drops"; exit 1; }
 python3 "$ROOT/tools/check_dev_gates.py" || { echo "FAIL: a test-only script loads on a public server (review A6-2)"; exit 1; }
+python3 "$ROOT/tools/npc_words_check.py" || { echo "FAIL: an NPC does not hear a word it highlights"; exit 1; }
 python3 "$ROOT/tools/check_npc_text.py" || { echo "FAIL: an NPC line would vanish in the client"; exit 1; }
 python3 "$ROOT/tools/check_stated_numbers.py" >/dev/null || { echo "FAIL: a text states a level the game does not use (python tools/check_stated_numbers.py)"; exit 1; }
 python3 "$ROOT/tools/nightrun/coverage.py" --selftest || { echo "FAIL: a system or NPC has no line in tools/nightrun/coverage.json"; exit 1; }

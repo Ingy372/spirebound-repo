@@ -21,6 +21,11 @@ No AI model is called while they play; the report is built from the records.
                                                                  playing the last commit (--here: the working folder)
     python tools/nightrun/night.py measure <label> [--minutes 15] [--here]   kills, deaths and mana potions per hour, four
                                                                  classes on three Floor 1 grounds (measure.py; compare a b)
+    python tools/nightrun/night.py guided [--hours 7] [--only id,id] [--part town] [--here]   the guided test: one tester
+                                                                 follows written directions (guided.py; "guided list")
+    python tools/nightrun/night.py nightly [--hours 8] [--stop-at 07:00]   the scheduled night: roaming and guided at once
+                                                                 when the PC has the memory, else one each night in turn
+        run --guided: the guided tester plays on the same night server beside the roaming four
     python tools/nightrun/night.py selftest                      coverage list complete, watchdog kinds, report builder
 
 A run writes .local/nightrun/runs/<date_time>/ (logs, troubles.jsonl, laps.jsonl, pictures) and the report
@@ -323,6 +328,7 @@ def run(argv):
             keep_awake(False)
             return 0 if pc["passed"] else 4
         hours = max(0.0, hours - pc["minutes"] / 60)
+    helper = guided_beside(frozen, hours) if "--guided" in argv else None
     threads = []
     for i, t in enumerate(testers):
         t.stop_flag.clear()
@@ -362,10 +368,51 @@ def run(argv):
         time.sleep(30)
     for th in threads:
         th.join(60)
+    if helper:
+        (NC.OUT / "STOP_GUIDED").write_text(time.strftime("%H:%M:%S"), encoding="utf-8")
+        try:
+            helper.wait(240)                     # it logs its character out and writes its report
+        except Exception:
+            print("nightrun: the guided test did not stop in time; its report holds what it played", flush=True)
     path = finish(out, testers, tags, climb, RP, save_climb=not from_level)
     keep_awake(False)
     print(f"nightrun: report {path}")
     return 0
+
+
+def guided_beside(frozen, hours):
+    """The guided tester in a program of its own, on this run's server and commit."""
+    import subprocess
+    (NC.OUT / "STOP_GUIDED").unlink(missing_ok=True)
+    log = open(NC.OUT / "guided.log", "w", encoding="utf-8")
+    print("nightrun: the guided tester plays beside this run (log .local/nightrun/guided.log)", flush=True)
+    return subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "guided", "--beside", "--frozen", str(frozen),
+                             "--hours", f"{hours:.2f}"], stdout=log, stderr=subprocess.STDOUT, cwd=str(ROOT))
+
+
+def nightly(argv):
+    """The scheduled night (Jay, 2026-12-28: "let one free roam while the other has guided tasks and directions. if my pc
+    cant handle it then we will run the guided test one night and the roaming test the next night")."""
+    import guided as GD
+    busy = [pid for pid, _ in NC.running_pids()[0]]
+    if busy or NC.jay_playing():
+        print("nightly: not starting:", "another play test is still running" if busy else "Jay's own game client is open", flush=True)
+        return 3
+    mark = NC.OUT / "nightly.json"
+    last = json.loads(mark.read_text()).get("kind") if mark.exists() else "roaming"
+    both, why = GD.room_for_both()
+    kind = "both" if both else "roaming" if last == "guided" else "guided"
+    print(f"nightly: {kind}: {why}", flush=True)
+    NC.OUT.mkdir(parents=True, exist_ok=True)
+    mark.write_text(json.dumps(dict(kind="roaming" if both else kind, played=kind, why=why, at=time.strftime("%Y-%m-%d %H:%M"))))
+    if kind == "guided":
+        stop_at, hours = opt(argv, "--stop-at"), float(opt(argv, "--hours", 8))
+        if stop_at:
+            now = time.localtime()
+            left = (int(stop_at[:2]) * 60 + int(stop_at[3:]) - now.tm_hour * 60 - now.tm_min) % 1440
+            hours = min(hours, left / 60)
+        return main(["guided", "--hours", str(hours)])
+    return run(argv + (["--guided"] if both else []))
 
 
 def finish(out, testers, tags, climb, RP, count_run=True, save_climb=True):
@@ -710,6 +757,21 @@ def main(argv):
         keep_awake(True)
         import measure as MS
         return MS.main(rest)
+    if cmd == "guided":
+        at = opt(rest, "--frozen")                   # beside a roaming run: the commit that run plays
+        if "--here" in rest:
+            rest.remove("--here")
+        elif not (rest and rest[0] == "list"):
+            frozen = Path(at) if at else freeze()[1]
+            NC.FROZEN = str(frozen)
+            os.environ["SPIRE_LOCAL"] = str(NC.ROOT / ".local")
+            sys.path[:0] = [str(frozen / "tools" / "nightrun"), str(frozen / "tools")]
+            print(f"guided: playing commit {frozen.name}", flush=True)
+        keep_awake(True)
+        import guided as GD
+        return GD.main(rest, opt)
+    if cmd == "nightly":
+        return nightly(rest)
     if cmd == "selftest":
         import coverage as CV
         import report as RP
@@ -724,6 +786,8 @@ def main(argv):
         ok = SH.selftest_planted() and ok
         import measure as MS                     # the measured hunt's gold count and its doubts
         ok = MS.selftest() and ok
+        import guided as GD                      # every proof has a written direction, every person is on the map
+        ok = GD.selftest() and ok
         import party as PT                       # NR4: the party's places and moves
         ok = PT.selftest() and ok
         import handcheck as HC                   # the hands read refusals only from the game's answer (2026-12-22)
