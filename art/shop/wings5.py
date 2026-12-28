@@ -238,7 +238,24 @@ def wraith():
     return W4.finish("gravecloth2", "Gravecloth wings", pairs, 120)
 
 
-ALL = {"magma": magma, "leaves": leaves, "wraith": wraith}
+# ------------------------------------------------------------------------------------------------ Glasswing
+def moth():
+    """Jay: "this one looks kinda like a fan too. i see the moth shape on the first wing, but i think the peaking of the
+    second wing throws off the shape and disfigures the wings some". The far wing was the same wing nine degrees
+    higher, so slivers of it peeped out all round the near wing's edge and blurred its shape. Now it is a whole,
+    smaller moth wing of its own, lifted clear behind the near one, so the near wing keeps the clean moth outline he
+    liked and the pair reads as one moth with its wings half raised."""
+    n, pairs = 12, []
+    for f in range(n):
+        a, b = F.Layer(A.W_, A.H_), F.Layer(A.W_, A.H_)
+        W4.moth_wing(a, (FAR[0] - 2, FAR[1] - 1), f, n, far=True, k=0.54, turn0=24, fdim=0.72)
+        W4.moth_wing(b, NEAR, f, n, k=0.84, turn0=-16)
+        pairs.append((a.rim(W4.LEAD).a, b.rim(W4.LEAD).a))
+    two("glasswing", pairs)
+    return W4.finish("glasswing2", "Glasswing wings", pairs, 120)
+
+
+ALL = {"magma": magma, "leaves": leaves, "wraith": wraith, "moth": moth}
 
 if __name__ == "__main__":
     for k in sys.argv[1:]:

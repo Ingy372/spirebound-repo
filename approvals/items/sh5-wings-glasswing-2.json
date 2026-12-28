@@ -1,0 +1,20 @@
+{
+  "id": "sh5-wings-glasswing-2",
+  "kind": "art",
+  "date": "2026-12-28",
+  "status": "open",
+  "title": "Glasswing wings (east, standing): the second wing cleaned up so the pair reads as one moth",
+  "ask": "Your words: 'i see the moth shape on the first wing, but i think the peaking of the second wing throws off the shape and disfigures the wings some'. The far wing used to be the same wing nine degrees higher, so slivers of it peeped out all round the near wing's edge and blurred its outline. Now the near wing stands alone with the clean moth outline, forewing and hindwing, and the far wing is one small whole wing lifted behind his shoulder, dimmer, where it cannot cut into the near wing's shape. Glass, leading, the pale eye and the band of daylight crossing the panes are as you saw them. First picture: the loop at game size on grey and on dark ground, then three times; then every frame; then the pair alone in black. Twelve frames of 120 ms. Checks, as the builder printed them: the pair is 41 to 42 wide and 43 to 45 high over its 12 frames (Aurora: 45 to 49 wide, 40 to 46 high); standing 42 x 44, 1057 px; what shows beside him 39 x 44; glasswing, in black: far wing pixels clear of the near wing 180 to 200 of about 410; open air between the two wings 0 to 0 px a frame; enclosed empty pixels 0 in all 12 frames; no frame touches the picture's edge. Does it read as one moth now?",
+  "recommend": "Weakest points, plainly: the pair is 41 to 42 wide, three pixels under the one size's narrowest, because the far wing's height had to come out of the same square. The far wing touches the near one with no open air between them, so in black it is a lobe on top of the moth shape more than a separate wing. The near wing is slightly smaller and tipped back further than the one you saw. I can read the loop only frame by frame, not watch it play.",
+  "old": [
+    "art/shop/out/wings_moth/E_still.png"
+  ],
+  "new": [
+    "art/shop/out/wings_glasswing2/E_still.png"
+  ],
+  "pictures": [
+    "art/shop/out/wings_glasswing2/film.png",
+    "art/shop/out/wings_glasswing2/sheet.png",
+    "art/shop/out/wings_glasswing2/black.png"
+  ]
+}

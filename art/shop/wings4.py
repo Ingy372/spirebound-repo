@@ -200,12 +200,12 @@ HIND = [(1, 1), (-10, 3), (-22, 3), (-30, 6), (-32, 13), (-26, 16), (-23, 23), (
 EYE = (-30, -16)
 
 
-def moth_wing(lay, root, f, n, far=False):
+def moth_wing(lay, root, f, n, far=False, k=None, turn0=None, fdim=0.6):
     """A great moth's wing as a leaded window: panes cut by veins that fan from the root and by two arcs across them,
     an eye of pale glass near the tip, and a band of daylight that crosses the panes once a loop."""
     beat = math.sin(2 * math.pi * f / n)
-    k = 0.8 if far else 0.9
-    turn = (9 if far else 0) + 2.5 * beat
+    k = k or (0.8 if far else 0.9)                                  # the extra arguments are for art/shop/wings5.py (Jay, 2026-12-28);
+    turn = ((9 if far else 0) if turn0 is None else turn0) + 2.5 * beat   # left out, the wing is drawn exactly as before
     close = 1.0 - 0.05 * (1 - beat) / 2                              # the wings draw together a little and open again
     g = math.radians(turn)
     for shape, lo, hi, bands in ((FORE, -150.0, 10.0, (13.0, 25.0)), (HIND, -200.0, -20.0, (11.0, 21.0))):
@@ -242,7 +242,7 @@ def moth_wing(lay, root, f, n, far=False):
             d = min(d, 1.0 - d)
             lit = max(0.0, 1.0 - d * 5.0)                             # the band of light
             c = mix(rgba(c, 0.78), (255, 255, 244), 0.62 * lit)
-            lay.a[y, x] = rgba(c, 0.6) if far else c
+            lay.a[y, x] = rgba(c, fdim) if far else c
     lay.line([at(root, 1, 0, turn, k), at(root, -7, -1, turn, k)], rgba((70, 52, 46), 0.7 if far else 1.0), 2)   # the stalk it hangs on
 
 
