@@ -546,3 +546,11 @@ Forty-five answers, 26 December, about 18:05
 - [x] Aurora wings, west: "approve"
 - [x] The citizen head: "approve" (frozen with the noble)
 - [x] The Watchman's walk, east: "approve"
+
+## 27 December 2026, seventh set (4 answers)
+
+- [ ] Starweaver, noble face, east and south: "beautiful job with the face. im going to use this opportunity to push the artwork. i love the design we currently have, but can we animate it so its more flashy/showy." The design and the face stay; the motion is added on top.
+- [ ] Moonpelt Wolf's walk: "the tail is right, the head is bobbling like a horse. wolves heads dont move like that." Rule: motion is measured against the same KIND of animal. A wolf carries its head low and level; only a horse nods, only a bird bobs.
+- [x] Tibia's horse in our colours: "approve"
+- [x] The Watchman's walks, all four directions: "approve"
+- The Heron King's head-bob (`ai2-heron-king-walk-east-2`) has no answer yet.
