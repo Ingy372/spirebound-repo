@@ -313,12 +313,22 @@ def masq_frame(f, n):
             if (x, y) in eyes or (x == e0x - 1 and y not in (e0y, e1y)):
                 continue
             if rows[y - at[1]][x - at[0]] in "abcd":
-                a[y, x] = c(GOLD_[3] if y <= (e0y + e1y) // 2 else GOLD_[2])
+                a[y, x] = c(IVORY[2] if x == e0x else GOLD_[2])       # the mask's face is ivory, its back edge gold
     a[(e0y + e1y) // 2, e0x] = c(RUBY)                                # its jewel, between the eyes
+    for (x, y, col) in ((e0x - 2, e0y - 1, GOLD_[3]), (e0x - 3, e0y - 2, GOLD_[3]), (e0x - 4, e0y - 2, GOLD_[2]),      # the point at its side, swept back
+                        (e0x - 2, e1y + 1, GOLD_[2]), (e0x - 1, e0y - 1, GOLD_[2]), (e0x - 1, e1y + 1, GOLD_[1])):     # over the hair, and the gold round its edge
+        if rows[y - at[1]][x - at[0]] in "12345":
+            a[y, x] = c(col)
     P_ = F.Layer(64, 64)                                              # the mask's plume, rising from its back edge over the hair
     sw2 = 1.5 * w(1.7)
-    P_.line([(30, 29), (27, 25), (24 + sw2 * 0.6, 22), (21 + sw2, 21)], c(VELVET[2]), 2)
-    P_.line([(29, 27), (26, 24), (23 + sw2 * 0.6, 22)], c(VELVET[4]), 1)
+    spine = [(32.5, 29.5), (30, 25), (26, 21.5), (21, 20), (16.5 + sw2 * 0.4, 21.5), (13.5 + sw2 * 0.8, 25), (13.5 + sw2, 29)]   # a broad feather that rises
+    for (col, off, wd, k0) in ((VELVET[1], 1.2, 5, 0), (VELVET[2], 0.0, 4, 0), (VELVET[3], -1.0, 2, 1), (VELVET[4], -1.6, 1, 2)):   # from the mask and curls back
+        pts = [(x, y + off) for x, y in spine[k0:len(spine) - (1 if k0 else 0)]]                                                 # and down over her head
+        P_.line(pts, c(col), wd)
+    P_.line([spine[-2], spine[-1]], c(VELVET[2]), 2)                 # it thins to its curling end
+    for i in range(1, 5):                                            # the barbs' dark partings along its under side
+        x, y = spine[i]
+        P_.px(int(round(x + 1)), int(round(y + 2)), c(VELVET[0]))
     plume = P_.a
     keep = a[..., 3] > 0                                              # the plume lies behind the face, over the hair
     facecells = np.zeros((64, 64), bool)
