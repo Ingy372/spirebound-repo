@@ -1,19 +1,19 @@
 {
   "id": "sh5-outfit-starweaver-alive",
-  "title": "The Starweaver standing, alive: starlight on the robe (east)",
+  "title": "The Starweaver standing, alive and turned up (east)",
   "kind": "art",
   "date": "2026-12-27",
   "status": "held",
-  "ask": "You said: 'beautiful job with the face ... i love the design we currently have, but can we animate it so its more flashy/showy.' The design and the face are frozen; every frame starts from the picture you approved and only light, and a pixel of cloth, is laid on. One idea, starlight: a bright spark runs down her joined stars from collar to hem about every 1.5 seconds, each star flaring to a four-armed glint as it passes and the line behind it glowing and fading; once a loop a shooting star crosses the robe; small stars break off the ragged hem, drift up and back and go out (four or five in the air, never a cloud); the light in her hand swells twice a loop and lights her sleeve and chin one step; a shine passes along the crescent and its tip glints; the hem and one lock of hair lift and settle by a pixel. Gold stays on the clasp and the crescent only. Picture: game size first, still beside moving, on grey and on dark ground, then three times the size; second picture every frame. Frames: the client's file allows 255 standing frames (one byte); of Tibia's own 1,399 looks the most any uses standing is 17. This loop is 24 frames of 190 ms (4.6 seconds) and closes without a jump (19 to 66 pixels change from each frame to the next, the last to the first 24); it can be cut to 16. Checks: facerules wears on all 24 frames and the south: 'RESULT: ok, every rule kept' (19 frames 28 of 28 face pixels, 6 frames 27 of 28: the one chin pixel lit by the orb); face pixels changed in each frame 0, but 1 in the six frames the orb is brightest; hole check none (51 frames). Is this the kind of showy you meant? South and the walk follow your yes.",
-  "recommend": "Weakest points, plainly: at game size the liveliest things are the flaring stars and the orb; the hem's drifting stars and the crescent's shine are small and easy to miss, and the shooting star is short because the robe is narrow. I could not watch it play, only read it frame by frame. Besides the cloth, 2 to 4 pixels outside it change in some frames: the lock of hair, and the orb's own dark rim, which the swelling light covers. This is a staged loop, not filmed in the game client, and nothing is installed.",
+  "ask": "You said: 'beautiful job with the face ... i love the design we currently have, but can we animate it so its more flashy/showy.' The first loop was too quiet, so this one is turned up, with the face, hair, robe shape and the still design frozen as before. What is new: a constellation of six stars joined by fine lines draws itself in the air behind her shoulder, holds and twinkles, then falls apart into sparks; two stars go round her, in front of the robe on one half of the turn and hidden behind it on the other; a star leaves the hem every frame; a shooting star with a nine-pixel tail crosses the open air in front of her and bursts; and once a loop the robe goes near dark for two frames and a bright wave of light runs up it from hem to collar, every star on it flaring as it passes. The spark down her joined stars, the pulsing orb and the crescent's shine are kept from the first loop. 24 frames of 170 ms. First picture: the loop, still beside moving, at game size on grey and on dark ground, then three times; second: every frame at three times, and all 24 at game size along the bottom. Checks: pixels of face, hair, crescent, trim, clasp, staff and outline above the hem that differ from the first loop's frame: 0 in all 24 frames; facerules wears: 'RESULT: ok, every rule kept'; hole check: 'HOLES: none (51 frames)'; no frame touches the square's edge. The glance test in numbers: eight pairs of frames picked at random differ by 77 to 273 pixels (the first loop's same pairs: 36 to 83); each frame differs from the one before by 66 to 222 pixels; 7 to 113 lit pixels stand in the air. Is this showy enough?",
+  "recommend": "Weakest points, plainly: I can read it only frame by frame, not watch it play, so whether it reads as showy or as busy is for your eye; the constellation, the orbiting stars and the shooting star are all in the air at once in frames 8 to 12. The sparks the constellation falls into are single loose pixels for five frames, which you have turned down elsewhere when they clumped. The orbiting stars simply vanish where they pass behind her. At 24 standing frames it is longer than any Tibia look (17 at most); the client's file allows 255.",
   "old": [
     "art/shop/out/starweaver_noble/E_0.png"
   ],
   "new": [
-    "art/shop/out/starweaver_live2/f_05.png"
+    "art/shop/out/starweaver_live3/f_10.png"
   ],
   "pictures": [
-    "art/shop/out/starweaver_live2/film.png",
-    "art/shop/out/starweaver_live2/sheet.png"
+    "art/shop/out/starweaver_live3/film.png",
+    "art/shop/out/starweaver_live3/sheet.png"
   ]
 }
