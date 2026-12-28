@@ -58,9 +58,9 @@ def finish(name, title, pairs, ms, extra=None):
     for f, (a, b) in enumerate(pairs):
         w = F.over(a, b)
         for patch in holes.enclosed(w):                             # no lone empty pixel shut inside a wing
-            if len(patch) == 1:
-                (x, y), = patch
-                w[y, x] = w[y, x - 1]
+            if len(patch) <= 8:
+                for x, y in sorted(patch):
+                    w[y, x] = w[y, x - 1]
         st = F.over(w, m)
         if extra:
             st = F.over(st, extra[f])
@@ -244,7 +244,68 @@ def moth():
     return finish("moth", "Glasswing wings", pairs, 120)
 
 
-ALL = {"magma": magma, "moth": moth}
+# ------------------------------------------------------------------------------------------ 3. Gravecloth (wraith) wings
+SHADE = [(14, 12, 26), (30, 26, 52), (52, 46, 86)]                           # torn shadow, darkest first
+COLD = [(44, 84, 150), (92, 178, 250), (196, 236, 255)]                      # its cold edge
+
+
+def wraith_wing(lay, root, f, n, far=False):
+    """A wing of torn shadow: a thin spectral bone, and hanging from it one dark cloth whose lower edge is torn into
+    seven long rags. The rags sway like smoke, each in its own time, and each burns away at its end in cold blue,
+    a curl of it trailing off the tip. Two slits in the cloth let the cold light through."""
+    beat = math.sin(2 * math.pi * f / n)
+    k = 0.84 if far else 0.94
+    turn = (10 if far else 0) + 2.5 * beat
+    dim = 0.7 if far else 1.0
+    P = lambda dx, dy: at(root, dx, dy, turn, k)                     # noqa: E731
+    arm = [P(1, 0), P(-7, -13), P(-17, -20), P(-28, -21), P(-35, -16)]
+
+    def on_arm(u):
+        seg = u * (len(arm) - 1.001)
+        j = int(seg)
+        return (arm[j][0] + (arm[j + 1][0] - arm[j][0]) * (seg - j), arm[j][1] + (arm[j + 1][1] - arm[j][1]) * (seg - j))
+
+    def hang(u, depth, sway):
+        a_ = math.radians(turn + 100 - 64 * u)                        # by his back the cloth hangs down, at the tip it trails back
+        dx, dy = -math.cos(a_), math.sin(a_)
+        L = (15 + 12 * math.sin(math.pi * (0.2 + 0.62 * u))) * (1 - 0.42 * u) * k * depth
+        b0 = on_arm(u)
+        return (b0[0] + dx * L - dy * sway, b0[1] + dy * L + dx * sway)
+
+    rags, edge, tips = 7, [], []
+    for i in range(rags):
+        sw = 2.6 * math.sin(2 * math.pi * (-f / n) + i * 1.9)
+        u0, u1, u2 = i / rags, (i + 0.5) / rags, (i + 1) / rags
+        edge += [hang(u0, 0.5, 0), hang(u1 - 0.2 / rags, 0.86, sw * 0.6), hang(u1, 1.0, sw), hang(u1 + 0.2 / rags, 0.84, sw * 0.6)]
+        tips.append((u1, sw))
+    edge.append(hang(1.0, 0.5, 0))
+    lay.poly(arm + edge[::-1], rgba(SHADE[0], dim))
+    lay.poly(arm + [hang(u / 10, 0.42, 0) for u in range(10, -1, -1)], rgba(SHADE[1], dim))       # the cloth is paler under the bone
+    for i, (u1, sw) in enumerate(tips):
+        top, mid, end = on_arm(u1), hang(u1, 0.55, sw * 0.3), hang(u1, 1.0, sw)
+        lay.line([(top[0] + (mid[0] - top[0]) * 0.25, top[1] + (mid[1] - top[1]) * 0.25), mid], rgba(SHADE[2], dim), 1)   # a fold down each rag
+        lay.line([hang(u1, 0.84, sw * 0.7), end], rgba(COLD[0], dim), 1)                                                 # its end burns cold
+        curl = hang(u1, 1.16, sw * 1.9)
+        lay.line([end, curl], rgba(COLD[0], dim), 1)
+        lay.px(int(round(end[0])), int(round(end[1])), rgba(COLD[2 if (i + f) % 3 == 0 else 1], dim))
+    for u in (0.36, 0.66):                                            # two slits the cold light comes through
+        lay.line([hang(u, 0.2, 0), hang(u + 0.02, 0.42, 0)], rgba(COLD[1], dim), 1)
+    lay.line(arm, rgba((150, 190, 236), 0.6 if far else 1.0), 1)      # the bone
+    for q in arm[1:]:
+        lay.px(int(round(q[0])), int(round(q[1])), rgba((226, 244, 255), dim))
+
+
+def wraith():
+    n, pairs = 12, []
+    for f in range(n):
+        a, b = F.Layer(A.W_, A.H_), F.Layer(A.W_, A.H_)
+        wraith_wing(a, FAR, f, n, far=True)
+        wraith_wing(b, NEAR, f, n)
+        pairs.append((a.rim(rgba(COLD[0])).a, b.rim(rgba(COLD[1])).a))
+    return finish("wraith", "Gravecloth wings", pairs, 120)
+
+
+ALL = {"magma": magma, "moth": moth, "wraith": wraith}
 
 if __name__ == "__main__":
     for k in sys.argv[1:]:
