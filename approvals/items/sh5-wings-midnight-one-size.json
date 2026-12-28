@@ -1,0 +1,19 @@
+{
+  "id": "sh5-wings-midnight-one-size",
+  "title": "Midnight wings brought to the one wing size (Aurora's)",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "You approved the Midnight wings with: 'approve (just make sure all wing sizes are uniform except for a few exceptions well make)'. So they are rebuilt from the same recipe one step smaller, to sit with the Aurora pair: 49 by 42 pixels now (they were 55 by 48), beside Aurora's 47 by 43. Same shape, same colours, the same ten stars: at its brightest a star is a white pixel with four pale blue arms, and two or three are alight in every one of the twelve pictures (3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 2, 3). Picture: last time, new, and Aurora, all on the same player, game size then large; then the twinkling loop. Hole check 0. Nothing to decide unless the size looks wrong to you.",
+  "recommend": "Weakest points, plainly: the feathers were drawn again by the recipe at the smaller size, not shrunk, so single pixels differ from the pair you saw; the Midnight pair is solid and dark where Aurora is light and open, so it still carries more feather (1,179 pixels against 993) and reads a little heavier at the same width and height. A staged loop on grey, not filmed in the game client. Only the east view exists; south, north and west will be measured against Aurora's same views.",
+  "old": [
+    "art/shop/out/wings_midnight3/E_still.png"
+  ],
+  "new": [
+    "art/shop/out/wings_midnight4/E_still.png"
+  ],
+  "pictures": [
+    "art/shop/out/wings_midnight4/sheet.png",
+    "art/shop/out/wings_midnight4/film.png"
+  ]
+}
