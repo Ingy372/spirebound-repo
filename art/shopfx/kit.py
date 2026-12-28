@@ -126,3 +126,28 @@ def build(key, title, fn):
     print((d / "checks.txt").read_text(encoding="utf8"), end="")
     print(f"{key}: {len(frames)} frames of {ms} ms; pixels changed frame to frame {min(ch[:-1])} to {max(ch[:-1])}, last to first {ch[-1]}; empty frames {empty or 'none'}")
     return frames
+
+
+def build_once(key, title, fn, kill=None):
+    """A piece that plays once (a level-up, a finisher): the film loops for looking only. Checks: how long it runs,
+    when it strikes, and that its last frame leaves nothing drawn."""
+    frames, alone, ms = fn()
+    d = OUT / key
+    d.mkdir(parents=True, exist_ok=True)
+    for old in d.glob("f_*.png"):
+        old.unlink()
+    for i, a in enumerate(alone):
+        Image.fromarray(a).save(d / f"f_{i:02d}.png")
+    film(frames, d / "film.png", ms, title)
+    sheet(frames, d / "sheet.png", title, z=2)
+    left = int((alone[-1][..., 3] > 0).sum())
+    total = sum(ms) if isinstance(ms, list) else ms * len(frames)
+    txt = f"plays once: {len(alone)} drawn frames, {total} ms on the film with its still beats; pixels still drawn in the last frame: {left}\n"
+    if kill is not None:
+        txt += f"the blow lands on drawn frame {kill[0]}, {kill[0] * kill[1]} ms after it starts; the monster stands until then and its body lies there after\n"
+    else:
+        worst, at = cover_check(frames)
+        txt += f"cover: at most {worst:.0%} of the wearer's own pixels are drawn over (frame {at})\n"
+    (d / "checks.txt").write_text(txt, encoding="utf8")
+    print(key + ": " + txt, end="")
+    return frames

@@ -1,0 +1,15 @@
+{
+  "id": "sh4-levelup-banners",
+  "title": "Shop level-up: a ring of banners",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "ask": "Plays once when you gain a level: five crimson and gold war banners fall out of the air one after another and plant themselves in a ring round you (three behind, one at each side, none in front), each kicking up dust and unrolling; a round gold ring flashes on the ground through them and the spearheads flare; they fly a moment and dissolve from the ground upward. About 2.3 seconds. Shown facing east only, at game size on grey and on dark ground, then three times the size. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures. Not seen in the game: no client was opened.",
+  "recommend": "Weakest: the two side banners' cloth crosses the edge of the body for about a second (22% of the figure at most); crimson and gold suits a Vanguard best and is the same for every class; the dissolve at the end is plain. Checks run (art/shopfx/kit.py): plays once: 26 drawn frames, 2950 ms on the film with its still beats; pixels still drawn in the last frame: 0; cover: at most 22% of the wearer's own pixels are drawn over (frame 12). Every frame is drawn afresh, so nothing can be left behind. Not run: the hole, face and construction checks, which are for figures.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/shopfx/out/sh4_lvl_banners/film.png",
+    "art/shopfx/out/sh4_lvl_banners/sheet.png"
+  ]
+}

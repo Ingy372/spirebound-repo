@@ -4,7 +4,7 @@
   "kind": "art",
   "date": "2026-12-27",
   "status": "held",
-  "ask": "Three ducklings waddle after you in a line, each rocking and paddling a beat behind the one in front; the last drops back and hurries to catch up. Shown standing or walking east only, at game size on grey and on dark ground, then three times the size. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures. Not seen in the game: no client was opened.",
+  "ask": "Three ducklings waddle after you in a line, each rocking and paddling a beat behind the one in front; the last drops back and hurries to catch up. Shown facing east only, at game size on grey and on dark ground, then three times the size. Drawn by Claude Fable 5.2, our own design, nothing taken from Tibia's pictures. Not seen in the game: no client was opened.",
   "recommend": "Weakest: they are drawn walking east only, and in the game a trail is drawn piece by piece on the tiles behind you, so keeping the three in step will need its own work at install. The best of the eight at game size. Checks run (art/shopfx/kit.py): loop: 8 frames of 110 ms; pixels changed frame to frame 223 to 266, last back to first 223; empty frames none; cover: at most 0% of the wearer's own pixels are drawn over (frame 0); reach from the feet: -59 to -13 px across, -10 to 8 px up and down. Every frame is drawn afresh, so nothing can be left behind. Not run: the hole, face and construction checks, which are for figures.",
   "old": [],
   "new": [],

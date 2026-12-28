@@ -32,6 +32,15 @@ ITEMS = {
     "walk-ducklings": ("sh4_trail_ducklings", "Shop walk (a joke): ducklings",
         "Three ducklings waddle after you in a line, each rocking and paddling a beat behind the one in front; the last drops back and hurries to catch up.",
         "Weakest: they are drawn walking east only, and in the game a trail is drawn piece by piece on the tiles behind you, so keeping the three in step will need its own work at install. The best of the eight at game size."),
+    "levelup-banners": ("sh4_lvl_banners", "Shop level-up: a ring of banners",
+        "Plays once when you gain a level: five crimson and gold war banners fall out of the air one after another and plant themselves in a ring round you (three behind, one at each side, none in front), each kicking up dust and unrolling; a round gold ring flashes on the ground through them and the spearheads flare; they fly a moment and dissolve from the ground upward. About 2.3 seconds.",
+        "Weakest: the two side banners' cloth crosses the edge of the body for about a second (22% of the figure at most); crimson and gold suits a Vanguard best and is the same for every class; the dissolve at the end is plain."),
+    "finisher-scythe": ("sh4_fin_scythe", "Shop finisher: the reaper's scythe (in place of the shattering glass)",
+        "A pale spectral scythe comes out of the air over the monster, is drawn back and sweeps down through it in one stroke that leaves a crescent of light; the monster falls and its body stays; the scythe thins to nothing and a thin wisp rises from the body. Staged on our Gate Hound and its own body.",
+        "Weakest: nobody holds the scythe, so it swings by itself; the blade is thin on the frame it strikes; the wisp is small."),
+    "finisher-anvil": ("sh4_fin_anvil", "Shop finisher (a joke): an anvil (in place of the petals)",
+        "A shadow gathers under the monster, an anvil drops out of the sky and lands on it with a clang (stars, strokes, dust to both sides), bounces once, and thins away, leaving the body on the floor. Staged on our Gate Hound and its own body.",
+        "Weakest: the fall is two frames, so it is nearly instant; the anvil thins away as a mesh of dots, which is plain; a joke may not suit every player's taste beside the blade and the star."),
 }
 
 
@@ -41,7 +50,7 @@ def main():
         checks = (d / "checks.txt").read_text(encoding="utf8").strip().replace("\n", "; ")
         it = {
             "id": "sh4-" + key, "title": title, "kind": "art", "date": "2026-12-27", "status": "held",
-            "ask": f"{idea} Shown standing or walking east only, at game size on grey and on dark ground, then three times the size. {MODEL} Not seen in the game: no client was opened.",
+            "ask": f"{idea} Shown facing east only, at game size on grey and on dark ground, then three times the size. {MODEL} Not seen in the game: no client was opened.",
             "recommend": f"{weak} Checks run (art/shopfx/kit.py): {checks}. Every frame is drawn afresh, so nothing can be left behind. Not run: the hole, face and construction checks, which are for figures.",
             "old": [], "new": [],
             "pictures": [f"art/shopfx/out/{folder}/film.png", f"art/shopfx/out/{folder}/sheet.png"],
