@@ -23,6 +23,7 @@ import fx as F  # noqa: E402
 import face  # noqa: E402
 import facerules as FR  # noqa: E402
 import holes  # noqa: E402
+import wings4 as W4  # noqa: E402
 
 OUT = HERE / "out"
 LINE = face.OUTLINE + (255,)
@@ -454,7 +455,112 @@ def lantern():
     return write("lantern", "The Lanternbearer", frames, 130, "citizen", (25, 26), bare_north("citizen", (25, 26), SKIN_C, face.HAIR["brown"]))
 
 
-ALL = {"regent": regent, "masquerade": masquerade, "lantern": lantern}
+# ------------------------------------------------------------------------------------------ 4. The Brasswright
+BRASS = [(70, 44, 16), (128, 86, 28), (190, 142, 48), (238, 200, 96), (255, 244, 196)]
+STEEL = [(52, 58, 70), (104, 114, 130), (176, 188, 204)]
+APRON = [(58, 34, 20), (92, 56, 30), (132, 86, 46), (172, 122, 70), (204, 158, 100)]              # an oiled leather apron coat
+SHIRT = [(120, 112, 100), (176, 168, 150), (220, 214, 196), (246, 242, 230)]
+TROUS = [(36, 40, 52), (58, 64, 80), (86, 94, 114)]
+HAIR_COP = [(84, 32, 14), (124, 50, 20), (166, 76, 28), (202, 106, 42), (230, 140, 66)]
+VIALS = [(90, 230, 255), (140, 255, 120), (255, 110, 220)]
+
+
+def brass_frame(f, n):
+    L = F.Layer(64, 64)
+    w = lambda ph: math.sin(2 * math.pi * (f / n) + ph)             # noqa: E731
+    # ---- a great spanner slung across the back
+    L.line([(27, 49), (36, 40)], c(STEEL[0]), 3)
+    L.line([(27, 48.6), (36, 39.6)], c(STEEL[2]), 1)
+    L.poly([(24, 50), (27.5, 47), (30, 49.5), (28.6, 51), (27.4, 49.8), (26, 51.4)], c(STEEL[1]))                                    # its open jaw
+    # ---- boots and trousers under the apron
+    L.poly([(50, 57), (56, 55), (61, 59.5), (60.5, 62.4), (52, 62.4)], c(APRON[0]))
+    L.line([(53, 62), (60, 62)], c(BRASS[1]), 1)
+    L.px(57, 58, c(BRASS[3]))
+    L.poly([(44, 55), (50, 53), (55, 56.5), (50.5, 58.5), (46.5, 59.5)], c(TROUS[1]))
+    # ---- the apron coat: leather, long, three brass buckles down its front
+    sw = 0.7 * w(0.8)
+    coat = [(34.5, 43), (43, 40.5), (49.5, 45), (52, 51), (57 + sw * 0.5, 56.5), (54.5 + sw, 59.4), (45.5 + sw, 60), (42, 55), (37.5, 51.5), (34, 47)]
+    L.poly(coat, c(APRON[2]))
+    L.poly([(34, 47), (37.5, 51.5), (42, 55), (45.5 + sw, 60), (48 + sw, 59.8), (44.5, 54), (40, 50), (36, 46)], c(APRON[1]))
+    L.poly([(43, 40.5), (49.5, 45), (52, 51), (49.5, 51.5), (47, 46), (42, 42.5)], c(APRON[3]))
+    L.poly([(35, 43), (43, 40.5), (49.5, 45), (47.5, 47.5), (41, 44), (36.5, 46)], c(SHIRT[2]))                                     # the shirt above the apron's bib
+    L.poly([(43, 40.5), (49.5, 45), (48.5, 46.2), (42.5, 42)], c(SHIRT[3]))
+    L.line([(36.5, 46), (41, 44), (47.5, 47.5)], c(APRON[0]), 1)                                                                    # the bib's top edge
+    L.line([(45.5 + sw, 59.6), (54.5 + sw, 59)], c(APRON[0]), 1)                                                                    # the hem's stitching
+    L.line([(38, 50.6), (46.5, 51.2), (51, 49)], c(APRON[0]), 2)                                                                    # the belt
+    for (bx, by) in ((47, 51), (50, 49)):                                                                                           # its brass buckles
+        L.px(bx, by, c(BRASS[3]))
+        L.px(bx + 1, by, c(BRASS[4]))
+    W4.gear(L, (40.5, 53.5), 3.3, 6, 60.0 * f / n * 2)                                                                              # a cog at the hip, turning: two teeth a loop
+    # ---- the tool harness down the front, three glowing vials hung on it
+    L.line([(44, 42), (51.5, 53)], c(APRON[0]), 2)
+    L.line([(44.6, 41.8), (52, 52.6)], c(APRON[4]), 1)
+    glows = []
+    for i, (vx, vy) in enumerate(((46, 44), (48, 47.5), (50, 51))):
+        lit = 0.5 + 0.5 * math.sin(2 * math.pi * f / n - i * 2.1)   # each vial brightens in its turn
+        col = VIALS[i]
+        for dx in (0, 1):
+            L.px(vx + dx, int(vy), c(STEEL[2]))                      # its stopper
+            L.px(vx + dx, int(vy) + 1, mixc(col, (255, 255, 255), 0.7 * lit))
+            L.px(vx + dx, int(vy) + 2, c(col, 0.6 + 0.4 * lit))
+            L.px(vx + dx, int(vy) + 3, c(col, 0.45 + 0.35 * lit))
+        b_ = (f + i * 4) % n                                         # a bubble climbs it
+        if b_ < 3:
+            L.px(vx + (b_ % 2), int(vy) + 3 - b_, (255, 255, 255, 255))
+        glows.append((vx, int(vy) + 2, col, lit))
+    # ---- the near arm: a rolled sleeve, a bare forearm, a heavy glove
+    L.line([(38, 45), (41, 48.4)], c(SHIRT[0]), 5)
+    L.line([(38, 44.6), (40.8, 47.8)], c(SHIRT[2]), 3)
+    L.line([(38.5, 44.4), (40.4, 46.6)], c(SHIRT[3]), 1)
+    L.line([(41.2, 49.2), (42.6, 47.6)], c(SHIRT[1]), 1)                                                                            # the roll
+    L.line([(42, 49), (45.5, 50)], c(SKIN_C[1]), 3)
+    L.line([(42, 48.6), (45.5, 49.6)], c(SKIN_C[3]), 1)
+    L.poly([(45.5, 48.4), (48.5, 49.2), (48.5, 52), (45.5, 51.6)], c(APRON[1]))
+    L.px(46, 49, c(APRON[3]))
+    L.line([(36, 41.5), (42.5, 40)], c(SHIRT[2]), 2)                                                                                # the collar
+    a = L.a
+    # ---- the head: copper hair, goggles pushed up on it, a geared half-mask on the jaw
+    at = (25, 26)
+    head(a, "citizen", at, SKIN_C, HAIR_COP)
+    rows = face.HEADS["citizen"]["E"]
+    for (x, y) in ((31, 36), (32, 36), (33, 36), (31, 37), (32, 37), (33, 37), (34, 37), (32, 38), (33, 38), (34, 38)):              # the half-mask: a brass plate
+        if rows[y - at[1]][x - at[0]] in "12345":                                                                                   # over the ear and jaw, on the hair
+            a[y, x] = c(BRASS[2] if y < 38 else BRASS[1])                                                                            # side: no face pixel is covered
+    gx, gy = 32, 37
+    a[gy, gx] = c(BRASS[0])                                           # its little cog: a dark hub and four bright teeth that step round
+    for dx, dy in (((1, 0), (-1, 0), (0, 1), (0, -1)) if (f // 2) % 2 == 0 else ((1, 1), (-1, -1), (1, -1), (-1, 1))):
+        if rows[gy + dy - at[1]][gx + dx - at[0]] in "12345":
+            a[gy + dy, gx + dx] = c(BRASS[4])
+    G = F.Layer(64, 64)                                              # goggles on the hair above the brow
+    G.line([(30, 28.5), (38, 28.5)], c(APRON[0]), 1)                 # the strap
+    for (cx_, cy_) in ((33, 28), (37, 28)):
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                G.px(cx_ + dx, cy_ + dy, c(BRASS[2] if (dx, dy) != (0, 0) else (60, 200, 150)))
+        G.px(cx_ - 1, cy_ - 1, c(BRASS[4]))
+    a = F.over(a, G.a)
+    a = outline(a)
+    # ---- light: the goggles' lenses glint in turn, the vials light the leather round them
+    for i, (cx_, cy_) in enumerate(((33, 28), (37, 28))):
+        if f % n == 2 + i * 5:
+            a[cy_, cx_] = (255, 255, 255, 255)
+            a[cy_ - 1, cx_ + 1] = (220, 255, 240, 255)
+    for (vx, vy, col, lit) in glows:
+        if lit > 0.55:
+            for dx, dy in ((2, 0), (-1, 0), (0, 2), (1, 2), (2, 1), (-1, 1), (-1, -1), (2, -1)):
+                x, y = vx + dx, vy + dy
+                if a[y, x, 3] and tuple(int(v) for v in a[y, x, :3]) in [tuple(q) for q in APRON + SHIRT]:
+                    a[y, x] = mixc(tuple(int(v) for v in a[y, x, :3]), col, 0.45 * lit)
+    return a
+
+
+def brass():
+    n = 12
+    frames = [brass_frame(f, n) for f in range(n)]
+    return write("brass", "The Brasswright", frames, 130, "citizen", (25, 26), bare_north("citizen", (25, 26), SKIN_C, HAIR_COP))
+
+
+ALL = {"regent": regent, "masquerade": masquerade, "lantern": lantern, "brass": brass}
 
 if __name__ == "__main__":
     for k in sys.argv[1:]:

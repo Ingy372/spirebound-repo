@@ -1,0 +1,16 @@
+{
+  "id": "sh5-outfit-brasswright",
+  "kind": "art",
+  "date": "2026-12-27",
+  "status": "held",
+  "title": "The Brasswright (east, standing, alive): a leather apron coat, glowing vials, goggles and a geared half-mask",
+  "ask": "The idea in one line: a maker of brass engines: a long oiled-leather apron coat over a cream shirt with a rolled sleeve and a bare forearm, brass buckles on the belt, a tool harness down the front with three glowing vials (blue, green, pink), a brass cog turning at the hip, a great spanner slung on the back, green-lensed goggles pushed up on copper hair, and a brass half-mask with a small cog over the ear and jaw. He wears the stored citizen face; the mask lies on the hair side only, so no face pixel is covered. Alive: each vial brightens in its turn and a bubble climbs it, their light tinting the leather and shirt round them, the hip cog turns two teeth a loop, the mask's little cog steps round, the goggles' lenses glint one after the other, and the apron's skirt stirs. Twelve frames of 130 ms. Painted from nothing: no Tibia picture was opened or used. First picture: the loop at game size on grey and on dark ground, then three times, then six times; second: every frame. Checks: facerules wears: 'RESULT: ok, every rule kept' (the approved citizen face, 30 of 30 pixels, on every frame); hole check: 'HOLES: none (27 frames)'; the figure fills x 23 to 62 and y 26 to 63 of the square and stands on its bottom row, as the approved outfits do; each frame differs from the one before by 38 to 58 pixels. Would you buy this?",
+  "recommend": "Weakest points, plainly: a first picture and the roughest of the four outfits. The chest is crowded: shirt, sleeve, forearm, harness and vials meet in a few pixels and do not separate cleanly at game size, where he is a copper head, a pale chest and a brown coat with three coloured dots. It is also the quietest loop of the four (38 to 58 pixels a frame). The 'geared half-mask' is a jaw plate on the hair side, not a mask over the face, so that both eyes and the whole stored face show; if you want it over the mouth, that covers face pixels and needs your word. The spanner is my addition; it is not in the shop's line. Not run on him: onepic.py and facecheck.py, which lay Tibia's pictures beside ours; say if you want them. South for the face check is his east flipped by the computer; north and west are a bare stamped head only. I can read the loop only frame by frame, not watch it play.",
+  "new": [
+    "art/shop/out/outfit_brass/f_00.png"
+  ],
+  "pictures": [
+    "art/shop/out/outfit_brass/film.png",
+    "art/shop/out/outfit_brass/sheet.png"
+  ]
+}
