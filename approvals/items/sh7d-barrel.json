@@ -1,0 +1,18 @@
+{
+  "id": "sh7d-barrel",
+  "title": "Barrel, detail pass (east)",
+  "kind": "art",
+  "date": "2026-12-28",
+  "status": "open",
+  "ask": "The same barrel with a pass for detail: a round barrel, each stave lit toward the middle and dark at the edges, with grain and knots; two iron hoops with a bright upper edge, rust eating in and a nail on every stave; an iron rim round the planked top; the knothole broken wide with two eyes in the dark of it that look about and blink; a brass spigot low on the east side with a drop of wine hanging; boots with soles and a buckle. Weakest points: it is the busiest of the four, and at game size the grain and rust together are close to noise; the arm crossing the staves and the spigot crowd the east side; the eyes are two white dots, simple beside the rest. Left: the plain one you sent back. Right: the new one, game size first, then enlarged. East only, standing upright with flat soles (the upright check passes on all 8 frames); every pixel is our own drawing.",
+  "recommend": "Approve if the detail is now worth paying for; the other three directions follow your yes.",
+  "old": [
+    "art/shopskins/out/barrel/plain/loop.gif"
+  ],
+  "new": [
+    "art/shopskins/out/barrel/loop.gif"
+  ],
+  "pictures": [
+    "art/shopskins/out/barrel/sheet.png"
+  ]
+}

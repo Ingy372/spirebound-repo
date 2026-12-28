@@ -1,0 +1,18 @@
+{
+  "id": "sh7d-bedsheet-ghost",
+  "title": "Bedsheet Ghost, detail pass (east)",
+  "kind": "art",
+  "date": "2026-12-28",
+  "status": "open",
+  "ask": "The same ghost with a pass for detail: folds that fall from the head and fan out to the hem, each a dark line with a lit ridge; a shadow where the sheet drops off the head; a blue checked patch and a small pink one, both stitched on; a mended tear on the shoulder; loose threads along the hem; a second eye glinting in the small hole. Weakest points: the stitches and threads are single pixels and vanish at game size; the folds are evenly spaced, so the sheet looks a little striped; the two eye holes are close together. Left: the plain one you sent back. Right: the new one, game size first, then enlarged. East only, standing upright with flat soles (the upright check passes on all 8 frames); every pixel is our own drawing.",
+  "recommend": "Approve if the detail is now worth paying for; the other three directions follow your yes.",
+  "old": [
+    "art/shopskins/out/bedsheet_ghost/plain/loop.gif"
+  ],
+  "new": [
+    "art/shopskins/out/bedsheet_ghost/loop.gif"
+  ],
+  "pictures": [
+    "art/shopskins/out/bedsheet_ghost/sheet.png"
+  ]
+}

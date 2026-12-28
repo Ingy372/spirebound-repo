@@ -1,0 +1,18 @@
+{
+  "id": "sh7d-walking-chest",
+  "title": "Walking Chest, drawn new with detail (east)",
+  "kind": "art",
+  "date": "2026-12-28",
+  "status": "open",
+  "ask": "You said: \"it needs more detail. i dont think anyone will pay for it looking like that. look at tibias treasure chests and then draw something silly based off that.\" Tibia's treasure chests were looked at on this PC (no pixel taken): a low box under a vaulted lid, planks with seams, metal straps with rivets, a metal lip, a lock plate, gold when open. Ours is a new drawing: green lacquered planks with grain, brass straps with a rivet on every plank, brass lip, skirt and corner irons, a keyhole plate; two frog eyes under heavy brows that look about and blink; a row of teeth on each rim; a heap of gold with a red and a blue gem in its mouth when the lid flaps open; a long grooved tongue swinging out of the east end; cuffed boots with brass buckles. Weakest points: at game size the teeth, gems and rivets are single pixels, so they read as sparkle more than as shapes; the two eyes sit close and the brows are heavy; when the lid is shut the mouth is only a line of tooth tips. Left: the plain one you sent back. Right: the new one, game size first, then enlarged. East only, standing upright with flat soles (the upright check passes on all 8 frames); every pixel is our own drawing.",
+  "recommend": "Approve if the detail is now worth paying for; the other three directions follow your yes.",
+  "old": [
+    "art/shopskins/out/walking_chest/plain/loop.gif"
+  ],
+  "new": [
+    "art/shopskins/out/walking_chest/loop.gif"
+  ],
+  "pictures": [
+    "art/shopskins/out/walking_chest/sheet.png"
+  ]
+}
