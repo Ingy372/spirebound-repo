@@ -252,6 +252,13 @@
      "price": 1500
     },
     {
+     "id": "wings_midnight",
+     "name": "Midnight wings",
+     "kind": "wings",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 1500
+    },
+    {
      "id": "aura_gold_motes",
      "name": "Aura of slow gold motes",
      "kind": "aura",
@@ -284,6 +291,27 @@
      "launch": true
     },
     {
+     "id": "aura_star_ring",
+     "name": "Aura of a turning ring of stars",
+     "kind": "aura",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 800
+    },
+    {
+     "id": "aura_sunwheel",
+     "name": "Aura of a golden sunwheel",
+     "kind": "aura",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 800
+    },
+    {
+     "id": "aura_spirits",
+     "name": "Aura of circling spirits",
+     "kind": "aura",
+     "line": "Looks only; drawn faint in boss rooms and contested grounds.",
+     "price": 800
+    },
+    {
      "id": "trail_sparks",
      "name": "Trail of sparks",
      "kind": "trail",
@@ -310,6 +338,13 @@
     {
      "id": "trail_ink",
      "name": "Trail of ink",
+     "kind": "trail",
+     "line": "Looks only: a trail falls through the air, footprints lie on the ground. You wear one trail or one set of footprints at a time, never both; drawn faint in boss rooms and contested grounds.",
+     "price": 400
+    },
+    {
+     "id": "trail_storm",
+     "name": "Trail of storm prints",
      "kind": "trail",
      "line": "Looks only: a trail falls through the air, footprints lie on the ground. You wear one trail or one set of footprints at a time, never both; drawn faint in boss rooms and contested grounds.",
      "price": 400
@@ -343,6 +378,20 @@
      "line": "Looks only: a finisher bursts on your killing blow, a level-up effect when you level (Q157); never over a ground warning.",
      "price": 600,
      "launch": true
+    },
+    {
+     "id": "finisher_star",
+     "name": "Finisher: a falling star",
+     "kind": "effect",
+     "line": "Looks only: a finisher bursts on your killing blow, a level-up effect when you level (Q157); never over a ground warning.",
+     "price": 600
+    },
+    {
+     "id": "finisher_blade",
+     "name": "Finisher: a blade from above",
+     "kind": "effect",
+     "line": "Looks only: a finisher bursts on your killing blow, a level-up effect when you level (Q157); never over a ground warning.",
+     "price": 600
     },
     {
      "id": "levelup_pillar",

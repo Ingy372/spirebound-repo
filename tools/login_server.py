@@ -49,8 +49,8 @@ SITE_DIR = ROOT / ".local" / "site"           # the live website (has player nam
 PUBLIC_DIR = ROOT / "website" / "public"      # the plain website, used until the first live build
 SITE_REFRESH = 300                            # seconds between website rebuilds
 # website pages, plus the wiki (tools/gen_wiki.py: wiki/, wiki/img/, wiki/data/): fixed folder names only, no ".."
-PAGE_NAME = re.compile(r"^/((?:img/|wiki/|wiki/img/|wiki/data/)?[a-z0-9_-]{1,60}\.(html|css|gif|png|js|json))\Z")
-TYPES = {"html": "text/html; charset=utf-8", "css": "text/css", "gif": "image/gif", "png": "image/png",
+PAGE_NAME = re.compile(r"^/((?:img/|wiki/|wiki/img/|wiki/data/)?[a-z0-9_-]{1,60}\.(html|css|gif|png|webp|js|json))\Z")
+TYPES = {"html": "text/html; charset=utf-8", "css": "text/css", "gif": "image/gif", "png": "image/png", "webp": "image/webp",
          "js": "text/javascript; charset=utf-8", "json": "application/json; charset=utf-8"}
 MAX_BODY = 4096            # bytes: a login request is tiny; anything bigger is refused
 MAX_FAILS = 8              # wrong passwords allowed per address ...

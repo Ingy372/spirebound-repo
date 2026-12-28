@@ -105,20 +105,23 @@ end
 -- flashier ones dearer (wings 1,000 to 1,500, auras 600 to 800).
 for _, w in ipairs({ { "ember", "Ember wings", 1500, true }, { "glass", "Glass wings", 1500, true },
 	{ "raven", "Raven wings", 1000, true }, { "autumn_leaf", "Autumn leaf wings", 1000 },
-	{ "aurora", "Aurora wings", 1500 } }) do   -- Aurora: Jay approved its art 2026-12-26; not in the launch set (spec 7: three wings)
+	{ "aurora", "Aurora wings", 1500 }, { "midnight", "Midnight wings", 1500 } }) do   -- Aurora: Jay approved its art 2026-12-26; not in the launch set (spec 7: three wings)
 	add({ id = "wings_" .. w[1], kind = "wings", name = w[2], price = w[3], launch = w[4], placeholder = true })
 end
 for _, a in ipairs({ { "gold_motes", "Aura of slow gold motes", 800 }, { "snow", "Aura of drifting snow", 600 },
-	{ "fireflies", "Aura of circling fireflies", 600 }, { "rune_ring", "Aura of a faint rune ring underfoot", 800 } }) do
-	add({ id = "aura_" .. a[1], kind = "aura", name = a[2], price = a[3], launch = true, placeholder = true })
+	{ "fireflies", "Aura of circling fireflies", 600 }, { "rune_ring", "Aura of a faint rune ring underfoot", 800 },
+	{ "star_ring", "Aura of a turning ring of stars", 800, false }, { "sunwheel", "Aura of a golden sunwheel", 800, false },
+	{ "spirits", "Aura of circling spirits", 800, false } }) do   -- the last three: Jay approved their art 2026-12, not in the launch set
+	add({ id = "aura_" .. a[1], kind = "aura", name = a[2], price = a[3], launch = a[4] ~= false, placeholder = true })
 end
 for _, t in ipairs({ { "sparks", "Trail of sparks", true }, { "petals", "Trail of petals", true },
-	{ "frost", "Trail of frost prints", true }, { "ink", "Trail of ink" } }) do
+	{ "frost", "Trail of frost prints", true }, { "ink", "Trail of ink" }, { "storm", "Trail of storm prints" } }) do
 	add({ id = "trail_" .. t[1], kind = "trail", name = t[2], price = 400, launch = t[3], placeholder = true })
 end
 for _, f in ipairs({ { "glass", "Finisher: shattering glass" }, { "lightning", "Finisher: a lightning fork" },
-	{ "bloom", "Finisher: a bloom of petals" } }) do
-	add({ id = "finisher_" .. f[1], kind = "effect", slot = "finisher", name = f[2], price = 600, launch = true,
+	{ "bloom", "Finisher: a bloom of petals" }, { "star", "Finisher: a falling star", false },
+	{ "blade", "Finisher: a blade from above", false } }) do
+	add({ id = "finisher_" .. f[1], kind = "effect", slot = "finisher", name = f[2], price = 600, launch = f[3] ~= false,
 		placeholder = true })
 end
 for _, f in ipairs({ { "pillar", "Level-up: a pillar of light", true }, { "banners", "Level-up: a ring of banners", true },
