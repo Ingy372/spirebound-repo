@@ -248,8 +248,11 @@ def moth():
     n, pairs = 12, []
     for f in range(n):
         a, b = F.Layer(A.W_, A.H_), F.Layer(A.W_, A.H_)
-        W4.moth_wing(a, (FAR[0] - 2, FAR[1] - 1), f, n, far=True, k=0.54, turn0=24, fdim=0.72)
-        W4.moth_wing(b, NEAR, f, n, k=0.84, turn0=-16)
+        # Jay's second set, 2026-12-28 (the lead): "the far wing still pokes up as a lobe over the near one". The far
+        # wing is now the near wing's own shape, the same size and turn, set three pixels further off and up and much
+        # darker: a dim edge that follows the near wing's outline, so the pair has one moth outline.
+        W4.moth_wing(a, (NEAR[0] - 3, NEAR[1] - 2), f, n, far=True, k=0.92, turn0=-16, fdim=0.42)
+        W4.moth_wing(b, NEAR, f, n, k=0.92, turn0=-16)
         pairs.append((a.rim(W4.LEAD).a, b.rim(W4.LEAD).a))
     two("glasswing", pairs)
     return W4.finish("glasswing2", "Glasswing wings", pairs, 120)
