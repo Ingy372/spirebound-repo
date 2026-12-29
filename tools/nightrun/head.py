@@ -1737,27 +1737,25 @@ class Tester:
         """(trial 1 and the Floor 1 map session, 2026-12-24: the Mystic stood STUCK three times in Thornsnap Hollow) the
         ground's vine walls (ground_features.lua vineWalls: some of the 8 grow across the trails at a time; not on the
         built map, so the planner walks into them). Stopped short of the goal beside a wall: a tester with a sword or
-        an axe (the Vanguard) uses the vines, which cuts them, and walks on; any other class leaves that spot for this
-        lap, as a player without a blade goes round. Noted either way (coverage: Thornsnap Hollow's vines)."""
+        an axe (the Vanguard) uses the vines, which cuts them, and walks on; any other class uses them twice, which tears them
+        with bare hands (2026-12-28: a Ranger was shut in between two walls). Noted (coverage: Thornsnap Hollow's vines)."""
         st = self.st
         me = here(st)
         if not st or max(abs(me[0] - goal[0]), abs(me[1] - goal[1])) <= 3 or me[2] != goal[2]:
             return
-        near = [v for k, v in PP.wp().items() if k.startswith("feat_vine_") and v[2] == me[2]
-                and max(abs(v[0] - me[0]), abs(v[1] - me[1])) <= 2]
-        if not near:
-            return
-        if self.cls != "Vanguard":
-            self.note(f"VINES: a vine wall at {near[0]} blocks the way to {goal}; no blade, left for this lap")
-            return
-        wall = [v for k, v in PP.wp().items() if k.startswith("feat_vine_") and v[2] == me[2]
-                and max(abs(v[0] - near[0][0]), abs(v[1] - near[0][1])) <= 2]
-        st = self.play([x for v in wall for x in ({"do": "use", "at": list(v)}, {"do": "wait", "seconds": 1})], "cut the vines")
-        cut = any("hack through the vines" in m for m in self.messages(st))
-        self.note(f"VINES: cut {cut} at {near[0]} ({label})")
-        if cut:
-            self.play(PP.walk_steps(here(self.st), tuple(goal)) + [s for s in steps if s.get("do") == "hunt"],
-                      label + ", past the vines")
+        path = PP.planner().path(tuple(me), tuple(goal), lim=400, allow_end=True) or []
+        tiles = {tuple(v): k.rsplit("_", 1)[0] for k, v in PP.wp().items() if k.startswith("feat_vine_")}
+        for n, p in enumerate(path[:16]):          # every place a wall can stand on the way, the nearest first
+            if n and tuple(p) in tiles:
+                wall = [v for v, w in tiles.items() if w == tiles[tuple(p)]] if self.cls == "Vanguard" else [p, p]
+                st = self.play([{"do": "walk", "to": list(path[n - 1]), "timeout": 15}]
+                               + [x for v in wall for x in ({"do": "use", "at": list(v)}, {"do": "wait", "seconds": 1})], "cut the vines")
+                if any("hack through the vines" in m or "tear through the vines with" in m for m in self.messages(st)):
+                    self.note(f"VINES: cut True at {tuple(p)} ({label})")
+                    self.play(PP.walk_steps(here(self.st), tuple(goal)) + [s for s in steps if s.get("do") == "hunt"],
+                              label + ", past the vines")
+                    return True
+                self.note(f"VINES: cut False at {tuple(p)} ({label})")
 
     def hunt_lap(self, g):
         st = self.st

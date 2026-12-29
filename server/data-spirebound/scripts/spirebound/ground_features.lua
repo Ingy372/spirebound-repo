@@ -714,7 +714,7 @@ local function vineWalls()
 					v = Game.createItem(c.vine, 1, pos)
 					if v then
 						v:setActionId(A.vine)
-						v:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "A wall of thorny vines across the trail. Cut it with a sword or an axe, or burn it with a lit torch.")
+						v:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "A wall of thorny vines across the trail. Cut it with a sword or an axe, burn it with a lit torch, or tear through with your bare hands and bleed for it.")
 					end
 				end
 				n = n + 1
@@ -781,6 +781,10 @@ function SpireFeatures.burnVineAt(pos)
 	return false
 end
 
+-- Two walls growing at once shut in whoever stood between them, and only a blade or a torch opened them: a Ranger stood
+-- 20 minutes in the Hollow (quest testers, 2026-12-28). So bare hands work too, at the price of a tenth of your health; the
+-- first use says so, a second within 15 seconds does it.
+local tearing = {}
 local vine = Action()
 function vine.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	local pos = item:getPosition()
@@ -792,8 +796,16 @@ function vine.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		how = "You hold your torch to the vines and they shrivel away in a crackle of flame."
 		pos:sendMagicEffect(CONST_ME_FIREAREA)
 	else
-		say(player, "Thorny vines block the trail. A sword or an axe would cut them, or a lit torch burn them.")
-		return true
+		local id, t = player:getGuid(), now()
+		if not tearing[id] or t - tearing[id] > 15 then
+			tearing[id] = t
+			say(player, "Thorny vines block the trail. A sword or an axe would cut them, or a lit torch burn them. Use them again to tear through with your bare hands: the thorns will hurt.")
+			return true
+		end
+		tearing[id] = nil
+		player:addHealth(-F.tearCost(player:getMaxHealth(), player:getHealth()))
+		player:getPosition():sendMagicEffect(CONST_ME_DRAWBLOOD)
+		how = "You tear through the vines with your bare hands, and the thorns tear back."
 	end
 	SpireFeatures.clearVineWall(pos, item:getId())
 	say(player, how .. " They will grow back.")

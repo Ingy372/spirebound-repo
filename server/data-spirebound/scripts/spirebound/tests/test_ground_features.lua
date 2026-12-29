@@ -59,6 +59,9 @@ SpireTest.add("ground features: the rules (tide, chimes, vines, cool-downs)", fu
 	F.tideSet(false)
 	SpireTest.eq(Tile(WorldPoints.feat_tide_1):getGround():getId() ~= 104, true, "water at high tide")
 	SpireTest.eq(F.vineWalls() > 0, true, "vine walls grow")
+	SpireTest.eq(F.tearCost(345, 345), 34, "bare hands cost a tenth of your health")
+	SpireTest.eq(F.tearCost(345, 5), 4, "and never kill")
+	SpireTest.eq(F.tearCost(345, 1), 0, "not even at the last point")
 	-- a seedling grows into an Elder Sproutling (the two minutes skipped)
 	local spot = WorldPoints.camp_starter_south
 	local pos = Position(spot.x + 1, spot.y + 2, spot.z)

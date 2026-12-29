@@ -91,7 +91,11 @@ def go_to(t, goal, label):
     me = HD.here(t.st)
     if me[2] != 7 and me[2] == goal[2] and HD.PP.planner().path(tuple(me), tuple(goal), lim=400, allow_end=True) is None:
         t.walk(PLAZA, label="down to the plaza")
-    return t.walk(goal, label=label)
+    r = t.walk(goal, label=label)
+    for _ in range(3):                             # Thornsnap Hollow's vine walls: through each one that stands in the way
+        if not t.vines(goal, [], label):
+            break
+    return r
 
 
 def talk_at(t, who, pos, words):

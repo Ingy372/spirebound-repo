@@ -57,6 +57,11 @@ function SpireFeatures.chimeStep(order, played)
 	return #played >= #order and "done" or "more"
 end
 
+-- Pure: what tearing through a vine wall with bare hands costs: a tenth of full health, never the last point
+function SpireFeatures.tearCost(maxHealth, health)
+	return math.max(0, math.min(math.floor(maxHealth * 0.1), health - 1))
+end
+
 -- Pure: pick which vine walls stand this time (share of `n`, at least one open, at least one closed); rand(n) -> 1..n
 function SpireFeatures.pickVines(n, share, rand)
 	local want = math.max(1, math.min(n - 1, math.floor(n * share + 0.5)))

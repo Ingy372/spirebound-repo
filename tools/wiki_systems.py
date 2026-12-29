@@ -807,7 +807,7 @@ class Pages:
                               f"Once {every(d['cooldown'])}.",
             "tide": lambda d: f"{every(d['every']).capitalize()} the tide goes out for {mins(d['low'])}: turtle nests ({d['nests']}, "
                               f"{d['eggs']} eggs each) and a small chest ({n(d['chest_gold'])} gold) appear on the sandbars.",
-            "vines": lambda d: f"{every(d['every']).capitalize()} the vine walls close part of the paths and open others.",
+            "vines": lambda d: f"{every(d['every']).capitalize()} the vine walls close part of the paths and open others. A sword, an axe or a lit torch opens one; bare hands do too, for a tenth of your health.",
             "chimes": lambda d: f"When the wind blows ({every(d['wind'])}) the chimes ring: a shard ({pct(d['shard_chance'])}) or a "
                                 f"small cache ({n(d['cache_gold'])} gold) for whoever answers.",
             "poster": lambda d: f"A wanted poster goes up about {every(d['every'])}: bring down the wanted bandit for "
