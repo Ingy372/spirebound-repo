@@ -367,7 +367,10 @@ def purse_for(cls, level):
             rows.append((lo, hi, int(c[4].replace(",", "")), int(c[7].replace(",", ""))))
     purse = 578.0                                  # ECONOMY.md "A newcomer's purse" at level 10
     for lv in range(10, level):
-        lo, hi, xp, net = max((r for r in rows if r[0] <= lv <= r[1]), key=lambda r: r[2])
+        at = [r for r in rows if r[0] <= lv <= r[1]]
+        if not at:                                 # above Floor 1's table (level 32 and 40 testers): no more is saved
+            break
+        lo, hi, xp, net = max(at, key=lambda r: r[2])
         purse += (exp_for(lv + 1) - exp_for(lv)) / xp * net
     return int(purse)
 
