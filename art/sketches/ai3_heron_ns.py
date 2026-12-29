@@ -49,7 +49,7 @@ def upright(east, back, head=0, bob=0, tail=0, legs=((0, 0, 0), (0, 0, 0))):
     way = -1 if back else 1
     b = bob
     yy = np.indices((64, 64))[0]
-    BY = 44 if back else 42                                  # the body's middle on the picture
+    BY = 44 if back else 39                                  # the body's middle on the picture
     if not back:                                             # the tail's dark tip, beyond the back, furthest from us
         tube(a, [(CX, BY - 6 + b), (CX, BY - 11 + b - tail)], [4.2, 1.6], HV.BLACK + [PAL["f"]])
     for side, (along, lift, bend) in ((-1, legs[0]), (1, legs[1])):          # two short legs under the body, feet flat on one line
@@ -63,16 +63,16 @@ def upright(east, back, head=0, bob=0, tail=0, legs=((0, 0, 0), (0, 0, 0))):
             if 0 <= fy + dy < 63:
                 a[fy + dy, fx + dx] = (*HV.LEGS[i], 255)
     body = np.zeros_like(a)                                  # the body from above: an oval on the middle line, broadest across the wings
-    tube(body, [(CX, BY - 6), (CX, BY), (CX, BY + 6)], [7.4, 10.2, 7.6], HV.PALE)
+    tube(body, [(CX, BY - 6), (CX, BY), (CX, BY + 6)], [7.4, 10.2, 7.6] if back else [6.2, 8.6, 6.4], HV.PALE)   # slimmer facing us
     for y, x in zip(*np.nonzero(body[..., 3])):
         dx = x - CX
-        bib = (dx / 6.5) ** 2 + ((y - (BY + 9)) / 7.5) ** 2 < 1                # facing us the pale breast shows below the wings
+        bib = (dx / 4.6) ** 2 + ((y - (BY + 11)) / 6.0) ** 2 < 1                # facing us the pale breast shows below the wings
         wing = True if back else not bib
         if back and abs(dx) <= 1 and y < BY - 4:             # the pale mantle between the shoulders
             wing = False
         if wing:
             sx = 31 - abs(dx) if dx <= 0 else 31 + abs(dx)   # his east wing's own hand-laid feathers, one wing each side of the spine
-            t = east[min(49, max(36, y - BY + 43)), min(44, max(17, sx))]
+            t = east[min(49, max(36, y - BY + 43 + (0 if back or dx <= 0 else 2))), min(44, max(17, sx + (0 if back or dx <= 0 else 3)))]   # facing us the two wings are not a mirror pair
             c = t if t[3] and slate(t) else np.array((*HV.SLATE[2], 255), np.uint8)
             if dx > 5:                                       # the wing away from the light, a step darker
                 k = min(range(len(HV.SLATE)), key=lambda q: sum(abs(int(c[j]) - HV.SLATE[q][j]) for j in range(3)))
@@ -82,7 +82,7 @@ def upright(east, back, head=0, bob=0, tail=0, legs=((0, 0, 0), (0, 0, 0))):
                 body[y, x] = (*HV.SLATE[0], 255)             # where the two wings meet along the spine
             if dx in (-1,) and y % 3:
                 body[y, x] = (*HV.SLATE[3], 255)             # the near wing's lit edge beside it
-            if not back and ((dx / 6.5) ** 2 + ((y - (BY + 9)) / 7.5) ** 2 < 1.35):
+            if not back and ((dx / 4.6) ** 2 + ((y - (BY + 11)) / 6.0) ** 2 < 1.45):
                 body[y, x] = (*PAL["e"], 255)                # the wings' lit edge against the breast
     m = body[..., 3] > 0
     sh = np.roll(m, b, axis=0) if b else m
@@ -92,29 +92,38 @@ def upright(east, back, head=0, bob=0, tail=0, legs=((0, 0, 0), (0, 0, 0))):
         for k in range(5):
             a[BY + 3 + k + b, CX - 5 + k] = (*HV.SLATE[0], 255)                # the wing tips crossing over it
             a[BY + 3 + k + b, CX + 5 - k] = (*HV.SLATE[0], 255)
-    hx, hy = CX, (22 if back else 33) + head * way + b       # the head: seen from above it stands only a little way up the picture from the breast,
+    hx, hy = CX, (22 if back else 21) + head * way + b       # the head: seen from above it stands only a little way up the picture from the breast,
                                                              # in front of the back when he faces us, beyond it when he faces away
     base = (CX, BY - 5 + b) if back else (CX, BY + 6 + b)    # the neck leaves the body at its front end
     mid = (base[1] + hy) / 2.0
-    npts = [base, (CX + (1 if back else -1), mid + 4), (CX - (1 if back else -1), mid - 3), (hx, hy + 2)]
-    if not back:                                             # the neck's shadow on the back behind it
-        for y in range(int(hy) + 6, int(base[1]) - 1):
-            for x in (CX + 3, CX + 4):
+    if back:
+        npts, nw = [base, (CX + 1, mid + 4), (CX - 1, mid - 3), (hx, hy + 2)], [3.3, 2.8, 2.5, 2.4]
+    else:                                                    # facing us: the long neck in its S-bend, narrower than the head, the body behind it
+        npts, nw = [base, (CX + 4.0, mid + 5), (CX + 3.0, mid - 1), (CX - 3.2, mid - 6), (hx, hy + 2.5)], [2.9, 2.4, 2.1, 2.0, 2.0]
+        for y in range(int(hy) + 6, int(base[1]) - 1):       # its shadow on the back behind it
+            for x in range(CX + 5, CX + 7):
                 if a[y, x, 3] and slate(a[y, x]):
                     a[y, x] = (*HV.SLATE[0], 255)
-    tube(a, npts, [3.3, 2.8, 2.5, 2.4], HV.PALE)
+        tube(a, [(hx + 1.5, hy - 1.5), (hx + 5, hy + 2), (hx + 6.5, hy + 7), (hx + 6, hy + 11)], [1.6, 1.4, 1.0, 0.6], HV.BLACK)   # the black crest, trailing behind the head
+    if not back:                                             # a dark edge where the neck stands in front of the body
+        tube(a, npts[:-1], [w + 1.0 for w in nw[:-1]], [HV.SLATE[0], HV.SLATE[0]], only=lambda x, y: bool(a[y, x, 3]))
+    tube(a, npts, nw, HV.PALE)
     if back:                                                 # the black plume down the back of the neck
         tube(a, [(p[0], p[1]) for p in npts[::-1]], [1.5, 1.2, 1.2, 1.0], HV.BLACK)
     else:                                                    # the dark streaks down the front of a heron's neck
-        for k, y in enumerate(range(int(hy) + 7, int(base[1]) - 1, 2)):
-            a[y, CX + (k % 2) - 1] = (*PAL["e"], 255)
-    tube(a, [(hx, hy), (hx + .1, hy)], [4.9, 4.9], HV.BLACK if back else HV.PALE)
+        for k in range(1, 7):
+            q = k / 7.0
+            i = min(len(npts) - 2, int(q * (len(npts) - 1)))
+            r = q * (len(npts) - 1) - i
+            a[int(npts[i][1] + (npts[i + 1][1] - npts[i][1]) * r), int(npts[i][0] + (npts[i + 1][0] - npts[i][0]) * r)] = (*PAL["e"], 255)
+    hr = 4.9 if back else 4.2                                # facing us the head is small and narrow, as in his east picture
+    tube(a, [(hx, hy), (hx + .1, hy)], [hr, hr], HV.BLACK if back else HV.PALE)
     if back:
         for x, y in ((hx - 5, hy + 1), (hx - 4, hy + 2), (hx + 5, hy + 1), (hx + 4, hy + 2)):
             a[int(y), int(x)] = (*PAL["b"], 255)             # a sliver of pale cheek either side
     else:
-        tube(a, [(hx - 2.6, hy - 3.2), (hx + 2.6, hy - 3.2)], [1.5, 1.5], HV.BLACK)       # the black cap over the brow
-        tube(a, [(hx, hy + 1.5), (hx, hy + 5.0), (hx, hy + 8.5)], [1.8, 1.3, 0.6], HV.BEAK)   # the beak, coming down toward us
+        tube(a, [(hx - 2.2, hy - 3.2), (hx + 2.2, hy - 3.2)], [1.2, 1.2], HV.BLACK)       # the black cap over the brow
+        tube(a, [(hx, hy + 2.0), (hx - 0.4, hy + 7.5), (hx - 0.8, hy + 13.5)], [1.4, 1.2, 0.6], HV.BEAK)   # the long beak, down and toward us in front of the neck
         for x in (hx - 3, hx + 3):                                                        # an eye either side of it
             a[int(hy), int(x)] = (*PAL["x"], 255)
             a[int(hy) - 1, int(x)] = (*PAL["x"], 255)
