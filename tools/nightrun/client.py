@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -97,10 +98,32 @@ def running_pids():
     return night, other
 
 
+def in_game(clients, netstat):
+    """Pure: is one of these (pid, exe) Jay's client, logged in to a game server? His is .local/client itself (or one
+    outside .local); the copies beside it (client_fx, client_raid ...) are test clients. Until 2026-12-28 everything under
+    .local counted as a test client, so a night began 3 minutes after he had been playing with his game still open. A client
+    left at its login screen has no line to a game server and does not hold a night up."""
+    his = {pid for pid, exe in clients
+           if ".local" not in exe.lower() or re.search(r"[\\/]\.local[\\/]client[\\/]", exe.lower())}
+    return any(int(m[2]) in his and m[1] == "7172"
+               for m in re.finditer(r"TCP\s+\S+\s+\S+:(\d+)\s+ESTABLISHED\s+(\d+)", netstat))
+
+
 def jay_playing() -> bool:
-    """Jay's own client is open: any game client that is not a night client and not a Claude test client."""
+    """Jay's own client is open and in the game (in_game)."""
     _, other = running_pids()
-    return any(".local" not in exe.lower() for _, exe in other)
+    if not other:
+        return False
+    return in_game(other, subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True).stdout)
+
+
+def jay_selftest() -> bool:
+    line = "  TCP    127.0.0.1:50000    127.0.0.1:%d    ESTABLISHED    %d\n"
+    his, fx = (10, r"C:\x\.local\client\otclient.exe"), (11, r"C:\x\.local\client_fx\otclient.exe")
+    ok = (in_game([his, fx], line % (7172, 10)) and not in_game([his, fx], line % (7172, 11))
+          and not in_game([his], line % (8080, 10)) and not in_game([his], "") and in_game([(12, r"D:\game\otclient.exe")], line % (7172, 12)))
+    print("nightrun jay's client:", "ok" if ok else "FAILED: it does not tell Jay's logged-in game from the rest")
+    return ok
 
 
 # night.py run/party --watch: the testers' windows stay on screen, normal size, at 30 frames a second (a night run hides
