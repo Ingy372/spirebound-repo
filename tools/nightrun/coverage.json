@@ -715,7 +715,7 @@
   },
   "hearthgate_broker": {
    "name": "Broker Nell",
-   "not_tested": "on the map; the broker (market): no tester line and no in-game test names her yet (roadmap FB4 b)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: broker). on the map; the broker (market): no tester line and no in-game test names her yet (roadmap FB4 b)"
   },
   "hearthgate_coachman": {
    "name": "Coachman Ferro",
@@ -876,19 +876,19 @@
   },
   "keeper_forge": {
    "name": "Forgemistress Brannagh",
-   "not_tested": "on the map (the waiting quarter); talk covered by in-game tests (test_teasers); the night run does not play it yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: keeper_forge). on the map (the waiting quarter); talk covered by in-game tests (test_teasers); the night run does not play it yet (roadmap FB4 c)"
   },
   "keeper_harbour": {
    "name": "Harbour-master Corlo",
-   "not_tested": "on the map (the waiting quarter); talk covered by in-game tests (test_teasers); the night run does not play it yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: keeper_harbour). on the map (the waiting quarter); talk covered by in-game tests (test_teasers); the night run does not play it yet (roadmap FB4 c)"
   },
   "keeper_kennel": {
    "name": "Kennelwarden Isla",
-   "not_tested": "on the map (the waiting quarter); talk covered by in-game tests (test_teasers); the night run does not play it yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: keeper_kennel). on the map (the waiting quarter); talk covered by in-game tests (test_teasers); the night run does not play it yet (roadmap FB4 c)"
   },
   "keeper_stable": {
    "name": "Stablemaster Odell",
-   "not_tested": "FU2/FU3 and HL10: Hearthgate's stable keeper (talk only, waiting and open lines covered by in-game tests); no tester errand for him"
+   "not_tested": "the roaming testers do not; the guided test does (tools/nightrun/guided.py: keeper_stable). FU2/FU3 and HL10: Hearthgate's stable keeper (talk only, waiting and open lines covered by in-game tests); no tester errand for him"
   },
   "manor_housekeeper": {
    "name": "Housekeeper Mirelle",
@@ -921,7 +921,7 @@
   },
   "quest_corwin": {
    "name": "Fisher Corwin",
-   "not_tested": "on the map; the testers know him as a quest giver (head.py QUEST_GIVERS); fishing is not played yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the quests test does (tools/nightrun/quests.py: s1_1, p1_sluice). on the map; the testers know him as a quest giver (head.py QUEST_GIVERS); fishing is not played yet (roadmap FB4 c)"
   },
   "quest_dorrow": {
    "name": "Captain Dorrow",
@@ -930,11 +930,11 @@
   },
   "quest_marrow": {
    "name": "Fence Marrow",
-   "not_tested": "a quest NPC placed by his quest; met by an in-game test (test_quests); the night run does not play it yet (roadmap FB4 c)"
+   "not_tested": "the roaming testers do not; the quests test does (tools/nightrun/quests.py: d1_flour_b). a quest NPC placed by his quest; met by an in-game test (test_quests); the night run does not play it yet (roadmap FB4 c)"
   },
   "quest_teodric": {
    "name": "Patrolman Teodric",
-   "not_tested": "a quest NPC placed by his quest (The Last of the Patrol); no tester line and no in-game test names him yet (roadmap FB4 b)"
+   "not_tested": "the roaming testers do not; the quests test does (tools/nightrun/quests.py: q1_2b). a quest NPC placed by his quest (The Last of the Patrol); no tester line and no in-game test names him yet (roadmap FB4 b)"
   },
   "registrar": {
    "name": "Registrar Maelis",
