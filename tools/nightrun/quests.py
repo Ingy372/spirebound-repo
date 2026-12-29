@@ -338,11 +338,26 @@ def house(t):
     return " / ".join(out)
 
 
+def map_line(said):
+    """The map's own words, nothing else on the screen (a tester once walked to a ground a loot line had named)."""
+    m = re.findall(r"(?:smooth out the tattered map\. |The map reads: \"?)([^:|]+):", said)
+    return m[-1] if m else ""
+
+
+def map_hint(said):
+    """("Far" | "Close" | "Very close now", ["south", "west"]) of the newest hint, or ("", [])."""
+    m = re.findall(r"(Far to the|Very close now, just to the|Close\. Keep going) ([a-z-]+)\.", said)
+    if not m:
+        return "", []
+    return re.split(r"[.,]| to the", m[-1][0])[0], [w for w in m[-1][1].split("-") if w in ("north", "south", "east", "west")]
+
+
 def treasure(t):
     import head as HD
     read = lambda: " | ".join(t.messages(t.play([{"do": "useitem", "id": MAP}, {"do": "wait", "seconds": 2}], "read the map")))
     said = read()
-    g = next((g for g in HD.grounds() if re.sub("^the ", "", g["title"].lower()) in said.lower()), None)
+    line = map_line(said) or map_line(heard(t))
+    g = next((g for g in HD.grounds() if re.sub("^the ", "", g["title"].lower()) in line.lower()), None)
     if not g:
         raise Failed(f"the map's clue names no ground: {said[-300:] or 'nothing said'}")
     t.walk(HD.wp().get(f"loop_{g['id']}_b") or HD.wp()[f"gate_{g['id']}"], label=f"to {g['title']}")
@@ -357,10 +372,10 @@ def treasure(t):
                 if "You dig up a buried stash" in heard(t):
                     return next(m for m in t.heard_log() if "You dig up a buried stash" in m)
             raise Failed(f"the map says right here at {me}, but the shovel finds nothing")
-        m = re.search(r"(Far|Close|Very close)[^.|]*?((?:north|south)?-?(?:east|west)?)\.(?!.*(?:Far|Close|Very))", said)
+        near_, dirs = map_hint(said)
         hints.append(said[-60:])
-        me, step = HD.here(t.st), 1 if "Very close" in said else 4 if "Close" in said else 11
-        dirs = [way[w] for w in re.findall(r"north|south|east|west", m[2] if m else "")]
+        me, step = HD.here(t.st), {"Very close now": 1, "Close": 4}.get(near_, 11)
+        dirs = [way[w] for w in dirs]
         if not dirs:
             t.play([{"do": "hunt", "seconds": 15, "radius": 6}], "clear the way")
             continue
@@ -558,6 +573,13 @@ def selftest():
     """Every direction's quest exists with a giver who is on the map, and every ground is a real one."""
     import head as HD
     ok, ids = True, set()
+    loot = "You see wolf copse. | "
+    if (map_line(loot + 'You smooth out the tattered map. Thornsnap Hollow: dig beside a thorn bush. (Use it in Thornsnap Hollow: x.)') != "Thornsnap Hollow"
+            or map_hint("Far to the south-west. | You looted 1 item.") != ("Far", ["south", "west"])
+            or map_hint("Far to the east. | Close. Keep going east.") != ("Close", ["east"])
+            or map_hint("Very close now, just to the north.") != ("Very close now", ["north"]) or map_hint(loot) != ("", [])):
+        print("nightrun quests: a treasure map's words are read wrong")
+        ok = False
     for jid, do, cls, level, _play in JOBS:
         want = OPEN.get(jid, (jid,))
         for q in want:
