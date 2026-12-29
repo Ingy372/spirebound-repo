@@ -3,7 +3,7 @@
   "title": "Rally Cry (Vanguard): a planted banner in place of the flag, NOT installed",
   "kind": "art",
   "date": "2026-12-28",
-  "status": "open",
+  "status": "answered",
   "ask": "Your words: 'use a banner instead of a flag like from the level up.' Left: the flag in the game today. Right: a banner in the make of the level-up banners you approved, at the size a buff may have: a pole with a lit and a shaded side and a gold band, a steel point, a gold crossbar with knobs, crimson cloth in folds with a gold border, a small gold spire, two tails with gold fringe. It is planted where the flag stood and keeps the flag's beat: up in two frames, unrolls, flies, gone in sparks (twenty frames). Nothing is installed until you say yes. Drawn by Claude Fable 5.2, our own design; Tibia's pictures were studied beside it on this PC and no pixel was taken. Not seen in the game.",
   "recommend": "Weakest: the banner is wider and eight pixels taller than the flag, and its cloth crosses the Vanguard's right shoulder (17% of the figure at most, the face stays clear); the spire on it is five pixels wide, so it reads as a gold mark more than a tower. Checks run: frames: the flag 20, the banner 20, 90 ms each; flying: the flag reaches x 53 to 63, y 29 to 57; the banner x 47 to 63, y 21 to 57; cover: at most 17% of the Vanguard's own pixels are drawn over; pixels still drawn after the last frame's sparks: 12 (the sparks themselves).",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     "art/shopfx/out/sh4_rally_banner/film.png",
     "art/shopfx/out/sh4_rally_banner/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-29"
+  }
 }

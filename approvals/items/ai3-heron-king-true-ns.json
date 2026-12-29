@@ -1,18 +1,22 @@
 {
- "id": "ai3-heron-king-true-ns",
- "title": "Heron King: standing south and north, seen from above",
- "kind": "art",
- "date": "2026-12-28",
- "status": "open",
- "ask": "You said: \"north and south angles are totally off. north is pointing northwest and south is south west. copy the flamingos camera angle and draw it from there.\" This is the standing pair only; the walk waits for your yes. First picture: south enlarged, then all four directions in a row at game size and at three times: east, south, west, north. Is it one bird? He faces true south and true north on the middle line of his tile (x 41, where his east feet stand), seen from above as Tibia's flamingo is (its camera was studied, no pixel taken). South, drawn again after the first try read like an owl: the long pale neck rises in front of the body in its S-bend with a dark edge, the dark back and folded wings behind and to both sides, a small head with both eyes under the crown, the long beak coming down in front of the neck, the black crest trailing behind the head on one side, a slimmer body and longer legs; the two wings are not a mirror pair. North is as before: back and both wings toward you, the dark tail and crossed wing tips nearest, the black plume up the neck. Heights now: south 54 px, north 51, east 57. Keep checks: north, east and west each 0 pixels changed. Checks: one piece, nothing on the picture's edge, both feet on one line. Weakest points: facing south he is narrow (20 px wide against 48 facing east), so he reads thin beside his east picture; the beak lies over the neck and is hard to pick out at game size; the breast and lower neck run together; both views are built from rounded forms with his east feathers laid on, plainer than the hand-drawn east.",
- "recommend": "Approve the direction and the camera if they now match the flamingo's; the walk is drawn after your yes.",
- "old": [
-  ".local/review/season2/heron_king/upright/flat_stand.png"
- ],
- "new": [
-  ".local/review/season2/heron_king/upright/row.png"
- ],
- "pictures": [
-  ".local/review/season2/heron_king/upright/stand.png"
- ]
+  "id": "ai3-heron-king-true-ns",
+  "title": "Heron King: standing south and north, seen from above",
+  "kind": "art",
+  "date": "2026-12-28",
+  "status": "answered",
+  "ask": "You said: \"north and south angles are totally off. north is pointing northwest and south is south west. copy the flamingos camera angle and draw it from there.\" This is the standing pair only; the walk waits for your yes. First picture: south enlarged, then all four directions in a row at game size and at three times: east, south, west, north. Is it one bird? He faces true south and true north on the middle line of his tile (x 41, where his east feet stand), seen from above as Tibia's flamingo is (its camera was studied, no pixel taken). South, drawn again after the first try read like an owl: the long pale neck rises in front of the body in its S-bend with a dark edge, the dark back and folded wings behind and to both sides, a small head with both eyes under the crown, the long beak coming down in front of the neck, the black crest trailing behind the head on one side, a slimmer body and longer legs; the two wings are not a mirror pair. North is as before: back and both wings toward you, the dark tail and crossed wing tips nearest, the black plume up the neck. Heights now: south 54 px, north 51, east 57. Keep checks: north, east and west each 0 pixels changed. Checks: one piece, nothing on the picture's edge, both feet on one line. Weakest points: facing south he is narrow (20 px wide against 48 facing east), so he reads thin beside his east picture; the beak lies over the neck and is hard to pick out at game size; the breast and lower neck run together; both views are built from rounded forms with his east feathers laid on, plainer than the hand-drawn east.",
+  "recommend": "Approve the direction and the camera if they now match the flamingo's; the walk is drawn after your yes.",
+  "old": [
+    ".local/review/season2/heron_king/upright/flat_stand.png"
+  ],
+  "new": [
+    ".local/review/season2/heron_king/upright/row.png"
+  ],
+  "pictures": [
+    ".local/review/season2/heron_king/upright/stand.png"
+  ],
+  "answer": {
+    "words": "its drawn facing the right way but you did not copy the flamingos camera angle. so the drawing looks weird and hard to tell what happening.",
+    "date": "2026-12-29"
+  }
 }

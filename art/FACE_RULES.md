@@ -37,6 +37,10 @@ changes colour is hair or cloth, what stays is the face. We copy the constructio
   at 97 in 100 or better in both pairs). So a new outfit is also two drawings: east and north. An outfit whose east
   Jay has approved gets its south from that approved picture, not from a new drawing. What must differ (a shield arm) is
   changed on the flipped picture, and said.
+- **R12. The head belongs on a leaning body.** The eye dots stand one above the other facing east because the whole
+  person leans about 34 degrees. On a body drawn straight up the same head reads as turned on its side (Jay,
+  2026-12-29: "look at the person face and head. its drawn sideways"). The body is made to fit the head, never the
+  head turned. `tibiacheck.py person` must pass before the face check means anything.
 
 ## How it is kept
 

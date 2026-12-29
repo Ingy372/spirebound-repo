@@ -3,7 +3,7 @@
   "title": "Horse, Midwinter: the hat moves, and the other three directions",
   "kind": "art",
   "date": "2026-12-28",
-  "status": "open",
+  "status": "answered",
   "ask": "You said: \"looking great, make sure the santa hat moves around and i approve.\" First loop: the east picture as you saw it. Second: the hat's cone now sways over the brow, the tip swinging furthest and the bobble following a beat behind and dropping as it swings back; the fur band stays on the head, so the hat goes wherever the head goes. Third: the same lights and hat on the horse's south, west and north standing pictures, game size first. Keep check on east: only the hat changed (17 to 40 pixels a frame, all inside the hat's box; 0 pixels outside it in all 8 frames). On all four directions the horse under the skin is the one you approved, untouched. Weakest points: the sway is 2 pixels at the tip, so at game size it is a small wag; facing south the hat lies across the lowered head and neck and is the hardest to read; in south and north the rein is short, so few bulbs sit on it. Pictures stay on this PC (the horse is built on Tibia's frames).",
   "recommend": "Approve the hat's movement and the three directions together, or name the direction that looks wrong.",
   "old": [
@@ -15,5 +15,9 @@
   ],
   "pictures": [
     ".local/review/hl21/midwinter/views/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-29"
+  }
 }

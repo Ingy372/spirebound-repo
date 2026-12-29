@@ -3,7 +3,7 @@
   "title": "Horse, War Armour: south, west and north",
   "kind": "art",
   "date": "2026-12-28",
-  "status": "open",
+  "status": "answered",
   "ask": "You approved the war armour facing east; here it is on the horse's south, west and north standing pictures, with east beside them. Game size is the top row. The same four pieces in the same steel with the thin gold lower edge and red lining: the overlapping neck plates, the face plate, the breastplate in lapping plates, and the rump plate with its scalloped edge. From behind (north) the chest is hidden, so there is no breastplate, and the face plate shows as the plate over the poll. The horse underneath is your approved one in each direction: 0 pixels changed outside the plates and their lining, 0 outline pixels changed; the mane, eye, saddle cloth and reins lie over the plates as they do in east. Steel covers 26 to 28 in 100 of the horse in these three, 33 in east. Weakest points: the face plate is only about 50 pixels and the red bridle crosses it, so facing south and north the head reads as steel with red straps, not as a shaped plate; the rump plate is a plain pale slab in all three; facing south the neck plates and breastplate run together into one grey mass at game size. Pictures stay on this PC (the horse is built on Tibia's frames).",
   "recommend": "Approve the three directions, or name the one to redo.",
   "old": [],
@@ -12,5 +12,9 @@
   ],
   "pictures": [
     ".local/review/hl21/war_armour/loop.gif"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-29"
+  }
 }

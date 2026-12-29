@@ -3,7 +3,7 @@
   "title": "Shop aura: ring of blades, redrawn as real swords that turn",
   "kind": "art",
   "date": "2026-12-28",
-  "status": "open",
+  "status": "answered",
   "ask": "Your words: 'needs refinement. this should look like tibia quality blades floating around him.' Five real swords now: steel with a lit edge, a shaded edge and a dark fuller, gold guards with down-turned ends, wrapped leather grips, round gold pommels. They circle him at the waist and each turns as it goes: flat on in front and behind, three quarters on the way round, edge on at his sides. Drawn by Claude Fable 5.2, our own design; Tibia's pictures were studied beside it on this PC and no pixel was taken. Not seen in the game.",
   "recommend": "Weakest: a sword crossing in front covers up to 19% of the figure for a moment; the turn has three steps, so it flicks from one to the next; all five are the same sword. Checks run: loop: 20 frames of 120 ms; pixels changed frame to frame 508 to 566, last back to first 522; empty frames none; cover: at most 19% of the wearer's own pixels are drawn over (frame 18); reach from the feet: -34 to 19 px across, -37 to 5 px up and down.",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     "art/shopfx/out/sh4_aura_blades2/film.png",
     "art/shopfx/out/sh4_aura_blades2/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-29"
+  }
 }

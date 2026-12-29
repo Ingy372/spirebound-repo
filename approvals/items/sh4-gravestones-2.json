@@ -3,7 +3,7 @@
   "title": "Shop gravestones: nine more (three tough, three pretty, three silly)",
   "kind": "art",
   "date": "2026-12-28",
-  "status": "open",
+  "status": "answered",
   "ask": "Your words: 'add a few more tough looking ones, some pretty ones, and some silly ones too.' The three you approved stay as they are. Tough: a greatsword driven into a boulder, a black slab bound in iron with spikes and a shield boss, a cairn of stones with a horned war helm. Pretty: a rose marble heart with a red rose laid at its foot, a pale blue stone between white wings with a twinkling gold star, a cluster of lavender crystal. Silly: two boots sticking out of a mound of earth (one twitches), a crooked wooden sign that says BRB, a rubber duck on a stone plinth (it rocks). Drawn by Claude Fable 5.2, our own design; Tibia's pictures were studied beside it on this PC and no pixel was taken. Not seen in the game.",
   "recommend": "Weakest: at game size the BRB letters are three pixels wide and only just readable; the winged stone's wings are stiff rows of feathers; the cairn's stones blur together at game size. Each was looked at beside Tibia's own grave stones last round and none of these shapes exists there. Checks run: loop: 8 frames of 140 ms; pixels changed frame to frame 0 to 990, last back to first 792; sizes drawn: tough_sword_in_stone 25 x 31 px; tough_iron_bound 24 x 30 px; tough_helm_cairn 25 x 29 px; pretty_rose_heart 21 x 25 px; pretty_winged 27 x 29 px; pretty_crystal 23 x 29 px; silly_boots 27 x 26 px; silly_brb_sign 25 x 29 px; silly_duck_plinth 18 x 25 px.",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     "art/shopfx/out/sh4_small_graves2/film.png",
     "art/shopfx/out/sh4_small_graves2/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "love all the ideas, just make it tibia quality. needs to look like its not imported from a different game",
+    "date": "2026-12-29"
+  }
 }

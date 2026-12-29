@@ -3,7 +3,7 @@
   "title": "Shop level-up: the Spire rises, with a more dramatic shatter",
   "kind": "art",
   "date": "2026-12-28",
-  "status": "open",
+  "status": "answered",
   "ask": "Your words: 'much better. for the ending i would like it shatter i bit more dramatically.' The tower and everything up to the beacon are unchanged (checked: the first 22 frames are the same pictures, pixel for pixel). New ending: cracks of light run up through the stone from the foot, the tower holds a beat lit from inside, goes white for an instant, and bursts: a ring of light flashes at its base and blocks of masonry of several sizes are thrown outward, turn over as they fly, fall, and end in puffs of dust at the ground. Everything flies behind and beside the player; nothing covers him. Drawn by Claude Fable 5.2, our own design; Tibia's pictures were studied beside it on this PC and no pixel was taken. Not seen in the game.",
   "recommend": "Weakest: the blocks are plain small bricks and the dust is thin, so at game size the burst reads as a scatter of stones more than a great collapse; the ring of light at the base is a thin line. It now lasts about four seconds. Checks run: plays once: 42 drawn frames, 4390 ms on the film with its still beats; pixels still drawn in the last frame: 0; cover: at most 0% of the wearer's own pixels are drawn over (frame 0).",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     "art/shopfx/out/sh4_lvl_spire3/film.png",
     "art/shopfx/out/sh4_lvl_spire3/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-29"
+  }
 }

@@ -557,7 +557,7 @@ Forty-five answers, 26 December, about 18:05
 
 ## 28 December 2026, the night's shop art (36 answers)
 
-- [ ] **First in line, every silly skin:** "all of the silly skins are on a 45 slant for some reason. they arent drawn with their feet to the ground. make sure this is fixed. so as i send approvals, it will be priority that they are drawn facing the proper directions and with their feet to the ground." What the lead found: `art/shopskins/kit.py` turned the whole figure 35 degrees, from the lead's own rule in `art/CLAUDE.md` that figures lean "about 45 degrees". The rule is corrected: a figure stands upright, both soles flat on the ground of its tile.
+- [ ] **First in line, every silly skin:** "all of the silly skins are on a 45 slant for some reason. they arent drawn with their feet to the ground. make sure this is fixed. so as i send approvals, it will be priority that they are drawn facing the proper directions and with their feet to the ground." What the lead found: `art/shopskins/kit.py` turned the whole figure 35 degrees, from the lead's own rule in `art/CLAUDE.md` that figures lean "about 45 degrees". (Corrected 2026-12-29: these words are about those four objects only. The lead made them a rule for people too, which was wrong; Tibia's people lean.)
 - His meaning of a word: "denied = i didnt like it and dont want to pursue it."
 - [x] Silly skin: Walking Chest: "approve"
 - [x] Silly skin: Rubber Duck: "approve"
@@ -614,3 +614,30 @@ Forty-five answers, 26 December, about 18:05
 ## 2026-12-28 (night), Jay playing Ingy through the Proving
 
 - [ ] **FIRST JOB, top of the list.** The bosses' danger mark (the orange fangs on the floor, effect 448, `art/effects/hand/boss_danger.txt`), seen under Bramblejaw's stomp: "i do not like this artwork for his attacks at all. i dont know what this is but that is top of the list for fable to do when the reset hits." It is the "leave this tile" warning of every boss, so one new drawing changes them all. What went wrong (the lead's reading of his picture): on a 3 by 3 stomp the fangs of neighbouring tiles run together into rows of loose orange triangles over the boss, the player and the names, and nothing says "this ground is about to be hit". Rules: it lies on the ground, seen from straight above; nine side by side read as ONE dangerous patch; it never hides the figure standing on it; a new player knows at a glance to step off, on light and dark floors. First ONE picture for his yes: the mark on a 3 by 3 under Bramblejaw at game size, beside today's. The safe mark (449) must still read as its opposite.
+
+## 29 December 2026 (21 answers)
+
+- **Jay on the rules:** "gonna get pissed tf off if i see another session of wasted art because the rules arent being followed. why are the rules that we have spent usage to build through trial and error not being followed and causing so much extra usage"
+- [ ] Boss attacks: the new danger mark, NOT in the game yet (`sp3-boss-danger-mark`): "sorry not even close. there is no reason for bamblejaw to be throwing lava lol. instead lets give him a strike spell like something the vanguard uses."
+- [ ] The Gilded Duelist stood upright (one east picture): your yes or no decides how three approved outfits are drawn (`sh5-outfit-gilded-duelist-upright`): "rules obviously werent followed here. not touching this artwork till it is."
+- [x] Walking Chest, drawn new with detail (east) (`sh7d-walking-chest`): "approve"
+- [x] Rubber Duck, detail pass (east) (`sh7d-rubber-duck`): "approve"
+- [ ] Bedsheet Ghost, detail pass (east) (`sh7d-bedsheet-ghost`): "ill take the new color upgrade and detail, but remove the "patches" on the sheet. it looked better without them."
+- [ ] Barrel, detail pass (east) (`sh7d-barrel`): "lmfaooo you gave him a spout penis. remove that please. the new visual upgrade is accepted though, it looks much better."
+- [x] Magma Vein wings (east, standing): dark wings with channels of glowing magma (`sh5-wings-magmavein-2`): "approve"
+- [x] Leaf-fall wings (east, standing): a real wing built of clustered leaves (`sh5-wings-leaf-fall-2`): "approve"
+- [ ] Gravecloth wings (east, standing): the second wing set apart (`sh5-wings-gravecloth-2`): "the spacing is much better, make the secont wing the same color as the first, no need to change the color"
+- [x] Glasswing wings (east, standing): the second wing cleaned up so the pair reads as one moth (`sh5-wings-glasswing-2`): "approve"
+- [x] Rally Cry (Vanguard): a planted banner in place of the flag, NOT installed (`sh4-rally-banner`): "approve"
+- [x] Shop level-up: the Spire rises, with a more dramatic shatter (`sh4-levelup-spire-3`): "approve"
+- [ ] Shop gravestones: nine more (three tough, three pretty, three silly) (`sh4-gravestones-2`): "love all the ideas, just make it tibia quality. needs to look like its not imported from a different game"
+- [ ] Shop chat emblems: eight status symbols, shown in chat lines (`sh4-chat-emblems-2`): "approve (add about 10-20 more. these can be semi cheap and easy to sell. remove the dragon head, that looks like a red horse head at chat size. make sure these actually work in game before creating any more though."
+- [x] Shop aura: rune ring, redrawn beside Tibia's own rune drawings (`sh4-aura-rune-ring-2`): "approve"
+- [x] Shop aura (a joke): your own rain cloud, moved over him (`sh4-aura-rain-cloud-2`): "approve"
+- [x] Shop aura: ring of blades, redrawn as real swords that turn (`sh4-aura-blade-ring-2`): "approve"
+- [x] Horse, War Armour: south, west and north (`hl27-horse-war-armour-views`): "approve"
+- [ ] Horse, Parade: dressed as a show horse (east) (`hl26-horse-show-east`): "try once more. the colors are clashing hard."
+- [x] Horse, Midwinter: the hat moves, and the other three directions (`hl24-horse-midwinter-hat-views`): "approve"
+- [ ] Heron King: standing south and north, seen from above (`ai3-heron-king-true-ns`): "its drawn facing the right way but you did not copy the flamingos camera angle. so the drawing looks weird and hard to tell what happening."
+- [ ] The upright Duelist's head: "no its not just the lean, look at the person face and head. its drawn sideways"
+- On why: "not a simple oops. this is the third time. why is this break down continuing to happen? is it because you are giving direction oppose to me telling the session directly"

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The upright check (Jay, 2026-12-28: "all of the silly skins are on a 45 slant for some reason. they arent drawn
-with their feet to the ground").
+with their feet to the ground"). For OBJECTS worn as skins only (chest, barrel, duck, ghost). Tibia's people and
+creatures lean, and are checked with tibiacheck.py: used on people, this check was the lead's mistake (2026-12-29).
 
 A figure stands upright with both soles flat on one ground line. For every picture given it finds the feet (the
 separate lumps in the figure's lowest rows) and fails when:
@@ -15,7 +16,7 @@ separate lumps in the figure's lowest rows) and fails when:
 It reads one standing figure a picture. For a figure wider than it is tall (an animal on all fours, a long bird)
 the lean is not read, since its head is carried out in front: its feet and underside are.
 
-  python art/workbench/uprightcheck.py <picture or folder> [...]     RESULT: PASS or FAIL, a line a picture
+  python art/workbench/uprightcheck.py --object <picture or folder> [...]     RESULT: PASS or FAIL, a line a picture
   python art/workbench/uprightcheck.py --plant                       a planted tilt, which must be caught
 """
 import math
@@ -128,6 +129,9 @@ def plant():
 def main(argv):
     if argv[:1] == ["--plant"]:
         return plant()
+    if "--object" not in argv:
+        sys.exit("uprightcheck is for objects only: add --object. People and creatures: art/workbench/tibiacheck.py")
+    argv = [a for a in argv if a != "--object"]
     if not argv:
         sys.exit(__doc__)
     worst = 0

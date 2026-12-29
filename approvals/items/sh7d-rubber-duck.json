@@ -3,7 +3,7 @@
   "title": "Rubber Duck, detail pass (east)",
   "kind": "art",
   "date": "2026-12-28",
-  "status": "open",
+  "status": "answered",
   "ask": "The same duck with a pass for detail: moulded-rubber shading in six steps with a hard white shine on head and body and a deep underside; a shaped wing with three feather grooves; a bill with a shine, a nostril and a dark mouth with a tongue when it squeaks open; webbed feet on short legs; a bigger eye with a glint and a painted brow; and one prop, a little sailor's cap with a navy band whose ribbon flicks with the tail. Weakest points: the wing has a dark line all round it, so it reads a little like a badge; the cap hides the top of the head's shine; the feet are still small under the body. Left: the plain one you sent back. Right: the new one, game size first, then enlarged. East only, standing upright with flat soles (the upright check passes on all 8 frames); every pixel is our own drawing.",
   "recommend": "Approve if the detail is now worth paying for; the other three directions follow your yes.",
   "old": [
@@ -14,5 +14,9 @@
   ],
   "pictures": [
     "art/shopskins/out/rubber_duck/sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-29"
+  }
 }

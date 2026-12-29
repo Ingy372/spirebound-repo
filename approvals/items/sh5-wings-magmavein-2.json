@@ -2,7 +2,7 @@
   "id": "sh5-wings-magmavein-2",
   "kind": "art",
   "date": "2026-12-28",
-  "status": "open",
+  "status": "answered",
   "title": "Magma Vein wings (east, standing): dark wings with channels of glowing magma",
   "ask": "Your words: 'lets go for a darks wing color with channels of glowing Magma veins through it'. The wings are dark obsidian now, a drake's wing with a bent arm, a clawed wrist and four fingers, and they are cracked by channels of magma: one down the arm and each finger, branching into the skin between. Light travels along the channels from the shoulder out to the edge twice a loop, white-hot at its crest; behind it the channels cool to a dull red, and the skin beside a bright channel is lit by it. The far wing is set apart from the near one, raised and smaller, so two wings show. First picture: the loop at game size on grey and on dark ground, then three times; then every frame; then the pair alone in black. Twelve frames of 110 ms. Drawn from nothing: no Tibia picture was traced or recoloured. Checks, as the builder printed them: the pair is 44 to 45 wide and 45 to 46 high over its 12 frames (Aurora: 45 to 49 wide, 40 to 46 high); standing 44 x 46, 1071 px; what shows beside him 42 x 46; magma, in black: far wing pixels clear of the near wing 285 to 312 of about 502; open air between the two wings 6 to 26 px a frame; enclosed empty pixels 0 in all 12 frames; no frame touches the picture's edge. Would you buy these?",
   "recommend": "Weakest points, plainly: the far wing stands up behind his head and at game size its channels run into the near wing's, so the two are clearer in black than in colour. In some frames the pair is a pixel taller than the one size. On dark ground the obsidian skin nearly disappears and only the channels show, which may be what you want. I can read the loop only frame by frame, not watch it play.",
@@ -16,5 +16,9 @@
     "art/shop/out/wings_magmavein2/film.png",
     "art/shop/out/wings_magmavein2/sheet.png",
     "art/shop/out/wings_magmavein2/black.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-29"
+  }
 }

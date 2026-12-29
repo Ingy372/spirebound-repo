@@ -2,7 +2,7 @@
   "id": "sh5-wings-leaf-fall-2",
   "kind": "art",
   "date": "2026-12-28",
-  "status": "open",
+  "status": "answered",
   "title": "Leaf-fall wings (east, standing): a real wing built of clustered leaves",
   "ask": "Your words: 'it looks more like a banded fan rather than wings. can we use a bunch of clustered leaves to build the wings with the leaves falling like they are now? they need to be modeled more like wings'. The old pair was an arc of bough with leaves spreading from it, which is a fan. This one is shaped as a bird's wing: up from the shoulder to a bend, a long leading edge from the bend out to a point, and a lower edge that tapers from his hip to that point. It is built of leaves lying like feathers, all pointing back along the wing, each with its own dark edge; leaves that grow together share a colour, so the green by his back turns to red at the tip in clusters and not in bands. The gust still runs through it from the shoulder out, and the three falling leaves are exactly as you saw them. The far wing is raised and smaller so two wings show. First picture: the loop at game size on grey and on dark ground, then three times; then every frame; then the pair alone in black. Twelve frames of 120 ms. Drawn from nothing. Checks, as the builder printed them: the pair is 47 to 49 wide and 42 to 42 high over its 12 frames (Aurora: 45 to 49 wide, 40 to 46 high); standing 47 x 42, 918 px; what shows beside him 43 x 42; leaves, in black: far wing pixels clear of the near wing 253 to 299 of about 390; open air between the two wings 0 to 2 px a frame; enclosed empty pixels 0 in all 12 frames; no frame touches the picture's edge. Is this a wing now?",
   "recommend": "Weakest points, plainly: at game size single leaves are still only five or six pixels long, so the wing reads as a leafy, mottled wing and the separate leaves show best at three times the size. The far wing is a rounded orange crest above the near one, with almost no open air between the two; in black the pair is a large wing with a smaller hump over it. The lower edge near his hip is ragged where the longest green leaves hang. I can read the loop only frame by frame, not watch it play.",
@@ -16,5 +16,9 @@
     "art/shop/out/wings_leaffall2/film.png",
     "art/shop/out/wings_leaffall2/sheet.png",
     "art/shop/out/wings_leaffall2/black.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-29"
+  }
 }
