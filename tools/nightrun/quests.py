@@ -437,7 +437,9 @@ def offers():
 
 
 def market_sell(t):
-    t.play(market_open(t) + [{"do": "stow", "id": GOODS, "into": 3502}, {"do": "useitem", "id": 12903}, {"do": "wait", "seconds": 3},
+    # the depot chest holds only its boxes: into the first box, then the locker again for the market
+    t.play(market_open(t) + [{"do": "useitem", "id": 3502}, {"do": "wait", "seconds": 1}, {"do": "stow", "id": GOODS, "into": 22797}]
+           + market_open(t) + [{"do": "useitem", "id": 12903}, {"do": "wait", "seconds": 3},
                              {"do": "marketsell", "id": GOODS, "count": 5, "price": PRICE}, {"do": "wait", "seconds": 2}, {"do": "closeui"}], "sell on the market")
     rows = [r for r in offers() if r and r[0]]
     if not rows:
@@ -446,7 +448,12 @@ def market_sell(t):
 
 
 def market_buy(t):
-    before = sum(int(r[1]) for r in offers() if len(r) > 1)
+    before = 0
+    for _ in range(20):                            # the seller plays at the same time: up to five minutes for its goods
+        before = sum(int(r[1]) for r in offers() if len(r) > 1)
+        if before:
+            break
+        t.play([{"do": "wait", "seconds": 15}], "wait for the seller")
     if not before:
         raise Failed("nothing was on sale to buy (the selling direction has to work first)")
     t.play(market_open(t) + [{"do": "useitem", "id": 12903}, {"do": "wait", "seconds": 3}, {"do": "marketbuy", "id": GOODS, "count": 2},
