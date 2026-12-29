@@ -1,0 +1,15 @@
+{
+  "id": "sp3-boss-danger-mark",
+  "title": "Boss attacks: the new danger mark, NOT in the game yet",
+  "kind": "art",
+  "date": "2026-12-29",
+  "status": "open",
+  "ask": "Your words: 'i do not like this artwork for his attacks at all.' This is the warning every boss puts on the ground about to be hit; step off it. Left: today's orange fangs, drawn over everyone. Right: the new one. The ground breaks open and glows, pulsing twice a second until the blow lands. It lies under you and the boss, so nothing is hidden. The second picture shows the pulse on grass, earth and dark cave floor, and on smaller shapes. The pale green light is the 'stand here' mark, unchanged. Is this the look you want?",
+  "recommend": "Yes. Weakest: enlarged, the dark slabs look a little blocky, and in a big patch a sharp eye can find the pattern repeating. On one lone tile, whoever stands there covers most of it. Checks run: the drawing tool's rules ok for all three marks; the cracks meet at every tile edge (0 misses). Not seen in the game: drawing it under people needs a small new part in the game client, built and filmed after your yes. Drawn by Claude Fable 5.2.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/sp3_danger/danger_for_jay.png",
+    ".local/review/sp3_danger/own_check.png"
+  ]
+}
