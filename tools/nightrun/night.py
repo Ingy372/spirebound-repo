@@ -23,6 +23,7 @@ No AI model is called while they play; the report is built from the records.
                                                                  classes on three Floor 1 grounds (measure.py; compare a b)
     python tools/nightrun/night.py guided [--hours 7] [--only id,id] [--part town] [--here]   the guided test: one tester
                                                                  follows written directions (guided.py; "guided list")
+    python tools/nightrun/night.py quests [--hours 1.2] [--only id,id]   Floor 1's untested quests, five testers at once
     python tools/nightrun/night.py nightly [--hours 8] [--stop-at 07:00]   the scheduled night: roaming and guided at once
                                                                  when the PC has the memory, else one each night in turn
         run --guided: the guided tester plays on the same night server beside the roaming four
@@ -777,6 +778,18 @@ def main(argv):
         keep_awake(True)
         import guided as GD
         return GD.main(rest, opt)
+    if cmd == "quests":                          # NR19: Floor 1's untested quests and systems, several testers at once
+        if "--here" in rest:
+            rest.remove("--here")
+        elif not (rest and rest[0] == "list"):
+            frozen = freeze()[1]
+            NC.FROZEN = str(frozen)
+            os.environ["SPIRE_LOCAL"] = str(NC.ROOT / ".local")
+            sys.path[:0] = [str(frozen / "tools" / "nightrun"), str(frozen / "tools")]
+            print(f"quests: playing commit {frozen.name}", flush=True)
+        keep_awake(True)
+        import quests as QS
+        return QS.main(rest, opt)
     if cmd == "nightly":
         return nightly(rest)
     if cmd == "selftest":
@@ -793,6 +806,8 @@ def main(argv):
         ok = SH.selftest_planted() and ok
         import measure as MS                     # the measured hunt's gold count and its doubts
         ok = MS.selftest() and ok
+        import quests as QS                      # NR19: every direction's quest and giver are real
+        ok = QS.selftest() and ok
         import guided as GD                      # every proof has a written direction, every person is on the map
         ok = GD.selftest() and ok
         import party as PT                       # NR4: the party's places and moves

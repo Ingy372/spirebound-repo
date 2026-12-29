@@ -499,7 +499,11 @@ def npc_named(name):
     for k, v in places().items():
         if k.lower() == f"npc {name.lower()}":
             return v
-    return f2_places().get(name)           # HL13: Highrest's people
+    # (NR19, 2026-12-28) Vesper stands upstairs in The Hearth but is on no guide list: every errand to her was skipped in silence
+    return UPSTAIRS.get(name) or f2_places().get(name)           # HL13: Highrest's people
+
+
+UPSTAIRS = {"Vesper": (1243, 1284, 6)}     # (maps/hearthgate_plan.py)
 
 
 def nearest_npc(prefix, frm):
