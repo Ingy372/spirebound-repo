@@ -560,67 +560,84 @@ def brass_frame(f, n):
     coat with a clear light side and dark side")."""
     L = F.Layer(64, 64)
     w = lambda ph: math.sin(2 * math.pi * (f / n) + ph)             # noqa: E731
-    # ---- legs: dark trousers, heavy boots with brass toe caps
-    L.line([(44, 54), (47, 58.5), (50.5, 61.5)], c(TROUS[0]), 4)
-    L.poly([(48.5, 60.2), (53, 60.2), (53.5, 62.4), (48, 62.4)], c(APRON[0]))
-    L.line([(48.5, 52.5), (53, 56.5), (57.5, 60.2)], c(TROUS[1]), 5)
-    L.line([(49.4, 52.4), (53.6, 56), (57.6, 59.6)], c(TROUS[2]), 1)
-    L.poly([(55.5, 59.4), (60.5, 59.8), (61.5, 62.4), (55, 62.4)], c(APRON[1]))
-    L.line([(59, 62), (61, 62)], c(BRASS[3]), 1)
-    L.line([(56, 59.8), (60, 60.2)], c(APRON[3]), 1)
-    # ---- the leather coat: one light side (his front), one dark side (his back), a stitched hem
+    # Upright (Jay, 2026-12-28: "all of the silly skins are on a 45 slant ... they arent drawn with their feet to the ground").
+    # Third drawing of the body: he stands straight, six rows taller. The legs drop straight from the coat's hem to two
+    # heavy boots flat on one ground line (the far one a row higher), and the coat hangs straight down from the yoke.
+    U, HX = 6, 7
+    LU = F.Layer(64, 64)                                             # coat, arm, vial, yoke: drawn six rows low, then lifted by U
+    L.line([(39.8, 52), (40, 60)], c(TROUS[0]), 4)                                                                                 # the far leg, in shade
+    L.poly([(36.8, 59.8), (44.4, 59.8), (45, 62.4), (36.4, 62.4)], c(APRON[0]))                                                      # its boot, on the same ground line
+    L.line([(39, 60), (43.6, 60)], c(APRON[1]), 1)
+    L.line([(45.6, 52), (46, 60)], c(TROUS[1]), 5)                                                                                   # the near leg
+    L.line([(47, 52.4), (47.4, 59)], c(TROUS[2]), 1)
+    L.line([(44, 56.4), (48, 56.4)], c(TROUS[0]), 1)                                                                                 # a crease at the knee
+    L.poly([(44.6, 59.6), (50.5, 59.8), (51.5, 62.4), (44.2, 62.4)], c(APRON[1]))                                                    # the near boot, flat on the ground
+    L.line([(45, 59.8), (50, 60)], c(APRON[3]), 1)                                                                                   # its turned cuff
+    L.line([(49, 62), (51, 62)], c(BRASS[3]), 1)                                                                                     # the brass toe cap
+    L.line([(44.6, 62.2), (48.4, 62.2)], c(APRON[0]), 1)                                                                             # the sole
+    # ---- the leather coat: one light side (his front), one dark side (his back), a stitched hem, brass buttons, a pocket
     sw = 0.7 * w(0.8)
-    L.poly([(34.5, 43), (43, 40.5), (49.5, 45), (51.5, 51), (56 + sw * 0.5, 56), (53.5 + sw, 58.6), (46 + sw, 59.4), (42, 55), (37.5, 51.5), (34, 47)], c(APRON[1]))
-    L.poly([(39.5, 41.6), (43, 40.5), (49.5, 45), (51.5, 51), (56 + sw * 0.5, 56), (53.5 + sw, 58.6), (50 + sw, 59), (46.5, 53), (43.5, 48.5)], c(APRON[3]))
-    L.line([(40.5, 42), (44, 48.5), (47, 53), (50.4 + sw, 58.6)], c(APRON[4]), 1)                                                    # the light catches the coat's front fold
-    L.line([(46 + sw, 59), (53.5 + sw, 58.2)], c(APRON[0]), 1)
-    L.line([(38.5, 50.4), (45, 51.6), (51, 49.6)], c(APRON[0]), 2)                                                                   # the belt
-    L.line([(36.5, 41.6), (42.5, 40)], c(SHIRT[2]), 2)                                                                               # the shirt's collar
+    LU.poly([(34.5, 43), (43, 40.5), (49.5, 45), (50.5, 51), (51.5 + sw, 59.4), (44 + sw, 60.4), (37 + sw * 0.5, 59.4), (35.5, 51)], c(APRON[1]))
+    LU.poly([(41, 41.6), (43, 40.5), (49.5, 45), (50.5, 51), (51.5 + sw, 59.4), (44 + sw, 60.4), (43.5, 51), (42, 46)], c(APRON[3]))
+    LU.line([(41, 42), (42.5, 48), (43.5, 53), (44 + sw, 60)], c(APRON[4]), 1)                                                        # the light catches the coat's front fold
+    LU.line([(37 + sw * 0.5, 59.4), (44 + sw, 60.4), (51.5 + sw, 59.4)], c(APRON[0]), 1)                                              # the hem
+    LU.line([(37.5 + sw * 0.5, 58), (43.6 + sw, 59)], c(APRON[2]), 1)                                                                 # its stitching
+    LU.line([(36, 50.6), (43, 51.8), (50.4, 50.4)], c(APRON[0]), 2)                                                                   # the belt
+    LU.px(46, 51, c(BRASS[3]))                                                                                                        # its buckle
+    LU.px(47, 51, c(BRASS[2]))
+    for by in (47, 54, 57):                                                                                                          # brass buttons down the front
+        LU.px(48, by, c(BRASS[3]))
+    LU.line([(37.6, 54.6), (40.6, 55)], c(APRON[0]), 1)                                                                               # a pocket on the dark side
+    LU.line([(37.6, 53.6), (40.6, 54)], c(APRON[2]), 1)
+    LU.line([(36.5, 41.6), (42.5, 40)], c(SHIRT[2]), 2)                                                                               # the shirt's collar
     # ---- the hip: one brass cog, turning
-    W4.gear(L, (41.5, 53), 4.3, 8, 90.0 * f / n)
+    W4.gear(LU, (41.5, 53), 4.3, 8, 90.0 * f / n)
     # ---- the near arm: a rolled sleeve, a bare forearm, a heavy glove
-    L.line([(38, 45), (41, 48.4)], c(SHIRT[0]), 5)
-    L.line([(38, 44.6), (40.8, 47.8)], c(SHIRT[2]), 3)
-    L.line([(38.5, 44.4), (40.4, 46.6)], c(SHIRT[3]), 1)
-    L.line([(41.6, 49), (45, 49.6)], c(SKIN_C[1]), 3)
-    L.line([(41.6, 48.6), (45, 49.2)], c(SKIN_C[3]), 1)
-    L.poly([(45, 48), (48, 48.6), (48, 51.4), (45, 51)], c(APRON[0]))
-    L.px(46, 49, c(APRON[2]))
+    LU.line([(38, 45), (41, 48.4)], c(SHIRT[0]), 5)
+    LU.line([(38, 44.6), (40.8, 47.8)], c(SHIRT[2]), 3)
+    LU.line([(38.5, 44.4), (40.4, 46.6)], c(SHIRT[3]), 1)
+    LU.line([(41.6, 49), (45, 49.6)], c(SKIN_C[1]), 3)
+    LU.line([(41.6, 48.6), (45, 49.2)], c(SKIN_C[3]), 1)
+    LU.poly([(45, 48), (48, 48.6), (48, 51.4), (45, 51)], c(APRON[0]))
+    LU.px(46, 49, c(APRON[2]))
     # ---- the chest: one large vial on a strap, its liquid alight
     lit = 0.5 + 0.5 * w(0.0)
-    L.line([(42.5, 40.6), (46.5, 43.2)], c(APRON[0]), 1)
+    LU.line([(42.5, 40.6), (46.5, 43.2)], c(APRON[0]), 1)
     vx, vy = 45, 43
-    L.line([(vx + 0.5, vy), (vx + 2.5, vy)], c(STEEL[2]), 1)                                                                        # the stopper
+    LU.line([(vx + 0.5, vy), (vx + 2.5, vy)], c(STEEL[2]), 1)                                                                        # the stopper
     glass = (90, 230, 255)
     for dy in range(1, 7):
         for dx in range(0, 4):
             edge_ = dx in (0, 3) or dy == 6
-            L.px(vx + dx, vy + dy, mixc(c(glass, 0.55), (255, 255, 255), 0.25) if edge_ else mixc(glass, (255, 255, 255), 0.55 * lit if dy > 2 else 0.1))
-    L.px(vx + 1, vy + 2, c(glass, 0.5))                                                                                              # the air above the liquid
-    L.px(vx + 2, vy + 2, c(glass, 0.5))
+            LU.px(vx + dx, vy + dy, mixc(c(glass, 0.55), (255, 255, 255), 0.25) if edge_ else mixc(glass, (255, 255, 255), 0.55 * lit if dy > 2 else 0.1))
+    LU.px(vx + 1, vy + 2, c(glass, 0.5))                                                                                              # the air above the liquid
+    LU.px(vx + 2, vy + 2, c(glass, 0.5))
     b_ = f % 4                                                       # bubbles climb it
-    L.px(vx + 1 + (f // 4) % 2, vy + 5 - b_, (255, 255, 255, 255))
+    LU.px(vx + 1 + (f // 4) % 2, vy + 5 - b_, (255, 255, 255, 255))
     # ---- neck, collar and shoulders (Jay's page, 2026-12-28, the lead: "head detached and too big, needs a neck and collar"):
     # the coat used to stop three rows under his chin with nothing between. A broad leather yoke now carries the
     # shoulders up to the jaw, a neck shows under the chin, and a turned-up collar stands round it, light on its front edge.
-    L.poly([(32.5, 43.5), (35, 40), (41.5, 37.6), (47.5, 40.6), (50, 45), (44, 42.6), (36, 45.5)], c(APRON[2]))           # the yoke across both shoulders
-    L.poly([(32.5, 43.5), (35, 40), (38, 39), (37, 44.6)], c(APRON[1]))                                                 # its back, in shade
+    LU.poly([(32.5, 43.5), (35, 40), (41.5, 37.6), (47.5, 40.6), (50, 45), (44, 42.6), (36, 45.5)], c(APRON[2]))           # the yoke across both shoulders
+    LU.poly([(32.5, 43.5), (35, 40), (38, 39), (37, 44.6)], c(APRON[1]))                                                 # its back, in shade
     for y in range(41, 48):                                                                                              # the near shoulder, rounded
         for x in range(33, 41):
             if ((x - 36.8) / 3.6) ** 2 + ((y - 44.2) / 3.0) ** 2 <= 1:
-                L.px(x, y, c(APRON[4] if y < 43 and x > 35 else APRON[3] if y < 45 else APRON[1]))
-    L.poly([(37, 39.6), (40.5, 38.2), (41.5, 40.2), (38, 41.6)], c(SKIN_C[1]))                                           # the neck
-    L.line([(38.5, 39.4), (40.5, 38.8)], c(SKIN_C[2]), 1)
-    L.line([(35.5, 40.6), (37, 42.4), (40, 42)], c(APRON[0]), 1)                                                         # the collar: its dark fold,
-    L.line([(40.6, 41.6), (43.4, 39.4)], c(APRON[4]), 2)                                                                 # and its turned-up front edge
-    L.line([(35, 39.8), (36.6, 39)], c(APRON[4]), 1)
-    a = L.a
+                LU.px(x, y, c(APRON[4] if y < 43 and x > 35 else APRON[3] if y < 45 else APRON[1]))
+    LU.poly([(40, 39.2), (44, 38.2), (44.6, 40.6), (40.6, 41.4)], c(SKIN_C[1]))                                         # the neck, under the chin
+    LU.line([(41.5, 39.2), (43.6, 38.8)], c(SKIN_C[2]), 1)
+    LU.line([(37.5, 40.4), (39.6, 42.2), (43, 42)], c(APRON[0]), 1)                                                      # the collar: its dark fold,
+    LU.line([(43.6, 41.8), (46.4, 39.8)], c(APRON[4]), 2)                                                                # and its turned-up front edge
+    LU.line([(36.6, 39.8), (38.6, 39)], c(APRON[4]), 1)
+    up = np.zeros_like(LU.a)
+    up[:64 - U] = LU.a[U:]
+    a = F.over(L.a, up)
+    vy -= U
     # ---- the head: copper hair, goggles on the brow
-    at = (25, 26)
+    at = (25 + HX, 26 - U)
     head(a, "citizen", at, SKIN_C, HAIR_COP)
     G = F.Layer(64, 64)
-    G.line([(29, 29), (39, 29)], c(APRON[0]), 1)                     # the strap
-    for (cx_, cy_) in ((33, 28), (37, 28)):
+    G.line([(29 + HX, 29 - U), (39 + HX, 29 - U)], c(APRON[0]), 1)                     # the strap
+    for (cx_, cy_) in ((33 + HX, 28 - U), (37 + HX, 28 - U)):
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
                 G.px(cx_ + dx, cy_ + dy, c(BRASS[2] if (dx, dy) != (0, 0) else (60, 200, 150)))
@@ -629,14 +646,14 @@ def brass_frame(f, n):
     a = F.over(a, G.a)
     a = outline(a)
     # ---- light: the goggles' lenses glint in turn; the vial lights the coat, shirt and jaw round it
-    for i, (cx_, cy_) in enumerate(((33, 28), (37, 28))):
+    for i, (cx_, cy_) in enumerate(((33 + HX, 28 - U), (37 + HX, 28 - U))):
         if f % n == 2 + i * 5:
             a[cy_, cx_] = (255, 255, 255, 255)
             a[cy_ - 1, cx_ + 1] = (220, 255, 240, 255)
     r = 3.5 + 2.5 * lit
     vial = np.zeros((64, 64), bool)
     vial[vy:vy + 7, vx:vx + 4] = True
-    for y in range(36, 56):
+    for y in range(30, 50):
         for x in range(38, 56):
             d = math.hypot(x - (vx + 1.5), y - (vy + 3.5))
             px_ = tuple(int(v) for v in a[y, x, :3])
@@ -648,7 +665,7 @@ def brass_frame(f, n):
 def brass():
     n = 12
     frames = [brass_frame(f, n) for f in range(n)]
-    return write("brass", "The Brasswright", frames, 130, "citizen", (25, 26), bare_north("citizen", (25, 26), SKIN_C, HAIR_COP))
+    return write("brass", "The Brasswright", frames, 130, "citizen", (32, 20), bare_north("citizen", (32, 20), SKIN_C, HAIR_COP))
 
 
 ALL = {"regent": regent, "masquerade": masquerade, "lantern": lantern, "brass": brass}
