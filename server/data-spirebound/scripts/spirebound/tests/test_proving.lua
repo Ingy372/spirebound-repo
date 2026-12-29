@@ -21,6 +21,14 @@ SpireTest.add("proving: the hall, the stone, three pits and Bramblejaw exist", f
 	end
 end)
 
+SpireTest.add("proving: a pink and a blue portal always stand in the hall (Jay, 2026-12-28)", function()
+	for name, id in pairs({ proving_entry = 12796, proving_skip = 1949 }) do
+		local p = WorldPoints[name]
+		local tile = p and Tile(Position(p.x, p.y, p.z))
+		SpireTest.eq(tile ~= nil and tile:getItemById(id) ~= nil, true, name .. " has its portal")
+	end
+end)
+
 SpireTest.add("proving: pits are handed out one climber each", function()
 	SpireTest.eq(SpireProving.freePit({}, 3), 1, "empty: the first pit")
 	SpireTest.eq(SpireProving.freePit({ [1] = {} }, 3), 2, "first taken: the second")

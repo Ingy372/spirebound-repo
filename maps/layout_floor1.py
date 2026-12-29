@@ -470,7 +470,7 @@ def build(m):
 
     # ------------------------------------------------ the Proving (G2, Jay 2026-11-24: "continue the tutorial after
     # picking a class" with "a small one person boss fight"). Under the yard, z 9. The Registrar sends every new
-    # character here: try your new spells on a few rats, then step on the glowing stone to face Bramblejaw alone in one
+    # character here: try your new spells on a few rats, then walk into the pink portal to face Bramblejaw alone in one
     # of three closed pits (scripts/spirebound/proving.lua). A portal skips straight to Hearthgate.
     rng_state = m.rng.getstate()                       # added late: don't re-roll the rest of the map
     PX, PY, PZ = yx + 4, yy + 1, 9
@@ -481,11 +481,15 @@ def build(m):
     m.npcs.append(("Warden Ketta", (PX + 5, PY + 3, PZ)))
     m.monsters.append(("Pen Rat", (PX + 11, PY + 5, PZ), 3, 2, 15))
     m.sign(PX + 2, PY + 1, PZ, "Stop 4 of 4: The Proving. Try your new spells on the rats (they are on your action bar). "
-           "When you are ready, step on the red glowing stone in the east to face Bramblejaw alone. The blue swirl in the "
+           "When you are ready, walk into the big pink portal in the east to face Bramblejaw alone. The blue portal in the "
            "north-east corner skips the fight and goes to Hearthgate (it asks first).")
     # the skip is scripted, not a map teleport (Grok session 2: the old portal and the fight stone both glowed blue and a
     # tester skipped the fight by mistake). scripts/spirebound/proving.lua asks once before sending you on.
     m.points["proving_skip"] = (PX + 20, PY + 1, PZ)
+    # both are real portals that always stand there (Jay, 2026-12-28: "a portal that stays open that they walk through");
+    # pink = a boss, blue = travel, his own rule. They carry no destination: proving.lua decides where they lead.
+    m.put(*m.points["proving_entry"], 12796)            # the big pink energy portal: Bramblejaw
+    m.put(*m.points["proving_skip"], 1949)              # the blue one: straight to Hearthgate
     DG.hang(m, PX, PY, 22, 11, PZ, every=5, h_item=DG.TORCH_H, v_item=DG.TORCH_V)
     for i in range(3):                                  # three closed pits, one climber each (no way in or out on foot)
         rx, ry = PX + i * 12, PY + 13

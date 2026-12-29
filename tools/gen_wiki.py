@@ -1465,7 +1465,7 @@ class Wiki:
             f"a <b>path</b> (your class) and a {link('mech-difficulty.html', 'difficulty')}. You can move down a "
             "difficulty later, never up, so pick Normal if you are unsure.</li>"
             "<li><b>The Proving.</b> She sends you to a hall under the yard. Try your new spells on a few rats, then step "
-            "on the glowing stone and fight Bramblejaw alone. When the ground under you smokes red, step off it. You "
+            "into the big pink portal and fight Bramblejaw alone. When the ground under you smokes red, step off it. You "
             "cannot die here: if you lose, you are pulled out to try again.</li>"
             "<li><b>Hearthgate.</b> Winning sends you into town with a little gold and a letter. Read the letter "
             "(or say <code>!guide</code>) for your first steps.</li></ol>"

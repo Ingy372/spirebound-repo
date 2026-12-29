@@ -610,3 +610,7 @@ Forty-five answers, 26 December, about 18:05
 - [ ] Rally Cry's flag: "use a banner instead of a flag like from the level up"
 - [ ] Level-up: the rising Spire: "much better. for the ending i would like it shatter i bit more dramatically"
 - [x] Level-up: ring of banners: "approve"
+
+## 2026-12-28 (night), Jay playing Ingy through the Proving
+
+- [ ] **FIRST JOB, top of the list.** The bosses' danger mark (the orange fangs on the floor, effect 448, `art/effects/hand/boss_danger.txt`), seen under Bramblejaw's stomp: "i do not like this artwork for his attacks at all. i dont know what this is but that is top of the list for fable to do when the reset hits." It is the "leave this tile" warning of every boss, so one new drawing changes them all. What went wrong (the lead's reading of his picture): on a 3 by 3 stomp the fangs of neighbouring tiles run together into rows of loose orange triangles over the boss, the player and the names, and nothing says "this ground is about to be hit". Rules: it lies on the ground, seen from straight above; nine side by side read as ONE dangerous patch; it never hides the figure standing on it; a new player knows at a glance to step off, on light and dark floors. First ONE picture for his yes: the mark on a 3 by 3 under Bramblejaw at game size, beside today's. The safe mark (449) must still read as its opposite.

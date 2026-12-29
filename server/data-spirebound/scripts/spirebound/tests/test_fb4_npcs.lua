@@ -434,8 +434,8 @@ SpireTest.add("FB4 Warden Ketta: in the Proving, heals to full and answers about
 	SpireTest.eq(p.hp, 100, "heal: health back to full")
 	SpireTest.eq(p.mana, 100, "heal: mana back to full")
 	SpireTest.eq(said, "There. Go on, show me what the Registrar gave you.", "she says so")
-	for _, case in ipairs({ { "spells", "action bar" }, { "bramblejaw", "red glowing stone" }, { "rats", "practice" },
-		{ "skip", "blue swirl" } }) do
+	for _, case in ipairs({ { "spells", "action bar" }, { "bramblejaw", "big pink portal" }, { "rats", "practice" },
+		{ "skip", "blue portal" } }) do
 		_, said = talk(cap, npc, p, case[1])
 		SpireTest.eq(said ~= nil and said:find(case[2], 1, true) ~= nil, true, "Ketta answers '" .. case[1] .. "'")
 	end

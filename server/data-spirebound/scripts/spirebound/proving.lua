@@ -1,6 +1,6 @@
 -- The Proving (roadmap G2; Jay, 2026-11-24: "continue the tutorial after picking a class", "a small one person boss
 -- fight. you decide how should all go"). The Registrar sends every new character to a hall under the Arrival Yard
--- (maps/layout_floor1.py, z 9). There: try the new spells on a few rats, then step on the glowing stone and face
+-- (maps/layout_floor1.py, z 9). There: try the new spells on a few rats, then walk into the pink portal and face
 -- Bramblejaw alone in one of three closed pits. Nobody can die here: at the last point of health the Warden pulls you
 -- out to try again (this matters for Death Game characters). Winning sends you to Hearthgate with a small reward.
 
@@ -119,7 +119,7 @@ function SpireProving.enter(player)
 	SpireProving.light(player)
 	local i = SpireProving.freePit(SpireProving.pits, SpireProving.PITS)
 	if not i then
-		player:sendCancelMessage("All three pits are in use. Wait a moment and step on the stone again.")
+		player:sendCancelMessage("All three pits are in use. Wait a moment and walk into the portal again.")
 		return false
 	end
 	local boss = Game.createMonster("Bramblejaw", point("proving_pit_" .. i .. "_boss"), false, true)
@@ -139,7 +139,7 @@ function SpireProving.enter(player)
 	return true
 end
 
--- The glowing stone in the hall
+-- The pink portal in the hall: the way into the fight
 local stone = MoveEvent()
 function stone.onStepIn(creature, item, position, fromPosition)
 	local player = creature:getPlayer()
@@ -177,8 +177,8 @@ function skip.onStepIn(creature, item, position, fromPosition)
 		skipWarned[pid] = systemTime()
 		player:teleportTo(fromPosition, true)
 		position:sendMagicEffect(CONST_ME_TELEPORT)
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "This swirl skips Bramblejaw and goes straight to Hearthgate. "
-			.. "The fight is the glowing stone with the sparks, 4 steps south of this swirl. Step on the swirl again to leave anyway.")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "This blue portal skips Bramblejaw and goes straight to Hearthgate. "
+			.. "The fight is the big pink portal, 4 steps south. Walk into this one again to leave anyway.")
 		return true
 	end
 	skipWarned[pid] = nil
@@ -283,7 +283,7 @@ function guard.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 				p:addHealth(p:getMaxHealth())
 				p:addMana(p:getMaxMana())
 				p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Warden Ketta pulls you out just in time. Heal sooner (your heal spell is on the action bar), "
-					.. "step off the red fangs, and step on the red glowing stone to try again.")
+					.. "step off the red fangs, and walk into the big pink portal to try again.")
 			end
 		end, 0)
 	end
@@ -291,15 +291,11 @@ function guard.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 end
 guard:register()
 
--- Every 2 seconds: the stone glows, and pits whose climber left, logged out or ran out of time are emptied
+-- (The two ways out of the hall are real portals that always stand there, on the map: Jay, 2026-12-28, "it shouldnt be
+-- so hard to see and defiantly not totally disappear". They were only sparkles this tick flashed every 2 seconds.)
+-- Every 2 seconds: pits whose climber left, logged out or ran out of time are emptied
 local tick = GlobalEvent("SpireProvingTick")
 function tick.onThink(interval)
-	if WorldPoints.proving_entry then
-		point("proving_entry"):sendMagicEffect(CONST_ME_MAGIC_RED) -- red: the fight
-	end
-	if WorldPoints.proving_skip then
-		point("proving_skip"):sendMagicEffect(CONST_ME_TELEPORT) -- blue swirl: the way out
-	end
 	local now = os.time()
 	for i, pit in pairs(SpireProving.pits) do
 		local p = Player(pit.pid)
@@ -310,7 +306,7 @@ function tick.onThink(interval)
 			end
 		elseif now - pit.t > SpireProving.TIME_LIMIT then
 			SpireProving.close(i, point("proving_arrival"))
-			p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Time is up. Rest a moment and step on the red glowing stone to try again.")
+			p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Time is up. Rest a moment and walk into the big pink portal to try again.")
 		end
 	end
 	return true
