@@ -24,12 +24,13 @@ function SpireTasks.countKill(player, name)
 	if t and t.monster == name then
 		local n = (s:get("kills") or 0) + 1
 		s:set("kills", n)
+		SpireTasks.sendCount(player)
 		if n == t.count then
 			SpirePath.progress(player, "task", 1)
 			SpireChronicle.add(player, "task", 1)
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Task complete: " .. t.count .. " " .. t.monster .. "s. Report to any taskmaster (Floor 1: Taskmaster Rhen in Hearthgate's Hunters' Hall).")
-		elseif n < t.count and n % 10 == 0 then
-			player:sendTextMessage(MESSAGE_STATUS, string.format("Task: %d of %d %ss.", n, t.count, t.monster))
+		elseif n < t.count then
+			player:sendTextMessage(MESSAGE_STATUS, SpireTasks.killLine(t.monster, n, t.count))
 		end
 	end
 	return true

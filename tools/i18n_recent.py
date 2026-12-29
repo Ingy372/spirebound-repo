@@ -524,3 +524,8 @@ ROWS += [
      "Cada 100 moedas de ouro que você carrega viram 1 moeda de platina sozinhas (e 100 de platina viram 1 moeda de cristal), então sua bolsa nunca enche de ouro.",
      "Cada 100 monedas de oro que llevas se convierten solas en 1 moneda de platino (y 100 de platino en 1 moneda de cristal), así que tu bolsa nunca se llena de oro."),
 ]
+
+# ---------------------------------------------------------------- The town tour (its own file: tools/i18n_tour.py)
+import i18n_tour  # noqa: E402
+
+ROWS += i18n_tour.ROWS

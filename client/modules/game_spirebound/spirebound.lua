@@ -2,7 +2,7 @@
 -- server side: server/data-spirebound/lib/spirebound/client_link.lua
 local OPCODE = 210
 local label = SpireLabels.get -- our fixed words in the player's language (labels.lua)
-local floorLabel, diffLabel = nil, nil
+local floorLabel, diffLabel, taskLabel = nil, nil, nil
 local floorText, zoneText, beaconText = '', '', '' -- beaconText: Floor Beacons (roadmap M1)
 local pvpLockText = '' -- M5: shown while helpers only heal
 local pvpLockOn = false
@@ -145,7 +145,7 @@ local function addSpellToBar(words, replaces)
 end
 
 -- The last message of each kind that writes our own words on the screen: they are read again when the language changes
-local WORDED = { floor = true, arbiter = true, pvplock = true, beacon = true, zone = true, difficulty = true }
+local WORDED = { floor = true, arbiter = true, pvplock = true, beacon = true, zone = true, difficulty = true, taskcount = true }
 local last = {}
 
 local function buttonTips()
@@ -201,6 +201,20 @@ local function onMessage(protocol, opcode, data)
       end
       diffLabel:setText(text)
     end
+  elseif data.t == 'taskcount' then
+    -- the hunting task's kills, always in sight (Jay, 2026-12-28)
+    if taskLabel then
+      local n, count = data.n or 0, data.count or 0
+      if count <= 0 then
+        taskLabel:setText('')
+      elseif n >= count then
+        taskLabel:setColor('#7dff7d')
+        taskLabel:setText(string.format(label('taskCountDone', '%s task: %d of %d. Done! Report to a taskmaster.'), data.name or '', n, count))
+      else
+        taskLabel:setColor('#ffd97a')
+        taskLabel:setText(string.format(label('taskCount', '%s task: %d of %d'), data.name or '', n, count))
+      end
+    end
   elseif data.t == 'spellbar' then
     seedSpellBar(data.list)
     -- again a moment later: a class change switches the client to that class's bar just after this message
@@ -255,11 +269,21 @@ local function createUi()
   diffLabel:setMarginTop(2)
   diffLabel:setPhantom(true)
 
+  taskLabel = g_ui.createWidget('Label', mapPanel)
+  taskLabel:setId('spireTask')
+  taskLabel:setFont('verdana-11px-rounded')
+  taskLabel:setTextAutoResize(true)
+  taskLabel:addAnchor(AnchorTop, 'spireDifficulty', AnchorBottom)
+  taskLabel:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
+  taskLabel:setMarginTop(2)
+  taskLabel:setPhantom(true)
+
 end
 
 local function destroyUi()
   if floorLabel then floorLabel:destroy() floorLabel = nil end
   if diffLabel then diffLabel:destroy() diffLabel = nil end
+  if taskLabel then taskLabel:destroy() taskLabel = nil end
 end
 
 -- G5 (Grok playtest, 2026-11-24): the stock Store button opens an empty shop (ours comes with the website, Phase 7)
@@ -435,7 +459,7 @@ end
 -- with itself, which the server's change script accepts (night proofs gold_change and gold_selfuse, 2026-12-09).
 local COINS = { [3031] = true, [3035] = true, [3043] = true }
 local originalIsMultiUse
-local originalUse
+local originalUse, originalQuickLoot
 
 function init()
   originalIsMultiUse = Item.isMultiUse
@@ -449,6 +473,16 @@ function init()
       return g_game.useWith(thing, thing)
     end
     return originalUse(thing, ...)
+  end
+  -- Jay, 2026-12-21 and 2026-12-28 (Toad Pond's chest: "still doesnt give me anything when i use it"): a left click on a
+  -- chest standing in the world sends "loot this body", which the server refuses ("Sorry, not possible"). Only a body is
+  -- looted that way; every other container is used.
+  originalQuickLoot = g_game.sendQuickLoot
+  g_game.sendQuickLoot = function(variant, thing, ...)
+    if variant == 1 and thing and thing.isItem and thing:isItem() and not thing:isLyingCorpse() then
+      return g_game.use(thing)
+    end
+    return originalQuickLoot(variant, thing, ...)
   end
   pcall(syncBotScripts)
   connect(LocalPlayer, { onPositionChange = onPositionChange, onExperienceRateChange = hideXpRate })
@@ -505,6 +539,7 @@ end
 function terminate()
   if originalIsMultiUse then Item.isMultiUse = originalIsMultiUse end
   if originalUse then g_game.use = originalUse originalUse = nil end
+  if originalQuickLoot then g_game.sendQuickLoot = originalQuickLoot originalQuickLoot = nil end
   g_keyboard.unbindKeyDown('J')
   if SpireJournalUi.button then
     SpireJournalUi.button:destroy()

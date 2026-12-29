@@ -12,6 +12,7 @@ SpireProving = SpireProving or {
 	-- same way, so the first boss teaches the sign (the lead, 2026-12-23; gentle: 2.5 s, not the 2 s of later bosses)
 	STOMP_MIN = 10, STOMP_MAX = 18,
 	REWARD_GOLD = 150,
+	AFTER_WIN = 6, -- seconds with the body before the way on (Jay, 2026-12-28: "a few seconds after killing bramblejaw")
 	pits = {}, -- i -> { pid, boss, t, stomp }
 }
 
@@ -182,6 +183,9 @@ function skip.onStepIn(creature, item, position, fromPosition)
 		return true
 	end
 	skipWarned[pid] = nil
+	if not SpireProving.done(player) and SpireTownTour.arrive(player) then -- by way of Doorwarden Elka, as those who fight
+		return true
+	end
 	local temple = player:getTown() and player:getTown():getTemplePosition() or point("temple_hearthgate")
 	player:teleportTo(temple)
 	temple:sendMagicEffect(CONST_ME_TELEPORT)
@@ -241,7 +245,7 @@ function death.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUnjust
 		scope(player):set("done", true)
 		player:addItem(3031, SpireProving.REWARD_GOLD)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You passed the Proving! %d gold is in your backpack. "
-			.. "Open Bramblejaw's body to take what it carried: in 10 seconds you are sent to Hearthgate.", SpireProving.REWARD_GOLD))
+			.. "Open Bramblejaw's body to take what it carried: in a few seconds you are taken on to Doorwarden Elka.", SpireProving.REWARD_GOLD))
 	end
 	local pid = pit.pid
 	addEvent(function()
@@ -251,10 +255,13 @@ function death.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUnjust
 		if pi then
 			SpireProving.close(pi, temple)
 		end
+		if p and pi and SpireTownTour.arrive(p) then -- the room with Doorwarden Elka, then Hearthgate (scripts/spirebound/tour.lua)
+			return
+		end
 		if p then
 			SpireProving.welcome(p)
 		end
-	end, 10000)
+	end, SpireProving.AFTER_WIN * 1000)
 	return true
 end
 death:register()

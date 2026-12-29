@@ -98,6 +98,7 @@ function SpireClient.sendAll(player)
 	SpireClient.sendFloor(player)
 	local mode = Difficulty.get(player)
 	SpireClient.send(player, { t = "difficulty", mode = mode, name = Difficulty.names[mode] or "" })
+	SpireTasks.sendCount(player)
 end
 
 -- Each path's first attack spell and heal (G1, Grok playtest 2026-11-24). The client puts them on action bar 1,

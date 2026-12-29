@@ -106,7 +106,7 @@ class Watchdog:
         stuck = [ln for ln in stuck if not (re.search(r"reach \(\d+, \d+, (\d+)\)", ln)
                                             and int(re.search(r"reach \(\d+, \d+, (\d+)\)", ln).group(1)) != st.get("z"))]
         # (the Proving's glowing stone puts whoever steps on it in the boss's pit, on the same floor)
-        if stuck and label == "onto the glowing stone":
+        if stuck and label in ("onto the glowing stone", "up the blue portal"):
             m = re.search(r"STUCK at \((\d+), (\d+), \d+\) trying to reach \((\d+), (\d+),", stuck[-1])
             if m and max(abs(int(m[1]) - int(m[3])), abs(int(m[2]) - int(m[4]))) > 6:
                 stuck = []

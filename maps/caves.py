@@ -164,9 +164,19 @@ def dress_feature(m, kind, spot, z, cells, dark, avoid):
             if rng.random() < 0.45:
                 put(x, y, rng.choice(DG.DEBRIS + DG.BONES + [2905, 117]))
     elif kind == "spring":
-        m.ground[(fx, fy, z)] = m.pick("water")
-        m.items.pop((fx, fy, z), None)
-        for a_, b_ in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1)):
+        # a pool of 2 by 2 (Jay read the sign beside a spring that was not there, 2026-12-28): Map.edge_grounds dries up a
+        # lone water tile, and the spring had been one since it was dug
+        free = lambda q: q in cells and q not in avoid
+        px, py = next(((fx + i, fy + j) for i, j in ((0, 0), (-1, 0), (0, -1), (-1, -1), (1, 0), (0, 1), (1, 1), (-2, 0), (0, -2))
+                       if all(free((fx + i + a_, fy + j + b_)) for a_ in (0, 1) for b_ in (0, 1))), (fx, fy))
+        wet = m.pick("water")
+        for a_ in (0, 1):
+            for b_ in (0, 1):
+                if free((px + a_, py + b_)):
+                    m.ground[(px + a_, py + b_, z)] = wet
+                    m.items.pop((px + a_, py + b_, z), None)
+        fx, fy = px, py
+        for a_, b_ in ((-1, 0), (2, 0), (0, -1), (1, 2), (-1, -1), (2, 2)):
             put(fx + a_, fy + b_, rng.choice(REEDS))
         for x, y in room[::5]:
             put(x, y, rng.choice(S.STONES))
@@ -210,7 +220,7 @@ def dress_feature(m, kind, spot, z, cells, dark, avoid):
                 put(x, y, rng.choice([3520, 2264, 2290]))
             elif rng.random() < 0.25:
                 put(x, y, rng.choice(DG.BONES))
-    # a few words on a stone for whoever finds it
+    # (its tile is only held while the map is built: the sign is lifted out at the end, maps/plain_signs.py)
     for x, y in sorted(room, key=lambda p: abs(p[0] - fx) + abs(p[1] - fy)):
         if (x, y) not in avoid and not m.items.get((x, y, z)) and (x, y, z) in m.ground and \
                 m.ground[(x, y, z)] not in (4597, 4609, 4610) and abs(x - fx) + abs(y - fy) >= 3:

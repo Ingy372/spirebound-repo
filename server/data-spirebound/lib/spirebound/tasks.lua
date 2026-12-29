@@ -121,7 +121,32 @@ function SpireTasks.take(player, id)
 	if not ok then return false, why end
 	s:set("active", t.id)
 	s:set("kills", 0)
+	SpireTasks.sendCount(player)
+	if SpireTownTour and SpireTownTour.taskTaken then
+		SpireTownTour.taskTaken(player, t) -- the town tour ends with the rats (scripts/spirebound/tour.lua)
+	end
 	return true, string.format("Hunt %d %ss, then come back to any taskmaster and report.", t.count, t.monster)
+end
+
+-- Pure: the line after every kill (Jay, 2026-12-28: "tasks need a counter ... after every kill. that way players know how
+-- many kills are left and when they are done")
+function SpireTasks.killLine(monster, n, count)
+	return string.format("%s task: %d of %d, %d left.", monster, n, count, count - n)
+end
+
+-- The count that stays on the screen under the floor's name (client/modules/game_spirebound/spirebound.lua); no task: gone
+function SpireTasks.sendCount(player)
+	if not player.sendExtendedOpcode then -- (the in-game tests' stand-in players have no client)
+		return
+	end
+	local s = SpireTasks.scope(player)
+	local active = s:get("active")
+	local t = active and SpireTasks.get(active)
+	if t then
+		SpireClient.send(player, { t = "taskcount", name = t.monster, n = math.min(s:get("kills") or 0, t.count), count = t.count })
+	else
+		SpireClient.send(player, { t = "taskcount", name = "", n = 0, count = 0 })
+	end
 end
 
 -- Hand in a finished task at any taskmaster. Returns ok, message.
@@ -134,6 +159,7 @@ function SpireTasks.report(player)
 	if kills < t.count then return false, string.format("Not yet: %d of %d %ss.", kills, t.count, t.monster) end
 	s:remove("active")
 	s:set("kills", 0)
+	SpireTasks.sendCount(player)
 	s:set("done_" .. t.id, os.time())
 	s:set("points", (s:get("points") or 0) + t.points)
 	local bag, bank = SpireGive.gold(player, t.gold) -- the bank only if the backpack is full (tester 2026-11-26; Q76)
@@ -152,6 +178,7 @@ function SpireTasks.cancel(player)
 	if not s:get("active") then return false, "You have no task." end
 	s:remove("active")
 	s:set("kills", 0)
+	SpireTasks.sendCount(player)
 	return true, "Task dropped."
 end
 

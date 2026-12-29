@@ -2033,6 +2033,41 @@ REVIEW_CASES += [dict(name="NR6b eating the autolooted cheese before the loot ga
                       stay=8, logins=[[(2, "unsecure", ""), (1, "say", "/rv yardcheese")]], check=_check_yard_cheese)]
 
 
+# The town tour (Jay, 2026-12-28): Elka speaks first, gives the tour, answers; the blue portal leads up; ten people met in a
+# mixed order, Rhen asked too early once; it ends with the rats taken and the way told.
+_TOUR = ["Merchant Wenna", "Banker Tolliver", "Trader Osric", "Quartermaster Bryn", "Taskmaster Rhen", "Armorer Hesta",
+         "Weaponsmith Garrick", "Archivist Maren", "Priest Odran", "Captain Dorrow", "Taskmaster Rhen"]
+
+
+def _check_tour(lines):
+    s = _rv(lines, "tourstate")
+    if len(s) < 6:
+        return False, "only %d of 6 states logged" % len(s)
+    arrive, took, up, early, last, end = s[:6]
+    checks = {"Elka spoke first": arrive["talking"] == 1 and arrive["room"] == 1, "tour taken": took["state"] == 1,
+              "portal leads up": up["room"] == 0, "Rhen waits for the rest": early["met"] == 4 and early["state"] == 1,
+              "nine met before Rhen": last["met"] == 9, "done with the rats": end["state"] == 3 and end["rats"] == 1 and end["met"] == 10,
+              "experience paid": end["xp"] > last["xp"]}
+    bad = [k for k, v in checks.items() if not v]
+    return not bad, "all right: " + ", ".join(checks) if not bad else "WRONG: %s | %s" % (", ".join(bad), s)
+
+
+def _tour_steps():
+    st = [(3, "say", "/rv tourroom"), (4, "say", "/rv tourstate"), (1, "npc", "tour"), (2, "npc", "yes"), (2, "npc", "money"),
+          (2, "say", "/rv tourstate")] + [(1, "walk", d) for d in "nneeee"] + [(2, "say", "/rv tourstate")]
+    for i, who in enumerate(_TOUR):
+        if i == len(_TOUR) - 1:
+            st.append((2, "say", "/rv tourstate"))
+        st += [(2, "say", "/rv hlgoto " + who), (2, "say", "hi")]
+        if i == 4:
+            st += [(2, "say", "/rv tourstate"), (1, "npc", "bye")]
+    return [st + [(2, "npc", "field rat"), (5, "say", "/rv tourstate"), (1, "npc", "ratwarren")]]
+
+
+REVIEW_CASES += [dict(name="TOUR Know Your Town, from Elka's room to the rats", voc=1, level=8, stay=6, logins=_tour_steps(),
+                      check=_check_tour)]
+
+
 # HL8: Floor 2's economy through the real Highrest NPCs (dev_review.lua /rv econprep): a level-45 Ranger sells grazer
 # horns to the Outfitter of Highrest, buys strong health potions from the Quartermaster, then has him craft onyx arrows
 # from strider plumes and a slinger's cord. Prices come from the generators (tools/floor2_monsters.py, economy_floor2.py).

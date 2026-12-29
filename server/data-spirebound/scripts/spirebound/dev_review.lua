@@ -34,6 +34,8 @@
 --   /rv econprep | econstate               HL8: Floor 2 open, beside Outfitter Rhosyn of Highrest with 3 grazer horns, 4
 --                                          strider plumes, 1 slinger's woven cord and 1,000 gold (no other money); then
 --                                          log the gold and those items, strong health potions and onyx arrows
+--   /rv tourroom | tourstate               the town tour (2026-12-28): arrive in Doorwarden Elka's room as after Bramblejaw;
+--                                          then log the quest's state, who was met, the task held, in the room or not
 --   /rv goto <npc>                         stand beside that NPC (and get 1,000 gold)
 --   /rv crystalfloor <mode> x y z          TC1: stand at x,y,z with the Amber Waycrystal on the tile west of you (so a
 --                                          test can right-click it); mode "fight": a wolf bites you first
@@ -1113,6 +1115,17 @@ function rv.onSay(player, words, param)
 		logger.info("[LOADTEST] rv npcnear {} npc={} at={} dir={} stood={}", player:getName(), (tostring(who):gsub(" ", "_")),
 			spot and string.format("%d,%d,%d", spot.x, spot.y, spot.z) or "none", dir or -1,
 			string.format("%d,%d,%d", here.x, here.y, here.z))
+	elseif cmd == "tourroom" then
+		player:setStorageValue(SpireTownTour.quest().storage, -1)
+		player:setStorageValue(SpireTownTour.quest().killStorage, -1)
+		SpireTasks.cancel(player)
+		SpireTownTour.arrive(player)
+	elseif cmd == "tourstate" then
+		local elka = Npc(SpireTownTour.ELKA)
+		logger.info("[LOADTEST] rv tourstate {} state={} met={} rats={} room={} talking={} xp={}", player:getName(),
+			SpireTownTour.state(player), SpireTownTour.count(SpireTownTour.mask(player)),
+			SpireTasks.scope(player):get("active") == SpireTownTour.TASK and 1 or 0, SpireTownTour.inRoom(player:getPosition()) and 1 or 0,
+			elka and elka:isInteractingWithPlayer(player) and 1 or 0, player:getExperience())
 	elseif cmd == "goto" then
 		local n = Npc(rest)
 		if n then

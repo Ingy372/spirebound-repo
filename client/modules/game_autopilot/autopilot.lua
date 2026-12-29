@@ -882,7 +882,11 @@ function handlers.use(player)
             end
             return
         end
-        if thing then
+        if thing and step.click then
+            -- as a player's left click, through the client's own click rules (the ground chests: Jay, 2026-12-28)
+            modules.game_interface.processMouseAction({ x = 0, y = 0 }, MouseLeftButton, to, thing, thing, nil, nil)
+            log('clicked ' .. thing:getId() .. ' at ' .. fmtPos(to))
+        elseif thing then
             g_game.use(thing)
             log('used ' .. thing:getId() .. ' at ' .. fmtPos(to))
         else

@@ -306,6 +306,10 @@
   "twin_fang.lua": {
    "not_tested": "the Twin Fang trial is on Floor 8, which is sealed; its sword-kill count and the trial are checked on a real character by tools/loadtest.py review (cases SK2)"
   },
+  "tour.lua": {
+   "test": "A new tester takes Elka's town tour in the room after Bramblejaw; the direction q1_tour (tools/nightrun/quests.py) meets all ten and takes the rats",
+   "evidence": "Tour of Hearthgate"
+  },
   "tasks.lua": {
    "test": "hunting tasks: the tester holds the task of the ground it hunts (taken before it leaves town, handed in on the next trip; head.py task_errand, Jay 2026-12-22)",
    "evidence": "hunting task (taken|handed in):"
@@ -981,6 +985,11 @@
   "town_porter": {
    "name": "Porter Gimble",
    "not_tested": "townsfolk who only chat: nothing to test by rules"
+  },
+  "doorwarden_elka": {
+   "name": "Doorwarden Elka",
+   "test": "The tester beats Bramblejaw, takes Elka's town tour, asks her every question she names and leaves by the portal",
+   "evidence": "Doorwarden Elka"
   },
   "warden_ketta": {
    "name": "Warden Ketta",

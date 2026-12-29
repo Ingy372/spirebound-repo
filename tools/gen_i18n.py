@@ -69,7 +69,7 @@ RULES = [
  ("^You collect (%d+) worms from the pond's edge%.$", "Você coleta %1 minhocas na beira do lago.", "Recoges %1 gusanos a la orilla del estanque."),
  ("^Your guild needs at least (%d+) fighters for the Siege%.$", "Sua guilda precisa de pelo menos %1 lutadores para o Cerco.", "Tu gremio necesita al menos %1 luchadores para el Asedio."),
  ("^Task complete: (%d+) (.-)s%. Report to any taskmaster %(Floor 1: Taskmaster Rhen in Hearthgate's Hunters' Hall%)%.$", "Tarefa concluída: %1 %2. Apresente-se a qualquer mestre de tarefas (Andar 1: Mestre de Tarefas Rhen, no Salão dos Caçadores de Hearthgate).", "Tarea completada: %1 %2. Informa a cualquier maestro de tareas (Piso 1: Maestro de Tareas Rhen, en el Salón de Cazadores de Hearthgate)."),
- ("^Task: (%d+) of (%d+) (.-)s%.$", "Tarefa: %1 de %2 %3.", "Tarea: %1 de %2 %3."),
+ ("^(.-) task: (%d+) of (%d+), (%d+) left%.$", "Tarefa %1: %2 de %3, faltam %4.", "Tarea %1: %2 de %3, faltan %4."),
  ("^You finished every story quest on Floor (%d+)%. Registrar Maelis in Hearthgate can grant you a perk: say 'perk'%.$", "Você terminou todas as missões da história do Andar %1. A Registradora Maelis em Hearthgate pode lhe dar uma vantagem: diga 'perk'.", "Has terminado todas las misiones de historia del Piso %1. La Registradora Maelis en Hearthgate puede darte una ventaja: di 'perk'."),
  ("^You caught a (.-) %(([%d%.]+) kg%)! New in your fishing log%.$", "Você pescou %1 (%2 kg)! Novo no seu registro de pesca.", "¡Has pescado %1 (%2 kg)! Nuevo en tu registro de pesca."),
  ("^You caught a (.-) %(([%d%.]+) kg%)!$", "Você pescou %1 (%2 kg)!", "¡Has pescado %1 (%2 kg)!"),

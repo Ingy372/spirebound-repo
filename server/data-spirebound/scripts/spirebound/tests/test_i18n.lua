@@ -4,7 +4,7 @@ SpireTest.add("i18n: exact sentences and patterns translate, unknown text stays 
 	SpireTest.eq(SpireI18n.translate("es", "You left the sign-up list."), "Saliste de la lista de inscripción.", "es exact")
 	SpireTest.eq(SpireI18n.translate("pt", "You fished up a white pearl."), "Você pescou a white pearl.", "pt pattern")
 	SpireTest.eq(SpireI18n.translate("es", "You caught a Silver Carp (2.50 kg)!"), "¡Has pescado Silver Carp (2.50 kg)!", "es pattern with two captures")
-	SpireTest.eq(SpireI18n.translate("pt", "Task: 30 of 50 Meadow Wolfs."), "Tarefa: 30 de 50 Meadow Wolf.", "task progress")
+	SpireTest.eq(SpireI18n.translate("pt", "Meadow Wolf task: 30 of 50, 20 left."), "Tarefa Meadow Wolf: 30 de 50, faltam 20.", "task progress")
 	SpireTest.eq(SpireI18n.translate("pt", "Something nobody translated."), "Something nobody translated.", "unknown stays English")
 	SpireTest.eq(SpireI18n.translate("xx", "It is empty."), "It is empty.", "unknown language stays English")
 end)

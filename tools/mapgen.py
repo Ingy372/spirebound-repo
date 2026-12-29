@@ -1505,6 +1505,11 @@ def main(argv):
                  ", ".join(map(str, m.chimney_misses)) + " (Map.chimneys in tools/mapgen.py)")
     if getattr(m, "chimney_spots", None):
         print(f"chimneys: {len(m.chimney_spots)} over the house-set hearths")
+    import plain_signs                      # Jay, 2026-12-28: a sign leads to something; scenery signs go, last of all
+    gone = plain_signs.lift(m)
+    if gone < 10:
+        sys.exit(f"FAIL: only {gone} scenery signs found to lift out (maps/plain_signs.py): were their words changed?")
+    print(f"scenery signs lifted out: {gone}")
     unlit = lighting.check_floor2(m) + den_mouths.check(m)        # HL12: the build fails while a Floor 2 road tile is left in the dark
     if unlit:
         more = f"\n... and {len(unlit) - 40} more" if len(unlit) > 40 else ""

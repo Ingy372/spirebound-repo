@@ -45,6 +45,7 @@ MUD = 17238              # on the game's rope-spot list too: our maps lay it as 
 SCRIPTED = [
     ("the Proving", "proving.lua", "proving_skip", ("proving_arrival", "proving_pit_1_player", "proving_pit_2_player",
                                                     "proving_pit_3_player")),
+    ("Elka's room", "tour.lua", "welcome_exit", ("welcome_arrival",)),
     ("the PvP arena", "arena.lua", "onLogin", ("arena_center", "arena_a", "arena_b")),
     ("the guild siege", "siege.lua", "onLogin", ("siege_throne",)),
 ]

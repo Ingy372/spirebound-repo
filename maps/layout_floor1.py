@@ -500,6 +500,28 @@ def build(m):
         m.points[f"proving_pit_{i + 1}_nw"] = (rx + 1, ry + 1, PZ)
         m.points[f"proving_pit_{i + 1}_se"] = (rx + 9, ry + 7, PZ)
         DG.hang(m, rx, ry, 11, 9, PZ, every=4, h_item=DG.TORCH_H, v_item=DG.TORCH_V)
+    # Doorwarden Elka's room (Jay, 2026-12-28: "a lone room with the npc"), beside the hall: those who beat Bramblejaw, or
+    # skip it, arrive here; she offers the town tour and answers questions, and the blue portal goes up to Hearthgate
+    # (scripts/spirebound/tour.lua). A lived-in keeper's room, not a cell: a rug, books, a table, lamps.
+    WX, WY = PX + 24, PY
+    m.fill(WX, WY, 11, 10, PZ, "wood")
+    m.walls(WX, WY, 11, 10, PZ, style="stone")
+    m.points["welcome_nw"], m.points["welcome_se"] = (WX + 1, WY + 1, PZ), (WX + 9, WY + 8, PZ)
+    m.points["welcome_arrival"] = (WX + 5, WY + 6, PZ)
+    m.points["welcome_exit"] = (WX + 9, WY + 4, PZ)
+    m.npcs.append(("Doorwarden Elka", (WX + 5, WY + 3, PZ)))
+    m.put(*m.points["welcome_exit"], 1949)              # blue: the way up
+    m.sign(WX + 8, WY + 1, PZ, "Up to Hearthgate: walk into the blue portal.")
+    import furnish as FU
+    import random as _random
+    room = {(x_, y_) for x_ in range(WX + 1, WX + 10) for y_ in range(WY + 1, WY + 9)}
+    walk = {(x_, y_) for x_ in range(WX + 3, WX + 10) for y_ in range(WY + 2, WY + 8)}   # Elka, the climber, the way out
+    S.carpet(m, WX + 4, WY + 2, 3, 6, PZ, 2576)         # from her desk to where they arrive
+    for dx, dy, iid in ((7, 7, FU.SF.TABLE), (7, 6, FU.SF.CHAIR_S), (6, 7, FU.SF.CHAIR_E)):    # a table to sit and ask at
+        m.put(WX + dx, WY + dy, PZ, iid, FU.SF.FIXTURE if iid in FU.SF.MOVABLE else b"")
+    m.put(WX + 2, WY + 2, PZ, FU.SF.TABLE)              # her own, by the shelves
+    m.put(WX + 2, WY + 3, PZ, FU.SF.CHAIR_N, FU.SF.FIXTURE if FU.SF.CHAIR_N in FU.SF.MOVABLE else b"")
+    FU._furnish_room(m, room, PZ, "office", _random.Random(1228), FU._block_ids(), walk)
     keep = DG.keep_clear(m, PZ) | {(x_, y_) for x_ in range(PX + 1, PX + 21) for y_ in range(PY + 4, PY + 7)}  # the walk to the stone
     DG.scatter(m, PX + 1, PY + 1, 20, 9, PZ, DG.DEBRIS, 8, avoid=keep)
     for i in range(3):

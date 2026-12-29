@@ -48,6 +48,9 @@ def quest_table():
         out[f"fc{i}"] = dict(storage=51300 + i, kill=51310 + i, giver="Archivist Maren", thanks=b, name=f"The First Climb ({i} of 8)")
     for i, e in enumerate(("e1_shadow", "e2_linnet", "e3_watch"), 1):
         out[e] = dict(storage=51340 + i, kill=51350 + i, giver="Archivist Maren", thanks="", name=f"After the Last Page ({i} of 3)")
+    t = (LIB / "tour.lua").read_text(encoding="utf-8")
+    out["q1_tour"] = dict(storage=int(re.search(r"\bstorage = (\d+)", t)[1]), kill=int(re.search(r"killStorage = (\d+)", t)[1]),
+                          giver="Taskmaster Rhen", thanks="", name="Know Your Town")
     return out
 
 
@@ -461,8 +464,39 @@ def market_buy(t):
     return f"two bought, {after} left on sale"
 
 
+def tour(t):
+    """Know Your Town: started at a shop, then wherever the game says next, to Rhen, the rats and the way to them. It walks
+    to whoever the "Next:" line names, so a line that names nobody, or a stop that says nothing, fails."""
+    said = said_by(t, "Merchant Wenna", ["tour"], "ask Wenna for the tour")
+    if "Tour of Hearthgate: 1 of 10" not in heard(t):
+        raise Failed("Merchant Wenna did not start it: " + (said[-200:] or "nothing said"))
+    seen = ["Merchant Wenna"]
+    for _ in range(12):
+        line = re.findall(r"Tour of Hearthgate: (\d+) of 10\. (?:Next|Last stop): ([A-Z]\w+ [A-Z]\w+)", heard(t))[-1]
+        who = line[1]
+        if who == "Taskmaster Rhen":
+            break
+        if who in seen:
+            raise Failed(f"{who} is named again after being met")
+        said_by(t, who, [], f"tour stop {len(seen) + 1}: {who}")
+        seen.append(who)
+        if f"Tour of Hearthgate: {len(seen)} of 10" not in heard(t):
+            raise Failed(f"{who} did not count as stop {len(seen)}")
+    xp = t.st.get("experience", 0)
+    said = said_by(t, "Taskmaster Rhen", ["field rat"], "the last stop: Rhen")
+    t.play([{"do": "wait", "seconds": 4}], "hear the way")
+    got = t.st.get("experience", 0) - xp
+    if "You know your town now!" not in heard(t) or got <= 0:
+        raise Failed(f"it did not finish at Rhen ({got} experience): " + (said[-260:] or "nothing said"))
+    again = said_by(t, "Taskmaster Rhen", ["ratwarren"], "ask the way again")
+    if "west" not in again:
+        raise Failed("Rhen did not say the way to the Ratwarren: " + again[-200:])
+    return f"all ten met in the order the game named, task taken, the way told, {got} experience paid"
+
+
 # id, what to do, what should happen, class, level, quests left open, how, extra for prepare()
 JOBS = [
+    ("q1_tour", "Ask Merchant Wenna for the tour, meet everyone the game names, take Field Rat from Rhen and hear the way.", "Vanguard", 5, tour),
     ("q1_3", "Take Millstone from Miller Agna, clear 20 Thornsnaps and report.", "Vanguard", 20, kill_quest("q1_3", "thornsnap_hollow")),
     ("s1_1", "Take Snapper Season from Fisher Corwin, kill 15 Reed Snappers and report.", "Vanguard", 20, kill_quest("s1_1", "reed_marsh")),
     ("q1_6", "Take Quarry Watch from Hunter Brannoch, bring down 10 Ruin Archers and report.", "Vanguard", 28, kill_quest("q1_6", "old_quarry", minutes=25)),

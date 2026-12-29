@@ -503,7 +503,7 @@ def npc_named(name):
     return UPSTAIRS.get(name) or f2_places().get(name)           # HL13: Highrest's people
 
 
-UPSTAIRS = {"Vesper": (1243, 1284, 6)}     # (maps/hearthgate_plan.py)
+UPSTAIRS = {"Vesper": (1243, 1284, 6), "Banker Tolliver": (1222, 1282, 6), "Trader Osric": (1222, 1284, 6)}     # (maps/hearthgate_plan.py)
 
 
 def nearest_npc(prefix, frm):
@@ -820,17 +820,47 @@ class Tester:
         self.note("the Proving: rats, then Bramblejaw in a pit")
         w = wp()
         self.play([{"do": "hunt", "seconds": 40, "radius": 8, "home": list(w["proving_arrival"])}], "proving rats")
+        if self.elka_room():
+            return self.elka()
         if self.st["z"] != 9:
             return                                   # the Proving is already won: on to Hearthgate
         self.walk(w["proving_entry"], label="onto the glowing stone")
         for _ in range(8):
-            if self.st["z"] != 9:
+            if self.st["z"] != 9 or self.elka_room():
                 break
             st = self.play([{"do": "hunt", "seconds": 40, "radius": 9}], "Bramblejaw")
-            if st["z"] != 9:
+            if st["z"] != 9 or self.elka_room():
                 break
             if any("yes" in braces(m) for m in self.messages(st)):
                 self.play([{"do": "npc", "text": "yes"}], "yes")
+        if self.elka_room():
+            self.elka()
+
+    def elka_room(self):
+        """Is it in Doorwarden Elka's room, where Bramblejaw's victors arrive (2026-12-28)?"""
+        a, b, st = wp()["welcome_nw"], wp()["welcome_se"], self.st
+        return st["z"] == a[2] and a[0] <= st["x"] <= b[0] and a[1] <= st["y"] <= b[1]
+
+    def elka(self):
+        """Elka speaks first; it takes her town tour, asks every last question she names, and walks into the blue portal."""
+        self.note("Doorwarden Elka: the town tour and the last questions")
+        st = self.play([{"do": "wait", "seconds": 5}], "Elka speaks first")
+        first = " ".join(m for m in self.messages(st) if m.startswith("Doorwarden Elka"))
+        if "tour" not in " ".join(self.heard_log()[-25:]).lower():
+            self.wd.trouble(self, "refused", "Doorwarden Elka said nothing to a newcomer: " + first[-200:])
+            self.play([{"do": "say", "text": "hi"}, {"do": "wait", "seconds": 2}], "hi")
+        st = self.play([{"do": "npc", "text": "tour"}, {"do": "wait", "seconds": 2}, {"do": "npc", "text": "yes"},
+                        {"do": "wait", "seconds": 2}, {"do": "npc", "text": "questions"}, {"do": "wait", "seconds": 2}], "take the tour")
+        asked = [w for m in self.messages(st) if "Ask away" in m for w in braces(m)]
+        for w in dict.fromkeys(asked):
+            st = self.play([{"do": "npc", "text": w}, {"do": "wait", "seconds": 2}], f"ask Elka about {w}")
+            if not any(m.startswith("Doorwarden Elka") and "Ask away" not in m for m in self.messages(st)):
+                self.wd.trouble(self, "refused", f"Doorwarden Elka has no answer to '{w}'")
+        for _ in range(3):
+            if not self.elka_room():
+                return
+            self.walk(wp()["welcome_exit"], label="up the blue portal")
+            self.play([{"do": "wait", "seconds": 3}], "up")
 
     # ------------------------------------------------------------------ town errands
     def read_upgrade(self):
@@ -1712,7 +1742,7 @@ class Tester:
             return False
         c, b, _path = spot
         self.note(f"CHEST passing {g['title']}'s chest at {c}: opening it")
-        st = self.play(PP.walk_steps(here(self.st), b) + [{"do": "use", "at": list(c)}, {"do": "wait", "seconds": 2}],
+        st = self.play(PP.walk_steps(here(self.st), b) + [{"do": "use", "at": list(c), "click": True}, {"do": "wait", "seconds": 2}],
                        f"{g['title']} chest")
         said = " | ".join(m for m in self.messages(st) if "chest" in m.lower())
         if CHEST_OPENED.search(said):
@@ -1786,7 +1816,7 @@ class Tester:
                 self.change_gold()
             if getattr(self, "task", None):
                 for m in self.messages():
-                    mm = re.match(rf"Task: (\d+) of \d+ {re.escape(self.task['monster'])}s", m)
+                    mm = re.match(rf"{re.escape(self.task['monster'])} task: (\d+) of \d+, \d+ left", m)
                     if mm:
                         self.task["kills"] = max(self.task["kills"], int(mm.group(1)))
             if kind == "hunt":
@@ -2288,6 +2318,8 @@ KNOWN_ANSWERS = {"yes", "no", "normal", "vanguard", "ranger", "arcanist", "mysti
     | {k for kinds in PREFER.values() for k in kinds}
 # questions the testers rightly never answer, each with its reason (a new entry needs one)
 NOT_FOR_TESTERS = {
+    "questions or ready": "Doorwarden Elka after the tour is taken: Tester.elka asks every question she names and walks into the portal",
+    "cancel or field rat": "Taskmaster Rhen on the town tour with another task already held: the tour's direction starts without one (quests.py tour)",
     "supplies or shards": "Quartermaster Reyne at the Stair Camp (FU3, on the map): the testers buy from Hearthgate's shops and Garrick; the camp's supplies and shard trade are not played yet",
     "board or bounty": "bounties: not built into the night run yet (coverage: Bounty Warden Cass)",
     "board or bounty or marks or wares": "bounties and Blood Marks at Bounty Warden Cass: player against player, which the testers never play (design 18)",

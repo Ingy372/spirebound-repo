@@ -59,6 +59,10 @@ for floor, npcName in pairs(SpireTasks.MASTERS) do
 			npcHandler:say(JOBS[floor] or JOB_DEFAULT, npc, player)
 			return true
 		end
+		if floor == 1 and (MsgContains(lower, "ratwarren") or MsgContains(lower, "directions")) then
+			npcHandler:say(SpireTownTour.DIRECTIONS, npc, player) -- the way to the first hunt, as often as it is asked
+			return true
+		end
 		if MsgContains(lower, "tasks") or MsgContains(lower, "list") or MsgContains(lower, "menu") then
 			openMenu(player, floor)
 			local names = {}

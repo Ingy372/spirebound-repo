@@ -562,3 +562,4 @@ Every creature on Floors 1 and 2 that still wears a Tibia look or borrows anothe
 | [ ] | `vault_rat` | Tibia's look 56 | Rat (21), Cave Rat (56) | The Underkeep's rat: lean and soot-grey with a coin in its teeth and a rusted ring round its tail | Claude's call; sketch first (may stay a cousin) |
 | [ ] | `the_page_thief` | the Hedge Hexer's look (2209) | Hunter outfit (129), Citizen outfit (128) | The Ember Gauntlets' quarry: a thin hooded thief with torn spell pages stuffed in his belt and a faint ember glow at the fingertips | Claude's call; sketch first |
 | [ ] | `deadeye_sorrel` | the Crossbowman's look (2208) | Hunter outfit (129) | The addon-hunt marksman: a sorrel-red cloak, a long crossbow with a brass sight, one eye patched | Claude's call; sketch first |
+- **2026-12-28: Doorwarden Elka** (the room after the Proving, the first person every new player talks to in peace) wears a borrowed townswoman's look; she needs one of her own (Fable).

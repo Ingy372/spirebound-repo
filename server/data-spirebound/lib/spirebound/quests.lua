@@ -373,6 +373,9 @@ function SpireQuests.logText(q, state, kills)
 		if q.kind == "errand" then
 			return SpireDusk.stepLine(q, kills) -- Floor 1's last story (lib/spirebound/dusk.lua)
 		end
+		if q.kind == "tour" then
+			return SpireTownTour.stepLine(kills) -- the town tour (lib/spirebound/tour.lua)
+		end
 		if q.kind == "herd" then
 			return SpireHighrest.stepLine(q, kills) -- HL5: the Herd Road (lib/spirebound/highrest.lua)
 		end
@@ -751,6 +754,7 @@ end
 -- NPC offer lines, and marked on the minimap. Positions match world/spirebound-npc.xml (an in-game test checks the
 -- NPC really stands there); Fence Marrow is placed at start-up (scripts/spirebound/quest_objects.lua).
 SpireQuests.WHERE = {
+	["Doorwarden Elka"] = { place = "the room between the Proving and Hearthgate" },
 	["Guide Pell"] = { place = "the Arrival Yard, at the start of the stone path", pos = { 1276, 1347, 7 } },
 	["Captain Dorrow"] = { place = "Hearthgate's north gate, outside the guardhouse", pos = { 1235, 1244, 7 } },
 	["Hunter Brannoch"] = { place = "the Hunters' Hall in Hearthgate's Crown Quarter, north-east of the plaza", pos = { 1260, 1271, 7 } },
@@ -834,3 +838,4 @@ dofile(DATA_DIRECTORY .. "/lib/spirebound/dusk.lua") -- Floor 1's last levels: D
 dofile(DATA_DIRECTORY .. "/lib/spirebound/highrest_people.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/highrest_quests.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/highrest.lua")
+dofile(DATA_DIRECTORY .. "/lib/spirebound/tour.lua") -- "Know Your Town": the new climber's walk round Hearthgate
