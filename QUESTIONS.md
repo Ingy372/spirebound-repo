@@ -20,7 +20,6 @@ Jay, 2026-12-28: "thats not how tibias fishing works. you just click your pole a
 - **Other way:** keep the second click. It stops unattended fishing, and the bobbers would then need to be made to show on the water.
 
 ## Answered
-- **Jay's answer (2026-12-28):** "you can turn on the arbiter, i want to check it out". Done the same evening: live since 22:12.
 
 ### Q204. Should the Arbiter's AI be switched on for real? (2026-12-28, roadmap AI2)
 Jay, 2026-12-28: "is the arbiter system turned and and functioning off of its key still? me and absol are going to test it out tonight". Checked the same evening: the helper runs on the live server, the key answers, the wiki's "Ask the Arbiter" answers, and about 2 cents a day is spent. But the AI part has been in practice mode since it was built: it writes down what it would do and sends nothing to the game, so the events players see come from the game's own rules.
