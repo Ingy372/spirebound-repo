@@ -96,3 +96,23 @@ SpireTest.add("town works: sizes, the daily cap and the pieces", function()
 	end
 	SpireTest.eq(WorldPoints.works_board ~= nil and Tile(WorldPoints.works_board) ~= nil, true, "the Works Board stands in the Hearth")
 end)
+
+-- quest testers, 2026-12-28: every hexer of the Arcanist's hunt lived a level below the only one that counted
+SpireTest.add("addon hunts: the monsters asked for live where their kills count", function()
+	for _, q in ipairs(SpireQuests.list) do
+		if q.hunt then
+			local g = SpireRoamers.ground(q.hunt.ground)
+			local cx, cy = math.floor((g.x1 + g.x2) / 2), math.floor((g.y1 + g.y2) / 2)
+			local rx, ry = math.ceil((g.x2 - g.x1) / 2), math.ceil((g.y2 - g.y1) / 2)
+			local n = 0
+			for z = 6, 9 do
+				for _, c in ipairs(Game.getSpectators(Position(cx, cy, z), false, false, rx, rx, ry, ry) or {}) do
+					if c:isMonster() and c:getName() == q.hunt.kind and SpireAddonHunts.inGround(c:getPosition(), q.hunt.ground) then
+						n = n + 1
+					end
+				end
+			end
+			SpireTest.eq(n >= 3, true, q.id .. ": " .. q.hunt.plural .. " whose kills count (" .. n .. ")")
+		end
+	end
+end)

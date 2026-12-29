@@ -476,7 +476,7 @@ JOBS = [
     ("o_van2", "Vanguard's second outfit quest: break the Granite Warden.", "Vanguard", 32, kill_quest("o_van2", spots=((1286, 1136, 6),), word="outfit")),
     ("o_mys2", "Mystic's second outfit quest: calm 15 shardlings, then Glasswing.", "Mystic", 28, kill_quest("o_mys2", "shard_fields", word="outfit", minutes=25)),
     ("o_ran2", "Ranger's second outfit quest: drop 15 crossbowmen, then Deadeye Sorrel.", "Ranger", 30, kill_quest("o_ran2", "smugglers_ridge", word="outfit", minutes=25)),
-    ("o_arc2", "Arcanist's second outfit quest: bring down 15 hexers, then the Page-Thief.", "Arcanist", 30, kill_quest("o_arc2", "bandit_road", word="outfit", minutes=25)),
+    ("o_arc2", "Arcanist's second outfit quest: bring down 15 hexers, then the Page-Thief.", "Arcanist", 30, kill_quest("o_arc2", spots=((1340, 1177, 8), (1340, 1194, 8), (1340, 1210, 8), (1378, 1203, 8), (1378, 1186, 8), (1358, 1174, 8)), word="outfit", minutes=30)),
     ("market_sell", "Put five strong health potions in the depot and up for sale on the market.", "Vanguard", 30, market_sell),
     ("market_buy", "Buy two of them from the market with another character.", "Vanguard", 30, market_buy),
     ("dusk", "Buy a Dusk writ and finish After the Last Page (1 of 3).", "Vanguard", 40, dusk),

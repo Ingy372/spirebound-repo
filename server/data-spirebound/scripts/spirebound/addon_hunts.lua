@@ -24,6 +24,17 @@ function SpireAddonHunts.step(have, need, inGround, kindMatches, targetOut)
 	return true, have + 1 >= need
 end
 
+-- In the ground, or in the cellar and tunnels under it. The ground's own table names only its surface levels, and every
+-- Hedge Hexer of the Bandit Road lives in the cellar below: the Arcanist's second hunt could not be finished by anybody
+-- (quest testers, 2026-12-28).
+function SpireAddonHunts.inGround(pos, gid)
+	if SpireRoamers.groundAt(pos) == gid then
+		return true
+	end
+	local g = SpireRoamers.ground(gid)
+	return g ~= nil and pos.z > 7 and pos.x >= g.x1 and pos.x <= g.x2 and pos.y >= g.y1 and pos.y <= g.y2
+end
+
 -- where the target comes out: a free tile 4-6 steps from the hunter, inside the ground (so it is seen and comes at
 -- you: the first try used the nearest monster spot, 13 tiles off behind rocks, and Glasswing never came over)
 local function nearTile(here, gid)
@@ -33,7 +44,7 @@ local function nearTile(here, gid)
 			local t = Tile(p)
 			if math.max(math.abs(p.x - here.x), math.abs(p.y - here.y)) >= 4 and t and t:getGround()
 				and not t:hasFlag(TILESTATE_PROTECTIONZONE) and t:isWalkable(false, false, false, false, true)
-				and not t:getTopCreature() and SpireRoamers.groundAt(p) == gid then
+				and not t:getTopCreature() and SpireAddonHunts.inGround(p, gid) then
 				return p
 			end
 		end
@@ -87,7 +98,7 @@ function SpireAddonHunts.onKill(player, name)
 		if q.hunt and q.hunt.kind == name and SpireQuests.state(player, q) == 1 then
 			local outId = SpireAddonHunts.out[player:getGuid()]
 			local targetOut = outId and Creature(outId) ~= nil
-			local inGround = SpireRoamers.groundAt(player:getPosition()) == q.hunt.ground
+			local inGround = SpireAddonHunts.inGround(player:getPosition(), q.hunt.ground)
 			local have = SpireAddonHunts.count(player, q)
 			local counts, appears = SpireAddonHunts.step(have, q.hunt.count, inGround, true, targetOut)
 			if counts then

@@ -194,8 +194,8 @@ for _, q in ipairs({
 		-- AD5: the Page-Thief comes out after 15 hexers fall on the Bandit Road
 		target = "The Page-Thief", count = 1, minLevel = 22, requires = "o_arc1", exp = 12000,
 		hunt = { kind = "Hedge Hexer", plural = "Hedge Hexers", count = 15, ground = "bandit_road" },
-		offer = "One hexer on the Bandit Road carries a stolen book of the builders. The others call her the Page-Thief, and she hides behind them until they start to fall. Bring down fifteen hexers, then take the book from her: it tells how the builders bound fire into steel, and I'll forge you the ember gauntlets by it. Will you?",
-		step = "Bring down 15 Hedge Hexers on the Bandit Road (north-east of Hearthgate) until the Page-Thief comes out, then take the book from her: %d of %d.",
+		offer = "One hexer in the Smugglers' Cellar under the Bandit Road carries a stolen book of the builders. The others call her the Page-Thief, and she hides behind them until they start to fall. Bring down fifteen hexers, then take the book from her: it tells how the builders bound fire into steel, and I'll forge you the ember gauntlets by it. Will you?",
+		step = "Bring down 15 Hedge Hexers in the Smugglers' Cellar under the Bandit Road (north-east of Hearthgate) until the Page-Thief comes out, then take the book from her: %d of %d.",
 		thanks = "Every page, and not one torn. The fire is bound in the steel, and it answers to you: the Ember Gauntlets." },
 	{ id = "o_mys1", vocation = 2, addon = 1, addonName = "the Moonkeeper's Stole", giver = "Fisher Corwin", storage = 51207, killStorage = 51217,
 		target = "Mossback Snapper", count = 1, minLevel = 14, exp = 6000,
