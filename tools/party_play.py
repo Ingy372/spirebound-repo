@@ -173,6 +173,13 @@ def _connector(here, goal):
     return (best[1], "down" if down else "up", best[2]) if best else None
 
 
+def _hub(here, goal):
+    """The town's temple square, when both ends have stairs of their own to its street."""
+    hub = wp().get("temple_hearthgate" if here[0] < 2000 else "f2_temple")
+    if hub and all(p[2] == hub[2] or _connector(a, b) for p, a, b in ((here, here, hub), (goal, hub, goal))):
+        return tuple(hub)
+
+
 def walk_steps(here, goal, fight=True):
     """A planned walk on one floor, as short hops; one level up or down by the ramp or stairs both ends reach."""
     if here[2] != goal[2]:
@@ -180,9 +187,17 @@ def walk_steps(here, goal, fight=True):
         if c:
             st, kind, after = c
             return segment_steps(kind, st, here) + walk_steps(after, goal, fight)
+        hub = _hub(here, goal)                     # a cellar to an upper floor (the bandits' cellar to Vesper): the street between
+        if hub and here[2] != hub[2] != goal[2]:
+            return walk_steps(here, hub, fight) + walk_steps(hub, goal, fight)
         return [{"do": "walk", "to": list(goal), "fight": fight, "timeout": 60}]
     path = planner().path(tuple(here), tuple(goal), lim=400, allow_end=True)
     if path is None:
+        # one upper floor to another, or one cave to another (quest testers, 2026-12-28: from a hilltop back to Vesper's
+        # hall two testers stood still for 20 minutes): down or up to the street, along it, and in again
+        hub = _hub(here, goal)
+        if hub and here[2] != hub[2]:
+            return walk_steps(here, hub, fight) + walk_steps(hub, goal, fight)
         return [{"do": "walk", "to": list(goal), "fight": fight, "timeout": 90}]
     return [{"do": "walk", "to": list(p), "fight": fight, "timeout": 60} for p in AP.hops(path)]
 
