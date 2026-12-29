@@ -123,19 +123,25 @@ def near(t, pos):
 
 
 def use_thing(t, pos, wait=2):
-    """Walk beside a thing, use it, and what the game said. (2026-12-28: rats kept a tester two tiles from a supply stone
-    and its click came to nothing) not beside it yet: clear what is in the way and walk up again."""
+    """Walk beside a thing, use it, and what the game said. (2026-12-28, the third supply stone, twice: the tester ran
+    after a rat the moment it clicked, which called its click off) what is near is fought first, and a click counts only
+    when the tester stood beside the thing before and after it, or the game answered."""
     import head as HD
-    for _ in range(6):
+    beside = lambda p: p[2] == pos[2] and max(abs(p[0] - pos[0]), abs(p[1] - pos[1])) <= 1
+    for _ in range(7):
         go_to(t, near(t, pos), f"to {pos}")
-        me = HD.here(t.st)
-        if me[2] == pos[2] and max(abs(me[0] - pos[0]), abs(me[1] - pos[1])) <= 1:
-            break
-        t.play([{"do": "hunt", "seconds": 12, "radius": 5}], "clear the way")
-    else:
-        raise Failed(f"could not get beside {pos}: standing at {HD.here(t.st)}")
-    st = t.play([{"do": "closeui"}, {"do": "use", "at": list(pos)}, {"do": "wait", "seconds": wait}, {"do": "closeui"}], f"use {pos}")
-    return " | ".join(t.messages(st))
+        t.play([{"do": "hunt", "seconds": 6 if beside(HD.here(t.st)) else 12, "radius": 5}], "clear the way")
+        if not beside(HD.here(t.st)):
+            go_to(t, near(t, pos), f"to {pos}")
+        if not beside(HD.here(t.st)):
+            continue
+        n = len(t.heard_log())
+        st = t.play([{"do": "closeui"}, {"do": "use", "at": list(pos)}, {"do": "wait", "seconds": wait}, {"do": "closeui"}], f"use {pos}")
+        fresh = [m for m in t.heard_log()[n:] if not re.match(r"(?:A|An|The|You) .*(?:loses|gained|looted|lose|restored)|Loot of|Attention!|No loot", m)]
+        # through a portal or a gate it stands somewhere else, and that is an answer too
+        if fresh or beside(HD.here(t.st)) or max(abs(HD.here(t.st)[0] - pos[0]), abs(HD.here(t.st)[1] - pos[1])) > 6 or HD.here(t.st)[2] != pos[2]:
+            return " | ".join(t.messages(st))
+    raise Failed(f"could not stand beside {pos} and use it: standing at {HD.here(t.st)}")
 
 
 def heard(t):
@@ -148,6 +154,8 @@ def take(t, quest, word="quest"):
         said = said_by(t, q["giver"], [word, "yes"], f"take {q['name']}")
         if "quest log" in said:
             return said
+        if "Which kind" in said or "Pick your weapon first" in said:      # Captain Dorrow's barracks weapon comes first
+            said_by(t, q["giver"], ["sword", "yes"], "choose the barracks weapon")
     raise Failed(f"{q['giver']} did not give it: {said[-300:] or 'nothing said'}")
 
 
