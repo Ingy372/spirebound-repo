@@ -122,7 +122,7 @@ def near(t, pos):
     return best[1] if best else ring[0]
 
 
-def use_thing(t, pos, wait=2):
+def use_thing(t, pos, wait=2, want=None):
     """Walk beside a thing, use it, and what the game said. (2026-12-28, the third supply stone, twice: the tester ran
     after a rat the moment it clicked, which called its click off) what is near is fought first, and a click counts only
     when the tester stood beside the thing before and after it, or the game answered."""
@@ -136,7 +136,7 @@ def use_thing(t, pos, wait=2):
         if not beside(HD.here(t.st)):
             continue
         n = len(t.heard_log())
-        st = t.play([{"do": "closeui"}, {"do": "use", "at": list(pos)}, {"do": "wait", "seconds": wait}, {"do": "closeui"}], f"use {pos}")
+        st = t.play([{"do": "closeui"}, {"do": "use", "at": list(pos), "want": want}, {"do": "wait", "seconds": wait}, {"do": "closeui"}], f"use {pos}")
         fresh = [m for m in t.heard_log()[n:] if not re.match(r"(?:A|An|The|You) .*(?:loses|gained|looted|lose|restored)|Loot of|Attention!|No loot", m)]
         # through a portal or a gate it stands somewhere else, and that is an answer too
         if fresh or beside(HD.here(t.st)) or max(abs(HD.here(t.st)[0] - pos[0]), abs(HD.here(t.st)[1] - pos[1])) > 6 or HD.here(t.st)[2] != pos[2]:
@@ -252,7 +252,7 @@ def escort(t):
     raise Failed(f"{why}; Teodric fell: {'has fallen' in heard(t)}")
 
 
-def story(t):
+def story(t, first=1):
     """The first six chapters one after another; how far it came is said."""
     import head as HD
     got = []
@@ -276,19 +276,19 @@ def story(t):
 
     def two():
         for k in ("tally_west", "tally_south", "tally_east"):
-            use_thing(t, placed(k))
+            use_thing(t, placed(k), want=2199)
 
     def three():
         said_by(t, "Miller Agna", ["climb"], "ask Agna about the climb")
         for _ in range(4):
-            use_thing(t, placed("bin"))
+            use_thing(t, placed("bin"), want=116)
             if done(t, "fc3"):
                 return
             t.play([{"do": "hunt", "seconds": 40, "radius": 6}], "the thornsnaps from the bin")
 
     def four():
-        use_thing(t, placed("grave"))
-        use_thing(t, placed("grave"))
+        use_thing(t, placed("grave"), want=134)
+        use_thing(t, placed("grave"), want=134)
 
     def five():
         hunt_until(t, lambda: done(t, "fc5"), spots=((1360, 1171, 7), (1363, 1169, 7)), minutes=22)
@@ -301,13 +301,10 @@ def story(t):
         use_thing(t, spot)
         use_thing(t, placed("watchlog"))
 
-    chapter(1, one)
-    chapter(2, two)
-    chapter(3, three)
-    chapter(4, four, "His pendant")
-    chapter(5, five)
-    chapter(6, six)
-    return "chapters 1 to 6 handed in"
+    for n, play, thanks in ((1, one, None), (2, two, None), (3, three, None), (4, four, "His pendant"), (5, five, None), (6, six, None)):
+        if n >= first:
+            chapter(n, play, thanks)
+    return f"chapters {first} to 6 handed in"
 
 
 def dusk(t):

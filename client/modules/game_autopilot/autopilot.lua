@@ -872,6 +872,16 @@ function handlers.use(player)
         local to = { x = step.at[1], y = step.at[2], z = step.at[3] }
         local tile = g_map.getTile(to)
         local thing = tile and tile:getTopUseThing()
+        -- "want": the id meant; a body that fell on it is dragged to your own feet first (a dead snapper on Brother
+        -- Tam's grave, 2026-12-28), as a player does
+        if thing and step.want and thing:getId() ~= step.want and (stepData.moved or 0) < 8 then
+            if not stepData.movedAt or now() - stepData.movedAt > 1 then
+                stepData.moved, stepData.movedAt = (stepData.moved or 0) + 1, now()
+                g_game.move(thing, player:getPosition(), 1)
+                log('dragged ' .. thing:getId() .. ' off ' .. fmtPos(to))
+            end
+            return
+        end
         if thing then
             g_game.use(thing)
             log('used ' .. thing:getId() .. ' at ' .. fmtPos(to))

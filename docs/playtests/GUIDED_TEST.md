@@ -105,3 +105,7 @@ A tester follows these one by one, every guided night, and marks each one worked
 | 4 | Ask for work in Highrest. | You get a quest. |
 | 5 | Visit the Floor 2 stable. | The keepers answer. |
 | 6 | Hunt on Floor 2. | The hunt goes as planned. |
+
+## Every Floor 1 quest, one by one
+
+The quests and one-time systems have their own list of 29 written directions, played on demand and not every night: `python tools/nightrun/night.py quests --hours 2` (`--only <ids>` for some of them). The list is in `tools/nightrun/quests.py`, the reports are `docs/playtests/guided/<date>_quests.md`. All 29 worked on 2026-12-28; what is left is roadmap task NR20.
