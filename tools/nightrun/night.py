@@ -404,6 +404,13 @@ def nightly(argv):
     both, why = GD.room_for_both()
     kind = "both" if both else "roaming" if last == "guided" else "guided"
     print(f"nightly: {kind}: {why}", flush=True)
+    # first every Floor 1 quest and system with written directions, five testers at once (Jay, 2026-12-28: "i want the bots
+    # testing systems that are on the first floor, making sure everything works"); then the roaming and guided tests
+    import subprocess
+    code = subprocess.run([sys.executable, str(Path(__file__).resolve()), "quests", "--hours", "1.5"], cwd=ROOT).returncode
+    if code == 3:
+        print("nightly: stopped during the quest testers (Jay is playing, or the stop button)", flush=True)
+        return 3
     NC.OUT.mkdir(parents=True, exist_ok=True)
     mark.write_text(json.dumps(dict(kind="roaming" if both else kind, played=kind, why=why, at=time.strftime("%Y-%m-%d %H:%M"))))
     def guided_alone():

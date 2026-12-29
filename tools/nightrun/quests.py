@@ -12,6 +12,7 @@ What needs a full party (the Stair Key, the last two chapters, the floor boss) i
 """
 from __future__ import annotations
 
+import os
 import queue
 import re
 import shutil
@@ -336,7 +337,8 @@ def house(t):
     t.walk((1250, 1248, 7), label="to Northside 4")
     t.play([{"do": "walk", "to": list(door), "timeout": 20}], "to its door")
     out = []
-    for text, want in (("!buyhouse", "successfully bought this house"), ("!house", r"Northside 4"), ("!leavehouse", r"")):
+    for text, want in (("!buyhouse", "successfully bought this house"), ("!house", r"Northside 4"), ("!trophies", r"Trophy Hall|window: "),
+                       ("!openhouse", r"\w+"), ("!leavehouse", r"")):
         if text != "!buyhouse":
             t.play([{"do": "walk", "to": [1250, 1244, 7], "timeout": 20}], "go in")
             here = HD.here(t.st)
@@ -506,7 +508,7 @@ JOBS = [
     ("q1_iron1", "Take Iron for the Stair (1 of 2) from Hunter Brannoch, hunt 25 Burrow Moles and report.", "Vanguard", 18, kill_quest("q1_iron1", "burrow_hills")),
     ("s1_3", "Take The Alpha from Hunter Brannoch, kill a Grey Alpha and report.", "Vanguard", 22, kill_quest("s1_3", spots=((1039, 1282, 6), (1036, 1282, 6)))),
     ("fishing", "Fish in the river by the Fisher's Huts and land a catch.", "Ranger", 20, fishing),
-    ("house", "Buy Northside 4 with gold, go in, ask !house, and hand it back.", "Vanguard", 30, house),
+    ("house", "Buy Northside 4 with gold, go in, ask !house, look at the Trophy Hall, open it to visitors, and hand it back.", "Vanguard", 30, house),
     ("treasure", "Read a tattered map, follow its hints and dig up the stash.", "Vanguard", 30, treasure),
     ("p1_sluice", "Take The Old Sluice from Fisher Corwin, read the carved stone, pull the levers and report.", "Ranger", 22, sluice),
     ("d1_flour", "Take Flour for the Gate from Miller Agna and carry it to Captain Dorrow.", "Vanguard", 20, flour("Captain Dorrow")),
@@ -644,6 +646,20 @@ def selftest():
     return ok
 
 
+def watch(run):
+    """Closes every client at once when Jay logs in to the game or a stop button is pressed (exit code 3: go no further)."""
+    while True:
+        time.sleep(5)
+        why = ("the stop button was pressed" if STOP.exists() or (NC.OUT / "STOP").exists()
+               else "Jay is in the game" if NC.jay_playing() else None)
+        if why:
+            print("quests: stopped:", why, "| report", run.report(), flush=True)
+            for c in list(NC.LIVE):
+                if c.alive():
+                    c.stop()
+            os._exit(3)
+
+
 def main(argv, opt):
     if argv and argv[0] == "list":
         for j in JOBS:
@@ -656,6 +672,7 @@ def main(argv, opt):
     import prove as PV
     only = opt(argv, "--only")
     STOP.unlink(missing_ok=True)
+    (NC.OUT / "STOP").unlink(missing_ok=True)
     print("quests: starting the night server:", NC.server("start"), flush=True)
     NC.setup()
     for (name,) in NC.sql("SELECT name FROM players WHERE name LIKE 'Pilot Quest %'"):
@@ -664,6 +681,7 @@ def main(argv, opt):
     print("quests: building the walking map...", flush=True)
     HD.PP.walk_steps(tuple(HD.wp()["temple_hearthgate"]), tuple(HD.wp()["gate_boar_meadow"]))
     r = Run(float(opt(argv, "--hours", 1.2)), min(len(ACCOUNTS), int(opt(argv, "--workers", 5))), only.split(",") if only else None)
+    threading.Thread(target=watch, args=(r,), daemon=True).start()
     ths = [threading.Thread(target=r.work, args=(w,), daemon=True) for w in range(r.workers)]
     [th.start() for th in ths]
     [th.join() for th in ths]

@@ -123,6 +123,31 @@ def buy(who, name, item, n):
     return go
 
 
+def craft(who, name, item, n):
+    """Ask a crafter for something by its name: the goods must be in the bag and the materials gone."""
+    def go(t):
+        import head as HD
+        need = MATERIALS[name]
+        t.play([{"do": "wait", "seconds": 1}], "guided: the bag before")
+        before, had = HD.count(t.st, (item,)), [HD.count(t.st, (i,)) for i, _ in need]
+        said = t.npc_talk(who, ["craft", name], f"guided: craft {name}")
+        st = t.play([{"do": "wait", "seconds": 2}], "guided: the bag after")
+        got, used = HD.count(st, (item,)) - before, [h - HD.count(st, (i,)) for h, (i, _) in zip(had, need)]
+        return got == n and used == [k for _, k in need], f"made {got} of {n}; materials used {used}; the answer: {said[-200:]}"
+    return go
+
+
+def errand(who, item, n, thanks):
+    """Bring a keeper of the waiting quarter what the errand asks for."""
+    def go(t):
+        import head as HD
+        before = HD.count(t.st, (item,))
+        said = t.npc_talk(who, ["errand", "yes"], f"guided: {who}'s errand")
+        used = before - HD.count(t.play([{"do": "wait", "seconds": 2}], "guided: the bag after"), (item,))
+        return used == n and thanks in said, f"{used} of {n} handed over; the answer: {said[-220:]}"
+    return go
+
+
 def coach(who, town, point):
     def go(t):
         import head as HD
@@ -153,6 +178,13 @@ def language(t):
     ok1, a = command("!language es", r"Language set to|Idioma|Español")(t)
     ok2, b = command("!language en", r"Language set to English|English")(t)
     return ok1 and ok2, f"{a[:120]} / {b[:120]}"
+
+
+def lfg(t):
+    """The switch goes both ways, whichever way it stood."""
+    a, b = command("!lfg", r"")(t)[1], command("!lfg", r"")(t)[1]
+    on = [("now listed as looking" in x) for x in (a, b)]
+    return on[0] != on[1] and "nothing was answered" not in (a, b), f"{a[:150]} / {b[:150]}"
 
 
 # ------------------------------------------------------------------------------------------------ the written directions
@@ -195,12 +227,46 @@ STEPS = [
     ("monument", "Read the Monument.", "Its text opens.", use("monument", lambda m: (m[0], m[1] - 1, m[2]), r"window: \S+")),
     ("beacon", "Light a fire bowl at the Beacon with a Beacon Ember.", "The Ember is used up and the bowl burns.", light_beacon),
     ("beacon_status", "Type !beacon.", "It says which fires burn.", command("!beacon", r"Beacon: (?!dark)")),
+    ("broker", "Say hi to Broker Nell.", "She explains the market.", greet("Broker Nell", r"market")),
+    ("rumour", "Ask Innkeeper Roan for a rumour.", "He tells one, or says to come back later.", talk("Innkeeper Roan", ["rumour"], r"\w+ \w+ \w+")),
+    ("cooking", "Type !cooking.", "The cooking window opens.", command("!cooking", r"window: |Cooking")),
+    ("camp_status", "Type !camp.", "It shows how the Stair Camp is doing.", command("!camp", r"window: \S+")),
+    ("dusk_status", "At level 20, type !dusk.", "It says from which level Dusk writs open.", command("!dusk", r"Dusk writs open at level|window: ")),
+    ("pvp", "Type !pvp.", "It says who can fight you.", command("!pvp", r"level \d+")),
+    ("lfg", "Type !lfg twice.", "You are listed as looking for a guild, then taken off again.", lfg),
+    ("mentor", "Alone, type !mentor.", "It says Mentor mode is for parties.", command("!mentor", r"Mentor mode is for parties")),
+    ("ledger", "Type !ledger.", "The Arbiter's ledger opens.", command("!ledger", r"window: \S+")),
     ("camp", "Walk to the Stair Camp and ask Quartermaster Reyne about the camp.", "She tells how the camp is doing.", talk("Quartermaster Reyne", ["camp"], r"camp")),
     ("coach_out", "Take Coachman Ferro's coach to Millcross.", "You stand at the Millcross stop.", coach("Coachman Ferro", "millcross", "carriage_millcross")),
     ("inn", "Ask Innkeeper Bess in Millcross where to hunt.", "She names a ground.", talk("Innkeeper Bess", ["hunt"], r"level|hunt")),
     ("agna", "Ask Miller Agna for work.", "She offers a quest, or says she has none for you.", talk("Miller Agna", ["quest"], r"quest|work|yes")),
     ("coach_back", "Take Coachwoman Dara's coach home.", "You stand at the Hearthgate stop.", coach("Coachwoman Dara", "hearthgate", "carriage_hearthgate")),
 ]
+
+# a second character, with a hunter's materials in the bag: the crafters and the keepers of the waiting quarter
+MATERIALS = {"strong health potions": ((5902, 4), (3738, 2)), "strong mana potions": ((9640, 4), (30975, 2)),
+             "blank runes": ((3033, 2),), "sniper arrows": ((5879, 3), (5897, 2)), "piercing bolts": ((11492, 3), (5880, 2))}
+ERRANDS = ((3582, 10), (5897, 5), (11492, 3), (5880, 10))
+SUPPLIES = [
+    ("craft_health", "Have Alchemist Ivo make strong health potions from your materials.", "Five potions are made and the materials are gone.", craft("Alchemist Ivo", "strong health potions", 236, 5)),
+    ("craft_mana", "Have Alchemist Ivo make strong mana potions from your materials.", "Five potions are made and the materials are gone.", craft("Alchemist Ivo", "strong mana potions", 237, 5)),
+    ("craft_runes", "Have Runewright Mael make blank runes from your materials.", "Twenty runes are made and the materials are gone.", craft("Runewright Mael", "blank runes", BLANK_RUNE, 20)),
+    ("craft_arrows", "Have Fletcher Tamsin make sniper arrows from your materials.", "Fifty arrows are made and the materials are gone.", craft("Fletcher Tamsin", "sniper arrows", 7364, 50)),
+    ("craft_bolts", "Have Fletcher Tamsin make piercing bolts from your materials.", "Fifty bolts are made and the materials are gone.", craft("Fletcher Tamsin", "piercing bolts", 7363, 50)),
+    ("keeper_stable", "Do Stablemaster Odell's errand: ten pieces of ham.", "He takes them and thanks you with a title.", errand("Stablemaster Odell", 3582, 10, "Stablehand of Hearthgate")),
+    ("keeper_kennel", "Do Kennelwarden Isla's errand: five wolf paws.", "They are taken and you get a title.", errand("Kennelwarden Isla", 5897, 5, "Friend of the Kennel")),
+    ("keeper_harbour", "Do Harbour-master Corlo's errand: three rope belts.", "They are taken and you get a title.", errand("Harbour-master Corlo", 11492, 3, "Dry-Dock Sailor")),
+    ("keeper_forge", "Do Forgemistress Brannagh's errand: ten pieces of iron ore.", "They are taken and you get a title.", errand("Forgemistress Brannagh", 5880, 10, "Keeper of the Cold Forge")),
+]
+
+
+def supplies():
+    """Everything SUPPLIES uses up, added together per item."""
+    out = {}
+    for i, n in [x for m in MATERIALS.values() for x in m] + list(ERRANDS):
+        out[i] = out.get(i, 0) + n
+    return tuple(out.items())
+
 
 # the proofs as directions: name -> (part, what to do, what should happen)
 PROOFS = {
@@ -257,7 +323,7 @@ NOT_DIRECTED = {"party": "needs four players at once: the roaming party run play
 
 def directions():
     """Every direction in the order it is played: (id, part, what to do, what should happen)."""
-    out = [(i, "town", do, want) for i, do, want, _ in STEPS]
+    out = [(i, "town", do, want) for i, do, want, _ in STEPS + SUPPLIES]
     return out + [(n, p, do, want) for part in PARTS for n, (p, do, want) in PROOFS.items() if p == part]
 
 
@@ -284,7 +350,7 @@ def selftest():
     bad += [f"{p}: not on the map" for p in ("company_board", "works_board", "hearth_notice_board", "monument", "beacon_1_2",
                                             "carriage_millcross", "carriage_hearthgate") if p not in HD.wp()]
     text = Path(__file__).read_text(encoding="utf-8")
-    people = set(re.findall(r'(?:talk|buy|coach)\("([A-Z][^"]+)"', text))
+    people = set(re.findall(r'(?:talk|buy|coach|greet|craft|errand)\("([A-Z][^"]+)"', text))
     bad += [f"{w}: not on the town map" for w in people if not HD.npc_named(w)]
     print("nightrun guided selftest:", "ok" if not bad else "FAILED: " + "; ".join(bad))
     return not bad
@@ -349,13 +415,18 @@ class Guided:
                 os._exit(0)
 
     def town(self, only):
-        """One prepared character does the whole town round in one go."""
+        """One prepared character does the whole town round in one go, then a second one with a hunter's materials."""
+        self.round(STEPS, only, ((EMBER, 1),))
+        if not self.stopping():
+            self.round(SUPPLIES, only, supplies())
+
+    def round(self, steps, only, add):
         import prove as PV
-        todo = [s for s in STEPS if not only or s[0] in only]
+        todo = [s for s in steps if not only or s[0] in only]
         if not todo:
             return
         # a real level 20 player with money, an Ember for the Beacon, and a daily reward still to come
-        PV.prepare("Vanguard", level=20, bank=5000, coins=22000, add=((EMBER, 1),), clear_loot=True, real=True,
+        PV.prepare("Vanguard", level=20, bank=5000, coins=22000, add=add, clear_loot=True, real=True,
                    kv_delete=("daily_last", "daily_streak"))
         p = PV.Proof("guided_town", "Vanguard")
         try:

@@ -503,7 +503,7 @@ def npc_named(name):
     return UPSTAIRS.get(name) or f2_places().get(name)           # HL13: Highrest's people
 
 
-UPSTAIRS = {"Vesper": (1243, 1284, 6), "Banker Tolliver": (1222, 1282, 6), "Trader Osric": (1222, 1284, 6)}     # (maps/hearthgate_plan.py)
+UPSTAIRS = {"Broker Nell": (1243, 1282, 6), "Vesper": (1243, 1284, 6), "Banker Tolliver": (1222, 1282, 6), "Trader Osric": (1222, 1284, 6)}     # (maps/hearthgate_plan.py)
 
 
 def nearest_npc(prefix, frm):

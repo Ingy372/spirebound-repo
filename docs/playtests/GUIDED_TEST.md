@@ -42,11 +42,29 @@ A tester follows these one by one, every guided night, and marks each one worked
 | 34 | Read the Monument. | Its text opens. |
 | 35 | Light a fire bowl at the Beacon with a Beacon Ember. | The Ember is used up and the bowl burns. |
 | 36 | Type !beacon. | It says which fires burn. |
-| 37 | Walk to the Stair Camp and ask Quartermaster Reyne about the camp. | She tells how the camp is doing. |
-| 38 | Take Coachman Ferro's coach to Millcross. | You stand at the Millcross stop. |
-| 39 | Ask Innkeeper Bess in Millcross where to hunt. | She names a ground. |
-| 40 | Ask Miller Agna for work. | She offers a quest, or says she has none for you. |
-| 41 | Take Coachwoman Dara's coach home. | You stand at the Hearthgate stop. |
+| 37 | Say hi to Broker Nell. | She explains the market. |
+| 38 | Ask Innkeeper Roan for a rumour. | He tells one, or says to come back later. |
+| 39 | Type !cooking. | The cooking window opens. |
+| 40 | Type !camp. | It shows how the Stair Camp is doing. |
+| 41 | At level 20, type !dusk. | It says from which level Dusk writs open. |
+| 42 | Type !pvp. | It says who can fight you. |
+| 43 | Type !lfg twice. | You are listed as looking for a guild, then taken off again. |
+| 44 | Alone, type !mentor. | It says Mentor mode is for parties. |
+| 45 | Type !ledger. | The Arbiter's ledger opens. |
+| 46 | Walk to the Stair Camp and ask Quartermaster Reyne about the camp. | She tells how the camp is doing. |
+| 47 | Take Coachman Ferro's coach to Millcross. | You stand at the Millcross stop. |
+| 48 | Ask Innkeeper Bess in Millcross where to hunt. | She names a ground. |
+| 49 | Ask Miller Agna for work. | She offers a quest, or says she has none for you. |
+| 50 | Take Coachwoman Dara's coach home. | You stand at the Hearthgate stop. |
+| 51 | Have Alchemist Ivo make strong health potions from your materials. | Five potions are made and the materials are gone. |
+| 52 | Have Alchemist Ivo make strong mana potions from your materials. | Five potions are made and the materials are gone. |
+| 53 | Have Runewright Mael make blank runes from your materials. | Twenty runes are made and the materials are gone. |
+| 54 | Have Fletcher Tamsin make sniper arrows from your materials. | Fifty arrows are made and the materials are gone. |
+| 55 | Have Fletcher Tamsin make piercing bolts from your materials. | Fifty bolts are made and the materials are gone. |
+| 56 | Do Stablemaster Odell's errand: ten pieces of ham. | He takes them and thanks you with a title. |
+| 57 | Do Kennelwarden Isla's errand: five wolf paws. | They are taken and you get a title. |
+| 58 | Do Harbour-master Corlo's errand: three rope belts. | They are taken and you get a title. |
+| 59 | Do Forgemistress Brannagh's errand: ten pieces of iron ore. | They are taken and you get a title. |
 
 ## Errands, gear and dying
 
@@ -105,7 +123,3 @@ A tester follows these one by one, every guided night, and marks each one worked
 | 4 | Ask for work in Highrest. | You get a quest. |
 | 5 | Visit the Floor 2 stable. | The keepers answer. |
 | 6 | Hunt on Floor 2. | The hunt goes as planned. |
-
-## Every Floor 1 quest, one by one
-
-The quests and one-time systems have their own list of 29 written directions, played on demand and not every night: `python tools/nightrun/night.py quests --hours 2` (`--only <ids>` for some of them). The list is in `tools/nightrun/quests.py`, the reports are `docs/playtests/guided/<date>_quests.md`. All 29 worked on 2026-12-28; what is left is roadmap task NR20.
