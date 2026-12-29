@@ -775,21 +775,50 @@ end
 
 -- drag goods from the backpack onto a thing in an open container (the depot chest in the open locker), as a player does:
 -- { "do": "stow", "id": 3277, "into": 3502 }; it says what the open containers hold when that thing is not there
-function handlers.stow()
-    if not stepData.sent then
-        stepData.sent = now()
+function handlers.stow(player)
+    local function look()
         local from, into, seen = nil, nil, {}
-        for _, c in pairs(g_game.getContainers()) do
+        for k, c in pairs(g_game.getContainers()) do
+            seen[#seen + 1] = '[window ' .. k .. ' ' .. c:getName() .. ']'
             for _, it in ipairs(c:getItems()) do
                 if it:getId() == step.id then from = from or it end
                 if it:getId() == step.into then into = into or it end
-                seen[#seen + 1] = it:getId()
             end
         end
-        if from and into then g_game.move(from, into:getPosition(), from:getCount()) end
-        remember('stow: ' .. ((from and into) and 'put away' or 'not possible, open containers hold ' .. table.concat(seen, ' ')))
-    elseif now() - stepData.sent > 2 then
-        nextStep()
+        return from, into, table.concat(seen, ' ')
+    end
+    if not stepData.t then stepData.t = now() end
+    if stepData.sent then
+        if now() - stepData.sent > 2 then nextStep() end
+        return
+    end
+    local from, into, seen = look()
+    if from and into then
+        g_game.move(from, into:getPosition(), from:getCount())
+        log('stow: put away; open: ' .. seen)
+        remember('stow: put away')
+        stepData.sent = now()
+    elseif now() - stepData.t > 14 then
+        log('stow: not possible; open: ' .. seen)
+        remember('stow: not possible; open: ' .. seen)
+        stepData.sent = now()
+    elseif now() - (stepData.asked or 0) > 2 then
+        stepData.asked = now()
+        log('stow: ' .. (from and 'has it' or 'has it not') .. ', ' .. (into and 'box' or 'no box') .. '; open: ' .. seen)
+        if not from then
+            -- the testers' small game window has no room for depot and backpack: the client shut one to show the other
+            for _, c in pairs(g_game.getContainers()) do
+                if c.window then c.window.close = function() end end
+            end
+            openBackpack(player)
+        elseif step.inside then                      -- the box is in the depot chest, the chest in the open locker
+            for _, c in pairs(g_game.getContainers()) do
+                if c.window then c.window.close = function() end end
+                for _, it in ipairs(c:getItems()) do
+                    if it:getId() == step.inside then g_game.use(it) return end
+                end
+            end
+        end
     end
 end
 

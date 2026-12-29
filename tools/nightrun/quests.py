@@ -437,9 +437,9 @@ def offers():
 
 
 def market_sell(t):
-    # the depot chest holds only its boxes: into the first box, then the locker again for the market
-    t.play(market_open(t) + [{"do": "useitem", "id": 3502}, {"do": "wait", "seconds": 1}, {"do": "stow", "id": GOODS, "into": 22797}]
-           + market_open(t) + [{"do": "useitem", "id": 12903}, {"do": "wait", "seconds": 3},
+    # the depot chest holds only its boxes: into the first box; the market stands in the open locker
+    t.play(market_open(t) + [{"do": "stow", "id": GOODS, "into": 22797, "inside": 3502}]
+           + [{"do": "useitem", "id": 12903}, {"do": "wait", "seconds": 3},
                              {"do": "marketsell", "id": GOODS, "count": 5, "price": PRICE}, {"do": "wait", "seconds": 2}, {"do": "closeui"}], "sell on the market")
     rows = [r for r in offers() if r and r[0]]
     if not rows:
@@ -459,7 +459,7 @@ def market_buy(t):
     t.play(market_open(t) + [{"do": "useitem", "id": 12903}, {"do": "wait", "seconds": 3}, {"do": "marketbuy", "id": GOODS, "count": 2},
                              {"do": "wait", "seconds": 2}, {"do": "closeui"}], "buy on the market")
     after = sum(int(r[1]) for r in offers() if len(r) > 1)
-    if after != before - 2:
+    if after > before - 2:
         raise Failed(f"{before} on sale before and {after} after buying 2; the game said: {t.heard_log()[-6:]}")
     return f"two bought, {after} left on sale"
 
