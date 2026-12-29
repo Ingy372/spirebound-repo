@@ -82,9 +82,21 @@ def said_by(t, who, words, label):
     return t.npc_talk(who, list(words), label)
 
 
+PLAZA = (1230, 1277, 7)
+
+
+def go_to(t, goal, label):
+    """Walk there; from one upper floor to another (Vesper's hall to a hilltop) it is down to the plaza first."""
+    import head as HD
+    me = HD.here(t.st)
+    if me[2] != 7 and me[2] == goal[2] and HD.PP.planner().path(tuple(me), tuple(goal), lim=400, allow_end=True) is None:
+        t.walk(PLAZA, label="down to the plaza")
+    return t.walk(goal, label=label)
+
+
 def talk_at(t, who, pos, words):
     """Someone who is not on the town map (Fence Marrow, Patrolman Teodric): walk up and talk."""
-    t.walk(near(t, pos), label=f"to {who}")
+    go_to(t, near(t, pos), f"to {who}")
     steps = [{"do": "greet", "npc": who, "text": "hi", "within": 3, "timeout": 15}, {"do": "wait", "seconds": 2}]
     for w in words:
         steps += [{"do": "npc", "text": w}, {"do": "wait", "seconds": 2}]
@@ -111,7 +123,7 @@ def use_thing(t, pos, wait=2):
     and its click came to nothing) not beside it yet: clear what is in the way and walk up again."""
     import head as HD
     for _ in range(6):
-        t.walk(near(t, pos), label=f"to {pos}")
+        go_to(t, near(t, pos), f"to {pos}")
         me = HD.here(t.st)
         if me[2] == pos[2] and max(abs(me[0] - pos[0]), abs(me[1] - pos[1])) <= 1:
             break
@@ -165,7 +177,7 @@ def hunt_until(t, over, ground=None, spots=(), minutes=20):
             t.hunt_lap(g)
             continue
         for s in spots:
-            t.walk(s, label="to where it lives")
+            go_to(t, s, "to where it lives")
             t.play([{"do": "hunt", "seconds": 45, "radius": 7, "home": list(s), "leaveBelow": t.leave_below()}], "hunt there")
             if over():
                 break
