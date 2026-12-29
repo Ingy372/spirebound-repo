@@ -380,6 +380,40 @@ def vault(t):
     return f"the Vault Key opened the grate (standing at {HD.here(t.st)})"
 
 
+GOODS, PRICE = 236, 77                        # five strong health potions, at a price nobody else asks
+
+
+def market_open(t):
+    """Open the depot locker in the bank hall, then the market inside it."""
+    t.walk((1224, 1279, 6), label="to the depot")
+    return [{"do": "closeui"}, {"do": "use", "at": [1224, 1278, 6]}, {"do": "wait", "seconds": 2}]
+
+
+def offers():
+    return NC.sql(f"SELECT o.id, o.amount FROM market_offers o WHERE o.itemtype = {GOODS} AND o.price = {PRICE} AND o.sale = 1")
+
+
+def market_sell(t):
+    t.play(market_open(t) + [{"do": "stow", "id": GOODS, "into": 3502}, {"do": "useitem", "id": 12903}, {"do": "wait", "seconds": 3},
+                             {"do": "marketsell", "id": GOODS, "count": 5, "price": PRICE}, {"do": "wait", "seconds": 2}, {"do": "closeui"}], "sell on the market")
+    rows = [r for r in offers() if r and r[0]]
+    if not rows:
+        raise Failed(f"nothing is listed; the game said: {t.heard_log()[-6:]}")
+    return f"{rows[-1][1]} strong health potions stand on the market at {PRICE} gold each"
+
+
+def market_buy(t):
+    before = sum(int(r[1]) for r in offers() if len(r) > 1)
+    if not before:
+        raise Failed("nothing was on sale to buy (the selling direction has to work first)")
+    t.play(market_open(t) + [{"do": "useitem", "id": 12903}, {"do": "wait", "seconds": 3}, {"do": "marketbuy", "id": GOODS, "count": 2},
+                             {"do": "wait", "seconds": 2}, {"do": "closeui"}], "buy on the market")
+    after = sum(int(r[1]) for r in offers() if len(r) > 1)
+    if after != before - 2:
+        raise Failed(f"{before} on sale before and {after} after buying 2; the game said: {t.heard_log()[-6:]}")
+    return f"two bought, {after} left on sale"
+
+
 # id, what to do, what should happen, class, level, quests left open, how, extra for prepare()
 JOBS = [
     ("q1_3", "Take Millstone from Miller Agna, clear 20 Thornsnaps and report.", "Vanguard", 20, kill_quest("q1_3", "thornsnap_hollow")),
@@ -408,12 +442,14 @@ JOBS = [
     ("o_mys2", "Mystic's second outfit quest: calm 15 shardlings, then Glasswing.", "Mystic", 28, kill_quest("o_mys2", "shard_fields", word="outfit", minutes=25)),
     ("o_ran2", "Ranger's second outfit quest: drop 15 crossbowmen, then Deadeye Sorrel.", "Ranger", 30, kill_quest("o_ran2", "smugglers_ridge", word="outfit", minutes=25)),
     ("o_arc2", "Arcanist's second outfit quest: bring down 15 hexers, then the Page-Thief.", "Arcanist", 30, kill_quest("o_arc2", "bandit_road", word="outfit", minutes=25)),
+    ("market_sell", "Put five strong health potions in the depot and up for sale on the market.", "Vanguard", 30, market_sell),
+    ("market_buy", "Buy two of them from the market with another character.", "Vanguard", 30, market_buy),
     ("dusk", "Buy a Dusk writ and finish After the Last Page (1 of 3).", "Vanguard", 40, dusk),
 ]
 PARTY = ["The Stair Key (the Gate Hound and the Stonehorn Ram are party fights)", "The First Climb, chapters 7 and 8 (they need the Stair Key and the Axe-Lord)",
-         "The floor boss with a party that earned its key", "After the Last Page, 2 and 3 (one Dusk writ a day)", "Listing and buying on the market"]
+         "The floor boss with a party that earned its key", "After the Last Page, 2 and 3 (one Dusk writ a day)"]
 OPEN = {"story": tuple(f"fc{i}" for i in range(1, 9)), "d1_flour_b": ("d1_flour",), "dusk": ("e1_shadow", "e2_linnet", "e3_watch")}
-EXTRA = {"fishing": ((ROD, 1), (WORM, 100)), "treasure": ((MAP, 1), (SHOVEL, 1)), "vault": ((VAULT_KEY, 1),)}
+EXTRA = {"fishing": ((ROD, 1), (WORM, 100)), "treasure": ((MAP, 1), (SHOVEL, 1)), "vault": ((VAULT_KEY, 1),), "market_sell": ((236, 5),)}
 
 
 # ------------------------------------------------------------------------------------------------ the run
@@ -432,7 +468,7 @@ class Run:
         import prove as PV
         import watchdog as WD
         jid, _do, cls, level, play = job
-        char, tag = f"Pilot Quest {chr(65 + i)}{'ab'[tries - 1]}", f"q{worker}"
+        char, tag = f"Pilot Quest {chr(65 + i // 26)}{chr(97 + i % 26)}{'ab'[tries - 1]}", f"q{worker}"
         out = self.out / f"{jid}_{tries}"
         out.mkdir(parents=True, exist_ok=True)
         HD.CLASSES[tag] = cls
@@ -509,7 +545,7 @@ def selftest():
     for jid, do, cls, level, _play in JOBS:
         want = OPEN.get(jid, (jid,))
         for q in want:
-            if q not in Q and jid not in ("fishing", "house", "treasure", "sealed", "vault"):
+            if q not in Q and jid not in ("fishing", "house", "treasure", "sealed", "vault", "market_sell", "market_buy"):
                 print(f"nightrun quests: no quest {q}")
                 ok = False
             elif q in Q and not HD.npc_named(Q[q]["giver"]):

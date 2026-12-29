@@ -761,6 +761,58 @@ function handlers.useitem(player)
     end
 end
 
+-- (guided test, NR19) put goods from the depot up for sale in the open market window, as its Create Offer button does:
+-- { "do": "marketsell", "id": 3447, "count": 10, "price": 5 }
+function handlers.marketsell()
+    if not stepData.sent then
+        g_game.createMarketOffer(1, step.id, 0, step.count or 1, step.price or 1, 0)
+        log('market: offered ' .. (step.count or 1) .. ' of item ' .. step.id .. ' at ' .. (step.price or 1))
+        stepData.sent = now()
+    elseif now() - stepData.sent > 2 then
+        nextStep()
+    end
+end
+
+-- drag goods from the backpack onto a thing in an open container (the depot chest in the open locker), as a player does:
+-- { "do": "stow", "id": 3277, "into": 3502 }; it says what the open containers hold when that thing is not there
+function handlers.stow()
+    if not stepData.sent then
+        stepData.sent = now()
+        local from, into, seen = nil, nil, {}
+        for _, c in pairs(g_game.getContainers()) do
+            for _, it in ipairs(c:getItems()) do
+                if it:getId() == step.id then from = from or it end
+                if it:getId() == step.into then into = into or it end
+                seen[#seen + 1] = it:getId()
+            end
+        end
+        if from and into then g_game.move(from, into:getPosition(), from:getCount()) end
+        remember('stow: ' .. ((from and into) and 'put away' or 'not possible, open containers hold ' .. table.concat(seen, ' ')))
+    elseif now() - stepData.sent > 2 then
+        nextStep()
+    end
+end
+
+-- buy from the first sell offer of an item in the open market window: { "do": "marketbuy", "id": 3277, "count": 2 }
+function handlers.marketbuy()
+    if not stepData.sent then
+        stepData.sent = now()
+        stepData.onOffer = function(action, amount, counter, itemId, _, price, _, timestamp)
+            if action == 1 and itemId == step.id and not stepData.accepted then
+                stepData.accepted = true
+                remember('market: ' .. amount .. ' on sale at ' .. price)
+                g_game.acceptMarketOffer(timestamp, counter, math.min(step.count or 1, amount))
+            end
+        end
+        connect(g_game, { onMarketReadOffer = stepData.onOffer })
+        g_game.browseMarket(3, step.id, 0)
+    elseif now() - stepData.sent > 4 then
+        disconnect(g_game, { onMarketReadOffer = stepData.onOffer })
+        if not stepData.accepted then remember('market: nothing on sale') end
+        nextStep()
+    end
+end
+
 -- (AD1 tests) look at a creature on screen, as a player shift-clicks it: { "do": "look", "name": "Pilot Bo" }
 function handlers.look(player)
     if not stepData.sent then

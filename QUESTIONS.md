@@ -19,6 +19,11 @@ Jay, 2026-12-28: "thats not how tibias fishing works. you just click your pole a
 - **Recommendation:** go back to plain Tibia fishing: one use on the water, and you got the fish or you didn't. Keep our fish, weights, fishing log, titles and derby. Drop the two bobbers from the shop and keep the two rod looks. Nothing is changed until you answer.
 - **Other way:** keep the second click. It stops unattended fishing, and the bobbers would then need to be made to show on the water.
 
+### Q204. Should the Arbiter's AI be switched on for real? (2026-12-28, roadmap AI2)
+Jay, 2026-12-28: "is the arbiter system turned and and functioning off of its key still? me and absol are going to test it out tonight". Checked the same evening: the helper runs on the live server, the key answers, the wiki's "Ask the Arbiter" answers, and about 2 cents a day is spent. But the AI part has been in practice mode since it was built: it writes down what it would do and sends nothing to the game, so the events players see come from the game's own rules.
+- **Recommendation:** switch it to live (one line in the settings file on this PC, then a restart of the helper only). It can start one world event about every 20 minutes while somebody is online, inside the game's hard limits, and never spends more than $2 a day.
+- **Other way:** leave it in practice mode; the rule-based events go on as now. Nothing is changed until you answer.
+
 ## Answered
 
 ### Q200. How much gold should each class make? (2026-12-26, roadmap PL1)
