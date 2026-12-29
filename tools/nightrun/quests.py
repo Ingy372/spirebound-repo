@@ -107,13 +107,17 @@ def near(t, pos):
 
 
 def use_thing(t, pos, wait=2):
-    """Walk beside a thing, use it, and what the game said."""
-    for _ in range(3):
+    """Walk beside a thing, use it, and what the game said. (2026-12-28: rats kept a tester two tiles from a supply stone
+    and its click came to nothing) not beside it yet: clear what is in the way and walk up again."""
+    import head as HD
+    for _ in range(6):
         t.walk(near(t, pos), label=f"to {pos}")
-        import head as HD
         me = HD.here(t.st)
         if me[2] == pos[2] and max(abs(me[0] - pos[0]), abs(me[1] - pos[1])) <= 1:
             break
+        t.play([{"do": "hunt", "seconds": 12, "radius": 5}], "clear the way")
+    else:
+        raise Failed(f"could not get beside {pos}: standing at {HD.here(t.st)}")
     st = t.play([{"do": "closeui"}, {"do": "use", "at": list(pos)}, {"do": "wait", "seconds": wait}, {"do": "closeui"}], f"use {pos}")
     return " | ".join(t.messages(st))
 
